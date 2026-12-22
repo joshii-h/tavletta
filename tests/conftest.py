@@ -9,7 +9,7 @@ server on 127.0.0.1). A refusal is recorded and fails the test at its end,
 also when it happened in a background thread, where an exception is lost.
 Serial ports (NIIMBOT) are never opened either: serialport finds none and
 os.open refuses /dev/ttyACM*. The GUI tests replace query/print/discover of
-every backend.
+every backend, except those of a test marked real_backends.
 """
 
 from __future__ import annotations
@@ -370,8 +370,10 @@ def gtk_app():
 
 
 @pytest.fixture
-def gui_env(monkeypatch, tmp_path):
-    """The VC-500W backend with faked query/print/discover; config in tmp_path."""
+def gui_env(request, monkeypatch, tmp_path):
+    """The VC-500W backend with faked query/print/discover; config in tmp_path.
+    A test marked real_backends("cab", ...) keeps those backends' query and
+    print_label, to run them against a fake of their protocol."""
     if not gtk_available():
         pytest.skip("no display for GTK")
     from tavletta.ui import settings as config
@@ -412,9 +414,11 @@ def gui_env(monkeypatch, tmp_path):
         env.discovers += 1
         return list(env.found)
 
+    real = {name for mark in request.node.iter_markers("real_backends") for name in mark.args}
     for each in backends():  # never the real printers: CUPS, Avahi, the network
-        monkeypatch.setattr(each, "query", query)
-        monkeypatch.setattr(each, "print_label", print_label)
+        if each.id not in real:
+            monkeypatch.setattr(each, "query", query)
+            monkeypatch.setattr(each, "print_label", print_label)
         monkeypatch.setattr(each, "discover", discover)
         monkeypatch.setattr(each, "configured_host", lambda: env.configured)
     from tavletta.ui import printer as ui_printer

@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 from backend_contract import BackendContract
+from fake_devices import FakeCab, FakeSocket, fake_cab
 from gui import gtk_available, one
 from PIL import Image
 
@@ -51,167 +52,9 @@ REAL_FETCH_COUNTERS = cab._fetch_counters
 MAX_SLEEPS = 5000
 
 
-class FakeCab:
-    """Answers ESC s, ESC l and qv; counts the labels of a job down, one per
-    status request, like a printer that prints one label per poll. With
-    `counter` set, its web interface tells the labels printed (cmd=3).
-    `per_block`: ESC s tells the labels to print of the A being printed,
-    not of the whole job (what docs/cab.md marks as not confirmed)."""
-
-    def __init__(self):
-        self.version = "5.47.7 Jan 22, 2026 (EOS2/300)"
-        self.sync = "Y0020"
-        self.error = "-"
-        self.online = True
-        self.busy_polls = 0  # status requests that still show another job
-        self.jobs: list[bytes] = []
-        self.requests: list[bytes] = []
-        self.pending = 0
-        self.blocks: list[int] = []  # the labels of each A of the job printing
-        self.per_block = False
-        self.closed = 0
-        self.cancelled = 0
-        self.silent = False  # never answer
-        self.setup: bytes | None = None  # the web interface's setup tree; None: no answer
-        self.web: list[str] = []  # hosts whose web interface was asked
-        self.counter: int | None = None  # labels printed in its life; None: no web interface
-        self.serial = "000000000001"
-        self.counted: list[str] = []  # hosts whose counters were asked
-        self.alone = False  # printing on without the connection (lose())
-        # what the web interface tells of the counter (None: the counter);
-        # a counter whose timing is not known: late, in blocks, at the end
-        self.view = None
-        self.job_start = 0  # the counter when the labels of the last job came
-        self.job_total = 0  # and their number
-
-    def counters(self) -> bytes | None:
-        if self.counter is None:
-            return None
-        if self.alone:  # the connection is gone: it prints on, a label a request
-            self.print_one()
-        shown = self.counter if self.view is None else self.view(self)
-        return json.dumps(
-            {"printerModel": "EOS2/300", "serialno": self.serial, "labels": [shown, "-"]}
-        ).encode()
-
-    def shown_pending(self) -> int:
-        """ESC s's labels to print: the job's, or (per_block) its A's."""
-        if not self.per_block:
-            return self.pending
-        left = self.pending
-        for block in reversed(self.blocks):
-            if left <= block:
-                return left
-            left -= block
-        return left
-
-    def status(self) -> bytes:
-        if self.busy_polls:
-            self.busy_polls -= 1
-            return b"Y-000001Y"
-        running = self.pending > 0
-        answer = "%s%s%06d%s" % (
-            "Y" if self.online else "N",
-            self.error,
-            self.shown_pending(),
-            "Y" if running else "N",
-        )
-        if running:
-            self.print_one()
-        return answer.encode()
-
-    def print_one(self) -> None:
-        if self.pending:
-            self.pending -= 1
-            if self.counter is not None:
-                self.counter += 1
-
-    def printed(self) -> int:
-        return sum(int(n) for job in self.jobs for n in re.findall(rb"\nA (\d+)", job))
-
-
-class FakeSocket:
-    def __init__(self, device: FakeCab):
-        self.device = device
-        self.out = b""
-        self.timeouts: list[float] = []
-
-    def settimeout(self, timeout: float) -> None:
-        self.timeouts.append(timeout)
-
-    def sendall(self, data: bytes) -> None:
-        device = self.device
-        device.requests.append(data)
-        if data == b"\x1bs":
-            self.out += device.status()
-        elif data == b"\x1bl":
-            self.out += device.sync.encode()
-        elif data == b"qv\r\n":
-            self.out += device.version.encode() + b"\r"
-        elif data == b"\x1bc":
-            device.cancelled += 1
-            device.pending = 0
-        elif data.startswith(b"m m\r\n"):  # the labels' part of the job
-            device.requests.pop()
-            device.requests[-1] += data
-            device.jobs[-1] = device.requests[-1]
-            # all labels of the job: a series' job has an A for each label
-            device.blocks = [int(n) for n in re.findall(rb"\nA (\d+)", device.jobs[-1])]
-            device.pending = sum(device.blocks)
-            device.job_start = device.counter or 0
-            device.job_total = device.pending
-        else:
-            assert data.startswith(b"d PNG;"), data[:40]
-            device.jobs.append(data)
-
-    def recv(self, size: int) -> bytes:
-        if self.device.silent:
-            raise TimeoutError("timed out")
-        chunk, self.out = self.out[:size], self.out[size:]
-        return chunk
-
-    def close(self) -> None:
-        self.device.closed += 1
-
-
 @pytest.fixture
 def printer(monkeypatch):
-    device = FakeCab()
-    calls = []
-    waits = []
-    sleeps = []
-    now = [1000.0]
-
-    sockets = []
-
-    def connect(host, port, wait=None):
-        calls.append((host, port))
-        waits.append(wait)
-        sockets.append(FakeSocket(device))
-        return sockets[-1]
-
-    def sleep(seconds):
-        sleeps.append(seconds)
-        now[0] += seconds
-        if len(sleeps) > MAX_SLEEPS:
-            raise AssertionError("endless polling")
-
-    def fetch_setup(host):
-        device.web.append(host)
-        return device.setup
-
-    def fetch_counters(host):
-        device.counted.append(host)
-        return device.counters()
-
-    monkeypatch.setattr(cab, "_connect", connect)
-    monkeypatch.setattr(cab, "_fetch_setup", fetch_setup)
-    monkeypatch.setattr(cab, "_fetch_counters", fetch_counters)
-    monkeypatch.setattr(cab, "_sleep", sleep)
-    monkeypatch.setattr(cab, "_clock", lambda: now[0])
-    return SimpleNamespace(
-        device=device, calls=calls, waits=waits, sleeps=sleeps, now=now, sockets=sockets
-    )
+    return fake_cab(monkeypatch)
 
 
 @pytest.fixture

@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import pytest
 from backend_contract import BackendContract
 from fake_backends import FakeMono
+from fake_devices import A4, FakeIpp, fake_ipp, ipp_answer
 from PIL import Image, ImageChops
 
 from tavletta.backends import get_backend, ipp, mdns, pdf, pwg, system, urf
@@ -43,182 +44,10 @@ from tavletta.model import CodeElement, Label, TextElement
 from tavletta.sheets import find
 from tavletta.sheets.layout import Copies, Pages, SheetJob, px
 
-A4 = {"x-dimension": [21000], "y-dimension": [29700]}
-CUSTOM = {"x-dimension": [(7620, 21590)], "y-dimension": [(12700, 35560)]}  # like the HP
-
-
-class FakeIpp:
-    """Answers what system.py asks; records operations and job attributes."""
-
-    def __init__(self):
-        self.state = system.IDLE
-        self.reasons = ["none"]
-        self.formats = ["application/pdf", "image/pwg-raster"]
-        self.pwg_types = ["srgb_8", "sgray_8"]
-        self.pwg_resolutions = [(300, 300, 3), (600, 600, 3)]
-        self.urf: list[str] | None = None  # urf-supported, None: not said
-        self.resolution = (600, 600, 3)  # printer-resolution-default
-        self.sizes = [A4, CUSTOM]
-        self.scaling = ["auto", "fit", "none"]
-        # processing, then completed; or (state, pages done); None: no such attribute
-        self.job_states: list = [5, 9]
-        self.job_reasons = ["none"]
-        self.job_errors: list = []  # IPP status (or exception) of the next job queries
-        self.copies_supported: tuple[int, int] | None = (1, 999)
-        self.ignored: list[str] = []  # Print-Job answers 0x0001 with these unsupported
-        self.operations_supported = [0x0002, 0x0004, 0x0008, 0x0009, 0x000B]
-        self.validate_status: int | None = None  # Validate-Job: else as Print-Job
-        self.print_errors: list[int] = []  # IPP status of the next Print-Jobs (0: fine)
-        self.canceled: list[int] = []
-        self.later: dict = {}  # printer state and reasons once a job was sent
-        self.now = 0.0  # the clock system.py sees; each poll is a second
-        self.job_id = 11
-        self.status = 0  # IPP status of every answer
-        self.queues = [
-            ("HP_Office", "HP LaserJet (Office)", "ipp://localhost:631/printers/HP_Office")
-        ]
-        self.extra: list[ipp.Attribute] = []  # more printer attributes (margins)
-        self.requests: list[tuple[int, str, dict, dict]] = []
-        self.printed = 0
-        self.documents: list[tuple[str, bytes]] = []
-
-    def send(self, uri, body, timeout):
-        request = ipp.decode(body)  # the status field carries the operation
-        operation = request.status
-        ops = request.group(ipp.OPERATION_GROUP)
-        job = request.group(ipp.JOB_GROUP)
-        self.requests.append((operation, uri, ops, job))
-        if self.status:
-            message = [ipp.Attribute(ipp.TEXT, "status-message", ["refused"])]
-            return _answer(self.status, [(ipp.OPERATION_GROUP, message)])
-        return getattr(self, "_op_%04x" % operation)(body, ops, job)
-
-    def _op_000b(self, _body, _ops, _job):  # Get-Printer-Attributes
-        sizes = [_size(s) for s in self.sizes]
-        attrs = [
-            ipp.Attribute(ipp.ENUM, "printer-state", [self.state]),
-            ipp.Attribute(ipp.KEYWORD, "printer-state-reasons", self.reasons),
-            ipp.Attribute(ipp.TEXT, "printer-make-and-model", ["HP LaserJet Pro 4002"]),
-            ipp.Attribute(ipp.TEXT, "printer-firmware-string-version", ["6.21"]),
-            ipp.Attribute(ipp.MIME_TYPE, "document-format-supported", self.formats),
-            ipp.Attribute(ipp.KEYWORD, "print-scaling-supported", self.scaling),
-            ipp.Attribute(ipp.KEYWORD, "pwg-raster-document-type-supported", self.pwg_types),
-            ipp.Attribute(
-                ipp.RESOLUTION, "pwg-raster-document-resolution-supported", self.pwg_resolutions
-            ),
-            ipp.Attribute(ipp.RESOLUTION, "printer-resolution-default", [self.resolution]),
-        ]
-        if self.copies_supported:
-            attrs.append(
-                ipp.Attribute(ipp.RANGE_OF_INTEGER, "copies-supported", [self.copies_supported])
-            )
-        if sizes:
-            attrs.append(ipp.Attribute(ipp.BEGIN_COLLECTION, "media-size-supported", sizes))
-        attrs.append(ipp.Attribute(ipp.ENUM, "operations-supported", self.operations_supported))
-        if self.urf is not None:
-            attrs.append(ipp.Attribute(ipp.KEYWORD, "urf-supported", self.urf))
-        return _answer(0, [(ipp.PRINTER_GROUP, attrs + self.extra)])
-
-    def _unsupported(self) -> list:
-        if not self.ignored:
-            return []
-        attributes = [ipp.Attribute(0x10, name, [b""]) for name in self.ignored]
-        return [(ipp.UNSUPPORTED_GROUP, attributes)]
-
-    def _op_0004(self, _body, _ops, _job):  # Validate-Job
-        if self.validate_status is not None:
-            return _answer(self.validate_status, [(ipp.OPERATION_GROUP, []), *self._unsupported()])
-        return _answer(1 if self.ignored else 0, [(ipp.OPERATION_GROUP, []), *self._unsupported()])
-
-    def _op_0002(self, body, ops, job):  # Print-Job
-        status = self.print_errors.pop(0) if self.print_errors else 0
-        if status:
-            return _answer(status, [(ipp.OPERATION_GROUP, [])])
-        mime = ops["document-format"][0]
-        starts = {"application/pdf": b"%PDF", "image/pwg-raster": pwg.SYNC, "image/urf": urf.SYNC}
-        document = body[body.find(starts.get(mime, b"\xff\xd8")) :]
-        self.documents.append((mime, document))
-        copies = 1 if "copies" in self.ignored else job.get("copies", [1])[0]
-        pages = document.count(b"PwgRaster")
-        if mime == "image/urf":
-            pages = struct.unpack_from(">I", document, len(urf.SYNC))[0]
-        self.printed += copies * max(1, pages)
-        self.job_id += 1
-        groups = [(ipp.JOB_GROUP, [ipp.Attribute(ipp.INTEGER, "job-id", [self.job_id])])]
-        groups += self._unsupported()
-        self.state = self.later.get("state", self.state)
-        self.reasons = self.later.get("reasons", self.reasons)
-        return _answer(1 if self.ignored else 0, groups)
-
-    def _op_0009(self, _body, ops, _job):  # Get-Job-Attributes
-        assert ops["job-id"] == [self.job_id]
-        if self.job_errors:
-            error = self.job_errors.pop(0)
-            if isinstance(error, Exception):
-                raise error
-            return _answer(error, [(ipp.OPERATION_GROUP, [])])
-        state = self.job_states.pop(0) if len(self.job_states) > 1 else self.job_states[0]
-        state, done = state if isinstance(state, tuple) else (state, 1)
-        attrs = [ipp.Attribute(ipp.KEYWORD, "job-state-reasons", self.job_reasons)]
-        if state is not None:
-            attrs.append(ipp.Attribute(ipp.ENUM, "job-state", [state]))
-        if done is not None:
-            attrs.append(ipp.Attribute(ipp.INTEGER, "job-impressions-completed", [done]))
-        return _answer(0, [(ipp.JOB_GROUP, attrs)])
-
-    def _op_0008(self, _body, ops, _job):  # Cancel-Job
-        self.canceled += ops["job-id"]
-        return _answer(0, [])
-
-    def _op_4002(self, _body, _ops, _job):  # CUPS-Get-Printers
-        groups = [
-            (
-                ipp.PRINTER_GROUP,
-                [
-                    ipp.Attribute(ipp.NAME, "printer-name", [name]),
-                    ipp.Attribute(ipp.TEXT, "printer-info", [info]),
-                    ipp.Attribute(ipp.URI, "printer-uri-supported", [uri]),
-                ],
-            )
-            for name, info, uri in self.queues
-        ]
-        return _answer(0, groups)
-
-    def operations(self) -> list[int]:
-        return [op for op, *_rest in self.requests]
-
-    def job(self) -> dict:
-        return next(r[3] for r in self.requests if r[0] == ipp.PRINT_JOB)
-
-
-def _size(size: dict) -> dict:
-    return {
-        name: ipp.Attribute(
-            ipp.RANGE_OF_INTEGER if isinstance(values[0], tuple) else ipp.INTEGER, name, values
-        )
-        for name, values in size.items()
-    }
-
-
-def _answer(status, groups):
-    out = struct.pack(">BBHi", 2, 0, status, 1)
-    for tag, attributes in groups:
-        out += bytes([tag]) + b"".join(ipp._attribute(a) for a in attributes)
-    return ipp.decode(out + bytes([ipp.END_OF_ATTRIBUTES]))
-
 
 @pytest.fixture
 def fake(monkeypatch):
-    printer = FakeIpp()
-    monkeypatch.setattr(ipp, "send", printer.send)
-    monkeypatch.setattr(system, "_clock", lambda: printer.now)
-
-    def sleep(seconds):
-        printer.now += seconds
-
-    monkeypatch.setattr(system, "_sleep", sleep)
-    monkeypatch.setattr(mdns, "browse_services", lambda service_type, match, timeout: [])
-    return printer
+    return fake_ipp(monkeypatch)
 
 
 def _image(width=1240, height=1748, size_mm=None):
@@ -356,7 +185,7 @@ def test_query_survives_values_of_the_wrong_type(fake, monkeypatch):
             ipp.Attribute(ipp.INTEGER, "printer-state-reasons", [7]),
             ipp.Attribute(ipp.INTEGER, "printer-make-and-model", [42]),
         ]
-        return _answer(0, [(ipp.PRINTER_GROUP, attrs)])
+        return ipp_answer(0, [(ipp.PRINTER_GROUP, attrs)])
 
     monkeypatch.setattr(FakeIpp, "_op_000b", broken)
     info = get_backend("system").query("HP_Office")
@@ -753,7 +582,7 @@ def test_print_without_print_scaling_or_job_id(fake, monkeypatch):
 
     def print_job(self, body, ops, job):
         no_job_id(self, body, ops, job)
-        return _answer(0, [])
+        return ipp_answer(0, [])
 
     monkeypatch.setattr(FakeIpp, "_op_0002", print_job)
     _print()
@@ -933,7 +762,7 @@ def test_a_stopped_job_is_canceled_even_if_the_printer_does_not_answer(fake, mon
 
     def gone(self, body, ops, job):
         if ipp.PRINT_JOB in self.operations():
-            return _answer(0x0500, [])
+            return ipp_answer(0x0500, [])
         return original(self, body, ops, job)
 
     monkeypatch.setattr(FakeIpp, "_op_000b", gone)
@@ -1334,7 +1163,7 @@ def _printer_answers(monkeypatch, answer):
         if len(calls) > 1:
             status = answer(self, len(calls) - 1)
             if status:
-                return _answer(status, [(ipp.OPERATION_GROUP, [])])
+                return ipp_answer(status, [(ipp.OPERATION_GROUP, [])])
         return original(self, body, ops, job)
 
     monkeypatch.setattr(FakeIpp, "_op_000b", attributes)
@@ -1462,7 +1291,7 @@ def test_canceling_goes_on_after_a_printer_refuses_one(fake, status):
 
     def cancel(self, body, ops, job):
         if ops["job-id"] == [12]:
-            return _answer(status, [(ipp.OPERATION_GROUP, [])])
+            return ipp_answer(status, [(ipp.OPERATION_GROUP, [])])
         return original(self, body, ops, job)
 
     FakeIpp._op_0008, saved = cancel, original
@@ -1903,7 +1732,7 @@ def test_a_printer_that_says_busy_but_made_the_job_gets_it_once(fake):
     def busy_yet_made(self, body, ops, job):
         original(self, body, ops, job)
         groups = [(ipp.JOB_GROUP, [ipp.Attribute(ipp.INTEGER, "job-id", [self.job_id])])]
-        return _answer(0x0507, groups)
+        return ipp_answer(0x0507, groups)
 
     FakeIpp._op_0002, saved = busy_yet_made, original
     try:
