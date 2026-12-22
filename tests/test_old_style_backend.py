@@ -1,18 +1,28 @@
 """A printer backend from outside, written for Tavletta 1.2: its prepare()
 returns a plain image with notes of its own in image.info, its
-print_label() and print_pages() take that image. It works unchanged
-through the job, on label sheets and through the print server."""
+print_label() and print_pages() take that image, its query() completes the
+answer after making it. It works unchanged through the job, on label
+sheets, through the print server, the command line and the window; so do
+the subclasses of RawBackend, as the built-in ones were in 1.2."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+import fake_raw
 import pytest
+from gui import printed, pump, render_now, respond
 from PIL import Image
 from server_helpers import call
 
-from tavletta.backends import register, unregister
+from tavletta import cli, settings
+from tavletta.backends import raw, register, unregister
 from tavletta.backends.base import (
     Backend,
     Capabilities,
+    CassetteInfo,
+    Choice,
+    FoundPrinter,
     LabelSize,
     PrinterInfo,
     PrintMode,
@@ -48,7 +58,11 @@ class OldStyle(Backend):
         return []
 
     def query(self, host):
-        return PrinterInfo(self.name, None, None, None, "IDLE")
+        info = PrinterInfo("", None, None, None, "IDLE")
+        info.model = self.name
+        info.cassette = CassetteInfo()
+        info.cassette.lot = "12"
+        return info
 
     def prepare(self, label, options, safe_mm=1.5):
         image = super().prepare(label, options, safe_mm)
@@ -96,6 +110,53 @@ class OldPages(OldStyle):
         for page in [*pages, *finer]:
             assert isinstance(page, Image.Image)
             self.jobs.append((page.size, page.info["size_mm"]))
+
+
+class OldRaw(raw.RawBackend):
+    """A bitmap language of die-cut labels: what RawBackend.prepare() makes
+    is an image, handled as one."""
+
+    id = "old-raw"
+    name = "Old Raw"
+    capabilities = replace(raw.DIE_CUT, settings=(Choice("dpi", ("auto", "203", "300")),))
+
+    def discover(self, timeout=3.0):
+        found = FoundPrinter("", "old.local", "192.0.2.1")
+        found.name = self.name
+        return [found]
+
+    def query(self, host):
+        info = super().query(host)
+        info.model = "Old 300"
+        info.dpi = raw.DPI["300"]
+        self.report_dpi(host, info.dpi)
+        return info
+
+    def prepare(self, label, options, safe_mm=1.5):
+        image = super().prepare(label, options, safe_mm)
+        assert isinstance(image, Image.Image)
+        turned = image.rotate(180)
+        turned.info["note"] = image.info[raw.DPI_INFO]
+        return turned
+
+    def build_job(self, image, dpi, options, host):
+        return b"%d %d %d %g %d" % (*image.size, options.copies, dpi, image.info["note"] == dpi)
+
+
+class OldRoll(OldRaw):
+    """Endless paper, as the ESC/POS backend of 1.2: its own prepare()."""
+
+    id = "old-roll"
+    capabilities = replace(OldRaw.capabilities, tape_widths_mm=(80.0,), continuous=True)
+
+    def prepare(self, label, options, safe_mm=1.5):
+        dpi = self.dpi(options)
+        image = Backend.prepare(self, label, raw.pin_dpi(options, dpi), safe_mm)
+        image.info[raw.DPI_INFO] = image.info["note"] = dpi
+        return image
+
+    def check(self, image, dpi, host):
+        self.checked = image.width / dpi * 25.4
 
 
 @pytest.fixture(params=[OldStyle, OldPages])
@@ -146,3 +207,73 @@ def test_through_the_print_server(make_server, server_env, backend):
     status, _headers, job = call(base, "POST", "/api/v1/print", body=body)
     assert (status, job["state"]) == (200, "done"), job
     assert backend.jobs == [((591, 295), (50, 25), 2)]
+
+
+@pytest.fixture(params=[OldRaw, OldRoll])
+def old_raw(request, monkeypatch):
+    """A 1.2 subclass of RawBackend and its printer."""
+    printer = fake_raw.FakePrinter()
+    fake_raw.install(monkeypatch, printer)
+    backend = request.param()
+    register(backend)
+    yield backend, printer
+    unregister(backend.id)
+
+
+def _printed_by(backend: Backend, copies: int = 1, dpi: str = "304.8") -> bytes:
+    size = "300 960" if backend.capabilities.continuous else "600 300"
+    return b"%s %d %s 1" % (size.encode(), copies, dpi.encode())
+
+
+def _raw_label(backend: Backend, text: str = "No. 1") -> Label:
+    label = _label(backend, text)
+    if backend.capabilities.continuous:
+        label.tape_mm, label.length_mm = 80, 25
+    return label
+
+
+def test_a_raw_backend(old_raw):
+    """Rendered, checked and sent at one resolution: the one chosen, else
+    the one the printer reported."""
+    backend, printer = old_raw
+    label = _raw_label(backend)
+    Job(backend, label, PrintOptions(copies=2, settings={"dpi": "300"})).run("h")
+    assert printer.jobs == [_printed_by(backend, 2)]
+    assert backend.query("h").model == "Old 300"
+    prepared = backend.prepare(label, PrintOptions(host="h"))
+    backend.report_dpi("h", raw.DPI["300"])
+    backend.print_label(prepared, "h", PrintOptions(host="h"))
+    assert printer.jobs[1:] == [_printed_by(backend)]
+    # what it reports meanwhile does not change a render under way
+    assert backend.dpi(raw.pin_dpi(PrintOptions(host="h"), 203.2)) == 203.2
+
+
+def test_a_raw_backend_on_the_command_line(old_raw, tmp_path, monkeypatch, capsys):
+    """One label, a series, and a dry run that writes the image."""
+    monkeypatch.setattr(settings, "SETTINGS_FILE", tmp_path / "settings.json")
+    backend, printer = old_raw
+    path, rows = tmp_path / "old.tavletta", tmp_path / "rows.csv"
+    save_label(_raw_label(backend, "{Name}"), path)
+    rows.write_text("Name\nA\nB\n")
+    argv = ["print", str(path), "--host", "h", "--data", str(rows)]
+    assert cli.main([*argv, "--dry-run", "--output", str(tmp_path / "out.png")]) == 0
+    assert not printer.jobs and len(list(tmp_path.glob("out*.png"))) == 2
+    assert cli.main(argv) == 0, capsys.readouterr().err
+    assert printer.jobs == [_printed_by(backend)] * 2
+    assert cli.main(["list-printers", "--printer", backend.id]) == 0
+    assert capsys.readouterr().out.endswith("%s\told.local\t%s\n" % (backend.id, backend.name))
+
+
+@pytest.mark.gui
+def test_a_raw_backend_in_the_window(gui_env, old_raw, make_window):
+    """Preview, print dialog and print, for the printer as it answered."""
+    backend, printer = old_raw
+    win = make_window({"printers": {backend.id: {"host": "h"}}})
+    win.set_label(_raw_label(backend), None)
+    pump(lambda: win.printer.info is not None and win.printer.info.model == "Old 300")
+    render_now(win)
+    assert win.renderer.rendered.image.width == 25 * 12
+    win.print_flow.on_print()
+    respond(win.last_dialog, "print")
+    assert printed(win)
+    assert printer.jobs == [_printed_by(backend)]

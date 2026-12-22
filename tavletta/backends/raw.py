@@ -25,6 +25,7 @@ from PIL import Image
 
 from tavletta.backends import mdns, net, usb
 from tavletta.backends.base import (
+    DPI_INFO,
     Backend,
     Capabilities,
     FoundPrinter,
@@ -77,6 +78,9 @@ DIE_CUT = Capabilities(
     cut_modes=(),
     continuous=False,
 )
+
+# PrintOptions.settings: the resolution of one render (pin_dpi())
+PINNED_DPI = "_tavletta_dpi"
 
 _clock = time.monotonic  # replaced in tests
 _browse = mdns.browse_services  # replaced in tests: no search in the real network
@@ -240,6 +244,13 @@ def has_bytes(count: int) -> Callable[[bytes], bool]:
     return lambda answer: len(answer) >= count
 
 
+def pin_dpi(options: PrintOptions, dpi: float) -> PrintOptions:
+    """The options with the resolution fixed for one render: for the
+    prepare() of a subclass written for Tavletta 1.2, which notes it in
+    image.info[DPI_INFO]. New ones return a PreparedLabel."""
+    return replace(options, settings={**options.settings, PINNED_DPI: float(dpi)})
+
+
 # --- the backends -------------------------------------------------------------------
 
 
@@ -344,6 +355,9 @@ class RawBackend(Backend):
         """The resolution of a job: the setting, or what the printer
         reported ("auto"), else the default. Without a dpi setting the
         printer has one resolution, capabilities.dpi."""
+        pinned = options.settings.get(PINNED_DPI)
+        if isinstance(pinned, float):
+            return pinned
         if not self.has_setting("dpi"):
             return self.capabilities.dpi
         choice = self.setting(options, "dpi")
@@ -379,9 +393,13 @@ class RawBackend(Backend):
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> PreparedLabel:
-        """Die-cut labels in their fixed size, at the resolution of dpi()."""
-        return self.prepare_die_cut(label, options, safe_mm)
+    ) -> LabelImage:
+        """Die-cut labels in their fixed size, at the resolution of dpi():
+        a plain image that notes it in its info (PreparedLabel.of() reads
+        it), as subclasses written for Tavletta 1.2 take it from here."""
+        prepared = self.prepare_die_cut(label, options, safe_mm)
+        prepared.image.info[DPI_INFO] = prepared.dpi
+        return prepared.image
 
     # --- status and printing
 

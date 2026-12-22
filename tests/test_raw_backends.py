@@ -725,7 +725,7 @@ def test_zpl_render_record_check_and_job_agree_on_the_resolution(monkeypatch, ch
     label = Label(printer="zpl", auto_length=False, orientation="across")
     label.set_media_size(100, 50)
     assert backend.label_dpi(label, options) == dpi  # the preview's and the export's too
-    prepared = backend.prepare(label, options)
+    prepared = PreparedLabel.of(backend.prepare(label, options))
     assert (prepared.dpi, prepared.size) == (dpi, (dots, dots // 2))
     backend.print_label(prepared, "zebra.invalid", options)
     assert b"^PW%d\n" % dots in printer.jobs[-1] and b"^LL%d\n" % (dots // 2) in printer.jobs[-1]
@@ -863,11 +863,11 @@ def test_print_renders_at_the_chosen_resolution(monkeypatch):
     label = _sample_label(backend)
     image = backend.prepare(label, options)
     assert image.size == (1200, 600)  # 100 × 50 mm at 12 dots per mm
-    assert image.dpi == raw.DPI["300"]
+    assert PreparedLabel.of(image).dpi == raw.DPI["300"]
     backend.print_label(image, "epl.invalid", options)
     assert b"\nq1200\nQ600,24\n" in printer.jobs[0]  # the gap: 2 mm = 24 dots
     # a plain image (not from prepare) uses the setting
-    image = image.image
+    image.info.clear()
     backend.print_label(image, "epl.invalid", options)
     assert b"\nq1200\nQ600,24\n" in printer.jobs[1]
     # at 203 dpi the same image would be 150 mm wide: refused, not sent
@@ -1017,7 +1017,7 @@ def test_prepare_reads_the_resolution_once(backend_id, monkeypatch):
     if backend_id == "zpl":
         label = Label(printer="zpl", auto_length=False, orientation="across")
         label.set_media_size(50, 25)
-        image = backend.prepare(label, options)
+        image = PreparedLabel.of(backend.prepare(label, options))
         assert image.dpi == 8 * 25.4
         assert image.width == round(50 / 25.4 * 8 * 25.4)  # 400 dots: 203 dpi
     else:

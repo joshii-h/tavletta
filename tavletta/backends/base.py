@@ -396,15 +396,18 @@ class Raster:
 
 # --- printer state ----------------------------------------------------------
 
+# FoundPrinter, CassetteInfo and PrinterInfo are not frozen: backends written
+# for Tavletta 1.2 complete one after making it (info.model = ...)
 
-@dataclass(frozen=True)
+
+@dataclass
 class FoundPrinter:
     name: str  # service name, e.g. "Brother VC-500W (Kitchen)"
     host: str  # mDNS host name, e.g. "VC-500W6382.local"
     address: str  # IPv4 address
 
 
-@dataclass(frozen=True)
+@dataclass
 class CassetteInfo:
     lot: str = ""  # lot number as printed on the box
     serial: str = ""
@@ -440,7 +443,7 @@ def margins_for(
     return next((entry for entry in margins if entry.size_mm is None), None)
 
 
-@dataclass(frozen=True)
+@dataclass
 class PrinterInfo:
     model: str
     tape_mm: float | None  # nominal cassette width, None = no cassette
@@ -730,6 +733,10 @@ def for_resolution(image: Image.Image, rendered: float, printer: float) -> Image
     return resized
 
 
+# image.info of a plain image: the resolution it was rendered at
+DPI_INFO = "tavletta_dpi"
+
+
 @dataclass(frozen=True, eq=False)
 class PreparedLabel:
     """What prepare() hands to print_label(): the image, and what printing
@@ -748,14 +755,15 @@ class PreparedLabel:
     @classmethod
     def of(cls, label: LabelImage) -> PreparedLabel:
         """A plain image, as backends written for Tavletta 1.2 make it,
-        too: a page printer's says its size and how to render it again in
-        its info."""
+        too: its info says the resolution (raw.RawBackend), a page
+        printer's its size and how to render it again."""
         if isinstance(label, PreparedLabel):
             return label
         render_at = label.info.get("render_at")
         return cls(
             label,
-            size_mm=label.info.get("size_mm"),
+            label.info.get(DPI_INFO),
+            label.info.get("size_mm"),
             render_at=render_at if callable(render_at) else None,
         )
 

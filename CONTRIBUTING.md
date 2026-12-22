@@ -231,7 +231,11 @@ extension of the interface first; please open an issue before you start.
      printers on USB and by mDNS by their IEEE 1284 command set, connects
      on port 9100 or USB and asks short questions where silence is no
      error. The subclass builds the job (`build_job`) and, if the language
-     has a status, reads it (`ask_status`, `problem`); see `zpl.py`.
+     has a status, reads it (`ask_status`, `problem`); see `zpl.py`. Its
+     `prepare()` returns a plain image with the resolution in
+     `image.info[raw.DPI_INFO]`, which `print_label()` reads
+     (`raw.pin_dpi()` fixes it for a render), as in Tavletta 1.2; a
+     `prepare()` of your own may return a `PreparedLabel` instead.
    - `qualities(info)` returns the print qualities the connected printer
      offers (`PrinterInfo.qualities`), falling back to
      `capabilities.qualities`; the chosen one is `PrintOptions.quality`.
