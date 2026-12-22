@@ -312,6 +312,30 @@ def _network(text: str):
         ) from None
 
 
+def _origin(text: str) -> str:
+    """A web origin as browsers send it (oidc.origin_of()); one with a path
+    or a * would never match and only seem to allow a page."""
+    from urllib.parse import urlsplit
+
+    from tavletta.server.oidc import origin_of
+
+    given = text.strip()
+    if given == "null":  # what a sandboxed page or a local file sends
+        return given
+    try:
+        parts = urlsplit(given)
+        host = parts.hostname or ""
+        named = re.fullmatch(r"[a-z0-9._-]+|[0-9a-f:.]*:[0-9a-f:.]*", host)
+        rest = parts.path not in ("", "/") or parts.query or parts.fragment or "@" in given
+        if parts.scheme and named and not rest:
+            return origin_of(given)
+    except ValueError:  # a port that is none, brackets that do not match
+        pass
+    raise argparse.ArgumentTypeError(
+        _("expected a web origin such as https://app.example: %s") % text
+    )
+
+
 def _server_options(command: argparse.ArgumentParser) -> None:
     """What `serve` and `mcp` share: where the labels are, which printers."""
     command.add_argument(
@@ -415,6 +439,7 @@ def _server_parsers(commands) -> None:
     serve.add_argument(
         "--allow-origin",
         metavar="URL",
+        type=_origin,
         action="append",
         default=[],
         help=_("allow requests from web pages of this origin; repeatable"),

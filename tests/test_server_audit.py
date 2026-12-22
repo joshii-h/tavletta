@@ -18,6 +18,7 @@ import pytest
 from test_server import ASK, TOKEN, call, label_file, wait_for
 from test_server_config import write
 
+from tavletta import cli
 from tavletta.model import Label, TextElement, locked
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
@@ -432,6 +433,47 @@ def test_canceling_a_waiting_job_frees_its_printer(api, server_env):
         # its printer goes on with the next job
         other = dict(body, no_save_counter=True, wait=5)
         assert call(api.base, "POST", "/api/v1/print", body=other)[2]["state"] == "done"
+
+
+# --- B41: --allow-origin -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("given", "origin"),
+    [
+        ("https://app.example", "https://app.example"),
+        ("https://App.Example:443/", "https://app.example"),
+        ("http://localhost:3000", "http://localhost:3000"),
+        ("http://[2001:DB8::1]:80", "http://[2001:db8::1]"),
+        ("chrome-extension://abcdef", "chrome-extension://abcdef"),
+        ("null", "null"),
+    ],
+)
+def test_allowed_origins_as_browsers_send_them(given, origin):
+    args = cli.parser().parse_args(["serve", "--allow-origin", given])
+    assert args.allow_origin == [origin]
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        "https://app.example/labels",
+        "https://app.example?x",
+        "https://app.example#x",
+        "https://user@app.example",
+        "https://app.example:99999",
+        "https://bücher.example",
+        "https://*.example",
+        "https://",
+        "app.example",
+        "*",
+        "",
+    ],
+)
+def test_an_origin_that_never_matches_stops_the_start(given, capsys):
+    with pytest.raises(SystemExit):
+        cli.parser().parse_args(["serve", "--allow-origin", given])
+    assert "https://app.example" in capsys.readouterr().err
 
 
 # --- B42: the thread that ends slow connections ---------------------------------------------------
