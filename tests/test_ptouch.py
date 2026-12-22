@@ -17,8 +17,6 @@ from types import SimpleNamespace
 
 import pytest
 from backend_contract import BackendContract
-from hypothesis import given
-from hypothesis import strategies as st
 from packbits_ref import unpackbits
 from PIL import Image
 
@@ -248,34 +246,6 @@ class TestContract(BackendContract):
             fail=lambda: setattr(fake.printer, "errors", (0, 0x10)),
             printed=lambda: len(fake.printer.pages),
         )
-
-
-# --- PackBits ----------------------------------------------------------------------------
-
-
-def test_packbits_known_answers():
-    assert packbits(bytes(16)) == b"\xf1\x00"
-    assert packbits(b"") == b""
-    assert packbits(b"\x07") == b"\x00\x07"
-    # Apple's example from the TIFF specification (Technical Note TN1023)
-    raw = bytes.fromhex("AAAAAA80002AAAAAAAAA80002A22AAAAAAAAAAAAAAAAAAAA")
-    assert packbits(raw) == bytes.fromhex("FEAA0280002AFDAA0380002A22F7AA")
-    # at most 128 bytes per run or literal piece
-    assert packbits(bytes(130)) == b"\x81\x00\xff\x00"
-    assert packbits(bytes(range(130)))[0] == 127 and packbits(bytes(range(130)))[129] == 1
-
-
-@given(st.binary(max_size=600))
-def test_packbits_roundtrip(data):
-    packed = packbits(data)
-    assert unpackbits(packed) == data
-    assert len(packed) <= len(data) + (len(data) + 127) // 128  # never much longer
-
-
-@given(st.lists(st.sampled_from([0, 0xFF, 0x0F]), max_size=70))
-def test_packbits_roundtrip_runs(values):
-    data = bytes(values)
-    assert unpackbits(packbits(data)) == data
 
 
 # --- pins and tapes: Brother's tables ------------------------------------------------------

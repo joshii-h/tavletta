@@ -55,6 +55,7 @@ from tavletta.backends.base import (
     open_session,
     report_progress,
 )
+from tavletta.backends.packbits import packbits
 from tavletta.model import Label
 from tavletta.render import DEFAULT_SAFE_MM
 
@@ -483,30 +484,6 @@ def status_error(status: Status, extended: bool = False) -> PrinterError | None:
 
 
 # --- raster data ---------------------------------------------------------------
-
-
-def packbits(data: bytes) -> bytes:
-    """TIFF PackBits: runs of 2 to 128 equal bytes as (257 - n, byte), the
-    rest as literal pieces of 1 to 128 bytes (n - 1, bytes)."""
-    out = bytearray()
-    i, size = 0, len(data)
-    while i < size:
-        run = 1
-        while i + run < size and run < 128 and data[i + run] == data[i]:
-            run += 1
-        if run > 1:
-            out += bytes((257 - run, data[i]))
-            i += run
-            continue
-        begin = i
-        i += 1
-        # up to the next three equal bytes, which a run packs better (a
-        # run of two would cost as much as it saves)
-        while i < size and i - begin < 128 and data[i : i + 3] != bytes((data[i],)) * 3:
-            i += 1
-        out.append(i - begin - 1)
-        out += data[begin:i]
-    return bytes(out)
 
 
 def threshold(image: Image.Image) -> Image.Image:

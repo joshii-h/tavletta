@@ -51,6 +51,7 @@ from tavletta.backends.base import (
     open_session,
     report_progress,
 )
+from tavletta.backends.packbits import packbits
 from tavletta.model import Label
 from tavletta.render import DEFAULT_SAFE_MM, mm_to_px
 
@@ -388,38 +389,6 @@ def status_error(status: Status) -> PrinterError | None:
 # --- raster -----------------------------------------------------------------------
 
 
-def packbits(data: bytes) -> bytes:
-    """TIFF PackBits: runs of 3 to 128 equal bytes as (1 - n, byte), the
-    rest as literals of up to 128 bytes (n - 1, bytes). Pairs stay in the
-    literal: a line never grows by more than one byte per 128, so a
-    162-byte line fits the one-byte length."""
-    out = bytearray()
-    literal = bytearray()
-    i = 0
-    while i < len(data):
-        run = 1
-        while i + run < len(data) and run < 128 and data[i + run] == data[i]:
-            run += 1
-        if run > 2:
-            _flush(out, literal)
-            out += bytes((257 - run, data[i]))
-            i += run
-            continue
-        literal.append(data[i])
-        if len(literal) == 128:
-            _flush(out, literal)
-        i += 1
-    _flush(out, literal)
-    return bytes(out)
-
-
-def _flush(out: bytearray, literal: bytearray) -> None:
-    if literal:
-        out.append(len(literal) - 1)
-        out += literal
-        literal.clear()
-
-
 def _mask(image: Image.Image, keep) -> Image.Image:
     """A 1-bit image, set (255) where keep(value) is true."""
     return image.point(lambda v: 255 if keep(v) else 0, "1")
@@ -465,7 +434,8 @@ def raster_rows(layer: Image.Image, model: Model, offset_r: int) -> list[bytes]:
 
 def raster_line(row: bytes, compress: bool, plane: int = 0) -> bytes:
     """g 0x00 n data (one colour) or w plane n data (1 black, 2 red)."""
-    data = packbits(row) if compress else row
+    # pairs stay literal: a 162-byte line fits the one-byte length
+    data = packbits(row, min_run=3) if compress else row
     head = b"g\x00" if not plane else b"w" + bytes((plane,))
     return head + bytes((len(data),)) + data
 

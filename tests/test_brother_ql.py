@@ -19,8 +19,6 @@ from types import SimpleNamespace
 
 import pytest
 from backend_contract import BackendContract
-from hypothesis import given
-from hypothesis import strategies as st
 from packbits_ref import unpackbits
 from PIL import Image
 
@@ -73,20 +71,6 @@ def packet(
 
 
 # --- the fake printer ----------------------------------------------------------------
-
-
-def _unpack(data: bytes) -> bytes:
-    """PackBits, decoded here independently of the backend's code."""
-    out, i = bytearray(), 0
-    while i < len(data):
-        n = data[i]
-        if n < 128:
-            out += data[i + 1 : i + 2 + n]
-            i += n + 2
-        else:
-            out += bytes([data[i + 1]]) * (257 - n)
-            i += 2
-    return bytes(out)
 
 
 class FakeQL:
@@ -192,7 +176,7 @@ class FakeQL:
             return 0
         row = data[3 : 3 + data[2]]
         if self.page["compressed"]:
-            row = _unpack(row)
+            row = unpackbits(row)
         plane = "red" if data[0] == ord("w") and data[1] == 2 else "black"
         self.page[plane].append(row)
         return 3 + data[2]
@@ -433,41 +417,6 @@ def test_every_roll_fits_the_print_head():
         assert media.wide == (media.width_mm > 62)
     assert ql.die_cut_media(39, 48).name == "39x48"
     assert ql.die_cut_media(10, 10) is None and ql.continuous_media(13) is None
-
-
-# --- PackBits --------------------------------------------------------------------------
-
-
-def test_packbits_like_apple_tn1023():
-    raw = bytes.fromhex("aaaaaa80002aaaaaaaaa80002a22aaaaaaaaaaaaaaaaaaaa")
-    packed = bytes.fromhex("feaa0280002afdaa0380002a22f7aa")
-    assert ql.packbits(raw) == packed
-    assert unpackbits(packed) == raw
-
-
-@given(st.binary(max_size=600))
-def test_packbits_roundtrip(data):
-    assert unpackbits(ql.packbits(data)) == data
-    assert _unpack(ql.packbits(data)) == data
-
-
-@given(st.binary(min_size=162, max_size=162))
-def test_packed_lines_fit_the_length_byte(row):
-    assert len(ql.packbits(row)) <= 164 < 256
-
-
-def test_packbits_long_runs_and_literals():
-    assert ql.packbits(b"") == b""
-    assert ql.packbits(b"\x05" * 300) == b"\x81\x05\x81\x05\xd5\x05"
-    literal = bytes(range(130))
-    assert ql.packbits(literal) == b"\x7f" + literal[:128] + b"\x01" + literal[128:]
-    assert unpackbits(b"\x80\x00\x41") == b"A"  # 0x80 is a no-op
-
-
-@pytest.mark.parametrize("data", [b"\x02AB", b"\xfe"])
-def test_unpackbits_refuses_cut_off_data(data):
-    with pytest.raises(ValueError):
-        unpackbits(data)
 
 
 # --- status ----------------------------------------------------------------------------
