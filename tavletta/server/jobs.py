@@ -23,7 +23,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from tavletta.i18n import _
+from tavletta.i18n import _, plain
 
 log = logging.getLogger(__name__)
 
@@ -103,7 +103,7 @@ class PrintJob:
             "rows_printed": self.rows_printed,
             "cancel_requested": self.stop.is_set(),
             "error": (
-                {"code": self.failure.code, "message": self.failure.message()}
+                {"code": self.failure.code, "message": plain(self.failure.message())}
                 if self.failure
                 else None
             ),

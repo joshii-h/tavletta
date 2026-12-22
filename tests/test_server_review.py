@@ -43,6 +43,7 @@ from tavletta.server import main as server_main
 from tavletta.server import mcp as mcp_module
 from tavletta.server import service as service_module
 from tavletta.server.config import Caller, ConfigError, TokenStore, load_printers, load_tokens
+from tavletta.server.errors import ApiError
 from tavletta.server.service import Service, host_allowed, queue_key
 from tavletta.storage import save_label
 
@@ -751,3 +752,14 @@ def test_jobs_keep_what_a_cab_told(make_server, server_env, monkeypatch):
     assert fake.device.printed() == 2
     assert fake.device.web == ["cab.invalid"] * 2
     assert fake.device.counted == ["cab.invalid"]
+
+
+def test_messages_come_without_direction_marks():
+    """The marks around names (i18n.isolate()) are for texts on the screen."""
+    from tavletta.i18n import isolate
+
+    text = "No such label: %s" % isolate("box")
+    assert ApiError(404, "x", text).to_dict() == {"code": "x", "message": "No such label: box"}
+    job = jobs_module.PrintJob("p", "h", "", 1, lambda job: None)
+    job.failure = jobs_module.Failure("x", lambda: text)
+    assert job.to_dict()["error"] == {"code": "x", "message": "No such label: box"}

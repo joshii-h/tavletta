@@ -581,7 +581,7 @@ def test_preview_with_inline_label_content(api, server_env, tmp_path):
         "/api/v1/preview",
         body={"label_content": content, "data_rows": [{"Other": "x"}], "format": "json"},
     )
-    assert [w["code"] for w in body["warnings"]] == ["unknown_column"]
+    assert body["warnings"] == [{"code": "unknown_column", "message": "No such column: {Name}"}]
 
 
 @pytest.mark.parametrize(

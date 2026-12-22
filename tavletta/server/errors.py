@@ -2,20 +2,22 @@
 
 The message is translated when the error is made, in the language of the
 request (i18n.language() is active while a request is handled); the code
-stays the same in every language, for programs.
+stays the same in every language, for programs. It is without the marks that
+keep names intact in a right-to-left text on the screen (i18n.plain()):
+clients log and compare it.
 """
 
 from __future__ import annotations
 
-from tavletta.i18n import _
+from tavletta.i18n import _, plain
 
 
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str):
-        super().__init__(message)
+        self.message = plain(message)
+        super().__init__(self.message)
         self.status = status
         self.code = code
-        self.message = message
 
     def to_dict(self) -> dict[str, str]:
         return {"code": self.code, "message": self.message}

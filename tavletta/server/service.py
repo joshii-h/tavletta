@@ -59,7 +59,7 @@ from tavletta.cli import (
     ask_printer,
 )
 from tavletta.editing import Geometry
-from tavletta.i18n import _, ngettext
+from tavletta.i18n import _, ngettext, plain
 from tavletta.job import Job, PrepareFailed, labels_reported, other_labels, preview_image
 from tavletta.merge import MergeError, limits, read_book_data, without_header
 from tavletta.model import CodeElement, ImageElement, Label, LabelError, PageElement, TextElement
@@ -228,7 +228,7 @@ class Preview:
 
 
 def _warning(key: str, message: str) -> dict[str, str]:
-    return {"code": key, "message": message}
+    return {"code": key, "message": plain(message)}
 
 
 def _cli_error(error: CliError) -> ApiError:
