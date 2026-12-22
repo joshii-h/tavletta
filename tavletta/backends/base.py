@@ -389,14 +389,14 @@ class Raster:
 # --- printer state ----------------------------------------------------------
 
 
-@dataclass
+@dataclass(frozen=True)
 class FoundPrinter:
     name: str  # service name, e.g. "Brother VC-500W (Kitchen)"
     host: str  # mDNS host name, e.g. "VC-500W6382.local"
     address: str  # IPv4 address
 
 
-@dataclass
+@dataclass(frozen=True)
 class CassetteInfo:
     lot: str = ""  # lot number as printed on the box
     serial: str = ""
@@ -432,7 +432,7 @@ def margins_for(
     return next((entry for entry in margins if entry.size_mm is None), None)
 
 
-@dataclass
+@dataclass(frozen=True)
 class PrinterInfo:
     model: str
     tape_mm: float | None  # nominal cassette width, None = no cassette

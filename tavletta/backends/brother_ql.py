@@ -840,10 +840,9 @@ class _BrotherQL(Backend):
             qualities=_qualities(model),
         )
         if status.media and not media:  # the other kind: the other backend fits
-            info.media_backend = BrotherQL.id if self.die_cut else BrotherQLDieCut.id
-        if media:
-            _describe(info, media)
-        return info
+            other = BrotherQL.id if self.die_cut else BrotherQLDieCut.id
+            return replace(info, media_backend=other)
+        return _described(info, media) if media else info
 
     def _loaded(self, status: Status) -> tuple[Media | None, PrinterError | None]:
         """The loaded roll if it is of this backend's kind, and the problem
@@ -981,14 +980,14 @@ def _qualities(model: Model | None) -> tuple[str, ...]:
     return QUALITIES if model and model.high_res else QUALITIES[:1]
 
 
-def _describe(info: PrinterInfo, media: Media) -> None:
-    """The loaded roll in the printer's info."""
-    info.cassette = CassetteInfo(printable_mm=round(media.dots[0] / DPI * 25.4, 1))
-    if media.die_cut:
-        info.label_mm = (media.width_mm, media.length_mm)
-        info.pitch_mm = media.length_mm + DK_GAP_MM
-    else:
-        info.tape_mm = media.width_mm
+def _described(info: PrinterInfo, media: Media) -> PrinterInfo:
+    """The printer's info with the loaded roll."""
+    cassette = CassetteInfo(printable_mm=round(media.dots[0] / DPI * 25.4, 1))
+    if not media.die_cut:
+        return replace(info, cassette=cassette, tape_mm=media.width_mm)
+    size = (media.width_mm, media.length_mm)
+    pitch = media.length_mm + DK_GAP_MM
+    return replace(info, cassette=cassette, label_mm=size, pitch_mm=pitch)
 
 
 def _other_roll_kind(plan: _Plan, status: Status | None) -> bool:

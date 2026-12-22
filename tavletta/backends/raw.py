@@ -389,9 +389,7 @@ class RawBackend(Backend):
         """The printer's state as far as it tells; reachable is the least."""
         with session(host, self.port) as s:
             info = self.ask_status(s)
-        if not info.model:
-            info.model = usb_model(host)
-        return info
+        return info if info.model else replace(info, model=usb_model(host))
 
     def ask_status(self, s: Session) -> PrinterInfo:
         """What the printer says about itself; languages without status

@@ -75,7 +75,7 @@ class IppError(ValueError):
     """A malformed answer, or one that is not IPP at all."""
 
 
-@dataclass
+@dataclass(frozen=True)
 class Attribute:
     """One attribute to send: value tag, name, one or more values. A
     collection is a dict of member name to Attribute."""
@@ -85,7 +85,7 @@ class Attribute:
     values: list[Any] = field(default_factory=list)
 
 
-@dataclass
+@dataclass(frozen=True)
 class Response:
     status: int
     request_id: int

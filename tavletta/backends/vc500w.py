@@ -121,7 +121,7 @@ def _number(xml: str, name: str) -> float | None:
     return number if math.isfinite(number) else None
 
 
-@dataclass
+@dataclass(frozen=True)
 class DeviceConfig:
     model: str = ""
     firmware: str = ""
@@ -135,7 +135,7 @@ class DeviceConfig:
     no_cassette: bool = False  # cassette_type present but empty
 
 
-@dataclass
+@dataclass(frozen=True)
 class DeviceStatus:
     state: str = ""
     stage: str = ""

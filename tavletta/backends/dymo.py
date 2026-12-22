@@ -169,8 +169,7 @@ class Dymo(RawBackend):
             self.discover(timeout=1.0)  # the model, for the width of the head
             self.models.setdefault(host, "")  # not again on every refresh
         info = super().query(host)
-        info.model = info.model or self.models.get(host, "")
-        return info
+        return info if info.model else replace(info, model=self.models.get(host, ""))
 
     def _status(self, s: Session) -> int | None:
         return parse_status(s.ask(ESC + b"A", has_bytes(1)))

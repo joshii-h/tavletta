@@ -1370,7 +1370,8 @@ def cab_cli(monkeypatch, mono, tmp_path):
     backend = get_backend("cab")
     printed: list = []
     info = PrinterInfo("EOS2/300", None, None, None, "IDLE", dpi=304.8, pitch_mm=28.0)
-    monkeypatch.setattr(backend, "query", lambda host: info)
+    env = SimpleNamespace(path=tmp_path / "cab.tavletta", printed=printed, info=info)
+    monkeypatch.setattr(backend, "query", lambda host: env.info)
     monkeypatch.setattr(
         backend,
         "print_label",
@@ -1380,9 +1381,8 @@ def cab_cli(monkeypatch, mono, tmp_path):
     label = Label(printer="cab", auto_length=False, orientation="across")
     label.set_media_size(50, 25)
     label.elements = [TextElement(text="x")]
-    path = tmp_path / "cab.tavletta"
-    save_label(label, path)
-    return SimpleNamespace(path=path, printed=printed, info=info)
+    save_label(label, env.path)
+    return env
 
 
 @pytest.mark.parametrize(
@@ -1420,10 +1420,10 @@ def test_a_roll_with_another_label_distance_gets_a_hint(cab_cli, capsys):
     measured 20 mm: said, as the window warns, and printed anyway."""
     assert run("print", cab_cli.path) == 0
     assert "measured" not in err(capsys)  # 28 mm: the same roll
-    cab_cli.info.pitch_mm = 28.9  # the sensor measures in whole mm
+    cab_cli.info = replace(cab_cli.info, pitch_mm=28.9)  # the sensor measures in whole mm
     assert run("print", cab_cli.path, "--dry-run") == 0
     assert "measured" not in err(capsys)
-    cab_cli.info.pitch_mm = 20.0
+    cab_cli.info = replace(cab_cli.info, pitch_mm=20.0)
     assert run("print", cab_cli.path) == 0
     assert err(capsys) == (
         "tavletta: The label is 50 × 25 mm with a gap of 3.0 mm, so a new one starts "
@@ -1431,7 +1431,7 @@ def test_a_roll_with_another_label_distance_gets_a_hint(cab_cli, capsys):
         "size and the gap.\n"
     )
     assert len(cab_cli.printed) == 2
-    cab_cli.info.pitch_mm = None  # not synchronised: nothing to compare
+    cab_cli.info = replace(cab_cli.info, pitch_mm=None)  # not synchronised: nothing to compare
     assert run("print", cab_cli.path) == 0
     assert "measured" not in err(capsys)
 
@@ -1461,7 +1461,7 @@ def test_ql_die_cut_labels_of_another_size_get_a_hint(mono, monkeypatch, tmp_pat
         "the label size, or load the matching roll.\n"
     )
     assert printed == [1]
-    info.label_mm, info.pitch_mm = (62, 29), 32  # the matching roll: nothing said
+    info = replace(info, label_mm=(62, 29), pitch_mm=32)  # the matching roll: nothing said
     assert run("print", path, "--host", "ql.example.com") == 0
     assert err(capsys) == ""
 

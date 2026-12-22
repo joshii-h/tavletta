@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import threading
 import time
+from dataclasses import replace
 
 import pytest
 from conftest import Clock
@@ -138,7 +139,7 @@ def test_the_job_warning_is_in_the_language_of_each_request(
 
 
 def test_no_warning_for_the_same_labels(make_server, server_env, zpl):
-    zpl["info"].pitch_mm = 28.0
+    zpl["info"] = replace(zpl["info"], pitch_mm=28.0)
     _server, base = _named(make_server, server_env)
     assert CODE not in _codes(_preview(base))  # the only printer: the default
     job, done = _print(base)
@@ -186,8 +187,7 @@ def test_a_roll_changed_before_the_job_prints(
     answers = [first, then]
 
     def answer():
-        zpl["info"].pitch_mm = answers.pop(0)
-        return zpl["info"]
+        return replace(zpl["info"], pitch_mm=answers.pop(0))
 
     zpl["answer"] = answer
     _server, base = _named(make_server, server_env)

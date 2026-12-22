@@ -7,6 +7,7 @@ and templates live in tmp_path.
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -96,6 +97,11 @@ def cab_window(make_window, cab_env):
     assert pump(lambda: win.printer.info is cab_env.info)
     render_now(win)
     return win
+
+
+def answers(win, env, **changed) -> None:
+    """The printer reports something else, and the window knows it."""
+    env.info = win.printer.info = replace(env.info, **changed)
 
 
 def test_the_print_checks_codes_at_the_resolution_this_printer_reported(
@@ -205,7 +211,7 @@ def test_cab_print(cab_window, cab_env):
 @pytest.mark.parametrize("answer, prints", [("cancel", False), ("print", True)])
 def test_cab_different_labels_loaded(cab_window, cab_env, answer, prints):
     win = cab_window
-    cab_env.info.pitch_mm = 20.0
+    answers(win, cab_env, pitch_mm=20.0)
     win.print_flow.on_print()
     dialog = win.get_visible_dialog()
     assert dialog.get_heading() == "Different labels loaded"
@@ -220,7 +226,7 @@ def test_the_print_width_set_is_only_shown(cab_window, cab_env):
     """A print width set on the printer (ZPL ^PW, which each job sets too)
     is a setting, not the loaded labels: shown in the details, no warning."""
     win = cab_window
-    cab_env.info.width_mm = 75.0
+    answers(win, cab_env, width_mm=75.0)
     details = [(title, plain(value)) for title, value in win.printer.details()]
     assert ("Print width set on the printer", "75.0 mm") in details
     win.print_flow.on_print()
@@ -232,7 +238,7 @@ def test_an_old_label_distance_suggests_calibrating(cab_window, cab_env, monkeyp
     earlier roll (ZPL): the warning suggests calibrating it too."""
     win = cab_window
     monkeypatch.setattr(type(win.backend), "pitch_may_be_old", True)
-    cab_env.info.pitch_mm = 20.0
+    answers(win, cab_env, pitch_mm=20.0)
     win.print_flow.on_print()
     dialog = win.get_visible_dialog()
     assert dialog.get_heading() == "Different labels loaded"
@@ -247,7 +253,7 @@ def test_cab_use_loaded_labels_by_the_distance(cab_window, cab_env):
     the label shown in the preview with a toast that undoes it."""
     win = cab_window
     before = copy.deepcopy(win.label)
-    cab_env.info.pitch_mm = 20.0
+    answers(win, cab_env, pitch_mm=20.0)
     win.print_flow.on_print()
     dialog = win.get_visible_dialog()
     assert [dialog.get_response_label(r) for r in ("cancel", "print", "adapt")] == [
@@ -281,7 +287,7 @@ def test_cab_use_loaded_labels_by_the_distance(cab_window, cab_env):
 
 def test_the_undo_toast_of_the_loaded_labels_goes_with_another_change(cab_window, cab_env):
     win = cab_window
-    cab_env.info.pitch_mm = 20.0
+    answers(win, cab_env, pitch_mm=20.0)
     use_loaded(win)
     toast = win.toast_log[-1]
     dismissed = []
@@ -303,7 +309,7 @@ def test_use_loaded_labels_warns_of_elements_outside(cab_window, cab_env):
     win.mark_changed()
     render_now(win)
     assert not any(w.key == "outside_label" for w in win.rendered.warnings)
-    cab_env.info.pitch_mm = 20.0
+    answers(win, cab_env, pitch_mm=20.0)
     use_loaded(win)
     assert win.label.media_size() == (50, 17)
     assert toast_titles(win)[-1] == (
@@ -316,7 +322,7 @@ def test_use_loaded_labels_not_offered_where_they_make_no_label(cab_window, cab_
     """A distance shorter than the gap and the smallest label: neither the
     height nor the gap would make a label, only printing anyway is offered."""
     win = cab_window
-    cab_env.info.pitch_mm = 6.0
+    answers(win, cab_env, pitch_mm=6.0)
     win.print_flow.on_print()
     dialog = win.get_visible_dialog()
     assert dialog.get_heading() == "Different labels loaded"
@@ -326,7 +332,7 @@ def test_use_loaded_labels_not_offered_where_they_make_no_label(cab_window, cab_
 
 
 def test_cab_close_enough_pitch_prints_directly(cab_window, cab_env):
-    cab_env.info.pitch_mm = 28.8  # the sensor measures in whole mm
+    answers(cab_window, cab_env, pitch_mm=28.8)  # the sensor measures in whole mm
     cab_window.print_flow.on_print()
     assert cab_window.get_visible_dialog().get_heading() == "Print label"
 
@@ -343,15 +349,15 @@ def test_cab_printer_states(make_window, cab_env):
 
     win = make_window()
     win.set_backend("cab")
-    cab_env.info.error, cab_env.info.state = "out_of_labels", "ERROR"
+    cab_env.info = replace(cab_env.info, error="out_of_labels", state="ERROR")
     win.printer.refresh()
     assert pump(lambda: win.printer.info is cab_env.info)
     assert win.printer.row.get_title() == "Printer needs attention"
     assert win.printer.row.get_subtitle().startswith("The printer is out of labels")
-    cab_env.info.error, cab_env.info.state = "", "BUSY"
+    answers(win, cab_env, error="", state="BUSY")
     win.printer.update_row()
     assert win.printer.row.get_subtitle() == "Printing"
-    cab_env.info.state, cab_env.info.pitch_mm = "IDLE", None
+    answers(win, cab_env, state="IDLE", pitch_mm=None)
     win.printer.update_row()
     assert win.printer.row.get_subtitle() == "Ready"
     cab_env.error = HeadOpen("ESC s YD000000N")
@@ -363,7 +369,7 @@ def test_cab_printer_states(make_window, cab_env):
     assert pump(lambda: win.printer.row.get_title() == "Printer not reachable")
 
 
-def test_cab_details_and_report(cab_window):
+def test_cab_details_and_report(cab_window, cab_env):
     win = cab_window
     details = dict(win.printer.details())
     assert details["Model"] == "cab EOS2/300"
@@ -373,7 +379,7 @@ def test_cab_details_and_report(cab_window):
         win.printer.description()
         == "cab EOS2/300, label every 28 mm, IDLE, firmware 5.47.7 Jan 22, 2026"
     )
-    win.printer.info.pitch_mm = None
+    answers(win, cab_env, pitch_mm=None)
     assert "label every ? mm" in win.printer.description()
 
 
@@ -397,7 +403,7 @@ def test_cab_print_method(cab_window, cab_env):
     upside_down = one(win.sidebar, Adw.SwitchRow, title="Print upside down")
     assert not upside_down.get_active()
     assert "Print method set on the printer" not in dict(win.printer.details())
-    win.printer.info.print_method = "direct"
+    answers(win, cab_env, print_method="direct")
     assert dict(win.printer.details())["Print method set on the printer"] == "Thermal direct"
 
 

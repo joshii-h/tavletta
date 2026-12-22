@@ -192,7 +192,7 @@ def dpi_for(dots_per_mm: float) -> float:
 # --- answers ----------------------------------------------------------------------
 
 
-@dataclass
+@dataclass(frozen=True)
 class Status:
     """ESC s: "XYNNNNNNZ" - online, error, labels still to print, job running."""
 
@@ -245,7 +245,7 @@ def parse_pitch(raw: str) -> float | None:
     return float(int(match.group(2)))
 
 
-@dataclass
+@dataclass(frozen=True)
 class Version:
     firmware: str = ""
     model: str = ""

@@ -5,6 +5,8 @@ printer's "method" and "media" settings choose for each job."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from server_helpers import ASK, call, write
 
@@ -95,8 +97,9 @@ def test_without_printers_toml_the_apps_setting_counts(make_server, answering):
     assert _methods(body) == ("direct", "transfer")
 
 
-def test_unknown_when_the_printer_does_not_tell(make_server, server_env, answering):
-    answering.print_method = answering.media_type = ""
+def test_unknown_when_the_printer_does_not_tell(make_server, answering, monkeypatch):
+    silent = replace(answering, print_method="", media_type="")
+    monkeypatch.setattr(get_backend("cab"), "query", lambda host: silent)
     _server, base = make_server(settings={"printers": {"cab": {"host": "cab.example.com"}}})
     _s, _r, body = call(base, "GET", "/api/v1/printers/cab/status", headers=ASK)
     assert _methods(body) == (None, None) and _media(body) == (None, None)

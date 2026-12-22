@@ -6,6 +6,7 @@ import json
 import socket
 import sys
 import types
+from dataclasses import replace
 from datetime import date
 from types import SimpleNamespace
 
@@ -201,8 +202,7 @@ def test_cassette_info(printer):
         made=date(2018, 5, 29),
         printable_mm=24.1,
     )
-    config.tape_mm = None
-    assert vc500w.cassette_info(config) is None
+    assert vc500w.cassette_info(replace(config, tape_mm=None)) is None
 
 
 @pytest.mark.parametrize(
