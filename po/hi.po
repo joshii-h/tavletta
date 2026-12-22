@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 13:01+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: hi\n"
 "Language: hi\n"
@@ -329,14 +329,14 @@ msgid ""
 msgstr "नया टोकन बनाने के बजाय मानक इनपुट से अपना चुना हुआ टोकन लें (scrypt से सहेजा जाता है)"
 
 #: tavletta/cli.py:513 tavletta/server/config.py:223
-#: tavletta/server/service.py:697
+#: tavletta/server/service.py:703
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "अज्ञात प्रिंटर मॉडल: %s"
 
 #: tavletta/cli.py:520 tavletta/texts.py:433 tavletta/texts.py:880
 #: tavletta/ui/files.py:72 tavletta/ui/files.py:99
-#: tavletta/server/service.py:1040
+#: tavletta/server/service.py:1049
 #, python-format
 msgid "Cannot open %s"
 msgstr "%s खोला नहीं जा सकता"
@@ -356,8 +356,8 @@ msgstr "{=%s} प्रिंट करते समय भरा जाता �
 msgid "The label has no element or variable named %s"
 msgstr "लेबल में %s नाम का कोई तत्व या चर नहीं है"
 
-#: tavletta/cli.py:622 tavletta/ui/printing.py:123
-#: tavletta/server/service.py:1436
+#: tavletta/cli.py:622 tavletta/ui/printing.py:104
+#: tavletta/server/service.py:1440
 msgid "The label is empty"
 msgstr "लेबल खाली है"
 
@@ -369,10 +369,10 @@ msgstr "आउटपुट लिखा नहीं जा सकता"
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output PNG चित्र लिखता है: .png पर समाप्त होने वाला नाम दें"
 
-#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:571
-#: tavletta/ui/printing.py:589 tavletta/ui/printing.py:746
-#: tavletta/server/service.py:1283 tavletta/server/service.py:1306
-#: tavletta/server/service.py:1639 tavletta/server/service.py:1940
+#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:327
+#: tavletta/ui/printing.py:345 tavletta/ui/printing.py:502
+#: tavletta/server/service.py:1287 tavletta/server/service.py:1310
+#: tavletta/server/service.py:1643 tavletta/server/service.py:1944
 msgid "The label cannot be prepared for printing."
 msgstr "लेबल को प्रिंट के लिए तैयार नहीं किया जा सकता।"
 
@@ -385,16 +385,16 @@ msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "कई प्रिंटर मिले – --host से एक चुनें (tavletta list-printers)"
 
-#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1930
+#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1934
 #, python-format
 msgid "Cannot save %s"
 msgstr "%s सहेजा नहीं जा सकता"
 
-#: tavletta/cli.py:808 tavletta/server/service.py:1933
+#: tavletta/cli.py:808 tavletta/server/service.py:1937
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "लेबल प्रिंट हो गए, लेकिन अगला काउंटर मान सहेजा नहीं गया"
 
-#: tavletta/cli.py:823 tavletta/server/service.py:1465
+#: tavletta/cli.py:823 tavletta/server/service.py:1469
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "कुछ भी प्रिंट नहीं हुआ: अगला काउंटर मान सहेजा नहीं जा सकता"
 
@@ -411,8 +411,8 @@ msgstr "--print-method: इस प्रिंटर मॉडल में प�
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet और --rows के लिए डेटा फ़ाइल (--data) चाहिए"
 
-#: tavletta/cli.py:1038 tavletta/ui/printing.py:621
-#: tavletta/server/service.py:1153
+#: tavletta/cli.py:1038 tavletta/ui/printing.py:377
+#: tavletta/server/service.py:1157
 msgid "No rows to print"
 msgstr "प्रिंट करने के लिए कोई पंक्ति नहीं"
 
@@ -425,8 +425,8 @@ msgstr "लेबल अपने फ़ोल्डर के बाहर क�
 msgid "Waiting for another print of %s to finish…"
 msgstr "%s के दूसरे प्रिंट के पूरा होने की प्रतीक्षा…"
 
-#: tavletta/cli.py:1073 tavletta/server/service.py:895
-#: tavletta/server/service.py:1633
+#: tavletta/cli.py:1073 tavletta/server/service.py:904
+#: tavletta/server/service.py:1637
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s अभी भी किसी दूसरे प्रिंट द्वारा लॉक है – बाद में फिर कोशिश करें"
@@ -631,7 +631,7 @@ msgstr "नीला"
 msgid "Start"
 msgstr "शुरू"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:901
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "मध्य"
 
@@ -753,11 +753,11 @@ msgstr "थर्मल ट्रांसफ़र (रिबन)"
 msgid "Thermal direct"
 msgstr "डायरेक्ट थर्मल"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:900 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "बायाँ"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:902
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "दायाँ"
 
@@ -837,15 +837,15 @@ msgstr "पूरा क्षेत्र, बीच में"
 msgid "Fill the label, edges cut off"
 msgstr "लेबल भरें, किनारे कट जाते हैं"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:903 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "ऊपर"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:904
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "मध्य"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:905
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "नीचे"
 
@@ -987,7 +987,7 @@ msgstr "%d%%"
 msgid "%d in/s"
 msgstr "%d इंच/से"
 
-#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:1075
+#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:547
 #: tavletta/server/web/ui.js:66
 msgid "Text"
 msgstr "पाठ"
@@ -1681,7 +1681,7 @@ msgstr "इस लेबल के लिए Tavletta का नया संस
 msgid "%s is not a Tavletta label"
 msgstr "%s कोई Tavletta लेबल नहीं है"
 
-#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1051
+#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1060
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "फ़ाइल खराब है: %s"
@@ -1847,75 +1847,70 @@ msgstr "शीट"
 msgid "Insert column"
 msgstr "स्तंभ डालें"
 
-#: tavletta/ui/editor.py:738
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "हटाए गए तत्व: %d"
 
-#: tavletta/ui/editor.py:738 tavletta/ui/shortcuts.py:53
-#: tavletta/ui/window.py:192 tavletta/ui/window.py:1022
-msgid "Undo"
-msgstr "पूर्ववत करें"
-
-#: tavletta/ui/editor.py:819
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "तत्व मुक्त लेआउट में खिसकाए जा सकते हैं"
 
-#: tavletta/ui/editor.py:820
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "मुक्त लेआउट इस्तेमाल करें"
 
-#: tavletta/ui/editor.py:830
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "कोई तत्व नहीं चुना गया"
 
-#: tavletta/ui/editor.py:832
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "चुने गए तत्व: %(n)d / %(total)d"
 
-#: tavletta/ui/editor.py:838
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "तत्व %(n)d / %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:883
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "व्यवस्थित करें"
 
-#: tavletta/ui/editor.py:884
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "चुने गए तत्वों को संरेखित करें, बाँटें और चिपकाएँ"
 
-#: tavletta/ui/editor.py:908
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "संरेखित करें"
 
-#: tavletta/ui/editor.py:910
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "क्षैतिज रूप से"
 
-#: tavletta/ui/editor.py:911
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "लंबवत रूप से"
 
-#: tavletta/ui/editor.py:912
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "बाँटें"
 
-#: tavletta/ui/editor.py:914
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "गाइड से चिपकाएँ"
 
-#: tavletta/ui/editor.py:915
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "कोई ग्रिड नहीं"
 
-#: tavletta/ui/editor.py:918
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "चिपकाना"
 
-#: tavletta/ui/editor.py:924 tavletta/ui/editor.py:925
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "%s का ग्रिड"
@@ -1952,7 +1947,7 @@ msgstr "रेखा या आकृति"
 msgid "Add"
 msgstr "जोड़ें"
 
-#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:144
+#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:150
 msgid "Remove"
 msgstr "हटाएँ"
 
@@ -1964,8 +1959,8 @@ msgstr "पीछे ले जाएँ"
 msgid "Move up"
 msgstr "आगे ले जाएँ"
 
-#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:404
-#: tavletta/ui/freelayout.py:197
+#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:406
+#: tavletta/ui/freelayout.py:196
 msgid "Size"
 msgstr "आकार"
 
@@ -1985,7 +1980,7 @@ msgstr "कमांड लाइन के लिए नाम"
 msgid "Font"
 msgstr "फ़ॉन्ट"
 
-#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:221
+#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:220
 msgid "Bold"
 msgstr "बोल्ड"
 
@@ -2006,7 +2001,7 @@ msgid "Image file"
 msgstr "छवि फ़ाइल"
 
 #: tavletta/ui/elements.py:356 tavletta/ui/elements.py:387
-#: tavletta/ui/label_group.py:132
+#: tavletta/ui/label_group.py:138
 msgid "None"
 msgstr "कोई नहीं"
 
@@ -2022,31 +2017,31 @@ msgstr "क्षेत्र"
 msgid "Scale"
 msgstr "स्केल"
 
-#: tavletta/ui/elements.py:409 tavletta/ui/styles.py:512
+#: tavletta/ui/elements.py:411 tavletta/ui/styles.py:512
 #, python-format
 msgid "%(unit)s, 0 = fill tape height"
 msgstr "%(unit)s, 0 = टेप की पूरी ऊँचाई"
 
-#: tavletta/ui/elements.py:414
+#: tavletta/ui/elements.py:416
 msgid ""
 "Black-and-white printers print symbols in black, or in white if the colour "
 "is light"
 msgstr "श्वेत-श्याम प्रिंटर प्रतीकों को काले रंग में छापते हैं, या हल्का रंग होने पर सफ़ेद में"
 
-#: tavletta/ui/elements.py:421 tavletta/ui/freelayout.py:172
+#: tavletta/ui/elements.py:423 tavletta/ui/freelayout.py:171
 #: tavletta/ui/styles.py:121
 msgid "Rotation"
 msgstr "घुमाव"
 
-#: tavletta/ui/elements.py:434
+#: tavletta/ui/elements.py:436
 msgid "Type"
 msgstr "प्रकार"
 
-#: tavletta/ui/elements.py:438
+#: tavletta/ui/elements.py:440
 msgid "Content (link, text, number)"
 msgstr "सामग्री (लिंक, पाठ, संख्या)"
 
-#: tavletta/ui/elements.py:448 tavletta/ui/styles.py:550
+#: tavletta/ui/elements.py:450 tavletta/ui/styles.py:550
 msgid "Colour"
 msgstr "रंग"
 
@@ -2058,7 +2053,7 @@ msgstr "Tavletta लेबल"
 msgid "Images"
 msgstr "छवियाँ"
 
-#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:137
+#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:143
 msgid "Choose image"
 msgstr "छवि चुनें"
 
@@ -2079,54 +2074,54 @@ msgstr "PDF दस्तावेज़ और छवियाँ"
 msgid "Open shipping label"
 msgstr "शिपिंग लेबल खोलें"
 
-#: tavletta/ui/files.py:143
+#: tavletta/ui/files.py:140
 msgid "label"
 msgstr "लेबल"
 
-#: tavletta/ui/files.py:180
+#: tavletta/ui/files.py:177
 msgid "Save label"
 msgstr "लेबल सहेजें"
 
-#: tavletta/ui/files.py:188 tavletta/ui/window.py:215
+#: tavletta/ui/files.py:185 tavletta/ui/window.py:144
 msgid "Save as template…"
 msgstr "टेम्पलेट के रूप में सहेजें…"
 
-#: tavletta/ui/files.py:197 tavletta/ui/files.py:211
+#: tavletta/ui/files.py:194 tavletta/ui/files.py:208
 #, python-format
 msgid "Saved %s"
 msgstr "%s सहेजा गया"
 
-#: tavletta/ui/files.py:224
+#: tavletta/ui/files.py:218
 msgid "Export PNG"
 msgstr "PNG में निर्यात करें"
 
-#: tavletta/ui/files.py:232 tavletta/ui/window.py:955
+#: tavletta/ui/files.py:226 tavletta/ui/renderer.py:315
 msgid "The preview cannot be drawn"
 msgstr "पूर्वावलोकन नहीं बनाया जा सकता"
 
-#: tavletta/ui/files.py:234
+#: tavletta/ui/files.py:228
 msgid "Exported"
 msgstr "निर्यात किया गया"
 
-#: tavletta/ui/files.py:244
+#: tavletta/ui/files.py:238
 msgid "No templates yet – use “Save as template…”"
 msgstr "अभी कोई टेम्पलेट नहीं – “टेम्पलेट के रूप में सहेजें…” इस्तेमाल करें"
 
-#: tavletta/ui/files.py:267 tavletta/ui/label_group.py:68
-#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:84
-#: tavletta/ui/window.py:242
+#: tavletta/ui/files.py:261 tavletta/ui/label_group.py:74
+#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:56
+#: tavletta/ui/window.py:172
 msgid "Label"
 msgstr "लेबल"
 
-#: tavletta/ui/files.py:277
+#: tavletta/ui/files.py:271
 msgid "Discard changes?"
 msgstr "बदलाव छोड़ें?"
 
-#: tavletta/ui/files.py:278
+#: tavletta/ui/files.py:272
 msgid "The current label has unsaved changes."
 msgstr "मौजूदा लेबल में बिना सहेजे बदलाव हैं।"
 
-#: tavletta/ui/files.py:280
+#: tavletta/ui/files.py:274
 msgid "Discard"
 msgstr "छोड़ें"
 
@@ -2150,87 +2145,87 @@ msgstr "मुक्त"
 msgid "Layout"
 msgstr "लेआउट"
 
-#: tavletta/ui/freelayout.py:113
+#: tavletta/ui/freelayout.py:112
 msgid "Position and size"
 msgstr "स्थिति और आकार"
 
-#: tavletta/ui/freelayout.py:114
+#: tavletta/ui/freelayout.py:113
 msgid "From the label's top left corner"
 msgstr "लेबल के ऊपरी बाएँ कोने से"
 
-#: tavletta/ui/freelayout.py:121
+#: tavletta/ui/freelayout.py:120
 msgid "To the top left corner of the letters' ink"
 msgstr "अक्षरों की स्याही के ऊपरी बाएँ कोने तक"
 
-#: tavletta/ui/freelayout.py:122
+#: tavletta/ui/freelayout.py:121
 msgid "To the top left corner of the first module, without the quiet zone"
 msgstr "पहले मॉड्यूल के ऊपरी बाएँ कोने तक, शांत क्षेत्र के बिना"
 
-#: tavletta/ui/freelayout.py:136 tavletta/ui/image_crop.py:72
-#: tavletta/ui/label_group.py:335 tavletta/ui/styles.py:507
+#: tavletta/ui/freelayout.py:135 tavletta/ui/image_crop.py:72
+#: tavletta/ui/label_group.py:393 tavletta/ui/styles.py:507
 msgid "Height"
 msgstr "ऊँचाई"
 
-#: tavletta/ui/freelayout.py:149
+#: tavletta/ui/freelayout.py:148
 msgid "Module size"
 msgstr "मॉड्यूल का आकार"
 
-#: tavletta/ui/freelayout.py:155
+#: tavletta/ui/freelayout.py:154
 #, python-format
 msgid "%(unit)s, rounded to whole printer dots"
 msgstr "%(unit)s, पूरे प्रिंट बिंदुओं तक पूर्णांकित"
 
-#: tavletta/ui/freelayout.py:162
+#: tavletta/ui/freelayout.py:161
 msgid "Bar height"
 msgstr "बार की ऊँचाई"
 
-#: tavletta/ui/freelayout.py:199
+#: tavletta/ui/freelayout.py:198
 #, python-format
 msgid "%(unit)s, the font's height"
 msgstr "%(unit)s, फ़ॉन्ट की ऊँचाई (em)"
 
-#: tavletta/ui/freelayout.py:221
+#: tavletta/ui/freelayout.py:220
 msgid "Regular"
 msgstr "सामान्य"
 
-#: tavletta/ui/freelayout.py:230
+#: tavletta/ui/freelayout.py:229
 msgid "Weight"
 msgstr "मोटाई"
 
-#: tavletta/ui/freelayout.py:242
+#: tavletta/ui/freelayout.py:241
 msgid "As the bold button sets it"
 msgstr "जैसा बोल्ड बटन तय करे"
 
-#: tavletta/ui/freelayout.py:265
+#: tavletta/ui/freelayout.py:264
 msgid "Standard (medium)"
 msgstr "मानक (मध्यम)"
 
 #. translators: the share of a QR code that may be damaged and still read
-#: tavletta/ui/freelayout.py:267
+#: tavletta/ui/freelayout.py:266
 #, python-format
 msgid "Low (%d %%)"
 msgstr "निम्न (%d%%)"
 
-#: tavletta/ui/freelayout.py:268
+#: tavletta/ui/freelayout.py:267
 #, python-format
 msgid "Medium (%d %%)"
 msgstr "मध्यम (%d%%)"
 
-#: tavletta/ui/freelayout.py:269
+#: tavletta/ui/freelayout.py:268
 #, python-format
 msgid "Quartile (%d %%)"
 msgstr "चतुर्थक (%d%%)"
 
-#: tavletta/ui/freelayout.py:270
+#: tavletta/ui/freelayout.py:269
 #, python-format
 msgid "High (%d %%)"
 msgstr "उच्च (%d%%)"
 
-#: tavletta/ui/freelayout.py:273
+#: tavletta/ui/freelayout.py:272
 msgid "Error correction"
 msgstr "त्रुटि सुधार"
 
-#: tavletta/ui/freelayout.py:278
+#: tavletta/ui/freelayout.py:277
 msgid "How much of the code may be damaged and still be read"
 msgstr "कोड का कितना हिस्सा खराब होने पर भी पढ़ा जा सकता है"
 
@@ -2251,149 +2246,149 @@ msgstr "छवि क्रॉप करें"
 msgid "Drag to choose the part of the image to keep"
 msgstr "छवि का रखा जाने वाला भाग चुनने के लिए खींचें"
 
-#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:350
+#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:347
 #: tavletta/ui/shipping.py:230
 msgid "Apply"
 msgstr "लागू करें"
 
-#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:326
+#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:384
 msgid "Width"
 msgstr "चौड़ाई"
 
-#: tavletta/ui/label_group.py:94
+#: tavletta/ui/label_group.py:100
 msgid "Tape width"
 msgstr "टेप की चौड़ाई"
 
-#: tavletta/ui/label_group.py:106
+#: tavletta/ui/label_group.py:112
 msgid "Spacing"
 msgstr "अंतराल"
 
-#: tavletta/ui/label_group.py:111
+#: tavletta/ui/label_group.py:117
 #, python-format
 msgid "%(unit)s at the ends and between elements"
 msgstr "सिरों पर और तत्वों के बीच (%(unit)s)"
 
-#: tavletta/ui/label_group.py:116
+#: tavletta/ui/label_group.py:122
 msgid "Edge spacing"
 msgstr "किनारे का अंतराल"
 
-#: tavletta/ui/label_group.py:121
+#: tavletta/ui/label_group.py:127
 #, python-format
 msgid "extra %(unit)s along the tape edges"
 msgstr "टेप के किनारों पर अतिरिक्त जगह (%(unit)s)"
 
-#: tavletta/ui/label_group.py:127
+#: tavletta/ui/label_group.py:133
 msgid "Background colour"
 msgstr "पृष्ठभूमि का रंग"
 
-#: tavletta/ui/label_group.py:131
+#: tavletta/ui/label_group.py:137
 msgid "Background image"
 msgstr "पृष्ठभूमि छवि"
 
-#: tavletta/ui/label_group.py:157 tavletta/ui/styles.py:451
+#: tavletta/ui/label_group.py:167 tavletta/ui/styles.py:451
 msgid "Border"
 msgstr "बॉर्डर"
 
-#: tavletta/ui/label_group.py:162 tavletta/ui/styles.py:310
+#: tavletta/ui/label_group.py:172 tavletta/ui/styles.py:310
 #: tavletta/ui/styles.py:339 tavletta/ui/styles.py:456
 #, python-format
 msgid "%(unit)s, 0 = none"
 msgstr "%(unit)s, 0 = कोई नहीं"
 
-#: tavletta/ui/label_group.py:166
+#: tavletta/ui/label_group.py:178
 msgid "Border style"
 msgstr "बॉर्डर शैली"
 
-#: tavletta/ui/label_group.py:166 tavletta/ui/label_group.py:202
+#: tavletta/ui/label_group.py:178 tavletta/ui/label_group.py:214
 msgid "Corners, line and distance from the edge"
 msgstr "कोने, रेखा और किनारे से दूरी"
 
-#: tavletta/ui/label_group.py:169 tavletta/ui/styles.py:291
+#: tavletta/ui/label_group.py:181 tavletta/ui/styles.py:291
 #: tavletta/ui/styles.py:442 tavletta/ui/styles.py:525
 msgid "Corner radius"
 msgstr "कोने की त्रिज्या"
 
-#: tavletta/ui/label_group.py:178 tavletta/ui/styles.py:515
+#: tavletta/ui/label_group.py:190 tavletta/ui/styles.py:515
 msgid "Line style"
 msgstr "रेखा शैली"
 
-#: tavletta/ui/label_group.py:186
+#: tavletta/ui/label_group.py:198
 msgid "Inset"
 msgstr "भीतरी दूरी"
 
-#: tavletta/ui/label_group.py:191
+#: tavletta/ui/label_group.py:203
 #, python-format
 msgid "extra %(unit)s inside the safety margin"
 msgstr "सुरक्षा हाशिये के भीतर अतिरिक्त दूरी (%(unit)s)"
 
-#: tavletta/ui/label_group.py:204
+#: tavletta/ui/label_group.py:216
 msgid "Set a border width first"
 msgstr "पहले बॉर्डर की चौड़ाई सेट करें"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "Automatic length"
 msgstr "स्वचालित लंबाई"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "As long as the content"
 msgstr "सामग्री जितनी लंबी"
 
-#: tavletta/ui/label_group.py:220 tavletta/ui/styles.py:499
+#: tavletta/ui/label_group.py:232 tavletta/ui/styles.py:499
 msgid "Length"
 msgstr "लंबाई"
 
-#: tavletta/ui/label_group.py:223 tavletta/ui/label_group.py:254
+#: tavletta/ui/label_group.py:240 tavletta/ui/label_group.py:274
 msgid "Alignment"
 msgstr "संरेखण"
 
-#: tavletta/ui/label_group.py:248
+#: tavletta/ui/label_group.py:267
 msgid "Print on"
 msgstr "इस पर प्रिंट करें"
 
-#: tavletta/ui/label_group.py:263
+#: tavletta/ui/label_group.py:284
 msgid "Custom size"
 msgstr "कस्टम आकार"
 
-#: tavletta/ui/label_group.py:265 tavletta/ui/shipping.py:294
+#: tavletta/ui/label_group.py:286 tavletta/ui/shipping.py:294
 msgid "Label size"
 msgstr "लेबल का आकार"
 
-#: tavletta/ui/label_group.py:297
+#: tavletta/ui/label_group.py:353
 msgid "Not in the list of sheets of this version"
 msgstr "इस संस्करण की शीट सूची में नहीं है"
 
-#: tavletta/ui/label_group.py:306 tavletta/ui/sheets.py:345
+#: tavletta/ui/label_group.py:362 tavletta/ui/sheets.py:342
 msgid "Positions"
 msgstr "स्थान"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Turn the content"
 msgstr "सामग्री घुमाएँ"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Read the label from its side"
 msgstr "लेबल को किनारे से पढ़ें"
 
-#: tavletta/ui/label_group.py:332
+#: tavletta/ui/label_group.py:390
 #, python-format
 msgid "%(unit)s across the roll"
 msgstr "रोल के आर-पार %(unit)s"
 
-#: tavletta/ui/label_group.py:341
+#: tavletta/ui/label_group.py:399
 #, python-format
 msgid "%(unit)s along the roll"
 msgstr "रोल की लंबाई में %(unit)s"
 
-#: tavletta/ui/label_group.py:350
+#: tavletta/ui/label_group.py:408
 msgid "Gap"
 msgstr "गैप"
 
-#: tavletta/ui/label_group.py:355
+#: tavletta/ui/label_group.py:413
 #, python-format
 msgid "%(unit)s between two labels on the roll"
 msgstr "रोल पर दो लेबलों के बीच %(unit)s"
 
-#: tavletta/ui/label_group.py:360
+#: tavletta/ui/label_group.py:418
 msgid "Content direction"
 msgstr "सामग्री की दिशा"
 
@@ -2434,59 +2429,152 @@ msgstr "अंतिम पंक्ति"
 msgid "Row %(n)d of %(total)d"
 msgstr "पंक्ति %(n)d / %(total)d"
 
-#: tavletta/ui/printer.py:117 tavletta/server/web/print.js:71
+#: tavletta/ui/print_dialog.py:63
+msgid "Print serial labels"
+msgstr "सीरियल लेबल प्रिंट करें"
+
+#: tavletta/ui/print_dialog.py:63
+msgid "Print label"
+msgstr "लेबल प्रिंट करें"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:386
+#: tavletta/ui/printing.py:175 tavletta/ui/printing.py:456
+#: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:145
+#: tavletta/ui/window.py:472 tavletta/server/web/ui.js:223
+msgid "Cancel"
+msgstr "रद्द करें"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:543
+#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:132
+#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
+#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
+#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
+msgid "Print"
+msgstr "प्रिंट करें"
+
+#: tavletta/ui/print_dialog.py:91
+msgid "Labels"
+msgstr "लेबलों की संख्या"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "Print outlines"
+msgstr "रूपरेखा प्रिंट करें"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "To test on plain paper"
+msgstr "सादे कागज़ पर परीक्षण के लिए"
+
+#: tavletta/ui/print_dialog.py:117
+#, python-format
+msgid "Sheets: %d"
+msgstr "शीटें: %d"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/batch.js:789
+msgid "Copies of each label"
+msgstr "हर लेबल की प्रतियाँ"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/print.js:150
+msgid "Copies"
+msgstr "प्रतियाँ"
+
+#: tavletta/ui/print_dialog.py:138
+msgid "Cut"
+msgstr "कट"
+
+#: tavletta/ui/print_dialog.py:142
+msgid "Colours"
+msgstr "रंग"
+
+#: tavletta/ui/print_dialog.py:148
+msgid "Quality"
+msgstr "गुणवत्ता"
+
+#: tavletta/ui/print_dialog.py:158
+msgid "From row"
+msgstr "इस पंक्ति से"
+
+#: tavletta/ui/print_dialog.py:159
+msgid "To row"
+msgstr "इस पंक्ति तक"
+
+#: tavletta/ui/print_dialog.py:190
+msgid "Tape feed"
+msgstr "टेप फ़ीड"
+
+#: tavletta/ui/print_dialog.py:196
+#, python-format
+msgid "%(unit)s of blank tape before and after each label"
+msgstr "हर लेबल से पहले और बाद में खाली टेप (%(unit)s)"
+
+#: tavletta/ui/print_dialog.py:203
+msgid "Colour adjustment"
+msgstr "रंग समायोजन"
+
+#: tavletta/ui/print_dialog.py:206
+msgid "Reset"
+msgstr "रीसेट करें"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Not adjusted"
+msgstr "समायोजित नहीं"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Adjusted"
+msgstr "समायोजित"
+
+#: tavletta/ui/printer.py:121 tavletta/server/web/print.js:71
 msgid "Printer"
 msgstr "प्रिंटर"
 
-#: tavletta/ui/printer.py:122
+#: tavletta/ui/printer.py:126
 msgid "Host name or IP address"
 msgstr "होस्ट नाम या IP पता"
 
-#: tavletta/ui/printer.py:136
+#: tavletta/ui/printer.py:140
 msgid "Safety margin"
 msgstr "सुरक्षा हाशिया"
 
-#: tavletta/ui/printer.py:143
+#: tavletta/ui/printer.py:147
 #, python-format
 msgid ""
 "%(unit)s kept free for content and border; the background is printed edge to "
 "edge"
 msgstr "सामग्री और बॉर्डर के लिए खाली जगह (%(unit)s); पृष्ठभूमि किनारे तक प्रिंट होती है"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:154
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:158
 msgid "Millimetres"
 msgstr "मिलीमीटर"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:155
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:159
 msgid "Inches"
 msgstr "इंच"
 
-#: tavletta/ui/printer.py:151
+#: tavletta/ui/printer.py:155
 msgid "Units"
 msgstr "इकाइयाँ"
 
-#: tavletta/ui/printer.py:153
+#: tavletta/ui/printer.py:157
 #, python-format
 msgid "Automatic (%s)"
 msgstr "स्वचालित (%s)"
 
-#: tavletta/ui/printer.py:166
+#: tavletta/ui/printer.py:170
 msgid "Printer model"
 msgstr "प्रिंटर मॉडल"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "Found"
 msgstr "मिले"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "All models"
 msgstr "सभी मॉडल"
 
-#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:532
+#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:544
 msgid "Searching…"
 msgstr "खोजा जा रहा है…"
 
-#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:640
+#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:652
 msgid "Printer details"
 msgstr "प्रिंटर विवरण"
 
@@ -2517,282 +2605,189 @@ msgstr "%s मिला"
 msgid "Choose a printer"
 msgstr "प्रिंटर चुनें"
 
-#: tavletta/ui/printer.py:386 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:700
-#: tavletta/ui/sheets.py:350 tavletta/ui/widgets.py:145
-#: tavletta/ui/window.py:1000 tavletta/server/web/ui.js:223
-msgid "Cancel"
-msgstr "रद्द करें"
-
-#: tavletta/ui/printer.py:425
+#: tavletta/ui/printer.py:424
 msgid "Connecting…"
 msgstr "कनेक्ट हो रहा है…"
 
-#: tavletta/ui/printer.py:490
+#: tavletta/ui/printer.py:486
 #, python-format
 msgid "The loaded roll is for “%s”"
 msgstr "लगाया गया रोल “%s” के लिए है"
 
-#: tavletta/ui/printer.py:491
+#: tavletta/ui/printer.py:487
 msgid "Switch"
 msgstr "बदलें"
 
-#: tavletta/ui/printer.py:514
+#: tavletta/ui/printer.py:526
 msgid "Printer not reachable"
 msgstr "प्रिंटर तक पहुँच नहीं"
 
-#: tavletta/ui/printer.py:516 tavletta/ui/printer.py:530
+#: tavletta/ui/printer.py:528 tavletta/ui/printer.py:542
 msgid "Printer needs attention"
 msgstr "प्रिंटर पर ध्यान देना ज़रूरी है"
 
-#: tavletta/ui/printer.py:545
+#: tavletta/ui/printer.py:557
 #, python-format
 msgid "%(left)s of %(total)s left"
 msgstr "%(total)s में से %(left)s बाकी"
 
-#: tavletta/ui/printer.py:556
+#: tavletta/ui/printer.py:568
 msgid "Reachable · the printer reports no status"
 msgstr "पहुँच योग्य · प्रिंटर कोई स्थिति नहीं बताता"
 
-#: tavletta/ui/printer.py:559 tavletta/server/web/ui.js:385
+#: tavletta/ui/printer.py:571 tavletta/server/web/ui.js:385
 msgid "Printing"
 msgstr "प्रिंट हो रहा है"
 
-#: tavletta/ui/printer.py:561
+#: tavletta/ui/printer.py:573
 #, python-format
 msgid "Ready · a label every %s"
 msgstr "तैयार · हर %s पर एक लेबल"
 
-#: tavletta/ui/printer.py:562 tavletta/server/web/ui.js:47
+#: tavletta/ui/printer.py:574 tavletta/server/web/ui.js:47
 msgid "Ready"
 msgstr "तैयार"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No roll loaded"
 msgstr "कोई रोल नहीं लगा है"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No cassette inserted"
 msgstr "कोई कैसेट नहीं लगी है"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s roll"
 msgstr "%s रोल"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s cassette"
 msgstr "%s कैसेट"
 
-#: tavletta/ui/printer.py:586
+#: tavletta/ui/printer.py:598
 msgid "Model"
 msgstr "मॉडल"
 
-#: tavletta/ui/printer.py:587
+#: tavletta/ui/printer.py:599
 msgid "Address"
 msgstr "पता"
 
-#: tavletta/ui/printer.py:588
+#: tavletta/ui/printer.py:600
 msgid "Firmware"
 msgstr "फ़र्मवेयर"
 
-#: tavletta/ui/printer.py:590
+#: tavletta/ui/printer.py:602
 msgid "Label distance"
 msgstr "लेबल की दूरी"
 
-#: tavletta/ui/printer.py:593
+#: tavletta/ui/printer.py:605
 msgid "Print width set on the printer"
 msgstr "प्रिंटर पर सेट प्रिंट चौड़ाई"
 
-#: tavletta/ui/printer.py:598
+#: tavletta/ui/printer.py:610
 msgid "Print method set on the printer"
 msgstr "प्रिंटर पर सेट प्रिंट विधि"
 
-#: tavletta/ui/printer.py:601
+#: tavletta/ui/printer.py:613
 msgid "Remaining tape"
 msgstr "बचा हुआ टेप"
 
-#: tavletta/ui/printer.py:608 tavletta/ui/printer.py:611
+#: tavletta/ui/printer.py:620 tavletta/ui/printer.py:623
 msgid "Roll"
 msgstr "रोल"
 
-#: tavletta/ui/printer.py:612
+#: tavletta/ui/printer.py:624
 msgid "Cassette"
 msgstr "कैसेट"
 
-#: tavletta/ui/printer.py:621
+#: tavletta/ui/printer.py:633
 msgid "Tape type"
 msgstr "टेप का प्रकार"
 
-#: tavletta/ui/printer.py:622
+#: tavletta/ui/printer.py:634
 msgid "Printable width"
 msgstr "प्रिंट योग्य चौड़ाई"
 
-#: tavletta/ui/printer.py:623
+#: tavletta/ui/printer.py:635
 msgid "Lot number"
 msgstr "लॉट नंबर"
 
-#: tavletta/ui/printer.py:624
+#: tavletta/ui/printer.py:636
 msgid "Serial number"
 msgstr "सीरियल नंबर"
 
-#: tavletta/ui/printer.py:626
+#: tavletta/ui/printer.py:638
 msgid "Probably made"
 msgstr "संभावित निर्माण"
 
-#: tavletta/ui/printer.py:639 tavletta/ui/printing.py:802
+#: tavletta/ui/printer.py:651 tavletta/ui/printing.py:558
 msgid "Close"
 msgstr "बंद करें"
 
-#: tavletta/ui/printing.py:125
+#: tavletta/ui/printing.py:106
 msgid "This label sheet is unknown to this version – choose another one"
 msgstr "यह लेबल शीट इस संस्करण के लिए अज्ञात है – कोई दूसरी चुनें"
 
-#: tavletta/ui/printing.py:141
+#: tavletta/ui/printing.py:123
 msgid "The data file is still being read. Try again in a moment."
 msgstr "डेटा फ़ाइल अभी पढ़ी जा रही है। थोड़ी देर बाद फिर से प्रयास करें।"
 
-#: tavletta/ui/printing.py:148 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:520 tavletta/ui/printing.py:545
+#: tavletta/ui/printing.py:130 tavletta/ui/printing.py:175
+#: tavletta/ui/printing.py:276 tavletta/ui/printing.py:301
 #: tavletta/server/web/ui.js:265
 msgid "Print anyway"
 msgstr "फिर भी प्रिंट करें"
 
-#: tavletta/ui/printing.py:154
+#: tavletta/ui/printing.py:136
 msgid "Wrong roll"
 msgstr "गलत रोल"
 
-#: tavletta/ui/printing.py:156
+#: tavletta/ui/printing.py:138
 #, python-format
 msgid ""
 "The label is designed for a %(label)s roll, but a %(tape)s roll is loaded. "
 "The label would be scaled to the roll."
 msgstr "लेबल %(label)s रोल के लिए बनाया गया है, पर %(tape)s रोल लगा है। लेबल को रोल के अनुसार छोटा-बड़ा किया जाएगा।"
 
-#: tavletta/ui/printing.py:166
+#: tavletta/ui/printing.py:148
 msgid "Wrong cassette"
 msgstr "गलत कैसेट"
 
-#: tavletta/ui/printing.py:168
+#: tavletta/ui/printing.py:150
 #, python-format
 msgid ""
 "The label is designed for %(label)s tape, but a %(tape)s cassette is "
 "inserted. The printer would scale it to the tape."
 msgstr "लेबल %(label)s टेप के लिए बनाया गया है, लेकिन %(tape)s कैसेट लगी है। प्रिंटर इसे टेप के अनुसार छोटा-बड़ा कर देगा।"
 
-#: tavletta/ui/printing.py:181
+#: tavletta/ui/printing.py:163
 msgid "Different labels loaded"
 msgstr "अलग लेबल लगे हैं"
 
-#: tavletta/ui/printing.py:194
+#: tavletta/ui/printing.py:176
 msgid "Use loaded labels"
 msgstr "लगे हुए लेबल इस्तेमाल करें"
 
-#: tavletta/ui/printing.py:209
+#: tavletta/ui/printing.py:190
 msgid ""
 "Label adapted to the loaded labels. Some elements reach beyond its edge."
 msgstr "लेबल को लगे हुए लेबलों के अनुसार बदला गया। कुछ तत्व उसके किनारे से बाहर जाते हैं।"
 
-#: tavletta/ui/printing.py:211
+#: tavletta/ui/printing.py:192
 msgid "Label adapted to the loaded labels"
 msgstr "लेबल को लगे हुए लेबलों के अनुसार बदला गया"
 
-#: tavletta/ui/printing.py:261
-msgid "Labels"
-msgstr "लेबलों की संख्या"
-
 #: tavletta/ui/printing.py:273
-msgid "Print outlines"
-msgstr "रूपरेखा प्रिंट करें"
-
-#: tavletta/ui/printing.py:273
-msgid "To test on plain paper"
-msgstr "सादे कागज़ पर परीक्षण के लिए"
-
-#: tavletta/ui/printing.py:300
-#, python-format
-msgid "Sheets: %d"
-msgstr "शीटें: %d"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/batch.js:789
-msgid "Copies of each label"
-msgstr "हर लेबल की प्रतियाँ"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/print.js:150
-msgid "Copies"
-msgstr "प्रतियाँ"
-
-#: tavletta/ui/printing.py:332
-msgid "Cut"
-msgstr "कट"
-
-#: tavletta/ui/printing.py:338
-msgid "Colours"
-msgstr "रंग"
-
-#: tavletta/ui/printing.py:346
-msgid "Quality"
-msgstr "गुणवत्ता"
-
-#: tavletta/ui/printing.py:357
-msgid "From row"
-msgstr "इस पंक्ति से"
-
-#: tavletta/ui/printing.py:358
-msgid "To row"
-msgstr "इस पंक्ति तक"
-
-#: tavletta/ui/printing.py:389
-msgid "Tape feed"
-msgstr "टेप फ़ीड"
-
-#: tavletta/ui/printing.py:395
-#, python-format
-msgid "%(unit)s of blank tape before and after each label"
-msgstr "हर लेबल से पहले और बाद में खाली टेप (%(unit)s)"
-
-#: tavletta/ui/printing.py:402
-msgid "Colour adjustment"
-msgstr "रंग समायोजन"
-
-#: tavletta/ui/printing.py:405
-msgid "Reset"
-msgstr "रीसेट करें"
-
-#: tavletta/ui/printing.py:431
-msgid "Not adjusted"
-msgstr "समायोजित नहीं"
-
-#: tavletta/ui/printing.py:431
-msgid "Adjusted"
-msgstr "समायोजित"
-
-#: tavletta/ui/printing.py:444
-msgid "Print serial labels"
-msgstr "सीरियल लेबल प्रिंट करें"
-
-#: tavletta/ui/printing.py:444
-msgid "Print label"
-msgstr "लेबल प्रिंट करें"
-
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:787
-#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:203
-#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
-#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
-#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
-msgid "Print"
-msgstr "प्रिंट करें"
-
-#: tavletta/ui/printing.py:517
 msgid "Codes may not scan"
 msgstr "कोड शायद स्कैन न हों"
 
-#: tavletta/ui/printing.py:537
+#: tavletta/ui/printing.py:293
 msgid "Labels in the printer's margin"
 msgstr "प्रिंटर के हाशिये में लेबल"
 
-#: tavletta/ui/printing.py:539
+#: tavletta/ui/printing.py:295
 #, python-format
 msgid ""
 "The printer cannot print near the edges of the paper. The content of labels "
@@ -2800,65 +2795,84 @@ msgid ""
 "safety margin, or leave these positions out."
 msgstr "प्रिंटर कागज़ के किनारों के पास प्रिंट नहीं कर सकता। लेबल %(positions)s की सामग्री उस हाशिये में जाती है और कट जाएगी। सुरक्षा हाशिया बढ़ाएँ, या इन स्थानों को छोड़ दें।"
 
-#: tavletta/ui/printing.py:560
+#: tavletta/ui/printing.py:316
 msgid "No printer yet – search for one or enter its address"
 msgstr "अभी कोई प्रिंटर नहीं – खोजें या उसका पता दर्ज करें"
 
-#: tavletta/ui/printing.py:564
+#: tavletta/ui/printing.py:320
 msgid "Printing…"
 msgstr "प्रिंट हो रहा है…"
 
-#: tavletta/ui/printing.py:641 tavletta/ui/printing.py:682
+#: tavletta/ui/printing.py:397 tavletta/ui/printing.py:438
 msgid "Printing serial labels"
 msgstr "सीरियल लेबल प्रिंट हो रहे हैं"
 
-#: tavletta/ui/printing.py:642
+#: tavletta/ui/printing.py:398
 msgid "Stop"
 msgstr "रोकें"
 
-#: tavletta/ui/printing.py:671 tavletta/server/web/ui.js:433
+#: tavletta/ui/printing.py:427 tavletta/server/web/ui.js:433
 msgid "Stopping after the labels already sent to the printer…"
 msgstr "प्रिंटर को पहले ही भेजे गए लेबल के बाद रुक रहा है…"
 
-#: tavletta/ui/printing.py:679 tavletta/ui/printing.py:757
+#: tavletta/ui/printing.py:435 tavletta/ui/printing.py:513
 #, python-format
 msgid "Printing %(n)d/%(total)d…"
 msgstr "प्रिंट हो रहा है %(n)d/%(total)d…"
 
-#: tavletta/ui/printing.py:702
+#: tavletta/ui/printing.py:458
 msgid "Print without these rows"
 msgstr "इन पंक्तियों के बिना प्रिंट करें"
 
-#: tavletta/ui/printing.py:708
+#: tavletta/ui/printing.py:464
 msgid "Rows that cannot be printed"
 msgstr "पंक्तियाँ जो प्रिंट नहीं हो सकतीं"
 
-#: tavletta/ui/printing.py:731
+#: tavletta/ui/printing.py:487
 #, python-format
 msgid "Stopped after row %(row)d"
 msgstr "पंक्ति %(row)d के बाद रोका गया"
 
-#: tavletta/ui/printing.py:736
+#: tavletta/ui/printing.py:492
 #, python-format
 msgid "Printed row %(row)d"
 msgstr "पंक्ति %(row)d प्रिंट हो गई"
 
-#: tavletta/ui/printing.py:738
+#: tavletta/ui/printing.py:494
 #, python-format
 msgid "Printed rows %(first)d to %(last)d"
 msgstr "पंक्तियाँ %(first)d से %(last)d तक प्रिंट हो गईं"
 
-#: tavletta/ui/printing.py:795 tavletta/server/web/ui.js:125
+#: tavletta/ui/printing.py:551 tavletta/server/web/ui.js:125
 msgid "Details"
 msgstr "विवरण"
 
-#: tavletta/ui/printing.py:802 tavletta/ui/window.py:1028
+#: tavletta/ui/printing.py:558 tavletta/ui/window.py:500
 msgid "Report"
 msgstr "रिपोर्ट करें"
 
-#: tavletta/ui/printing.py:803
+#: tavletta/ui/printing.py:559
 msgid "Printing failed"
 msgstr "प्रिंट विफल"
+
+#: tavletta/ui/renderer.py:284
+msgid "content scaled down to fit"
+msgstr "फ़िट करने के लिए सामग्री छोटी की गई"
+
+#: tavletta/ui/renderer.py:287
+#, python-format
+msgid "Problem: %s"
+msgstr "समस्या: %s"
+
+#: tavletta/ui/renderer.py:306
+#, python-format
+msgid "Too long for this printer: at most %s"
+msgstr "इस प्रिंटर के लिए बहुत लंबा: अधिकतम %s"
+
+#: tavletta/ui/renderer.py:310
+#, python-format
+msgid "Too wide for this printer: at most %s"
+msgstr "इस प्रिंटर के लिए बहुत चौड़ा: अधिकतम %s"
 
 #: tavletta/ui/sheets.py:38
 #, python-format
@@ -2880,7 +2894,7 @@ msgstr "%(total)d में से स्थान %(n)d से"
 msgid "%(n)d of %(total)d positions"
 msgstr "%(total)d में से %(n)d स्थान"
 
-#: tavletta/ui/sheets.py:202
+#: tavletta/ui/sheets.py:199
 msgid "Label sheets"
 msgstr "लेबल शीटें"
 
@@ -2900,35 +2914,35 @@ msgstr "सभी कागज़ आकार"
 msgid "Other paper sizes"
 msgstr "अन्य कागज़ आकार"
 
-#: tavletta/ui/sheets.py:263
+#: tavletta/ui/sheets.py:260
 #, python-format
 msgid "%(shown)d of %(total)d sheets shown – refine the search"
 msgstr "%(total)d में से %(shown)d शीटें दिखाई गईं – खोज को सीमित करें"
 
-#: tavletta/ui/sheets.py:270
+#: tavletta/ui/sheets.py:267
 msgid "No sheet found"
 msgstr "कोई शीट नहीं मिली"
 
-#: tavletta/ui/sheets.py:330
+#: tavletta/ui/sheets.py:327
 msgid "Start at position"
 msgstr "इस स्थान से शुरू करें"
 
-#: tavletta/ui/sheets.py:334
+#: tavletta/ui/sheets.py:331
 msgid "Select all"
 msgstr "सभी चुनें"
 
-#: tavletta/ui/sheets.py:335
+#: tavletta/ui/sheets.py:332
 msgid "Select none"
 msgstr "कोई न चुनें"
 
-#: tavletta/ui/sheets.py:347
+#: tavletta/ui/sheets.py:344
 msgid ""
 "Click a label to leave it out or to print on it again. Only the first sheet "
 "is affected: the sheets after it are filled completely."
 msgstr "किसी लेबल को छोड़ने या उस पर फिर से प्रिंट करने के लिए उस पर क्लिक करें। केवल पहली शीट प्रभावित होती है: उसके बाद की शीटें पूरी भरी जाती हैं।"
 
 #. translators: %s is a list of position numbers on the sheet, e.g. "1, 2, 3"
-#: tavletta/ui/sheets.py:388
+#: tavletta/ui/sheets.py:385
 #, python-format
 msgid "Labels %s reach into the margin the printer cannot print on"
 msgstr "लेबल %s उस हाशिये में जाते हैं जिस पर प्रिंटर प्रिंट नहीं कर सकता"
@@ -2965,23 +2979,28 @@ msgstr "अगला सुझाव"
 msgid "Page"
 msgstr "पृष्ठ"
 
-#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:212
+#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:141
 msgid "New label"
 msgstr "नया लेबल"
 
-#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:174
+#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:103
 msgid "Open"
 msgstr "खोलें"
 
-#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:187
+#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:116
 msgid "Save"
 msgstr "सहेजें"
 
-#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:214
+#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:143
 msgid "Save as…"
 msgstr "ऐसे सहेजें…"
 
-#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:193
+#: tavletta/ui/shortcuts.py:53 tavletta/ui/window.py:121
+#: tavletta/ui/window.py:494
+msgid "Undo"
+msgstr "पूर्ववत करें"
+
+#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:122
 msgid "Redo"
 msgstr "फिर से करें"
 
@@ -3066,11 +3085,11 @@ msgstr "खींचें: बिना चिपकाए"
 msgid "General"
 msgstr "सामान्य"
 
-#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:220
+#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:149
 msgid "Keyboard shortcuts"
 msgstr "कीबोर्ड शॉर्टकट"
 
-#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:221
+#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:150
 msgid "Help"
 msgstr "सहायता"
 
@@ -3326,154 +3345,135 @@ msgstr "रेखा की मोटाई"
 msgid "%(unit)s, at least one printer dot"
 msgstr "%(unit)s, कम से कम एक प्रिंट बिंदु"
 
-#: tavletta/ui/symbols.py:75
+#: tavletta/ui/symbols.py:73
 msgid "Symbols"
 msgstr "प्रतीक"
 
-#: tavletta/ui/symbols.py:77
+#: tavletta/ui/symbols.py:76
 msgid "Use symbol"
 msgstr "प्रतीक इस्तेमाल करें"
 
-#: tavletta/ui/symbols.py:88
+#: tavletta/ui/symbols.py:87
 msgid "Search in English, e.g. arrow or recycle"
 msgstr "अंग्रेज़ी में खोजें, जैसे arrow या recycle"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "All symbols"
 msgstr "सभी प्रतीक"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "Recently used"
 msgstr "हाल में इस्तेमाल किए गए"
 
-#: tavletta/ui/symbols.py:114
+#: tavletta/ui/symbols.py:113
 msgid "No symbol found"
 msgstr "कोई प्रतीक नहीं मिला"
 
-#: tavletta/ui/variables.py:24
+#: tavletta/ui/variables.py:25
 msgid "Date"
 msgstr "तारीख़"
 
-#: tavletta/ui/variables.py:25
+#: tavletta/ui/variables.py:26
 msgid "Best before (in 30 days)"
 msgstr "इससे पहले उपयोग करें (30 दिन बाद)"
 
-#: tavletta/ui/variables.py:26
+#: tavletta/ui/variables.py:27
 msgid "Time"
 msgstr "समय"
 
-#: tavletta/ui/variables.py:27 tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:28 tavletta/ui/variables.py:109
 msgid "Counter"
 msgstr "काउंटर"
 
-#: tavletta/ui/variables.py:28
+#: tavletta/ui/variables.py:29
 msgid "Counter with leading zeros"
 msgstr "शुरुआती शून्यों वाला काउंटर"
 
-#: tavletta/ui/variables.py:29
+#: tavletta/ui/variables.py:30
 msgid "Copy number"
 msgstr "प्रति क्रमांक"
 
-#: tavletta/ui/variables.py:30
+#: tavletta/ui/variables.py:31
 msgid "Number of copies"
 msgstr "प्रतियों की संख्या"
 
-#: tavletta/ui/variables.py:31
+#: tavletta/ui/variables.py:32
 msgid "Random ID"
 msgstr "यादृच्छिक ID"
 
-#: tavletta/ui/variables.py:41
+#: tavletta/ui/variables.py:42
 msgid "Insert variable"
 msgstr "चर डालें"
 
-#: tavletta/ui/variables.py:67
+#: tavletta/ui/variables.py:68
 msgid ""
 "Variables are filled in when printing. Every printed label gets the next "
 "counter value, also from copy to copy. The preview shows the values of the "
 "next print."
 msgstr "चर प्रिंट करते समय भरे जाते हैं। प्रिंट होने वाले हर लेबल को अगला काउंटर मान मिलता है, एक प्रति से दूसरी प्रति तक भी। पूर्वावलोकन अगले प्रिंट के मान दिखाता है।"
 
-#: tavletta/ui/variables.py:77
+#: tavletta/ui/variables.py:78
 msgid "More about variables"
 msgstr "चर के बारे में और जानें"
 
-#: tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:109
 msgid "Goes up with every printed label, by the step"
 msgstr "हर प्रिंट हुए लेबल के साथ चरण के अनुसार बढ़ता है"
 
-#: tavletta/ui/variables.py:119
+#: tavletta/ui/variables.py:114
 msgid "Next number"
 msgstr "अगली संख्या"
 
-#: tavletta/ui/variables.py:122 tavletta/server/web/batch.js:628
+#: tavletta/ui/variables.py:117 tavletta/server/web/batch.js:628
 msgid "Step"
 msgstr "चरण"
 
-#: tavletta/ui/window.py:181 tavletta/server/web/app.js:49
+#: tavletta/ui/window.py:110 tavletta/server/web/app.js:49
 #: tavletta/server/web/app.js:342
 msgid "Templates"
 msgstr "टेम्पलेट"
 
-#: tavletta/ui/window.py:213
+#: tavletta/ui/window.py:142
 msgid "Shipping label…"
 msgstr "शिपिंग लेबल…"
 
-#: tavletta/ui/window.py:216
+#: tavletta/ui/window.py:145
 msgid "Data for serial labels…"
 msgstr "सीरियल लेबल के लिए डेटा…"
 
-#: tavletta/ui/window.py:217
+#: tavletta/ui/window.py:146
 msgid "Forget allowed data files"
 msgstr "अनुमति वाली डेटा फ़ाइलें भूलें"
 
-#: tavletta/ui/window.py:218
+#: tavletta/ui/window.py:147
 msgid "Export PNG…"
 msgstr "PNG में निर्यात करें…"
 
-#: tavletta/ui/window.py:222
+#: tavletta/ui/window.py:151
 msgid "Report a problem…"
 msgstr "समस्या की रिपोर्ट करें…"
 
-#: tavletta/ui/window.py:223
+#: tavletta/ui/window.py:152
 msgid "About Tavletta"
 msgstr "Tavletta के बारे में"
 
-#: tavletta/ui/window.py:748
+#: tavletta/ui/window.py:285
 msgid "Unsaved label"
 msgstr "बिना सहेजा लेबल"
 
-#: tavletta/ui/window.py:925
-msgid "content scaled down to fit"
-msgstr "फ़िट करने के लिए सामग्री छोटी की गई"
-
-#: tavletta/ui/window.py:928
-#, python-format
-msgid "Problem: %s"
-msgstr "समस्या: %s"
-
-#: tavletta/ui/window.py:946
-#, python-format
-msgid "Too long for this printer: at most %s"
-msgstr "इस प्रिंटर के लिए बहुत लंबा: अधिकतम %s"
-
-#: tavletta/ui/window.py:950
-#, python-format
-msgid "Too wide for this printer: at most %s"
-msgstr "इस प्रिंटर के लिए बहुत चौड़ा: अधिकतम %s"
-
-#: tavletta/ui/window.py:1055
+#: tavletta/ui/window.py:527
 msgid "The browser cannot be opened"
 msgstr "ब्राउज़र खोला नहीं जा सकता"
 
-#: tavletta/ui/window.py:1057
+#: tavletta/ui/window.py:529
 msgid "Copy link"
 msgstr "लिंक कॉपी करें"
 
-#: tavletta/ui/window.py:1128
+#: tavletta/ui/window.py:599
 msgid "Only local files can be dropped"
 msgstr "केवल स्थानीय फ़ाइलें छोड़ी जा सकती हैं"
 
-#: tavletta/ui/window.py:1181
+#: tavletta/ui/window.py:644
 msgid "Please wait until printing has finished"
 msgstr "कृपया प्रिंटिंग पूरी होने तक प्रतीक्षा करें"
 
@@ -3575,7 +3575,7 @@ msgid "printers can only be limited with --printers"
 msgstr "प्रिंटर केवल --printers से सीमित किए जा सकते हैं"
 
 #: tavletta/server/config.py:488 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:636
+#: tavletta/server/service.py:642
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "अज्ञात प्रिंटर: %s"
@@ -3589,7 +3589,7 @@ msgstr "%s के लिए अमान्य मान"
 msgid "The request took too long"
 msgstr "अनुरोध में बहुत अधिक समय लगा"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1854
+#: tavletta/server/http.py:556 tavletta/server/service.py:1858
 msgid "The server is busy – try again later"
 msgstr "सर्वर व्यस्त है – बाद में फिर से प्रयास करें"
 
@@ -3642,7 +3642,7 @@ msgstr "अनुरोध में Content-Length होना चाहिए
 msgid "The request has more than one Content-Length"
 msgstr "अनुरोध में एक से अधिक Content-Length है"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:956
+#: tavletta/server/http.py:811 tavletta/server/service.py:965
 msgid "The request is too large"
 msgstr "अनुरोध बहुत बड़ा है"
 
@@ -3654,8 +3654,8 @@ msgstr "अनुरोध बॉडी अधूरी है"
 msgid "Send the request as application/json"
 msgstr "अनुरोध application/json के रूप में भेजें"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:712
-#: tavletta/server/service.py:1827
+#: tavletta/server/http.py:933 tavletta/server/service.py:718
+#: tavletta/server/service.py:1831
 msgid "This access token may not do this"
 msgstr "यह एक्सेस टोकन ऐसा नहीं कर सकता"
 
@@ -3797,8 +3797,8 @@ msgstr "कम से कम एक भूमिका मैप करें"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "printers_claim या [oidc.printers] में से कोई एक ही उपयोग करें"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:929
-#: tavletta/server/service.py:1356
+#: tavletta/server/paths.py:48 tavletta/server/service.py:938
+#: tavletta/server/service.py:1360
 #, python-format
 msgid "No such label: %s"
 msgstr "ऐसा कोई लेबल नहीं: %s"
@@ -3835,106 +3835,106 @@ msgstr "बहुत अधिक डेटा पंक्तियाँ: अ�
 msgid "Too many columns: at most %d"
 msgstr "बहुत अधिक स्तंभ: अधिकतम %d"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:954
+#: tavletta/server/requests.py:240 tavletta/server/service.py:963
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "बहुत अधिक सेल: अधिकतम %d"
 
-#: tavletta/server/service.py:648
+#: tavletta/server/service.py:654
 msgid "Choose a printer by its name"
 msgstr "प्रिंटर को उसके नाम से चुनें"
 
-#: tavletta/server/service.py:770
+#: tavletta/server/service.py:776
 msgid "No printer address: give it as host"
 msgstr "कोई प्रिंटर पता नहीं: इसे host के रूप में दें"
 
-#: tavletta/server/service.py:780
+#: tavletta/server/service.py:786
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "इस प्रिंटर पते की अनुमति नहीं है: %s"
 
-#: tavletta/server/service.py:864 tavletta/server/service.py:1059
+#: tavletta/server/service.py:869
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "label_content में दस्तावेज़ पृष्ठों की अनुमति नहीं है (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:900
+#: tavletta/server/service.py:909
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "%s के प्रिंट जॉब प्रतीक्षा में हैं या प्रिंट हो रहे हैं – उनके पूरे होने पर फिर से प्रयास करें"
 
-#: tavletta/server/service.py:947
+#: tavletta/server/service.py:956
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "फ़ाइल पढ़ने में बहुत समय लग रहा है – छोटी फ़ाइल भेजें"
 
-#: tavletta/server/service.py:1096
+#: tavletta/server/service.py:1100
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s एक डेटा कॉलम है ({%(name)s}) – इसे data_rows में भेजें"
 
-#: tavletta/server/service.py:1161
+#: tavletta/server/service.py:1165
 msgid "A sheet needs a data file"
 msgstr "शीट के लिए डेटा फ़ाइल चाहिए"
 
-#: tavletta/server/service.py:1167
+#: tavletta/server/service.py:1171
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "लेबल, लेबल फ़ोल्डर के बाहर की डेटा फ़ाइल का उपयोग करता है: उसकी पंक्तियाँ साथ भेजें"
 
-#: tavletta/server/service.py:1361
+#: tavletta/server/service.py:1365
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "अनुरोध की जाँच के दौरान %s बदल गया – इसे फिर से भेजें"
 
-#: tavletta/server/service.py:1367
+#: tavletta/server/service.py:1371
 msgid "Too many print jobs are waiting – try again later"
 msgstr "बहुत अधिक प्रिंट जॉब प्रतीक्षा में हैं – बाद में फिर से प्रयास करें"
 
-#: tavletta/server/service.py:1655
+#: tavletta/server/service.py:1659
 #, python-format
 msgid "No such print job: %s"
 msgstr "ऐसा कोई प्रिंट जॉब नहीं: %s"
 
-#: tavletta/server/service.py:1667
+#: tavletta/server/service.py:1671
 msgid "The print job has already finished"
 msgstr "प्रिंट जॉब पहले ही पूरा हो चुका है"
 
-#: tavletta/server/service.py:1739
+#: tavletta/server/service.py:1743
 #, python-format
 msgid "A label named %s exists already"
 msgstr "%s नाम का लेबल पहले से मौजूद है"
 
-#: tavletta/server/service.py:1789
+#: tavletta/server/service.py:1793
 msgid "The label could not be deleted from the labels folder"
 msgstr "लेबल को लेबल फ़ोल्डर से हटाया नहीं जा सका"
 
-#: tavletta/server/service.py:1800
+#: tavletta/server/service.py:1804
 msgid "The label could not be saved in the labels folder"
 msgstr "लेबल को लेबल फ़ोल्डर में सहेजा नहीं जा सका"
 
-#: tavletta/server/service.py:1858
+#: tavletta/server/service.py:1862
 msgid "The label is too large to render"
 msgstr "लेबल रेंडर करने के लिए बहुत बड़ा है"
 
-#: tavletta/server/service.py:1872
+#: tavletta/server/service.py:1876
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "लेबल बहुत बड़ा है: अधिकतम %d चित्र और कोड"
 
-#: tavletta/server/service.py:1890
+#: tavletta/server/service.py:1894
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "लेबल बहुत बड़ा है: अधिकतम %(elements)d तत्व और एक टेक्स्ट में %(chars)d वर्ण"
 
-#: tavletta/server/service.py:1910
+#: tavletta/server/service.py:1914
 #, python-format
 msgid "At most %d copy on this printer"
 msgid_plural "At most %d copies on this printer"
 msgstr[0] "इस प्रिंटर पर अधिकतम %d प्रति"
 msgstr[1] "इस प्रिंटर पर अधिकतम %d प्रतियाँ"
 
-#: tavletta/server/service.py:1916
+#: tavletta/server/service.py:1920
 msgid "Printers are chosen by name: leave out host"
 msgstr "प्रिंटर नाम से चुने जाते हैं: host छोड़ दें"
 

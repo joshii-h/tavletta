@@ -125,7 +125,7 @@ def test_ql_print_dialog_offers_cut_colours_and_quality(ql_window, ql_env):
     assert (options.cut, options.mode, options.quality) == ("end", "red", "high")
     saved = Settings.load().data["printers"]["brother_ql"]
     assert (saved["cut"], saved["mode"], saved["quality"]) == ("end", "red", "high")
-    assert win.print_flow.choices()["quality"] == "high"
+    assert win.print_flow.choices().quality == "high"
 
 
 def test_ql_without_two_colours_or_high_resolution(ql_window, ql_env):
@@ -226,7 +226,7 @@ def test_ql_use_loaded_labels_of_the_size_reported(ql_window, ql_env, orientatio
     win.set_backend("brother_ql_diecut")
     assert pump(lambda: win.printer.info is ql_env.info)
     win.label.set_orientation(orientation)
-    win.mark_changed()
+    win.document.changed()
     assert win.label.media_size() == (62, 29)
     use_loaded(win)
     assert win.label.media_size() == (29, 90) and win.label.orientation == orientation
@@ -260,8 +260,10 @@ def test_ql_offers_the_kind_of_the_loaded_roll(ql_window, ql_env):
     assert win.label.printer == "brother_ql_diecut"
     # an unknown entry or the current one: nothing to offer
     count = len(win.toast_log)
-    win.printer._offer_other_media(replace(ql_env.info, media_backend="no-such"))
-    win.printer._offer_other_media(replace(ql_env.info, media_backend="brother_ql_diecut"))
+    for media in ("no-such", "brother_ql_diecut"):
+        ql_env.info = replace(ql_env.info, media_backend=media)
+        win.printer.refresh()
+        assert pump(lambda: win.printer.info is ql_env.info)
     assert len(win.toast_log) == count
 
 
@@ -282,10 +284,10 @@ def test_the_preview_is_rendered_at_the_quality_last_printed(ql_window, ql_env):
     """A QL printed in high quality last: the preview (and its code
     warnings) at 600 dpi, as the next print."""
     win = ql_window
-    assert win.print_dpi() == 300
+    assert win.renderer.print_dpi() == 300
     win.printer_settings.update(quality="high")
     render_now(win)
-    assert win.print_dpi() == 600 and win.rendered_dpi == 600
+    assert win.renderer.print_dpi() == 600 and win.renderer.rendered_dpi == 600
 
 
 def test_the_report_names_a_ql_roll_as_a_roll(ql_window, ql_env):

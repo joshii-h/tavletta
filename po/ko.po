@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 13:01+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: ko\n"
 "Language: ko\n"
@@ -329,14 +329,14 @@ msgid ""
 msgstr "토큰을 만드는 대신 직접 고른 토큰을 표준 입력에서 받음 (scrypt로 저장)"
 
 #: tavletta/cli.py:513 tavletta/server/config.py:223
-#: tavletta/server/service.py:697
+#: tavletta/server/service.py:703
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "알 수 없는 프린터 모델: %s"
 
 #: tavletta/cli.py:520 tavletta/texts.py:433 tavletta/texts.py:880
 #: tavletta/ui/files.py:72 tavletta/ui/files.py:99
-#: tavletta/server/service.py:1040
+#: tavletta/server/service.py:1049
 #, python-format
 msgid "Cannot open %s"
 msgstr "열 수 없음: %s"
@@ -356,8 +356,8 @@ msgstr "{=%s}은(는) 인쇄할 때 채워지므로 설정할 수 없습니다"
 msgid "The label has no element or variable named %s"
 msgstr "라벨에 %s라는 이름의 요소나 변수가 없습니다"
 
-#: tavletta/cli.py:622 tavletta/ui/printing.py:123
-#: tavletta/server/service.py:1436
+#: tavletta/cli.py:622 tavletta/ui/printing.py:104
+#: tavletta/server/service.py:1440
 msgid "The label is empty"
 msgstr "라벨이 비어 있습니다"
 
@@ -369,10 +369,10 @@ msgstr "출력을 쓸 수 없습니다"
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output은 PNG 이미지를 씁니다: .png로 끝나는 이름을 지정하세요"
 
-#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:571
-#: tavletta/ui/printing.py:589 tavletta/ui/printing.py:746
-#: tavletta/server/service.py:1283 tavletta/server/service.py:1306
-#: tavletta/server/service.py:1639 tavletta/server/service.py:1940
+#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:327
+#: tavletta/ui/printing.py:345 tavletta/ui/printing.py:502
+#: tavletta/server/service.py:1287 tavletta/server/service.py:1310
+#: tavletta/server/service.py:1643 tavletta/server/service.py:1944
 msgid "The label cannot be prepared for printing."
 msgstr "라벨을 인쇄용으로 준비할 수 없습니다."
 
@@ -385,16 +385,16 @@ msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "프린터가 여러 대 발견되었습니다 – --host로 하나를 선택하세요 (tavletta list-printers)"
 
-#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1930
+#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1934
 #, python-format
 msgid "Cannot save %s"
 msgstr "저장할 수 없음: %s"
 
-#: tavletta/cli.py:808 tavletta/server/service.py:1933
+#: tavletta/cli.py:808 tavletta/server/service.py:1937
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "라벨은 인쇄되었지만 다음 카운터 값은 저장되지 않았습니다"
 
-#: tavletta/cli.py:823 tavletta/server/service.py:1465
+#: tavletta/cli.py:823 tavletta/server/service.py:1469
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "아무것도 인쇄되지 않았습니다: 다음 카운터 값을 저장할 수 없습니다"
 
@@ -411,8 +411,8 @@ msgstr "--print-method: 이 프린터 모델에는 인쇄 방식 설정이 없�
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet와 --rows에는 데이터 파일(--data)이 필요합니다"
 
-#: tavletta/cli.py:1038 tavletta/ui/printing.py:621
-#: tavletta/server/service.py:1153
+#: tavletta/cli.py:1038 tavletta/ui/printing.py:377
+#: tavletta/server/service.py:1157
 msgid "No rows to print"
 msgstr "인쇄할 행이 없습니다"
 
@@ -425,8 +425,8 @@ msgstr "라벨이 폴더 밖에 있는 데이터 파일을 사용합니다: --da
 msgid "Waiting for another print of %s to finish…"
 msgstr "%s의 다른 인쇄가 끝나기를 기다리는 중…"
 
-#: tavletta/cli.py:1073 tavletta/server/service.py:895
-#: tavletta/server/service.py:1633
+#: tavletta/cli.py:1073 tavletta/server/service.py:904
+#: tavletta/server/service.py:1637
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s이(가) 아직 다른 인쇄에 의해 잠겨 있습니다 – 나중에 다시 시도하세요"
@@ -631,7 +631,7 @@ msgstr "파랑"
 msgid "Start"
 msgstr "시작"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:901
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "가운데"
 
@@ -753,11 +753,11 @@ msgstr "열전사(리본)"
 msgid "Thermal direct"
 msgstr "직접 감열"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:900 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "왼쪽"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:902
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "오른쪽"
 
@@ -837,15 +837,15 @@ msgstr "전체 영역, 가운데"
 msgid "Fill the label, edges cut off"
 msgstr "라벨 채우기, 가장자리 잘림"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:903 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "위"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:904
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "가운데"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:905
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "아래"
 
@@ -987,7 +987,7 @@ msgstr "%d%%"
 msgid "%d in/s"
 msgstr "%d인치/초"
 
-#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:1075
+#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:547
 #: tavletta/server/web/ui.js:66
 msgid "Text"
 msgstr "텍스트"
@@ -1678,7 +1678,7 @@ msgstr "이 라벨을 열려면 새 버전의 Tavletta가 필요합니다"
 msgid "%s is not a Tavletta label"
 msgstr "Tavletta 라벨이 아님: %s"
 
-#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1051
+#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1060
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "파일이 손상됨: %s"
@@ -1844,75 +1844,70 @@ msgstr "시트"
 msgid "Insert column"
 msgstr "열 넣기"
 
-#: tavletta/ui/editor.py:738
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "제거한 요소: %d"
 
-#: tavletta/ui/editor.py:738 tavletta/ui/shortcuts.py:53
-#: tavletta/ui/window.py:192 tavletta/ui/window.py:1022
-msgid "Undo"
-msgstr "실행 취소"
-
-#: tavletta/ui/editor.py:819
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "자유 배치에서 요소를 옮길 수 있습니다"
 
-#: tavletta/ui/editor.py:820
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "자유 배치 사용"
 
-#: tavletta/ui/editor.py:830
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "선택한 요소 없음"
 
-#: tavletta/ui/editor.py:832
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "선택한 요소: %(n)d / %(total)d"
 
-#: tavletta/ui/editor.py:838
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "요소 %(n)d / %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:883
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "배열"
 
-#: tavletta/ui/editor.py:884
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "선택한 요소 정렬, 분배, 맞춤"
 
-#: tavletta/ui/editor.py:908
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "정렬"
 
-#: tavletta/ui/editor.py:910
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "가로로"
 
-#: tavletta/ui/editor.py:911
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "세로로"
 
-#: tavletta/ui/editor.py:912
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "분배"
 
-#: tavletta/ui/editor.py:914
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "안내선에 맞춤"
 
-#: tavletta/ui/editor.py:915
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "격자 없음"
 
-#: tavletta/ui/editor.py:918
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "맞춤"
 
-#: tavletta/ui/editor.py:924 tavletta/ui/editor.py:925
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "%s 격자"
@@ -1949,7 +1944,7 @@ msgstr "선 또는 도형"
 msgid "Add"
 msgstr "추가"
 
-#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:144
+#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:150
 msgid "Remove"
 msgstr "제거"
 
@@ -1961,8 +1956,8 @@ msgstr "뒤로 이동"
 msgid "Move up"
 msgstr "앞으로 이동"
 
-#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:404
-#: tavletta/ui/freelayout.py:197
+#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:406
+#: tavletta/ui/freelayout.py:196
 msgid "Size"
 msgstr "크기"
 
@@ -1982,7 +1977,7 @@ msgstr "명령줄용 이름"
 msgid "Font"
 msgstr "글꼴"
 
-#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:221
+#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:220
 msgid "Bold"
 msgstr "굵게"
 
@@ -2003,7 +1998,7 @@ msgid "Image file"
 msgstr "이미지 파일"
 
 #: tavletta/ui/elements.py:356 tavletta/ui/elements.py:387
-#: tavletta/ui/label_group.py:132
+#: tavletta/ui/label_group.py:138
 msgid "None"
 msgstr "없음"
 
@@ -2019,31 +2014,31 @@ msgstr "영역"
 msgid "Scale"
 msgstr "크기 조정"
 
-#: tavletta/ui/elements.py:409 tavletta/ui/styles.py:512
+#: tavletta/ui/elements.py:411 tavletta/ui/styles.py:512
 #, python-format
 msgid "%(unit)s, 0 = fill tape height"
 msgstr "%(unit)s, 0 = 테이프 높이에 맞춤"
 
-#: tavletta/ui/elements.py:414
+#: tavletta/ui/elements.py:416
 msgid ""
 "Black-and-white printers print symbols in black, or in white if the colour "
 "is light"
 msgstr "흑백 프린터는 기호를 검은색으로, 색이 밝으면 흰색으로 인쇄합니다"
 
-#: tavletta/ui/elements.py:421 tavletta/ui/freelayout.py:172
+#: tavletta/ui/elements.py:423 tavletta/ui/freelayout.py:171
 #: tavletta/ui/styles.py:121
 msgid "Rotation"
 msgstr "회전"
 
-#: tavletta/ui/elements.py:434
+#: tavletta/ui/elements.py:436
 msgid "Type"
 msgstr "종류"
 
-#: tavletta/ui/elements.py:438
+#: tavletta/ui/elements.py:440
 msgid "Content (link, text, number)"
 msgstr "내용(링크, 텍스트, 번호)"
 
-#: tavletta/ui/elements.py:448 tavletta/ui/styles.py:550
+#: tavletta/ui/elements.py:450 tavletta/ui/styles.py:550
 msgid "Colour"
 msgstr "색"
 
@@ -2055,7 +2050,7 @@ msgstr "Tavletta 라벨"
 msgid "Images"
 msgstr "이미지"
 
-#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:137
+#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:143
 msgid "Choose image"
 msgstr "이미지 선택"
 
@@ -2076,54 +2071,54 @@ msgstr "PDF 문서 및 이미지"
 msgid "Open shipping label"
 msgstr "배송 라벨 열기"
 
-#: tavletta/ui/files.py:143
+#: tavletta/ui/files.py:140
 msgid "label"
 msgstr "라벨"
 
-#: tavletta/ui/files.py:180
+#: tavletta/ui/files.py:177
 msgid "Save label"
 msgstr "라벨 저장"
 
-#: tavletta/ui/files.py:188 tavletta/ui/window.py:215
+#: tavletta/ui/files.py:185 tavletta/ui/window.py:144
 msgid "Save as template…"
 msgstr "서식으로 저장…"
 
-#: tavletta/ui/files.py:197 tavletta/ui/files.py:211
+#: tavletta/ui/files.py:194 tavletta/ui/files.py:208
 #, python-format
 msgid "Saved %s"
 msgstr "저장함: %s"
 
-#: tavletta/ui/files.py:224
+#: tavletta/ui/files.py:218
 msgid "Export PNG"
 msgstr "PNG로 내보내기"
 
-#: tavletta/ui/files.py:232 tavletta/ui/window.py:955
+#: tavletta/ui/files.py:226 tavletta/ui/renderer.py:315
 msgid "The preview cannot be drawn"
 msgstr "미리 보기를 그릴 수 없습니다"
 
-#: tavletta/ui/files.py:234
+#: tavletta/ui/files.py:228
 msgid "Exported"
 msgstr "내보냄"
 
-#: tavletta/ui/files.py:244
+#: tavletta/ui/files.py:238
 msgid "No templates yet – use “Save as template…”"
 msgstr "아직 서식이 없습니다 – “서식으로 저장…”을 사용하십시오"
 
-#: tavletta/ui/files.py:267 tavletta/ui/label_group.py:68
-#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:84
-#: tavletta/ui/window.py:242
+#: tavletta/ui/files.py:261 tavletta/ui/label_group.py:74
+#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:56
+#: tavletta/ui/window.py:172
 msgid "Label"
 msgstr "라벨"
 
-#: tavletta/ui/files.py:277
+#: tavletta/ui/files.py:271
 msgid "Discard changes?"
 msgstr "바뀐 내용을 버리시겠습니까?"
 
-#: tavletta/ui/files.py:278
+#: tavletta/ui/files.py:272
 msgid "The current label has unsaved changes."
 msgstr "현재 라벨에 저장하지 않은 바뀐 내용이 있습니다."
 
-#: tavletta/ui/files.py:280
+#: tavletta/ui/files.py:274
 msgid "Discard"
 msgstr "버리기"
 
@@ -2147,87 +2142,87 @@ msgstr "자유"
 msgid "Layout"
 msgstr "배치"
 
-#: tavletta/ui/freelayout.py:113
+#: tavletta/ui/freelayout.py:112
 msgid "Position and size"
 msgstr "위치와 크기"
 
-#: tavletta/ui/freelayout.py:114
+#: tavletta/ui/freelayout.py:113
 msgid "From the label's top left corner"
 msgstr "라벨의 왼쪽 위 모서리부터"
 
-#: tavletta/ui/freelayout.py:121
+#: tavletta/ui/freelayout.py:120
 msgid "To the top left corner of the letters' ink"
 msgstr "글자 잉크의 왼쪽 위 모서리까지"
 
-#: tavletta/ui/freelayout.py:122
+#: tavletta/ui/freelayout.py:121
 msgid "To the top left corner of the first module, without the quiet zone"
 msgstr "첫 번째 모듈의 왼쪽 위 모서리까지, 여백 영역 제외"
 
-#: tavletta/ui/freelayout.py:136 tavletta/ui/image_crop.py:72
-#: tavletta/ui/label_group.py:335 tavletta/ui/styles.py:507
+#: tavletta/ui/freelayout.py:135 tavletta/ui/image_crop.py:72
+#: tavletta/ui/label_group.py:393 tavletta/ui/styles.py:507
 msgid "Height"
 msgstr "높이"
 
-#: tavletta/ui/freelayout.py:149
+#: tavletta/ui/freelayout.py:148
 msgid "Module size"
 msgstr "모듈 크기"
 
-#: tavletta/ui/freelayout.py:155
+#: tavletta/ui/freelayout.py:154
 #, python-format
 msgid "%(unit)s, rounded to whole printer dots"
 msgstr "%(unit)s, 인쇄 점 단위로 반올림"
 
-#: tavletta/ui/freelayout.py:162
+#: tavletta/ui/freelayout.py:161
 msgid "Bar height"
 msgstr "막대 높이"
 
-#: tavletta/ui/freelayout.py:199
+#: tavletta/ui/freelayout.py:198
 #, python-format
 msgid "%(unit)s, the font's height"
 msgstr "%(unit)s, 글꼴 높이(em)"
 
-#: tavletta/ui/freelayout.py:221
+#: tavletta/ui/freelayout.py:220
 msgid "Regular"
 msgstr "보통"
 
-#: tavletta/ui/freelayout.py:230
+#: tavletta/ui/freelayout.py:229
 msgid "Weight"
 msgstr "굵기"
 
-#: tavletta/ui/freelayout.py:242
+#: tavletta/ui/freelayout.py:241
 msgid "As the bold button sets it"
 msgstr "굵게 버튼 설정대로"
 
-#: tavletta/ui/freelayout.py:265
+#: tavletta/ui/freelayout.py:264
 msgid "Standard (medium)"
 msgstr "표준(중간)"
 
 #. translators: the share of a QR code that may be damaged and still read
-#: tavletta/ui/freelayout.py:267
+#: tavletta/ui/freelayout.py:266
 #, python-format
 msgid "Low (%d %%)"
 msgstr "낮음(%d%%)"
 
-#: tavletta/ui/freelayout.py:268
+#: tavletta/ui/freelayout.py:267
 #, python-format
 msgid "Medium (%d %%)"
 msgstr "중간(%d%%)"
 
-#: tavletta/ui/freelayout.py:269
+#: tavletta/ui/freelayout.py:268
 #, python-format
 msgid "Quartile (%d %%)"
 msgstr "4분위(%d%%)"
 
-#: tavletta/ui/freelayout.py:270
+#: tavletta/ui/freelayout.py:269
 #, python-format
 msgid "High (%d %%)"
 msgstr "높음(%d%%)"
 
-#: tavletta/ui/freelayout.py:273
+#: tavletta/ui/freelayout.py:272
 msgid "Error correction"
 msgstr "오류 정정"
 
-#: tavletta/ui/freelayout.py:278
+#: tavletta/ui/freelayout.py:277
 msgid "How much of the code may be damaged and still be read"
 msgstr "코드가 얼마나 손상되어도 읽을 수 있는지"
 
@@ -2248,149 +2243,149 @@ msgstr "이미지 자르기"
 msgid "Drag to choose the part of the image to keep"
 msgstr "끌어서 남길 이미지 부분을 선택하세요"
 
-#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:350
+#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:347
 #: tavletta/ui/shipping.py:230
 msgid "Apply"
 msgstr "적용"
 
-#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:326
+#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:384
 msgid "Width"
 msgstr "너비"
 
-#: tavletta/ui/label_group.py:94
+#: tavletta/ui/label_group.py:100
 msgid "Tape width"
 msgstr "테이프 폭"
 
-#: tavletta/ui/label_group.py:106
+#: tavletta/ui/label_group.py:112
 msgid "Spacing"
 msgstr "간격"
 
-#: tavletta/ui/label_group.py:111
+#: tavletta/ui/label_group.py:117
 #, python-format
 msgid "%(unit)s at the ends and between elements"
 msgstr "양 끝과 요소 사이 간격(%(unit)s)"
 
-#: tavletta/ui/label_group.py:116
+#: tavletta/ui/label_group.py:122
 msgid "Edge spacing"
 msgstr "가장자리 간격"
 
-#: tavletta/ui/label_group.py:121
+#: tavletta/ui/label_group.py:127
 #, python-format
 msgid "extra %(unit)s along the tape edges"
 msgstr "테이프 가장자리 추가 여백(%(unit)s)"
 
-#: tavletta/ui/label_group.py:127
+#: tavletta/ui/label_group.py:133
 msgid "Background colour"
 msgstr "배경 색"
 
-#: tavletta/ui/label_group.py:131
+#: tavletta/ui/label_group.py:137
 msgid "Background image"
 msgstr "배경 이미지"
 
-#: tavletta/ui/label_group.py:157 tavletta/ui/styles.py:451
+#: tavletta/ui/label_group.py:167 tavletta/ui/styles.py:451
 msgid "Border"
 msgstr "테두리"
 
-#: tavletta/ui/label_group.py:162 tavletta/ui/styles.py:310
+#: tavletta/ui/label_group.py:172 tavletta/ui/styles.py:310
 #: tavletta/ui/styles.py:339 tavletta/ui/styles.py:456
 #, python-format
 msgid "%(unit)s, 0 = none"
 msgstr "%(unit)s, 0 = 없음"
 
-#: tavletta/ui/label_group.py:166
+#: tavletta/ui/label_group.py:178
 msgid "Border style"
 msgstr "테두리 모양"
 
-#: tavletta/ui/label_group.py:166 tavletta/ui/label_group.py:202
+#: tavletta/ui/label_group.py:178 tavletta/ui/label_group.py:214
 msgid "Corners, line and distance from the edge"
 msgstr "모서리, 선, 가장자리와의 거리"
 
-#: tavletta/ui/label_group.py:169 tavletta/ui/styles.py:291
+#: tavletta/ui/label_group.py:181 tavletta/ui/styles.py:291
 #: tavletta/ui/styles.py:442 tavletta/ui/styles.py:525
 msgid "Corner radius"
 msgstr "모서리 반경"
 
-#: tavletta/ui/label_group.py:178 tavletta/ui/styles.py:515
+#: tavletta/ui/label_group.py:190 tavletta/ui/styles.py:515
 msgid "Line style"
 msgstr "선 스타일"
 
-#: tavletta/ui/label_group.py:186
+#: tavletta/ui/label_group.py:198
 msgid "Inset"
 msgstr "안쪽 거리"
 
-#: tavletta/ui/label_group.py:191
+#: tavletta/ui/label_group.py:203
 #, python-format
 msgid "extra %(unit)s inside the safety margin"
 msgstr "안전 여백 안쪽으로 추가 %(unit)s"
 
-#: tavletta/ui/label_group.py:204
+#: tavletta/ui/label_group.py:216
 msgid "Set a border width first"
 msgstr "먼저 테두리 두께를 설정하세요"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "Automatic length"
 msgstr "자동 길이"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "As long as the content"
 msgstr "내용 길이에 맞춤"
 
-#: tavletta/ui/label_group.py:220 tavletta/ui/styles.py:499
+#: tavletta/ui/label_group.py:232 tavletta/ui/styles.py:499
 msgid "Length"
 msgstr "길이"
 
-#: tavletta/ui/label_group.py:223 tavletta/ui/label_group.py:254
+#: tavletta/ui/label_group.py:240 tavletta/ui/label_group.py:274
 msgid "Alignment"
 msgstr "정렬"
 
-#: tavletta/ui/label_group.py:248
+#: tavletta/ui/label_group.py:267
 msgid "Print on"
 msgstr "인쇄 매체"
 
-#: tavletta/ui/label_group.py:263
+#: tavletta/ui/label_group.py:284
 msgid "Custom size"
 msgstr "사용자 지정 크기"
 
-#: tavletta/ui/label_group.py:265 tavletta/ui/shipping.py:294
+#: tavletta/ui/label_group.py:286 tavletta/ui/shipping.py:294
 msgid "Label size"
 msgstr "라벨 크기"
 
-#: tavletta/ui/label_group.py:297
+#: tavletta/ui/label_group.py:353
 msgid "Not in the list of sheets of this version"
 msgstr "이 버전의 시트 목록에 없음"
 
-#: tavletta/ui/label_group.py:306 tavletta/ui/sheets.py:345
+#: tavletta/ui/label_group.py:362 tavletta/ui/sheets.py:342
 msgid "Positions"
 msgstr "위치"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Turn the content"
 msgstr "내용 회전"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Read the label from its side"
 msgstr "라벨을 옆에서 읽습니다"
 
-#: tavletta/ui/label_group.py:332
+#: tavletta/ui/label_group.py:390
 #, python-format
 msgid "%(unit)s across the roll"
 msgstr "롤 가로 방향 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:341
+#: tavletta/ui/label_group.py:399
 #, python-format
 msgid "%(unit)s along the roll"
 msgstr "롤 진행 방향 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:350
+#: tavletta/ui/label_group.py:408
 msgid "Gap"
 msgstr "간격"
 
-#: tavletta/ui/label_group.py:355
+#: tavletta/ui/label_group.py:413
 #, python-format
 msgid "%(unit)s between two labels on the roll"
 msgstr "롤에서 라벨 사이 간격 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:360
+#: tavletta/ui/label_group.py:418
 msgid "Content direction"
 msgstr "내용 방향"
 
@@ -2431,59 +2426,152 @@ msgstr "마지막 행"
 msgid "Row %(n)d of %(total)d"
 msgstr "%(total)d행 중 %(n)d행"
 
-#: tavletta/ui/printer.py:117 tavletta/server/web/print.js:71
+#: tavletta/ui/print_dialog.py:63
+msgid "Print serial labels"
+msgstr "데이터 병합 라벨 인쇄"
+
+#: tavletta/ui/print_dialog.py:63
+msgid "Print label"
+msgstr "라벨 인쇄"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:386
+#: tavletta/ui/printing.py:175 tavletta/ui/printing.py:456
+#: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:145
+#: tavletta/ui/window.py:472 tavletta/server/web/ui.js:223
+msgid "Cancel"
+msgstr "취소"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:543
+#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:132
+#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
+#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
+#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
+msgid "Print"
+msgstr "인쇄"
+
+#: tavletta/ui/print_dialog.py:91
+msgid "Labels"
+msgstr "라벨 수"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "Print outlines"
+msgstr "윤곽선 인쇄"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "To test on plain paper"
+msgstr "일반 용지로 테스트할 때"
+
+#: tavletta/ui/print_dialog.py:117
+#, python-format
+msgid "Sheets: %d"
+msgstr "시트 수: %d"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/batch.js:789
+msgid "Copies of each label"
+msgstr "라벨당 매수"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/print.js:150
+msgid "Copies"
+msgstr "매수"
+
+#: tavletta/ui/print_dialog.py:138
+msgid "Cut"
+msgstr "절단"
+
+#: tavletta/ui/print_dialog.py:142
+msgid "Colours"
+msgstr "색상"
+
+#: tavletta/ui/print_dialog.py:148
+msgid "Quality"
+msgstr "품질"
+
+#: tavletta/ui/print_dialog.py:158
+msgid "From row"
+msgstr "시작 행"
+
+#: tavletta/ui/print_dialog.py:159
+msgid "To row"
+msgstr "끝 행"
+
+#: tavletta/ui/print_dialog.py:190
+msgid "Tape feed"
+msgstr "테이프 이송"
+
+#: tavletta/ui/print_dialog.py:196
+#, python-format
+msgid "%(unit)s of blank tape before and after each label"
+msgstr "각 라벨 앞뒤의 빈 테이프 (%(unit)s)"
+
+#: tavletta/ui/print_dialog.py:203
+msgid "Colour adjustment"
+msgstr "색 조정"
+
+#: tavletta/ui/print_dialog.py:206
+msgid "Reset"
+msgstr "초기화"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Not adjusted"
+msgstr "조정 안 함"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Adjusted"
+msgstr "조정함"
+
+#: tavletta/ui/printer.py:121 tavletta/server/web/print.js:71
 msgid "Printer"
 msgstr "프린터"
 
-#: tavletta/ui/printer.py:122
+#: tavletta/ui/printer.py:126
 msgid "Host name or IP address"
 msgstr "호스트 이름 또는 IP 주소"
 
-#: tavletta/ui/printer.py:136
+#: tavletta/ui/printer.py:140
 msgid "Safety margin"
 msgstr "안전 여백"
 
-#: tavletta/ui/printer.py:143
+#: tavletta/ui/printer.py:147
 #, python-format
 msgid ""
 "%(unit)s kept free for content and border; the background is printed edge to "
 "edge"
 msgstr "내용과 테두리용 여백(%(unit)s). 배경은 여백 없이 인쇄됩니다"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:154
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:158
 msgid "Millimetres"
 msgstr "밀리미터"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:155
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:159
 msgid "Inches"
 msgstr "인치"
 
-#: tavletta/ui/printer.py:151
+#: tavletta/ui/printer.py:155
 msgid "Units"
 msgstr "단위"
 
-#: tavletta/ui/printer.py:153
+#: tavletta/ui/printer.py:157
 #, python-format
 msgid "Automatic (%s)"
 msgstr "자동(%s)"
 
-#: tavletta/ui/printer.py:166
+#: tavletta/ui/printer.py:170
 msgid "Printer model"
 msgstr "프린터 모델"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "Found"
 msgstr "찾음"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "All models"
 msgstr "모든 모델"
 
-#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:532
+#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:544
 msgid "Searching…"
 msgstr "찾는 중…"
 
-#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:640
+#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:652
 msgid "Printer details"
 msgstr "프린터 세부 정보"
 
@@ -2514,282 +2602,189 @@ msgstr "찾음: %s"
 msgid "Choose a printer"
 msgstr "프린터 선택"
 
-#: tavletta/ui/printer.py:386 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:700
-#: tavletta/ui/sheets.py:350 tavletta/ui/widgets.py:145
-#: tavletta/ui/window.py:1000 tavletta/server/web/ui.js:223
-msgid "Cancel"
-msgstr "취소"
-
-#: tavletta/ui/printer.py:425
+#: tavletta/ui/printer.py:424
 msgid "Connecting…"
 msgstr "연결 중…"
 
-#: tavletta/ui/printer.py:490
+#: tavletta/ui/printer.py:486
 #, python-format
 msgid "The loaded roll is for “%s”"
 msgstr "넣은 롤은 “%s”용입니다"
 
-#: tavletta/ui/printer.py:491
+#: tavletta/ui/printer.py:487
 msgid "Switch"
 msgstr "전환"
 
-#: tavletta/ui/printer.py:514
+#: tavletta/ui/printer.py:526
 msgid "Printer not reachable"
 msgstr "프린터에 연결할 수 없습니다"
 
-#: tavletta/ui/printer.py:516 tavletta/ui/printer.py:530
+#: tavletta/ui/printer.py:528 tavletta/ui/printer.py:542
 msgid "Printer needs attention"
 msgstr "프린터 확인 필요"
 
-#: tavletta/ui/printer.py:545
+#: tavletta/ui/printer.py:557
 #, python-format
 msgid "%(left)s of %(total)s left"
 msgstr "남은 양 %(left)s / %(total)s"
 
-#: tavletta/ui/printer.py:556
+#: tavletta/ui/printer.py:568
 msgid "Reachable · the printer reports no status"
 msgstr "연결 가능 · 프린터가 상태를 알리지 않음"
 
-#: tavletta/ui/printer.py:559 tavletta/server/web/ui.js:385
+#: tavletta/ui/printer.py:571 tavletta/server/web/ui.js:385
 msgid "Printing"
 msgstr "인쇄 중"
 
-#: tavletta/ui/printer.py:561
+#: tavletta/ui/printer.py:573
 #, python-format
 msgid "Ready · a label every %s"
 msgstr "준비됨 · %s마다 라벨 1개"
 
-#: tavletta/ui/printer.py:562 tavletta/server/web/ui.js:47
+#: tavletta/ui/printer.py:574 tavletta/server/web/ui.js:47
 msgid "Ready"
 msgstr "준비됨"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No roll loaded"
 msgstr "넣은 롤 없음"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No cassette inserted"
 msgstr "카세트가 없습니다"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s roll"
 msgstr "%s 롤"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s cassette"
 msgstr "%s 카세트"
 
-#: tavletta/ui/printer.py:586
+#: tavletta/ui/printer.py:598
 msgid "Model"
 msgstr "모델"
 
-#: tavletta/ui/printer.py:587
+#: tavletta/ui/printer.py:599
 msgid "Address"
 msgstr "주소"
 
-#: tavletta/ui/printer.py:588
+#: tavletta/ui/printer.py:600
 msgid "Firmware"
 msgstr "펌웨어"
 
-#: tavletta/ui/printer.py:590
+#: tavletta/ui/printer.py:602
 msgid "Label distance"
 msgstr "라벨 간격"
 
-#: tavletta/ui/printer.py:593
+#: tavletta/ui/printer.py:605
 msgid "Print width set on the printer"
 msgstr "프린터에 설정된 인쇄 폭"
 
-#: tavletta/ui/printer.py:598
+#: tavletta/ui/printer.py:610
 msgid "Print method set on the printer"
 msgstr "프린터에 설정된 인쇄 방식"
 
-#: tavletta/ui/printer.py:601
+#: tavletta/ui/printer.py:613
 msgid "Remaining tape"
 msgstr "남은 테이프"
 
-#: tavletta/ui/printer.py:608 tavletta/ui/printer.py:611
+#: tavletta/ui/printer.py:620 tavletta/ui/printer.py:623
 msgid "Roll"
 msgstr "롤"
 
-#: tavletta/ui/printer.py:612
+#: tavletta/ui/printer.py:624
 msgid "Cassette"
 msgstr "카세트"
 
-#: tavletta/ui/printer.py:621
+#: tavletta/ui/printer.py:633
 msgid "Tape type"
 msgstr "테이프 종류"
 
-#: tavletta/ui/printer.py:622
+#: tavletta/ui/printer.py:634
 msgid "Printable width"
 msgstr "인쇄 가능 폭"
 
-#: tavletta/ui/printer.py:623
+#: tavletta/ui/printer.py:635
 msgid "Lot number"
 msgstr "로트 번호"
 
-#: tavletta/ui/printer.py:624
+#: tavletta/ui/printer.py:636
 msgid "Serial number"
 msgstr "일련번호"
 
-#: tavletta/ui/printer.py:626
+#: tavletta/ui/printer.py:638
 msgid "Probably made"
 msgstr "추정 제조 시기"
 
-#: tavletta/ui/printer.py:639 tavletta/ui/printing.py:802
+#: tavletta/ui/printer.py:651 tavletta/ui/printing.py:558
 msgid "Close"
 msgstr "닫기"
 
-#: tavletta/ui/printing.py:125
+#: tavletta/ui/printing.py:106
 msgid "This label sheet is unknown to this version – choose another one"
 msgstr "이 버전에서 알 수 없는 라벨 시트입니다 – 다른 시트를 선택하세요"
 
-#: tavletta/ui/printing.py:141
+#: tavletta/ui/printing.py:123
 msgid "The data file is still being read. Try again in a moment."
 msgstr "데이터 파일을 아직 읽는 중입니다. 잠시 후 다시 시도하십시오."
 
-#: tavletta/ui/printing.py:148 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:520 tavletta/ui/printing.py:545
+#: tavletta/ui/printing.py:130 tavletta/ui/printing.py:175
+#: tavletta/ui/printing.py:276 tavletta/ui/printing.py:301
 #: tavletta/server/web/ui.js:265
 msgid "Print anyway"
 msgstr "그래도 인쇄"
 
-#: tavletta/ui/printing.py:154
+#: tavletta/ui/printing.py:136
 msgid "Wrong roll"
 msgstr "잘못된 롤"
 
-#: tavletta/ui/printing.py:156
+#: tavletta/ui/printing.py:138
 #, python-format
 msgid ""
 "The label is designed for a %(label)s roll, but a %(tape)s roll is loaded. "
 "The label would be scaled to the roll."
 msgstr "라벨은 %(label)s 롤용으로 디자인되었지만 %(tape)s 롤이 들어 있습니다. 라벨이 롤에 맞게 크기 조정됩니다."
 
-#: tavletta/ui/printing.py:166
+#: tavletta/ui/printing.py:148
 msgid "Wrong cassette"
 msgstr "카세트가 맞지 않음"
 
-#: tavletta/ui/printing.py:168
+#: tavletta/ui/printing.py:150
 #, python-format
 msgid ""
 "The label is designed for %(label)s tape, but a %(tape)s cassette is "
 "inserted. The printer would scale it to the tape."
 msgstr "이 라벨은 %(label)s 테이프용이지만 %(tape)s 카세트가 들어 있습니다. 프린터가 테이프에 맞게 크기를 조정합니다."
 
-#: tavletta/ui/printing.py:181
+#: tavletta/ui/printing.py:163
 msgid "Different labels loaded"
 msgstr "다른 라벨이 들어 있습니다"
 
-#: tavletta/ui/printing.py:194
+#: tavletta/ui/printing.py:176
 msgid "Use loaded labels"
 msgstr "들어 있는 라벨 사용"
 
-#: tavletta/ui/printing.py:209
+#: tavletta/ui/printing.py:190
 msgid ""
 "Label adapted to the loaded labels. Some elements reach beyond its edge."
 msgstr "라벨을 들어 있는 라벨에 맞췄습니다. 일부 요소가 가장자리를 벗어납니다."
 
-#: tavletta/ui/printing.py:211
+#: tavletta/ui/printing.py:192
 msgid "Label adapted to the loaded labels"
 msgstr "라벨을 들어 있는 라벨에 맞췄습니다"
 
-#: tavletta/ui/printing.py:261
-msgid "Labels"
-msgstr "라벨 수"
-
 #: tavletta/ui/printing.py:273
-msgid "Print outlines"
-msgstr "윤곽선 인쇄"
-
-#: tavletta/ui/printing.py:273
-msgid "To test on plain paper"
-msgstr "일반 용지로 테스트할 때"
-
-#: tavletta/ui/printing.py:300
-#, python-format
-msgid "Sheets: %d"
-msgstr "시트 수: %d"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/batch.js:789
-msgid "Copies of each label"
-msgstr "라벨당 매수"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/print.js:150
-msgid "Copies"
-msgstr "매수"
-
-#: tavletta/ui/printing.py:332
-msgid "Cut"
-msgstr "절단"
-
-#: tavletta/ui/printing.py:338
-msgid "Colours"
-msgstr "색상"
-
-#: tavletta/ui/printing.py:346
-msgid "Quality"
-msgstr "품질"
-
-#: tavletta/ui/printing.py:357
-msgid "From row"
-msgstr "시작 행"
-
-#: tavletta/ui/printing.py:358
-msgid "To row"
-msgstr "끝 행"
-
-#: tavletta/ui/printing.py:389
-msgid "Tape feed"
-msgstr "테이프 이송"
-
-#: tavletta/ui/printing.py:395
-#, python-format
-msgid "%(unit)s of blank tape before and after each label"
-msgstr "각 라벨 앞뒤의 빈 테이프 (%(unit)s)"
-
-#: tavletta/ui/printing.py:402
-msgid "Colour adjustment"
-msgstr "색 조정"
-
-#: tavletta/ui/printing.py:405
-msgid "Reset"
-msgstr "초기화"
-
-#: tavletta/ui/printing.py:431
-msgid "Not adjusted"
-msgstr "조정 안 함"
-
-#: tavletta/ui/printing.py:431
-msgid "Adjusted"
-msgstr "조정함"
-
-#: tavletta/ui/printing.py:444
-msgid "Print serial labels"
-msgstr "데이터 병합 라벨 인쇄"
-
-#: tavletta/ui/printing.py:444
-msgid "Print label"
-msgstr "라벨 인쇄"
-
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:787
-#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:203
-#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
-#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
-#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
-msgid "Print"
-msgstr "인쇄"
-
-#: tavletta/ui/printing.py:517
 msgid "Codes may not scan"
 msgstr "코드가 스캔되지 않을 수 있습니다"
 
-#: tavletta/ui/printing.py:537
+#: tavletta/ui/printing.py:293
 msgid "Labels in the printer's margin"
 msgstr "프린터 여백에 걸친 라벨"
 
-#: tavletta/ui/printing.py:539
+#: tavletta/ui/printing.py:295
 #, python-format
 msgid ""
 "The printer cannot print near the edges of the paper. The content of labels "
@@ -2797,65 +2792,84 @@ msgid ""
 "safety margin, or leave these positions out."
 msgstr "프린터는 용지 가장자리 근처에 인쇄할 수 없습니다. 라벨 %(positions)s의 내용이 이 여백에 걸쳐 잘리게 됩니다. 안전 여백을 늘리거나 이 위치를 제외하세요."
 
-#: tavletta/ui/printing.py:560
+#: tavletta/ui/printing.py:316
 msgid "No printer yet – search for one or enter its address"
 msgstr "아직 프린터가 없습니다 – 찾거나 주소를 입력하십시오"
 
-#: tavletta/ui/printing.py:564
+#: tavletta/ui/printing.py:320
 msgid "Printing…"
 msgstr "인쇄 중…"
 
-#: tavletta/ui/printing.py:641 tavletta/ui/printing.py:682
+#: tavletta/ui/printing.py:397 tavletta/ui/printing.py:438
 msgid "Printing serial labels"
 msgstr "데이터 병합 라벨 인쇄 중"
 
-#: tavletta/ui/printing.py:642
+#: tavletta/ui/printing.py:398
 msgid "Stop"
 msgstr "중지"
 
-#: tavletta/ui/printing.py:671 tavletta/server/web/ui.js:433
+#: tavletta/ui/printing.py:427 tavletta/server/web/ui.js:433
 msgid "Stopping after the labels already sent to the printer…"
 msgstr "프린터에 이미 보낸 라벨 다음에 중지하는 중…"
 
-#: tavletta/ui/printing.py:679 tavletta/ui/printing.py:757
+#: tavletta/ui/printing.py:435 tavletta/ui/printing.py:513
 #, python-format
 msgid "Printing %(n)d/%(total)d…"
 msgstr "인쇄 중 %(n)d/%(total)d…"
 
-#: tavletta/ui/printing.py:702
+#: tavletta/ui/printing.py:458
 msgid "Print without these rows"
 msgstr "이 행들을 빼고 인쇄"
 
-#: tavletta/ui/printing.py:708
+#: tavletta/ui/printing.py:464
 msgid "Rows that cannot be printed"
 msgstr "인쇄할 수 없는 행"
 
-#: tavletta/ui/printing.py:731
+#: tavletta/ui/printing.py:487
 #, python-format
 msgid "Stopped after row %(row)d"
 msgstr "%(row)d행 다음에 중지함"
 
-#: tavletta/ui/printing.py:736
+#: tavletta/ui/printing.py:492
 #, python-format
 msgid "Printed row %(row)d"
 msgstr "%(row)d행을 인쇄함"
 
-#: tavletta/ui/printing.py:738
+#: tavletta/ui/printing.py:494
 #, python-format
 msgid "Printed rows %(first)d to %(last)d"
 msgstr "%(first)d행부터 %(last)d행까지 인쇄함"
 
-#: tavletta/ui/printing.py:795 tavletta/server/web/ui.js:125
+#: tavletta/ui/printing.py:551 tavletta/server/web/ui.js:125
 msgid "Details"
 msgstr "자세히"
 
-#: tavletta/ui/printing.py:802 tavletta/ui/window.py:1028
+#: tavletta/ui/printing.py:558 tavletta/ui/window.py:500
 msgid "Report"
 msgstr "보고"
 
-#: tavletta/ui/printing.py:803
+#: tavletta/ui/printing.py:559
 msgid "Printing failed"
 msgstr "인쇄 실패"
+
+#: tavletta/ui/renderer.py:284
+msgid "content scaled down to fit"
+msgstr "맞도록 내용을 축소함"
+
+#: tavletta/ui/renderer.py:287
+#, python-format
+msgid "Problem: %s"
+msgstr "문제: %s"
+
+#: tavletta/ui/renderer.py:306
+#, python-format
+msgid "Too long for this printer: at most %s"
+msgstr "이 프린터에는 너무 김: 최대 %s"
+
+#: tavletta/ui/renderer.py:310
+#, python-format
+msgid "Too wide for this printer: at most %s"
+msgstr "이 프린터에는 너무 넓음: 최대 %s"
 
 #: tavletta/ui/sheets.py:38
 #, python-format
@@ -2877,7 +2891,7 @@ msgstr "%(total)d개 중 %(n)d번 위치부터"
 msgid "%(n)d of %(total)d positions"
 msgstr "%(total)d개 중 %(n)d개 위치"
 
-#: tavletta/ui/sheets.py:202
+#: tavletta/ui/sheets.py:199
 msgid "Label sheets"
 msgstr "라벨 시트"
 
@@ -2897,35 +2911,35 @@ msgstr "모든 용지 크기"
 msgid "Other paper sizes"
 msgstr "기타 용지 크기"
 
-#: tavletta/ui/sheets.py:263
+#: tavletta/ui/sheets.py:260
 #, python-format
 msgid "%(shown)d of %(total)d sheets shown – refine the search"
 msgstr "시트 %(total)d개 중 %(shown)d개 표시 – 검색어를 좁히세요"
 
-#: tavletta/ui/sheets.py:270
+#: tavletta/ui/sheets.py:267
 msgid "No sheet found"
 msgstr "시트를 찾을 수 없습니다"
 
-#: tavletta/ui/sheets.py:330
+#: tavletta/ui/sheets.py:327
 msgid "Start at position"
 msgstr "시작 위치"
 
-#: tavletta/ui/sheets.py:334
+#: tavletta/ui/sheets.py:331
 msgid "Select all"
 msgstr "모두 선택"
 
-#: tavletta/ui/sheets.py:335
+#: tavletta/ui/sheets.py:332
 msgid "Select none"
 msgstr "모두 선택 해제"
 
-#: tavletta/ui/sheets.py:347
+#: tavletta/ui/sheets.py:344
 msgid ""
 "Click a label to leave it out or to print on it again. Only the first sheet "
 "is affected: the sheets after it are filled completely."
 msgstr "라벨을 클릭하면 제외하거나 다시 인쇄하도록 할 수 있습니다. 첫 번째 시트에만 적용됩니다. 이후 시트는 모두 채워집니다."
 
 #. translators: %s is a list of position numbers on the sheet, e.g. "1, 2, 3"
-#: tavletta/ui/sheets.py:388
+#: tavletta/ui/sheets.py:385
 #, python-format
 msgid "Labels %s reach into the margin the printer cannot print on"
 msgstr "라벨 %s이(가) 프린터가 인쇄할 수 없는 여백에 걸칩니다"
@@ -2962,23 +2976,28 @@ msgstr "다음 제안"
 msgid "Page"
 msgstr "페이지"
 
-#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:212
+#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:141
 msgid "New label"
 msgstr "새 라벨"
 
-#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:174
+#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:103
 msgid "Open"
 msgstr "열기"
 
-#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:187
+#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:116
 msgid "Save"
 msgstr "저장"
 
-#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:214
+#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:143
 msgid "Save as…"
 msgstr "다른 이름으로 저장…"
 
-#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:193
+#: tavletta/ui/shortcuts.py:53 tavletta/ui/window.py:121
+#: tavletta/ui/window.py:494
+msgid "Undo"
+msgstr "실행 취소"
+
+#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:122
 msgid "Redo"
 msgstr "다시 실행"
 
@@ -3063,11 +3082,11 @@ msgstr "끌기: 맞춤 없이"
 msgid "General"
 msgstr "일반"
 
-#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:220
+#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:149
 msgid "Keyboard shortcuts"
 msgstr "키보드 단축키"
 
-#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:221
+#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:150
 msgid "Help"
 msgstr "도움말"
 
@@ -3323,154 +3342,135 @@ msgstr "선 두께"
 msgid "%(unit)s, at least one printer dot"
 msgstr "%(unit)s, 최소 인쇄 점 하나"
 
-#: tavletta/ui/symbols.py:75
+#: tavletta/ui/symbols.py:73
 msgid "Symbols"
 msgstr "기호"
 
-#: tavletta/ui/symbols.py:77
+#: tavletta/ui/symbols.py:76
 msgid "Use symbol"
 msgstr "기호 사용"
 
-#: tavletta/ui/symbols.py:88
+#: tavletta/ui/symbols.py:87
 msgid "Search in English, e.g. arrow or recycle"
 msgstr "영어로 검색하십시오(예: arrow, recycle)"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "All symbols"
 msgstr "모든 기호"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "Recently used"
 msgstr "최근 사용"
 
-#: tavletta/ui/symbols.py:114
+#: tavletta/ui/symbols.py:113
 msgid "No symbol found"
 msgstr "기호를 찾을 수 없습니다"
 
-#: tavletta/ui/variables.py:24
+#: tavletta/ui/variables.py:25
 msgid "Date"
 msgstr "날짜"
 
-#: tavletta/ui/variables.py:25
+#: tavletta/ui/variables.py:26
 msgid "Best before (in 30 days)"
 msgstr "유통기한 (30일 후)"
 
-#: tavletta/ui/variables.py:26
+#: tavletta/ui/variables.py:27
 msgid "Time"
 msgstr "시간"
 
-#: tavletta/ui/variables.py:27 tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:28 tavletta/ui/variables.py:109
 msgid "Counter"
 msgstr "카운터"
 
-#: tavletta/ui/variables.py:28
+#: tavletta/ui/variables.py:29
 msgid "Counter with leading zeros"
 msgstr "앞에 0을 채운 카운터"
 
-#: tavletta/ui/variables.py:29
+#: tavletta/ui/variables.py:30
 msgid "Copy number"
 msgstr "복사 번호"
 
-#: tavletta/ui/variables.py:30
+#: tavletta/ui/variables.py:31
 msgid "Number of copies"
 msgstr "매수"
 
-#: tavletta/ui/variables.py:31
+#: tavletta/ui/variables.py:32
 msgid "Random ID"
 msgstr "임의 ID"
 
-#: tavletta/ui/variables.py:41
+#: tavletta/ui/variables.py:42
 msgid "Insert variable"
 msgstr "변수 삽입"
 
-#: tavletta/ui/variables.py:67
+#: tavletta/ui/variables.py:68
 msgid ""
 "Variables are filled in when printing. Every printed label gets the next "
 "counter value, also from copy to copy. The preview shows the values of the "
 "next print."
 msgstr "변수는 인쇄할 때 채워집니다. 인쇄되는 라벨마다, 복사본마다도 다음 카운터 값을 받습니다. 미리보기에는 다음 인쇄의 값이 표시됩니다."
 
-#: tavletta/ui/variables.py:77
+#: tavletta/ui/variables.py:78
 msgid "More about variables"
 msgstr "변수에 대해 더 알아보기"
 
-#: tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:109
 msgid "Goes up with every printed label, by the step"
 msgstr "라벨을 인쇄할 때마다 증가 단위만큼 올라갑니다"
 
-#: tavletta/ui/variables.py:119
+#: tavletta/ui/variables.py:114
 msgid "Next number"
 msgstr "다음 번호"
 
-#: tavletta/ui/variables.py:122 tavletta/server/web/batch.js:628
+#: tavletta/ui/variables.py:117 tavletta/server/web/batch.js:628
 msgid "Step"
 msgstr "증가 단위"
 
-#: tavletta/ui/window.py:181 tavletta/server/web/app.js:49
+#: tavletta/ui/window.py:110 tavletta/server/web/app.js:49
 #: tavletta/server/web/app.js:342
 msgid "Templates"
 msgstr "서식"
 
-#: tavletta/ui/window.py:213
+#: tavletta/ui/window.py:142
 msgid "Shipping label…"
 msgstr "배송 라벨…"
 
-#: tavletta/ui/window.py:216
+#: tavletta/ui/window.py:145
 msgid "Data for serial labels…"
 msgstr "데이터 병합 라벨 데이터…"
 
-#: tavletta/ui/window.py:217
+#: tavletta/ui/window.py:146
 msgid "Forget allowed data files"
 msgstr "허용한 데이터 파일 잊기"
 
-#: tavletta/ui/window.py:218
+#: tavletta/ui/window.py:147
 msgid "Export PNG…"
 msgstr "PNG로 내보내기…"
 
-#: tavletta/ui/window.py:222
+#: tavletta/ui/window.py:151
 msgid "Report a problem…"
 msgstr "문제 보고…"
 
-#: tavletta/ui/window.py:223
+#: tavletta/ui/window.py:152
 msgid "About Tavletta"
 msgstr "Tavletta 정보"
 
-#: tavletta/ui/window.py:748
+#: tavletta/ui/window.py:285
 msgid "Unsaved label"
 msgstr "저장하지 않은 라벨"
 
-#: tavletta/ui/window.py:925
-msgid "content scaled down to fit"
-msgstr "맞도록 내용을 축소함"
-
-#: tavletta/ui/window.py:928
-#, python-format
-msgid "Problem: %s"
-msgstr "문제: %s"
-
-#: tavletta/ui/window.py:946
-#, python-format
-msgid "Too long for this printer: at most %s"
-msgstr "이 프린터에는 너무 김: 최대 %s"
-
-#: tavletta/ui/window.py:950
-#, python-format
-msgid "Too wide for this printer: at most %s"
-msgstr "이 프린터에는 너무 넓음: 최대 %s"
-
-#: tavletta/ui/window.py:1055
+#: tavletta/ui/window.py:527
 msgid "The browser cannot be opened"
 msgstr "브라우저를 열 수 없습니다"
 
-#: tavletta/ui/window.py:1057
+#: tavletta/ui/window.py:529
 msgid "Copy link"
 msgstr "링크 복사"
 
-#: tavletta/ui/window.py:1128
+#: tavletta/ui/window.py:599
 msgid "Only local files can be dropped"
 msgstr "로컬 파일만 끌어다 놓을 수 있습니다"
 
-#: tavletta/ui/window.py:1181
+#: tavletta/ui/window.py:644
 msgid "Please wait until printing has finished"
 msgstr "인쇄가 끝날 때까지 기다리십시오"
 
@@ -3572,7 +3572,7 @@ msgid "printers can only be limited with --printers"
 msgstr "프린터 제한은 --printers와 함께일 때만 가능"
 
 #: tavletta/server/config.py:488 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:636
+#: tavletta/server/service.py:642
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "알 수 없는 프린터: %s"
@@ -3586,7 +3586,7 @@ msgstr "%s에 잘못된 값"
 msgid "The request took too long"
 msgstr "요청 시간이 너무 오래 걸렸습니다"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1854
+#: tavletta/server/http.py:556 tavletta/server/service.py:1858
 msgid "The server is busy – try again later"
 msgstr "서버가 사용 중입니다 – 나중에 다시 시도하십시오"
 
@@ -3639,7 +3639,7 @@ msgstr "요청에 Content-Length가 필요합니다"
 msgid "The request has more than one Content-Length"
 msgstr "요청에 Content-Length가 두 개 이상 있습니다"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:956
+#: tavletta/server/http.py:811 tavletta/server/service.py:965
 msgid "The request is too large"
 msgstr "요청이 너무 큽니다"
 
@@ -3651,8 +3651,8 @@ msgstr "요청 본문이 불완전합니다"
 msgid "Send the request as application/json"
 msgstr "요청을 application/json으로 보내십시오"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:712
-#: tavletta/server/service.py:1827
+#: tavletta/server/http.py:933 tavletta/server/service.py:718
+#: tavletta/server/service.py:1831
 msgid "This access token may not do this"
 msgstr "이 액세스 토큰으로는 이 작업을 할 수 없습니다"
 
@@ -3794,8 +3794,8 @@ msgstr "역할을 하나 이상 매핑하세요"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "printers_claim 또는 [oidc.printers] 중 하나만 사용하세요"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:929
-#: tavletta/server/service.py:1356
+#: tavletta/server/paths.py:48 tavletta/server/service.py:938
+#: tavletta/server/service.py:1360
 #, python-format
 msgid "No such label: %s"
 msgstr "없는 라벨: %s"
@@ -3832,105 +3832,105 @@ msgstr "데이터 행이 너무 많음: 최대 %d"
 msgid "Too many columns: at most %d"
 msgstr "열이 너무 많음: 최대 %d"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:954
+#: tavletta/server/requests.py:240 tavletta/server/service.py:963
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "셀이 너무 많음: 최대 %d"
 
-#: tavletta/server/service.py:648
+#: tavletta/server/service.py:654
 msgid "Choose a printer by its name"
 msgstr "이름으로 프린터를 선택하십시오"
 
-#: tavletta/server/service.py:770
+#: tavletta/server/service.py:776
 msgid "No printer address: give it as host"
 msgstr "프린터 주소 없음: host로 지정하십시오"
 
-#: tavletta/server/service.py:780
+#: tavletta/server/service.py:786
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "허용되지 않는 프린터 주소: %s"
 
-#: tavletta/server/service.py:864 tavletta/server/service.py:1059
+#: tavletta/server/service.py:869
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "label_content에서는 문서 페이지를 사용할 수 없습니다 (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:900
+#: tavletta/server/service.py:909
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "%s의 인쇄 작업이 대기 중이거나 인쇄 중입니다 – 완료된 후 다시 시도하십시오"
 
-#: tavletta/server/service.py:947
+#: tavletta/server/service.py:956
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "파일을 읽는 데 너무 오래 걸립니다 – 더 작은 파일을 보내십시오"
 
-#: tavletta/server/service.py:1096
+#: tavletta/server/service.py:1100
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s은(는) 데이터 열입니다 ({%(name)s}) – data_rows로 보내세요"
 
-#: tavletta/server/service.py:1161
+#: tavletta/server/service.py:1165
 msgid "A sheet needs a data file"
 msgstr "시트에는 데이터 파일이 필요합니다"
 
-#: tavletta/server/service.py:1167
+#: tavletta/server/service.py:1171
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "라벨이 라벨 폴더 밖에 있는 데이터 파일을 사용합니다: 그 행도 함께 보내십시오"
 
-#: tavletta/server/service.py:1361
+#: tavletta/server/service.py:1365
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "요청을 확인하는 동안 %s이(가) 변경되었습니다 – 다시 보내십시오"
 
-#: tavletta/server/service.py:1367
+#: tavletta/server/service.py:1371
 msgid "Too many print jobs are waiting – try again later"
 msgstr "대기 중인 인쇄 작업이 너무 많습니다 – 나중에 다시 시도하십시오"
 
-#: tavletta/server/service.py:1655
+#: tavletta/server/service.py:1659
 #, python-format
 msgid "No such print job: %s"
 msgstr "없는 인쇄 작업: %s"
 
-#: tavletta/server/service.py:1667
+#: tavletta/server/service.py:1671
 msgid "The print job has already finished"
 msgstr "인쇄 작업이 이미 끝났습니다"
 
-#: tavletta/server/service.py:1739
+#: tavletta/server/service.py:1743
 #, python-format
 msgid "A label named %s exists already"
 msgstr "이름이 %s인 라벨이 이미 있습니다"
 
-#: tavletta/server/service.py:1789
+#: tavletta/server/service.py:1793
 msgid "The label could not be deleted from the labels folder"
 msgstr "라벨 폴더에서 라벨을 삭제할 수 없습니다"
 
-#: tavletta/server/service.py:1800
+#: tavletta/server/service.py:1804
 msgid "The label could not be saved in the labels folder"
 msgstr "라벨을 라벨 폴더에 저장할 수 없습니다"
 
-#: tavletta/server/service.py:1858
+#: tavletta/server/service.py:1862
 msgid "The label is too large to render"
 msgstr "라벨이 너무 커서 렌더링할 수 없습니다"
 
-#: tavletta/server/service.py:1872
+#: tavletta/server/service.py:1876
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "라벨이 너무 큽니다: 이미지와 코드는 최대 %d개까지 가능합니다"
 
-#: tavletta/server/service.py:1890
+#: tavletta/server/service.py:1894
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "라벨이 너무 큽니다: 요소는 최대 %(elements)d개, 텍스트당 최대 %(chars)d자까지 가능합니다"
 
-#: tavletta/server/service.py:1910
+#: tavletta/server/service.py:1914
 #, python-format
 msgid "At most %d copy on this printer"
 msgid_plural "At most %d copies on this printer"
 msgstr[0] "이 프린터에서는 최대 %d매까지 가능합니다"
 
-#: tavletta/server/service.py:1916
+#: tavletta/server/service.py:1920
 msgid "Printers are chosen by name: leave out host"
 msgstr "프린터는 이름으로 선택합니다: host를 지정하지 마십시오"
 

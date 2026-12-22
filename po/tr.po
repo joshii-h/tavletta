@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 13:01+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: tr\n"
 "Language: tr\n"
@@ -329,14 +329,14 @@ msgid ""
 msgstr "yeni bir belirteç oluşturmak yerine kendi seçtiğiniz belirteci standart girişten alır (scrypt ile saklanır)"
 
 #: tavletta/cli.py:513 tavletta/server/config.py:223
-#: tavletta/server/service.py:697
+#: tavletta/server/service.py:703
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "Bilinmeyen yazıcı modeli: %s"
 
 #: tavletta/cli.py:520 tavletta/texts.py:433 tavletta/texts.py:880
 #: tavletta/ui/files.py:72 tavletta/ui/files.py:99
-#: tavletta/server/service.py:1040
+#: tavletta/server/service.py:1049
 #, python-format
 msgid "Cannot open %s"
 msgstr "%s açılamıyor"
@@ -356,8 +356,8 @@ msgstr "{=%s} yazdırırken doldurulur ve ayarlanamaz"
 msgid "The label has no element or variable named %s"
 msgstr "Etikette %s adında bir öğe veya değişken yok"
 
-#: tavletta/cli.py:622 tavletta/ui/printing.py:123
-#: tavletta/server/service.py:1436
+#: tavletta/cli.py:622 tavletta/ui/printing.py:104
+#: tavletta/server/service.py:1440
 msgid "The label is empty"
 msgstr "Etiket boş"
 
@@ -369,10 +369,10 @@ msgstr "Çıktı yazılamıyor"
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output PNG görüntüleri yazar: .png ile biten bir ad verin"
 
-#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:571
-#: tavletta/ui/printing.py:589 tavletta/ui/printing.py:746
-#: tavletta/server/service.py:1283 tavletta/server/service.py:1306
-#: tavletta/server/service.py:1639 tavletta/server/service.py:1940
+#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:327
+#: tavletta/ui/printing.py:345 tavletta/ui/printing.py:502
+#: tavletta/server/service.py:1287 tavletta/server/service.py:1310
+#: tavletta/server/service.py:1643 tavletta/server/service.py:1944
 msgid "The label cannot be prepared for printing."
 msgstr "Etiket yazdırmaya hazırlanamıyor."
 
@@ -385,16 +385,16 @@ msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "Birden çok yazıcı bulundu – --host ile birini seçin (tavletta list-printers)"
 
-#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1930
+#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1934
 #, python-format
 msgid "Cannot save %s"
 msgstr "%s kaydedilemiyor"
 
-#: tavletta/cli.py:808 tavletta/server/service.py:1933
+#: tavletta/cli.py:808 tavletta/server/service.py:1937
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "etiketler yazdırıldı ancak sonraki sayaç değeri kaydedilmedi"
 
-#: tavletta/cli.py:823 tavletta/server/service.py:1465
+#: tavletta/cli.py:823 tavletta/server/service.py:1469
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "hiçbir şey yazdırılmadı: sonraki sayaç değeri kaydedilemeyecekti"
 
@@ -411,8 +411,8 @@ msgstr "--print-method: bu yazıcı modelinin yazdırma yöntemi ayarı yok: %s"
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet ve --rows bir veri dosyası gerektirir (--data)"
 
-#: tavletta/cli.py:1038 tavletta/ui/printing.py:621
-#: tavletta/server/service.py:1153
+#: tavletta/cli.py:1038 tavletta/ui/printing.py:377
+#: tavletta/server/service.py:1157
 msgid "No rows to print"
 msgstr "Yazdırılacak satır yok"
 
@@ -425,8 +425,8 @@ msgstr "Etiket, klasörünün dışındaki bir veri dosyasını kullanıyor: --d
 msgid "Waiting for another print of %s to finish…"
 msgstr "%s dosyasının başka bir yazdırmasının bitmesi bekleniyor…"
 
-#: tavletta/cli.py:1073 tavletta/server/service.py:895
-#: tavletta/server/service.py:1633
+#: tavletta/cli.py:1073 tavletta/server/service.py:904
+#: tavletta/server/service.py:1637
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s hâlâ başka bir yazdırma tarafından kilitli – daha sonra yeniden deneyin"
@@ -631,7 +631,7 @@ msgstr "Mavi"
 msgid "Start"
 msgstr "Baş"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:901
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "Orta"
 
@@ -753,11 +753,11 @@ msgstr "Termal transfer (ribon)"
 msgid "Thermal direct"
 msgstr "Doğrudan termal"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:900 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "Sol"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:902
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "Sağ"
 
@@ -837,15 +837,15 @@ msgstr "Tüm alan, ortalanmış"
 msgid "Fill the label, edges cut off"
 msgstr "Etiketi doldur, kenarlar kesilir"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:903 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "Üst"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:904
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "Orta"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:905
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "Alt"
 
@@ -987,7 +987,7 @@ msgstr "%%%d"
 msgid "%d in/s"
 msgstr "%d inç/sn"
 
-#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:1075
+#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:547
 #: tavletta/server/web/ui.js:66
 msgid "Text"
 msgstr "Metin"
@@ -1681,7 +1681,7 @@ msgstr "Bu etiket için Tavletta'nın daha yeni bir sürümü gerekiyor"
 msgid "%s is not a Tavletta label"
 msgstr "%s bir Tavletta etiketi değil"
 
-#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1051
+#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1060
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "Dosya bozuk: %s"
@@ -1847,75 +1847,70 @@ msgstr "Sayfa"
 msgid "Insert column"
 msgstr "Sütun ekle"
 
-#: tavletta/ui/editor.py:738
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "Kaldırılan öğeler: %d"
 
-#: tavletta/ui/editor.py:738 tavletta/ui/shortcuts.py:53
-#: tavletta/ui/window.py:192 tavletta/ui/window.py:1022
-msgid "Undo"
-msgstr "Geri al"
-
-#: tavletta/ui/editor.py:819
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "Öğeler serbest yerleşimde taşınabilir"
 
-#: tavletta/ui/editor.py:820
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "Serbest yerleşimi kullan"
 
-#: tavletta/ui/editor.py:830
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "Seçili öğe yok"
 
-#: tavletta/ui/editor.py:832
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "Seçili öğeler: %(n)d / %(total)d"
 
-#: tavletta/ui/editor.py:838
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "Öğe %(n)d / %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:883
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "Düzenle"
 
-#: tavletta/ui/editor.py:884
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "Seçili öğeleri hizala, dağıt ve yasla"
 
-#: tavletta/ui/editor.py:908
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "Hizala"
 
-#: tavletta/ui/editor.py:910
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "Yatay olarak"
 
-#: tavletta/ui/editor.py:911
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "Dikey olarak"
 
-#: tavletta/ui/editor.py:912
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "Dağıt"
 
-#: tavletta/ui/editor.py:914
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "Kılavuzlara yasla"
 
-#: tavletta/ui/editor.py:915
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "Izgara yok"
 
-#: tavletta/ui/editor.py:918
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "Yaslama"
 
-#: tavletta/ui/editor.py:924 tavletta/ui/editor.py:925
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "%s ızgara"
@@ -1952,7 +1947,7 @@ msgstr "Çizgi veya şekil"
 msgid "Add"
 msgstr "Ekle"
 
-#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:144
+#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:150
 msgid "Remove"
 msgstr "Kaldır"
 
@@ -1964,8 +1959,8 @@ msgstr "Geriye taşı"
 msgid "Move up"
 msgstr "Öne taşı"
 
-#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:404
-#: tavletta/ui/freelayout.py:197
+#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:406
+#: tavletta/ui/freelayout.py:196
 msgid "Size"
 msgstr "Boyut"
 
@@ -1985,7 +1980,7 @@ msgstr "Komut satırı için ad"
 msgid "Font"
 msgstr "Yazı tipi"
 
-#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:221
+#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:220
 msgid "Bold"
 msgstr "Kalın"
 
@@ -2006,7 +2001,7 @@ msgid "Image file"
 msgstr "Görüntü dosyası"
 
 #: tavletta/ui/elements.py:356 tavletta/ui/elements.py:387
-#: tavletta/ui/label_group.py:132
+#: tavletta/ui/label_group.py:138
 msgid "None"
 msgstr "Yok"
 
@@ -2022,31 +2017,31 @@ msgstr "Alan"
 msgid "Scale"
 msgstr "Ölçek"
 
-#: tavletta/ui/elements.py:409 tavletta/ui/styles.py:512
+#: tavletta/ui/elements.py:411 tavletta/ui/styles.py:512
 #, python-format
 msgid "%(unit)s, 0 = fill tape height"
 msgstr "%(unit)s, 0 = şerit yüksekliğini doldur"
 
-#: tavletta/ui/elements.py:414
+#: tavletta/ui/elements.py:416
 msgid ""
 "Black-and-white printers print symbols in black, or in white if the colour "
 "is light"
 msgstr "Siyah beyaz yazıcılar sembolleri siyah, renk açıksa beyaz basar"
 
-#: tavletta/ui/elements.py:421 tavletta/ui/freelayout.py:172
+#: tavletta/ui/elements.py:423 tavletta/ui/freelayout.py:171
 #: tavletta/ui/styles.py:121
 msgid "Rotation"
 msgstr "Döndürme"
 
-#: tavletta/ui/elements.py:434
+#: tavletta/ui/elements.py:436
 msgid "Type"
 msgstr "Tür"
 
-#: tavletta/ui/elements.py:438
+#: tavletta/ui/elements.py:440
 msgid "Content (link, text, number)"
 msgstr "İçerik (bağlantı, metin, numara)"
 
-#: tavletta/ui/elements.py:448 tavletta/ui/styles.py:550
+#: tavletta/ui/elements.py:450 tavletta/ui/styles.py:550
 msgid "Colour"
 msgstr "Renk"
 
@@ -2058,7 +2053,7 @@ msgstr "Tavletta etiketleri"
 msgid "Images"
 msgstr "Görüntüler"
 
-#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:137
+#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:143
 msgid "Choose image"
 msgstr "Görüntü seç"
 
@@ -2079,54 +2074,54 @@ msgstr "PDF belgeleri ve görüntüler"
 msgid "Open shipping label"
 msgstr "Gönderi etiketi aç"
 
-#: tavletta/ui/files.py:143
+#: tavletta/ui/files.py:140
 msgid "label"
 msgstr "etiket"
 
-#: tavletta/ui/files.py:180
+#: tavletta/ui/files.py:177
 msgid "Save label"
 msgstr "Etiketi kaydet"
 
-#: tavletta/ui/files.py:188 tavletta/ui/window.py:215
+#: tavletta/ui/files.py:185 tavletta/ui/window.py:144
 msgid "Save as template…"
 msgstr "Şablon olarak kaydet…"
 
-#: tavletta/ui/files.py:197 tavletta/ui/files.py:211
+#: tavletta/ui/files.py:194 tavletta/ui/files.py:208
 #, python-format
 msgid "Saved %s"
 msgstr "Kaydedildi: %s"
 
-#: tavletta/ui/files.py:224
+#: tavletta/ui/files.py:218
 msgid "Export PNG"
 msgstr "PNG olarak dışa aktar"
 
-#: tavletta/ui/files.py:232 tavletta/ui/window.py:955
+#: tavletta/ui/files.py:226 tavletta/ui/renderer.py:315
 msgid "The preview cannot be drawn"
 msgstr "Önizleme çizilemiyor"
 
-#: tavletta/ui/files.py:234
+#: tavletta/ui/files.py:228
 msgid "Exported"
 msgstr "Dışa aktarıldı"
 
-#: tavletta/ui/files.py:244
+#: tavletta/ui/files.py:238
 msgid "No templates yet – use “Save as template…”"
 msgstr "Henüz şablon yok – “Şablon olarak kaydet…” seçeneğini kullanın"
 
-#: tavletta/ui/files.py:267 tavletta/ui/label_group.py:68
-#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:84
-#: tavletta/ui/window.py:242
+#: tavletta/ui/files.py:261 tavletta/ui/label_group.py:74
+#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:56
+#: tavletta/ui/window.py:172
 msgid "Label"
 msgstr "Etiket"
 
-#: tavletta/ui/files.py:277
+#: tavletta/ui/files.py:271
 msgid "Discard changes?"
 msgstr "Değişiklikler atılsın mı?"
 
-#: tavletta/ui/files.py:278
+#: tavletta/ui/files.py:272
 msgid "The current label has unsaved changes."
 msgstr "Geçerli etikette kaydedilmemiş değişiklikler var."
 
-#: tavletta/ui/files.py:280
+#: tavletta/ui/files.py:274
 msgid "Discard"
 msgstr "At"
 
@@ -2150,87 +2145,87 @@ msgstr "Serbest"
 msgid "Layout"
 msgstr "Yerleşim"
 
-#: tavletta/ui/freelayout.py:113
+#: tavletta/ui/freelayout.py:112
 msgid "Position and size"
 msgstr "Konum ve boyut"
 
-#: tavletta/ui/freelayout.py:114
+#: tavletta/ui/freelayout.py:113
 msgid "From the label's top left corner"
 msgstr "Etiketin sol üst köşesinden"
 
-#: tavletta/ui/freelayout.py:121
+#: tavletta/ui/freelayout.py:120
 msgid "To the top left corner of the letters' ink"
 msgstr "Harflerin mürekkebinin sol üst köşesine"
 
-#: tavletta/ui/freelayout.py:122
+#: tavletta/ui/freelayout.py:121
 msgid "To the top left corner of the first module, without the quiet zone"
 msgstr "İlk modülün sol üst köşesine, sessiz bölge olmadan"
 
-#: tavletta/ui/freelayout.py:136 tavletta/ui/image_crop.py:72
-#: tavletta/ui/label_group.py:335 tavletta/ui/styles.py:507
+#: tavletta/ui/freelayout.py:135 tavletta/ui/image_crop.py:72
+#: tavletta/ui/label_group.py:393 tavletta/ui/styles.py:507
 msgid "Height"
 msgstr "Yükseklik"
 
-#: tavletta/ui/freelayout.py:149
+#: tavletta/ui/freelayout.py:148
 msgid "Module size"
 msgstr "Modül boyutu"
 
-#: tavletta/ui/freelayout.py:155
+#: tavletta/ui/freelayout.py:154
 #, python-format
 msgid "%(unit)s, rounded to whole printer dots"
 msgstr "%(unit)s, tam yazdırma noktalarına yuvarlanır"
 
-#: tavletta/ui/freelayout.py:162
+#: tavletta/ui/freelayout.py:161
 msgid "Bar height"
 msgstr "Çubuk yüksekliği"
 
-#: tavletta/ui/freelayout.py:199
+#: tavletta/ui/freelayout.py:198
 #, python-format
 msgid "%(unit)s, the font's height"
 msgstr "%(unit)s, yazı tipinin yüksekliği (em)"
 
-#: tavletta/ui/freelayout.py:221
+#: tavletta/ui/freelayout.py:220
 msgid "Regular"
 msgstr "Normal"
 
-#: tavletta/ui/freelayout.py:230
+#: tavletta/ui/freelayout.py:229
 msgid "Weight"
 msgstr "Kalınlık"
 
-#: tavletta/ui/freelayout.py:242
+#: tavletta/ui/freelayout.py:241
 msgid "As the bold button sets it"
 msgstr "Kalın düğmesinin ayarladığı gibi"
 
-#: tavletta/ui/freelayout.py:265
+#: tavletta/ui/freelayout.py:264
 msgid "Standard (medium)"
 msgstr "Standart (orta)"
 
 #. translators: the share of a QR code that may be damaged and still read
-#: tavletta/ui/freelayout.py:267
+#: tavletta/ui/freelayout.py:266
 #, python-format
 msgid "Low (%d %%)"
 msgstr "Düşük (%%%d)"
 
-#: tavletta/ui/freelayout.py:268
+#: tavletta/ui/freelayout.py:267
 #, python-format
 msgid "Medium (%d %%)"
 msgstr "Orta (%%%d)"
 
-#: tavletta/ui/freelayout.py:269
+#: tavletta/ui/freelayout.py:268
 #, python-format
 msgid "Quartile (%d %%)"
 msgstr "Çeyrek (%%%d)"
 
-#: tavletta/ui/freelayout.py:270
+#: tavletta/ui/freelayout.py:269
 #, python-format
 msgid "High (%d %%)"
 msgstr "Yüksek (%%%d)"
 
-#: tavletta/ui/freelayout.py:273
+#: tavletta/ui/freelayout.py:272
 msgid "Error correction"
 msgstr "Hata düzeltme"
 
-#: tavletta/ui/freelayout.py:278
+#: tavletta/ui/freelayout.py:277
 msgid "How much of the code may be damaged and still be read"
 msgstr "Kodun ne kadarının hasarlı olup yine de okunabileceği"
 
@@ -2251,149 +2246,149 @@ msgstr "Görüntüyü kırp"
 msgid "Drag to choose the part of the image to keep"
 msgstr "Görüntünün saklanacak kısmını seçmek için sürükleyin"
 
-#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:350
+#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:347
 #: tavletta/ui/shipping.py:230
 msgid "Apply"
 msgstr "Uygula"
 
-#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:326
+#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:384
 msgid "Width"
 msgstr "Genişlik"
 
-#: tavletta/ui/label_group.py:94
+#: tavletta/ui/label_group.py:100
 msgid "Tape width"
 msgstr "Şerit genişliği"
 
-#: tavletta/ui/label_group.py:106
+#: tavletta/ui/label_group.py:112
 msgid "Spacing"
 msgstr "Aralık"
 
-#: tavletta/ui/label_group.py:111
+#: tavletta/ui/label_group.py:117
 #, python-format
 msgid "%(unit)s at the ends and between elements"
 msgstr "Uçlarda ve ögeler arasında (%(unit)s)"
 
-#: tavletta/ui/label_group.py:116
+#: tavletta/ui/label_group.py:122
 msgid "Edge spacing"
 msgstr "Kenar aralığı"
 
-#: tavletta/ui/label_group.py:121
+#: tavletta/ui/label_group.py:127
 #, python-format
 msgid "extra %(unit)s along the tape edges"
 msgstr "Şerit kenarları boyunca ek boşluk (%(unit)s)"
 
-#: tavletta/ui/label_group.py:127
+#: tavletta/ui/label_group.py:133
 msgid "Background colour"
 msgstr "Arka plan rengi"
 
-#: tavletta/ui/label_group.py:131
+#: tavletta/ui/label_group.py:137
 msgid "Background image"
 msgstr "Arka plan görüntüsü"
 
-#: tavletta/ui/label_group.py:157 tavletta/ui/styles.py:451
+#: tavletta/ui/label_group.py:167 tavletta/ui/styles.py:451
 msgid "Border"
 msgstr "Kenarlık"
 
-#: tavletta/ui/label_group.py:162 tavletta/ui/styles.py:310
+#: tavletta/ui/label_group.py:172 tavletta/ui/styles.py:310
 #: tavletta/ui/styles.py:339 tavletta/ui/styles.py:456
 #, python-format
 msgid "%(unit)s, 0 = none"
 msgstr "%(unit)s, 0 = yok"
 
-#: tavletta/ui/label_group.py:166
+#: tavletta/ui/label_group.py:178
 msgid "Border style"
 msgstr "Kenarlık stili"
 
-#: tavletta/ui/label_group.py:166 tavletta/ui/label_group.py:202
+#: tavletta/ui/label_group.py:178 tavletta/ui/label_group.py:214
 msgid "Corners, line and distance from the edge"
 msgstr "Köşeler, çizgi ve kenara uzaklık"
 
-#: tavletta/ui/label_group.py:169 tavletta/ui/styles.py:291
+#: tavletta/ui/label_group.py:181 tavletta/ui/styles.py:291
 #: tavletta/ui/styles.py:442 tavletta/ui/styles.py:525
 msgid "Corner radius"
 msgstr "Köşe yarıçapı"
 
-#: tavletta/ui/label_group.py:178 tavletta/ui/styles.py:515
+#: tavletta/ui/label_group.py:190 tavletta/ui/styles.py:515
 msgid "Line style"
 msgstr "Çizgi stili"
 
-#: tavletta/ui/label_group.py:186
+#: tavletta/ui/label_group.py:198
 msgid "Inset"
 msgstr "İçe kaydırma"
 
-#: tavletta/ui/label_group.py:191
+#: tavletta/ui/label_group.py:203
 #, python-format
 msgid "extra %(unit)s inside the safety margin"
 msgstr "Güvenlik payının içinde ek mesafe (%(unit)s)"
 
-#: tavletta/ui/label_group.py:204
+#: tavletta/ui/label_group.py:216
 msgid "Set a border width first"
 msgstr "Önce bir kenarlık kalınlığı ayarlayın"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "Automatic length"
 msgstr "Otomatik uzunluk"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "As long as the content"
 msgstr "İçerik kadar uzun"
 
-#: tavletta/ui/label_group.py:220 tavletta/ui/styles.py:499
+#: tavletta/ui/label_group.py:232 tavletta/ui/styles.py:499
 msgid "Length"
 msgstr "Uzunluk"
 
-#: tavletta/ui/label_group.py:223 tavletta/ui/label_group.py:254
+#: tavletta/ui/label_group.py:240 tavletta/ui/label_group.py:274
 msgid "Alignment"
 msgstr "Hizalama"
 
-#: tavletta/ui/label_group.py:248
+#: tavletta/ui/label_group.py:267
 msgid "Print on"
 msgstr "Baskı malzemesi"
 
-#: tavletta/ui/label_group.py:263
+#: tavletta/ui/label_group.py:284
 msgid "Custom size"
 msgstr "Özel boyut"
 
-#: tavletta/ui/label_group.py:265 tavletta/ui/shipping.py:294
+#: tavletta/ui/label_group.py:286 tavletta/ui/shipping.py:294
 msgid "Label size"
 msgstr "Etiket boyutu"
 
-#: tavletta/ui/label_group.py:297
+#: tavletta/ui/label_group.py:353
 msgid "Not in the list of sheets of this version"
 msgstr "Bu sürümün sayfa listesinde yok"
 
-#: tavletta/ui/label_group.py:306 tavletta/ui/sheets.py:345
+#: tavletta/ui/label_group.py:362 tavletta/ui/sheets.py:342
 msgid "Positions"
 msgstr "Konumlar"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Turn the content"
 msgstr "İçeriği döndür"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Read the label from its side"
 msgstr "Etiket yandan okunur"
 
-#: tavletta/ui/label_group.py:332
+#: tavletta/ui/label_group.py:390
 #, python-format
 msgid "%(unit)s across the roll"
 msgstr "Rulo genişliği boyunca (%(unit)s)"
 
-#: tavletta/ui/label_group.py:341
+#: tavletta/ui/label_group.py:399
 #, python-format
 msgid "%(unit)s along the roll"
 msgstr "Rulo uzunluğu boyunca (%(unit)s)"
 
-#: tavletta/ui/label_group.py:350
+#: tavletta/ui/label_group.py:408
 msgid "Gap"
 msgstr "Boşluk"
 
-#: tavletta/ui/label_group.py:355
+#: tavletta/ui/label_group.py:413
 #, python-format
 msgid "%(unit)s between two labels on the roll"
 msgstr "Rulodaki iki etiket arası (%(unit)s)"
 
-#: tavletta/ui/label_group.py:360
+#: tavletta/ui/label_group.py:418
 msgid "Content direction"
 msgstr "İçerik yönü"
 
@@ -2434,59 +2429,152 @@ msgstr "Son satır"
 msgid "Row %(n)d of %(total)d"
 msgstr "Satır %(n)d / %(total)d"
 
-#: tavletta/ui/printer.py:117 tavletta/server/web/print.js:71
+#: tavletta/ui/print_dialog.py:63
+msgid "Print serial labels"
+msgstr "Seri etiketleri yazdır"
+
+#: tavletta/ui/print_dialog.py:63
+msgid "Print label"
+msgstr "Etiketi yazdır"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:386
+#: tavletta/ui/printing.py:175 tavletta/ui/printing.py:456
+#: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:145
+#: tavletta/ui/window.py:472 tavletta/server/web/ui.js:223
+msgid "Cancel"
+msgstr "İptal"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:543
+#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:132
+#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
+#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
+#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
+msgid "Print"
+msgstr "Yazdır"
+
+#: tavletta/ui/print_dialog.py:91
+msgid "Labels"
+msgstr "Etiketler"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "Print outlines"
+msgstr "Dış çizgileri yazdır"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "To test on plain paper"
+msgstr "Düz kağıtta denemek için"
+
+#: tavletta/ui/print_dialog.py:117
+#, python-format
+msgid "Sheets: %d"
+msgstr "Sayfa: %d"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/batch.js:789
+msgid "Copies of each label"
+msgstr "Her etiketten kopya"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/print.js:150
+msgid "Copies"
+msgstr "Kopya"
+
+#: tavletta/ui/print_dialog.py:138
+msgid "Cut"
+msgstr "Kesim"
+
+#: tavletta/ui/print_dialog.py:142
+msgid "Colours"
+msgstr "Renkler"
+
+#: tavletta/ui/print_dialog.py:148
+msgid "Quality"
+msgstr "Kalite"
+
+#: tavletta/ui/print_dialog.py:158
+msgid "From row"
+msgstr "Başlangıç satırı"
+
+#: tavletta/ui/print_dialog.py:159
+msgid "To row"
+msgstr "Bitiş satırı"
+
+#: tavletta/ui/print_dialog.py:190
+msgid "Tape feed"
+msgstr "Şerit besleme"
+
+#: tavletta/ui/print_dialog.py:196
+#, python-format
+msgid "%(unit)s of blank tape before and after each label"
+msgstr "Her etiketten önce ve sonra boş şerit (%(unit)s)"
+
+#: tavletta/ui/print_dialog.py:203
+msgid "Colour adjustment"
+msgstr "Renk ayarı"
+
+#: tavletta/ui/print_dialog.py:206
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Not adjusted"
+msgstr "Ayarlanmadı"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Adjusted"
+msgstr "Ayarlandı"
+
+#: tavletta/ui/printer.py:121 tavletta/server/web/print.js:71
 msgid "Printer"
 msgstr "Yazıcı"
 
-#: tavletta/ui/printer.py:122
+#: tavletta/ui/printer.py:126
 msgid "Host name or IP address"
 msgstr "Ana makine adı veya IP adresi"
 
-#: tavletta/ui/printer.py:136
+#: tavletta/ui/printer.py:140
 msgid "Safety margin"
 msgstr "Güvenlik payı"
 
-#: tavletta/ui/printer.py:143
+#: tavletta/ui/printer.py:147
 #, python-format
 msgid ""
 "%(unit)s kept free for content and border; the background is printed edge to "
 "edge"
 msgstr "İçerik ve kenarlık için boş alan (%(unit)s); arka plan kenarsız yazdırılır"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:154
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:158
 msgid "Millimetres"
 msgstr "Milimetre"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:155
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:159
 msgid "Inches"
 msgstr "İnç"
 
-#: tavletta/ui/printer.py:151
+#: tavletta/ui/printer.py:155
 msgid "Units"
 msgstr "Birimler"
 
-#: tavletta/ui/printer.py:153
+#: tavletta/ui/printer.py:157
 #, python-format
 msgid "Automatic (%s)"
 msgstr "Otomatik (%s)"
 
-#: tavletta/ui/printer.py:166
+#: tavletta/ui/printer.py:170
 msgid "Printer model"
 msgstr "Yazıcı modeli"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "Found"
 msgstr "Bulunanlar"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "All models"
 msgstr "Tüm modeller"
 
-#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:532
+#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:544
 msgid "Searching…"
 msgstr "Aranıyor…"
 
-#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:640
+#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:652
 msgid "Printer details"
 msgstr "Yazıcı ayrıntıları"
 
@@ -2517,282 +2605,189 @@ msgstr "Bulundu: %s"
 msgid "Choose a printer"
 msgstr "Yazıcı seçin"
 
-#: tavletta/ui/printer.py:386 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:700
-#: tavletta/ui/sheets.py:350 tavletta/ui/widgets.py:145
-#: tavletta/ui/window.py:1000 tavletta/server/web/ui.js:223
-msgid "Cancel"
-msgstr "İptal"
-
-#: tavletta/ui/printer.py:425
+#: tavletta/ui/printer.py:424
 msgid "Connecting…"
 msgstr "Bağlanıyor…"
 
-#: tavletta/ui/printer.py:490
+#: tavletta/ui/printer.py:486
 #, python-format
 msgid "The loaded roll is for “%s”"
 msgstr "Takılı rulo “%s” için"
 
-#: tavletta/ui/printer.py:491
+#: tavletta/ui/printer.py:487
 msgid "Switch"
 msgstr "Geç"
 
-#: tavletta/ui/printer.py:514
+#: tavletta/ui/printer.py:526
 msgid "Printer not reachable"
 msgstr "Yazıcıya ulaşılamıyor"
 
-#: tavletta/ui/printer.py:516 tavletta/ui/printer.py:530
+#: tavletta/ui/printer.py:528 tavletta/ui/printer.py:542
 msgid "Printer needs attention"
 msgstr "Yazıcı ilgi bekliyor"
 
-#: tavletta/ui/printer.py:545
+#: tavletta/ui/printer.py:557
 #, python-format
 msgid "%(left)s of %(total)s left"
 msgstr "Kalan: %(left)s / %(total)s"
 
-#: tavletta/ui/printer.py:556
+#: tavletta/ui/printer.py:568
 msgid "Reachable · the printer reports no status"
 msgstr "Erişilebilir · yazıcı durum bildirmiyor"
 
-#: tavletta/ui/printer.py:559 tavletta/server/web/ui.js:385
+#: tavletta/ui/printer.py:571 tavletta/server/web/ui.js:385
 msgid "Printing"
 msgstr "Yazdırılıyor"
 
-#: tavletta/ui/printer.py:561
+#: tavletta/ui/printer.py:573
 #, python-format
 msgid "Ready · a label every %s"
 msgstr "Hazır · etiketler arası %s"
 
-#: tavletta/ui/printer.py:562 tavletta/server/web/ui.js:47
+#: tavletta/ui/printer.py:574 tavletta/server/web/ui.js:47
 msgid "Ready"
 msgstr "Hazır"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No roll loaded"
 msgstr "Rulo takılı değil"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No cassette inserted"
 msgstr "Kaset takılı değil"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s roll"
 msgstr "%s rulo"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s cassette"
 msgstr "Kaset: %s"
 
-#: tavletta/ui/printer.py:586
+#: tavletta/ui/printer.py:598
 msgid "Model"
 msgstr "Model"
 
-#: tavletta/ui/printer.py:587
+#: tavletta/ui/printer.py:599
 msgid "Address"
 msgstr "Adres"
 
-#: tavletta/ui/printer.py:588
+#: tavletta/ui/printer.py:600
 msgid "Firmware"
 msgstr "Donanım yazılımı"
 
-#: tavletta/ui/printer.py:590
+#: tavletta/ui/printer.py:602
 msgid "Label distance"
 msgstr "Etiket mesafesi"
 
-#: tavletta/ui/printer.py:593
+#: tavletta/ui/printer.py:605
 msgid "Print width set on the printer"
 msgstr "Yazıcıda ayarlanan baskı genişliği"
 
-#: tavletta/ui/printer.py:598
+#: tavletta/ui/printer.py:610
 msgid "Print method set on the printer"
 msgstr "Yazıcıda ayarlanan yazdırma yöntemi"
 
-#: tavletta/ui/printer.py:601
+#: tavletta/ui/printer.py:613
 msgid "Remaining tape"
 msgstr "Kalan şerit"
 
-#: tavletta/ui/printer.py:608 tavletta/ui/printer.py:611
+#: tavletta/ui/printer.py:620 tavletta/ui/printer.py:623
 msgid "Roll"
 msgstr "Rulo"
 
-#: tavletta/ui/printer.py:612
+#: tavletta/ui/printer.py:624
 msgid "Cassette"
 msgstr "Kaset"
 
-#: tavletta/ui/printer.py:621
+#: tavletta/ui/printer.py:633
 msgid "Tape type"
 msgstr "Şerit türü"
 
-#: tavletta/ui/printer.py:622
+#: tavletta/ui/printer.py:634
 msgid "Printable width"
 msgstr "Yazdırılabilir genişlik"
 
-#: tavletta/ui/printer.py:623
+#: tavletta/ui/printer.py:635
 msgid "Lot number"
 msgstr "Parti numarası"
 
-#: tavletta/ui/printer.py:624
+#: tavletta/ui/printer.py:636
 msgid "Serial number"
 msgstr "Seri numarası"
 
-#: tavletta/ui/printer.py:626
+#: tavletta/ui/printer.py:638
 msgid "Probably made"
 msgstr "Tahmini üretim"
 
-#: tavletta/ui/printer.py:639 tavletta/ui/printing.py:802
+#: tavletta/ui/printer.py:651 tavletta/ui/printing.py:558
 msgid "Close"
 msgstr "Kapat"
 
-#: tavletta/ui/printing.py:125
+#: tavletta/ui/printing.py:106
 msgid "This label sheet is unknown to this version – choose another one"
 msgstr "Bu etiket sayfası bu sürümde bilinmiyor – başka birini seçin"
 
-#: tavletta/ui/printing.py:141
+#: tavletta/ui/printing.py:123
 msgid "The data file is still being read. Try again in a moment."
 msgstr "Veri dosyası hâlâ okunuyor. Biraz sonra yeniden deneyin."
 
-#: tavletta/ui/printing.py:148 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:520 tavletta/ui/printing.py:545
+#: tavletta/ui/printing.py:130 tavletta/ui/printing.py:175
+#: tavletta/ui/printing.py:276 tavletta/ui/printing.py:301
 #: tavletta/server/web/ui.js:265
 msgid "Print anyway"
 msgstr "Yine de yazdır"
 
-#: tavletta/ui/printing.py:154
+#: tavletta/ui/printing.py:136
 msgid "Wrong roll"
 msgstr "Yanlış rulo"
 
-#: tavletta/ui/printing.py:156
+#: tavletta/ui/printing.py:138
 #, python-format
 msgid ""
 "The label is designed for a %(label)s roll, but a %(tape)s roll is loaded. "
 "The label would be scaled to the roll."
 msgstr "Etiket %(label)s ruloya göre tasarlandı, ancak %(tape)s rulo takılı. Etiket ruloya göre ölçeklenecek."
 
-#: tavletta/ui/printing.py:166
+#: tavletta/ui/printing.py:148
 msgid "Wrong cassette"
 msgstr "Yanlış kaset"
 
-#: tavletta/ui/printing.py:168
+#: tavletta/ui/printing.py:150
 #, python-format
 msgid ""
 "The label is designed for %(label)s tape, but a %(tape)s cassette is "
 "inserted. The printer would scale it to the tape."
 msgstr "Etiket şu şerit için tasarlandı: %(label)s. Takılı kaset: %(tape)s. Yazıcı etiketi şeride göre ölçekler."
 
-#: tavletta/ui/printing.py:181
+#: tavletta/ui/printing.py:163
 msgid "Different labels loaded"
 msgstr "Farklı etiketler takılı"
 
-#: tavletta/ui/printing.py:194
+#: tavletta/ui/printing.py:176
 msgid "Use loaded labels"
 msgstr "Takılı etiketleri kullan"
 
-#: tavletta/ui/printing.py:209
+#: tavletta/ui/printing.py:190
 msgid ""
 "Label adapted to the loaded labels. Some elements reach beyond its edge."
 msgstr "Etiket takılı etiketlere uyarlandı. Bazı öğeler kenarının dışına taşıyor."
 
-#: tavletta/ui/printing.py:211
+#: tavletta/ui/printing.py:192
 msgid "Label adapted to the loaded labels"
 msgstr "Etiket takılı etiketlere uyarlandı"
 
-#: tavletta/ui/printing.py:261
-msgid "Labels"
-msgstr "Etiketler"
-
 #: tavletta/ui/printing.py:273
-msgid "Print outlines"
-msgstr "Dış çizgileri yazdır"
-
-#: tavletta/ui/printing.py:273
-msgid "To test on plain paper"
-msgstr "Düz kağıtta denemek için"
-
-#: tavletta/ui/printing.py:300
-#, python-format
-msgid "Sheets: %d"
-msgstr "Sayfa: %d"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/batch.js:789
-msgid "Copies of each label"
-msgstr "Her etiketten kopya"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/print.js:150
-msgid "Copies"
-msgstr "Kopya"
-
-#: tavletta/ui/printing.py:332
-msgid "Cut"
-msgstr "Kesim"
-
-#: tavletta/ui/printing.py:338
-msgid "Colours"
-msgstr "Renkler"
-
-#: tavletta/ui/printing.py:346
-msgid "Quality"
-msgstr "Kalite"
-
-#: tavletta/ui/printing.py:357
-msgid "From row"
-msgstr "Başlangıç satırı"
-
-#: tavletta/ui/printing.py:358
-msgid "To row"
-msgstr "Bitiş satırı"
-
-#: tavletta/ui/printing.py:389
-msgid "Tape feed"
-msgstr "Şerit besleme"
-
-#: tavletta/ui/printing.py:395
-#, python-format
-msgid "%(unit)s of blank tape before and after each label"
-msgstr "Her etiketten önce ve sonra boş şerit (%(unit)s)"
-
-#: tavletta/ui/printing.py:402
-msgid "Colour adjustment"
-msgstr "Renk ayarı"
-
-#: tavletta/ui/printing.py:405
-msgid "Reset"
-msgstr "Sıfırla"
-
-#: tavletta/ui/printing.py:431
-msgid "Not adjusted"
-msgstr "Ayarlanmadı"
-
-#: tavletta/ui/printing.py:431
-msgid "Adjusted"
-msgstr "Ayarlandı"
-
-#: tavletta/ui/printing.py:444
-msgid "Print serial labels"
-msgstr "Seri etiketleri yazdır"
-
-#: tavletta/ui/printing.py:444
-msgid "Print label"
-msgstr "Etiketi yazdır"
-
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:787
-#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:203
-#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
-#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
-#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
-msgid "Print"
-msgstr "Yazdır"
-
-#: tavletta/ui/printing.py:517
 msgid "Codes may not scan"
 msgstr "Kodlar taranamayabilir"
 
-#: tavletta/ui/printing.py:537
+#: tavletta/ui/printing.py:293
 msgid "Labels in the printer's margin"
 msgstr "Yazıcının kenar boşluğundaki etiketler"
 
-#: tavletta/ui/printing.py:539
+#: tavletta/ui/printing.py:295
 #, python-format
 msgid ""
 "The printer cannot print near the edges of the paper. The content of labels "
@@ -2800,65 +2795,84 @@ msgid ""
 "safety margin, or leave these positions out."
 msgstr "Yazıcı kağıdın kenarlarına yakın yazdıramaz. %(positions)s numaralı etiketlerin içeriği bu kenar boşluğuna taşıyor ve kesilir. Güvenlik payını artırın veya bu konumları atlayın."
 
-#: tavletta/ui/printing.py:560
+#: tavletta/ui/printing.py:316
 msgid "No printer yet – search for one or enter its address"
 msgstr "Henüz yazıcı yok – bir yazıcı arayın ya da adresini girin"
 
-#: tavletta/ui/printing.py:564
+#: tavletta/ui/printing.py:320
 msgid "Printing…"
 msgstr "Yazdırılıyor…"
 
-#: tavletta/ui/printing.py:641 tavletta/ui/printing.py:682
+#: tavletta/ui/printing.py:397 tavletta/ui/printing.py:438
 msgid "Printing serial labels"
 msgstr "Seri etiketler yazdırılıyor"
 
-#: tavletta/ui/printing.py:642
+#: tavletta/ui/printing.py:398
 msgid "Stop"
 msgstr "Durdur"
 
-#: tavletta/ui/printing.py:671 tavletta/server/web/ui.js:433
+#: tavletta/ui/printing.py:427 tavletta/server/web/ui.js:433
 msgid "Stopping after the labels already sent to the printer…"
 msgstr "Yazıcıya zaten gönderilen etiketlerden sonra durduruluyor…"
 
-#: tavletta/ui/printing.py:679 tavletta/ui/printing.py:757
+#: tavletta/ui/printing.py:435 tavletta/ui/printing.py:513
 #, python-format
 msgid "Printing %(n)d/%(total)d…"
 msgstr "Yazdırılıyor %(n)d/%(total)d…"
 
-#: tavletta/ui/printing.py:702
+#: tavletta/ui/printing.py:458
 msgid "Print without these rows"
 msgstr "Bu satırlar olmadan yazdır"
 
-#: tavletta/ui/printing.py:708
+#: tavletta/ui/printing.py:464
 msgid "Rows that cannot be printed"
 msgstr "Yazdırılamayan satırlar"
 
-#: tavletta/ui/printing.py:731
+#: tavletta/ui/printing.py:487
 #, python-format
 msgid "Stopped after row %(row)d"
 msgstr "%(row)d. satırdan sonra durduruldu"
 
-#: tavletta/ui/printing.py:736
+#: tavletta/ui/printing.py:492
 #, python-format
 msgid "Printed row %(row)d"
 msgstr "%(row)d. satır yazdırıldı"
 
-#: tavletta/ui/printing.py:738
+#: tavletta/ui/printing.py:494
 #, python-format
 msgid "Printed rows %(first)d to %(last)d"
 msgstr "%(first)d–%(last)d. satırlar yazdırıldı"
 
-#: tavletta/ui/printing.py:795 tavletta/server/web/ui.js:125
+#: tavletta/ui/printing.py:551 tavletta/server/web/ui.js:125
 msgid "Details"
 msgstr "Ayrıntılar"
 
-#: tavletta/ui/printing.py:802 tavletta/ui/window.py:1028
+#: tavletta/ui/printing.py:558 tavletta/ui/window.py:500
 msgid "Report"
 msgstr "Bildir"
 
-#: tavletta/ui/printing.py:803
+#: tavletta/ui/printing.py:559
 msgid "Printing failed"
 msgstr "Yazdırma başarısız"
+
+#: tavletta/ui/renderer.py:284
+msgid "content scaled down to fit"
+msgstr "içerik sığması için küçültüldü"
+
+#: tavletta/ui/renderer.py:287
+#, python-format
+msgid "Problem: %s"
+msgstr "Sorun: %s"
+
+#: tavletta/ui/renderer.py:306
+#, python-format
+msgid "Too long for this printer: at most %s"
+msgstr "Bu yazıcı için çok uzun: en fazla %s"
+
+#: tavletta/ui/renderer.py:310
+#, python-format
+msgid "Too wide for this printer: at most %s"
+msgstr "Bu yazıcı için çok geniş: en fazla %s"
 
 #: tavletta/ui/sheets.py:38
 #, python-format
@@ -2880,7 +2894,7 @@ msgstr "Başlangıç: %(n)d. konum (toplam %(total)d)"
 msgid "%(n)d of %(total)d positions"
 msgstr "%(n)d/%(total)d konum"
 
-#: tavletta/ui/sheets.py:202
+#: tavletta/ui/sheets.py:199
 msgid "Label sheets"
 msgstr "Etiket sayfaları"
 
@@ -2900,35 +2914,35 @@ msgstr "Tüm kağıt boyutları"
 msgid "Other paper sizes"
 msgstr "Diğer kağıt boyutları"
 
-#: tavletta/ui/sheets.py:263
+#: tavletta/ui/sheets.py:260
 #, python-format
 msgid "%(shown)d of %(total)d sheets shown – refine the search"
 msgstr "%(total)d sayfadan %(shown)d tanesi gösteriliyor – aramayı daraltın"
 
-#: tavletta/ui/sheets.py:270
+#: tavletta/ui/sheets.py:267
 msgid "No sheet found"
 msgstr "Sayfa bulunamadı"
 
-#: tavletta/ui/sheets.py:330
+#: tavletta/ui/sheets.py:327
 msgid "Start at position"
 msgstr "Başlangıç konumu"
 
-#: tavletta/ui/sheets.py:334
+#: tavletta/ui/sheets.py:331
 msgid "Select all"
 msgstr "Tümünü seç"
 
-#: tavletta/ui/sheets.py:335
+#: tavletta/ui/sheets.py:332
 msgid "Select none"
 msgstr "Hiçbirini seçme"
 
-#: tavletta/ui/sheets.py:347
+#: tavletta/ui/sheets.py:344
 msgid ""
 "Click a label to leave it out or to print on it again. Only the first sheet "
 "is affected: the sheets after it are filled completely."
 msgstr "Bir etiketi atlamak veya yeniden üzerine yazdırmak için ona tıklayın. Yalnızca ilk sayfa etkilenir: sonraki sayfalar tamamen doldurulur."
 
 #. translators: %s is a list of position numbers on the sheet, e.g. "1, 2, 3"
-#: tavletta/ui/sheets.py:388
+#: tavletta/ui/sheets.py:385
 #, python-format
 msgid "Labels %s reach into the margin the printer cannot print on"
 msgstr "%s numaralı etiketler yazıcının yazdıramadığı kenar boşluğuna taşıyor"
@@ -2965,23 +2979,28 @@ msgstr "Sonraki öneri"
 msgid "Page"
 msgstr "Sayfa"
 
-#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:212
+#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:141
 msgid "New label"
 msgstr "Yeni etiket"
 
-#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:174
+#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:103
 msgid "Open"
 msgstr "Aç"
 
-#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:187
+#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:116
 msgid "Save"
 msgstr "Kaydet"
 
-#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:214
+#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:143
 msgid "Save as…"
 msgstr "Farklı kaydet…"
 
-#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:193
+#: tavletta/ui/shortcuts.py:53 tavletta/ui/window.py:121
+#: tavletta/ui/window.py:494
+msgid "Undo"
+msgstr "Geri al"
+
+#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:122
 msgid "Redo"
 msgstr "Yinele"
 
@@ -3066,11 +3085,11 @@ msgstr "Sürükleme: yaslamadan"
 msgid "General"
 msgstr "Genel"
 
-#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:220
+#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:149
 msgid "Keyboard shortcuts"
 msgstr "Klavye kısayolları"
 
-#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:221
+#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:150
 msgid "Help"
 msgstr "Yardım"
 
@@ -3326,154 +3345,135 @@ msgstr "Çizgi kalınlığı"
 msgid "%(unit)s, at least one printer dot"
 msgstr "%(unit)s, en az bir yazıcı noktası"
 
-#: tavletta/ui/symbols.py:75
+#: tavletta/ui/symbols.py:73
 msgid "Symbols"
 msgstr "Semboller"
 
-#: tavletta/ui/symbols.py:77
+#: tavletta/ui/symbols.py:76
 msgid "Use symbol"
 msgstr "Sembolü kullan"
 
-#: tavletta/ui/symbols.py:88
+#: tavletta/ui/symbols.py:87
 msgid "Search in English, e.g. arrow or recycle"
 msgstr "İngilizce arayın, ör. arrow veya recycle"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "All symbols"
 msgstr "Tüm semboller"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "Recently used"
 msgstr "Son kullanılanlar"
 
-#: tavletta/ui/symbols.py:114
+#: tavletta/ui/symbols.py:113
 msgid "No symbol found"
 msgstr "Sembol bulunamadı"
 
-#: tavletta/ui/variables.py:24
+#: tavletta/ui/variables.py:25
 msgid "Date"
 msgstr "Tarih"
 
-#: tavletta/ui/variables.py:25
+#: tavletta/ui/variables.py:26
 msgid "Best before (in 30 days)"
 msgstr "Son tüketim tarihi (30 gün sonra)"
 
-#: tavletta/ui/variables.py:26
+#: tavletta/ui/variables.py:27
 msgid "Time"
 msgstr "Saat"
 
-#: tavletta/ui/variables.py:27 tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:28 tavletta/ui/variables.py:109
 msgid "Counter"
 msgstr "Sayaç"
 
-#: tavletta/ui/variables.py:28
+#: tavletta/ui/variables.py:29
 msgid "Counter with leading zeros"
 msgstr "Baştaki sıfırlı sayaç"
 
-#: tavletta/ui/variables.py:29
+#: tavletta/ui/variables.py:30
 msgid "Copy number"
 msgstr "Kopya numarası"
 
-#: tavletta/ui/variables.py:30
+#: tavletta/ui/variables.py:31
 msgid "Number of copies"
 msgstr "Kopya sayısı"
 
-#: tavletta/ui/variables.py:31
+#: tavletta/ui/variables.py:32
 msgid "Random ID"
 msgstr "Rastgele kimlik"
 
-#: tavletta/ui/variables.py:41
+#: tavletta/ui/variables.py:42
 msgid "Insert variable"
 msgstr "Değişken ekle"
 
-#: tavletta/ui/variables.py:67
+#: tavletta/ui/variables.py:68
 msgid ""
 "Variables are filled in when printing. Every printed label gets the next "
 "counter value, also from copy to copy. The preview shows the values of the "
 "next print."
 msgstr "Değişkenler yazdırırken doldurulur. Basılan her etiket, kopyadan kopyaya da olmak üzere sonraki sayaç değerini alır. Önizleme, sonraki yazdırmanın değerlerini gösterir."
 
-#: tavletta/ui/variables.py:77
+#: tavletta/ui/variables.py:78
 msgid "More about variables"
 msgstr "Değişkenler hakkında daha fazla bilgi"
 
-#: tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:109
 msgid "Goes up with every printed label, by the step"
 msgstr "Basılan her etiketle birlikte adım kadar artar"
 
-#: tavletta/ui/variables.py:119
+#: tavletta/ui/variables.py:114
 msgid "Next number"
 msgstr "Sonraki sayı"
 
-#: tavletta/ui/variables.py:122 tavletta/server/web/batch.js:628
+#: tavletta/ui/variables.py:117 tavletta/server/web/batch.js:628
 msgid "Step"
 msgstr "Adım"
 
-#: tavletta/ui/window.py:181 tavletta/server/web/app.js:49
+#: tavletta/ui/window.py:110 tavletta/server/web/app.js:49
 #: tavletta/server/web/app.js:342
 msgid "Templates"
 msgstr "Şablonlar"
 
-#: tavletta/ui/window.py:213
+#: tavletta/ui/window.py:142
 msgid "Shipping label…"
 msgstr "Gönderi etiketi…"
 
-#: tavletta/ui/window.py:216
+#: tavletta/ui/window.py:145
 msgid "Data for serial labels…"
 msgstr "Seri etiket verileri…"
 
-#: tavletta/ui/window.py:217
+#: tavletta/ui/window.py:146
 msgid "Forget allowed data files"
 msgstr "İzin verilen veri dosyalarını unut"
 
-#: tavletta/ui/window.py:218
+#: tavletta/ui/window.py:147
 msgid "Export PNG…"
 msgstr "PNG olarak dışa aktar…"
 
-#: tavletta/ui/window.py:222
+#: tavletta/ui/window.py:151
 msgid "Report a problem…"
 msgstr "Sorun bildir…"
 
-#: tavletta/ui/window.py:223
+#: tavletta/ui/window.py:152
 msgid "About Tavletta"
 msgstr "Tavletta Hakkında"
 
-#: tavletta/ui/window.py:748
+#: tavletta/ui/window.py:285
 msgid "Unsaved label"
 msgstr "Kaydedilmemiş etiket"
 
-#: tavletta/ui/window.py:925
-msgid "content scaled down to fit"
-msgstr "içerik sığması için küçültüldü"
-
-#: tavletta/ui/window.py:928
-#, python-format
-msgid "Problem: %s"
-msgstr "Sorun: %s"
-
-#: tavletta/ui/window.py:946
-#, python-format
-msgid "Too long for this printer: at most %s"
-msgstr "Bu yazıcı için çok uzun: en fazla %s"
-
-#: tavletta/ui/window.py:950
-#, python-format
-msgid "Too wide for this printer: at most %s"
-msgstr "Bu yazıcı için çok geniş: en fazla %s"
-
-#: tavletta/ui/window.py:1055
+#: tavletta/ui/window.py:527
 msgid "The browser cannot be opened"
 msgstr "Tarayıcı açılamıyor"
 
-#: tavletta/ui/window.py:1057
+#: tavletta/ui/window.py:529
 msgid "Copy link"
 msgstr "Bağlantıyı kopyala"
 
-#: tavletta/ui/window.py:1128
+#: tavletta/ui/window.py:599
 msgid "Only local files can be dropped"
 msgstr "Yalnızca yerel dosyalar bırakılabilir"
 
-#: tavletta/ui/window.py:1181
+#: tavletta/ui/window.py:644
 msgid "Please wait until printing has finished"
 msgstr "Lütfen yazdırma bitene kadar bekleyin"
 
@@ -3575,7 +3575,7 @@ msgid "printers can only be limited with --printers"
 msgstr "yazıcılar yalnızca --printers ile sınırlandırılabilir"
 
 #: tavletta/server/config.py:488 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:636
+#: tavletta/server/service.py:642
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "Bilinmeyen yazıcı: %s"
@@ -3589,7 +3589,7 @@ msgstr "%s için geçersiz değer"
 msgid "The request took too long"
 msgstr "İstek çok uzun sürdü"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1854
+#: tavletta/server/http.py:556 tavletta/server/service.py:1858
 msgid "The server is busy – try again later"
 msgstr "Sunucu meşgul – daha sonra yeniden deneyin"
 
@@ -3642,7 +3642,7 @@ msgstr "İstek bir Content-Length gerektiriyor"
 msgid "The request has more than one Content-Length"
 msgstr "İstekte birden fazla Content-Length var"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:956
+#: tavletta/server/http.py:811 tavletta/server/service.py:965
 msgid "The request is too large"
 msgstr "İstek çok büyük"
 
@@ -3654,8 +3654,8 @@ msgstr "İstek gövdesi eksik"
 msgid "Send the request as application/json"
 msgstr "İsteği application/json olarak gönderin"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:712
-#: tavletta/server/service.py:1827
+#: tavletta/server/http.py:933 tavletta/server/service.py:718
+#: tavletta/server/service.py:1831
 msgid "This access token may not do this"
 msgstr "Bu erişim belirtecinin buna izni yok"
 
@@ -3797,8 +3797,8 @@ msgstr "en az bir rol eşleyin"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "printers_claim veya [oidc.printers] seçeneklerinden yalnızca birini kullanın"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:929
-#: tavletta/server/service.py:1356
+#: tavletta/server/paths.py:48 tavletta/server/service.py:938
+#: tavletta/server/service.py:1360
 #, python-format
 msgid "No such label: %s"
 msgstr "Böyle bir etiket yok: %s"
@@ -3835,106 +3835,106 @@ msgstr "Çok fazla veri satırı: en fazla %d"
 msgid "Too many columns: at most %d"
 msgstr "Çok fazla sütun: en fazla %d"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:954
+#: tavletta/server/requests.py:240 tavletta/server/service.py:963
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "Çok fazla hücre: en fazla %d"
 
-#: tavletta/server/service.py:648
+#: tavletta/server/service.py:654
 msgid "Choose a printer by its name"
 msgstr "Bir yazıcıyı adıyla seçin"
 
-#: tavletta/server/service.py:770
+#: tavletta/server/service.py:776
 msgid "No printer address: give it as host"
 msgstr "Yazıcı adresi yok: host olarak verin"
 
-#: tavletta/server/service.py:780
+#: tavletta/server/service.py:786
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "Bu yazıcı adresine izin verilmiyor: %s"
 
-#: tavletta/server/service.py:864 tavletta/server/service.py:1059
+#: tavletta/server/service.py:869
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "label_content içinde belge sayfalarına izin verilmez (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:900
+#: tavletta/server/service.py:909
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "%s için bekleyen veya yazdırılan yazdırma işleri var – bittiklerinde yeniden deneyin"
 
-#: tavletta/server/service.py:947
+#: tavletta/server/service.py:956
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "Dosyayı okumak çok uzun sürüyor – daha küçük bir dosya gönderin"
 
-#: tavletta/server/service.py:1096
+#: tavletta/server/service.py:1100
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s bir veri sütunu ({%(name)s}) – bunu data_rows içinde gönderin"
 
-#: tavletta/server/service.py:1161
+#: tavletta/server/service.py:1165
 msgid "A sheet needs a data file"
 msgstr "Sayfa için bir veri dosyası gerekir"
 
-#: tavletta/server/service.py:1167
+#: tavletta/server/service.py:1171
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "Etiket, etiket klasörünün dışındaki bir veri dosyasını kullanıyor: satırlarını da gönderin"
 
-#: tavletta/server/service.py:1361
+#: tavletta/server/service.py:1365
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "%s, istek denetlenirken değiştirildi – yeniden gönderin"
 
-#: tavletta/server/service.py:1367
+#: tavletta/server/service.py:1371
 msgid "Too many print jobs are waiting – try again later"
 msgstr "Çok fazla yazdırma işi bekliyor – daha sonra yeniden deneyin"
 
-#: tavletta/server/service.py:1655
+#: tavletta/server/service.py:1659
 #, python-format
 msgid "No such print job: %s"
 msgstr "Böyle bir yazdırma işi yok: %s"
 
-#: tavletta/server/service.py:1667
+#: tavletta/server/service.py:1671
 msgid "The print job has already finished"
 msgstr "Yazdırma işi zaten tamamlandı"
 
-#: tavletta/server/service.py:1739
+#: tavletta/server/service.py:1743
 #, python-format
 msgid "A label named %s exists already"
 msgstr "%s adlı bir etiket zaten var"
 
-#: tavletta/server/service.py:1789
+#: tavletta/server/service.py:1793
 msgid "The label could not be deleted from the labels folder"
 msgstr "Etiket, etiketler klasöründen silinemedi"
 
-#: tavletta/server/service.py:1800
+#: tavletta/server/service.py:1804
 msgid "The label could not be saved in the labels folder"
 msgstr "Etiket, etiketler klasörüne kaydedilemedi"
 
-#: tavletta/server/service.py:1858
+#: tavletta/server/service.py:1862
 msgid "The label is too large to render"
 msgstr "Etiket işlenemeyecek kadar büyük"
 
-#: tavletta/server/service.py:1872
+#: tavletta/server/service.py:1876
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "Etiket çok büyük: en fazla %d görsel ve kod"
 
-#: tavletta/server/service.py:1890
+#: tavletta/server/service.py:1894
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "Etiket çok büyük: en fazla %(elements)d öge ve bir metinde en fazla %(chars)d karakter"
 
-#: tavletta/server/service.py:1910
+#: tavletta/server/service.py:1914
 #, python-format
 msgid "At most %d copy on this printer"
 msgid_plural "At most %d copies on this printer"
 msgstr[0] "Bu yazıcıda en fazla %d kopya"
 msgstr[1] "Bu yazıcıda en fazla %d kopya"
 
-#: tavletta/server/service.py:1916
+#: tavletta/server/service.py:1920
 msgid "Printers are chosen by name: leave out host"
 msgstr "Yazıcılar adla seçilir: host alanını belirtmeyin"
 

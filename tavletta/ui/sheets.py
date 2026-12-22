@@ -189,20 +189,20 @@ def _label_path(cr, sheet: Sheet, x0: float, y0: float, x1: float, y1: float) ->
 # --- choosing a sheet ----------------------------------------------------------------
 
 
-class SheetChooser:
+class SheetChooser(Adw.Dialog):
     """A dialog to find a sheet by brand, part number, label size or paper;
     then(sheet) once one is chosen."""
 
     PAPERS = ("", *COMMON_PAPERS, "other")
 
     def __init__(self, window: Window, then: Callable[[Sheet], None], current: Sheet | None):
+        super().__init__(title=_("Label sheets"), content_width=760, content_height=560)
         self.window, self.then = window, then
         self.found: list[Sheet] = []
         self.chosen: Sheet | None = current
-        self.dialog = Adw.Dialog(title=_("Label sheets"), content_width=760, content_height=560)
-        self.use_button = fill_dialog(self.dialog, self._body(), _("Use sheet"), self.use)
+        self.use_button = fill_dialog(self, self._body(), _("Use sheet"), self.use)
         self.use_button.set_sensitive(current is not None)
-        self.dialog.set_default_widget(self.use_button)
+        self.set_default_widget(self.use_button)
         if current:
             self.entry.set_text(current.id)
         self.refresh()
@@ -242,9 +242,6 @@ class SheetChooser:
         box.append(bar)
         box.append(panes)
         return box
-
-    def present(self) -> None:
-        self.window.present_dialog(self.dialog)
 
     def refresh(self) -> None:
         paper = self.PAPERS[self.paper.get_selected()]
@@ -299,7 +296,7 @@ class SheetChooser:
     def use(self) -> None:
         if self.chosen is None:
             return
-        self.dialog.close()
+        self.close()
         self.then(self.chosen)
 
 

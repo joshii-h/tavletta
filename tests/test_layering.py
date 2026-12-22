@@ -43,6 +43,12 @@ def test_nothing_below_the_window_imports_it():
     assert found == {("cli.py", "tavletta.app.main")}
 
 
+def test_the_document_knows_no_toolkit():
+    """The label being edited is tested without a window (test_document.py)."""
+    source = (PACKAGE / "ui" / "document.py").read_text(encoding="utf-8")
+    assert [name for name in imported(source) if above(name)] == []
+
+
 def test_the_server_runs_without_gtk():
     """gi itself is needed: Pango and PangoCairo set the text, GLib and Gio
     know the folders and find printers. The Docker image has no GTK."""

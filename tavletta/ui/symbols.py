@@ -66,18 +66,17 @@ def _placeholder(cr) -> None:
     cr.stroke()
 
 
-class SymbolChooser:
+class SymbolChooser(Adw.Dialog):
     """A dialog to find a symbol; then(symbol) once one is chosen."""
 
     def __init__(self, window: Window, then: Callable[[Symbol], None], current: str = ""):
+        super().__init__(title=_("Symbols"), content_width=640, content_height=560)
         self.window, self.then = window, then
         self.found: list[Symbol] = []
-        self.dialog = Adw.Dialog(title=_("Symbols"), content_width=640, content_height=560)
-        self.dialog.chooser = self  # lives as long as the dialog; the tests find it there
-        self.use_button = fill_dialog(self.dialog, self._body(), _("Use symbol"), self.use)
+        self.use_button = fill_dialog(self, self._body(), _("Use symbol"), self.use)
         self.use_button.set_sensitive(False)
-        self.dialog.set_default_widget(self.use_button)
-        self.dialog.set_focus(self.entry)
+        self.set_default_widget(self.use_button)
+        self.set_focus(self.entry)
         recent = self.recent()
         self.category.set_selected(RECENT if recent and not current else ALL)
         self.entry.set_text(current)
@@ -142,9 +141,6 @@ class SymbolChooser:
         icon.set_tooltip_text(name)
         item.set_accessible_label(name)  # what a screen reader says for the cell
 
-    def present(self) -> None:
-        self.window.present_dialog(self.dialog)
-
     def recent(self) -> list[Symbol]:
         names = self.window.settings.data.get("recent_symbols")
         found = (
@@ -196,5 +192,5 @@ class SymbolChooser:
             settings.data.get("recent_symbols"), symbol.name
         )
         settings.save()
-        self.dialog.close()
+        self.close()
         self.then(symbol)

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 13:01+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: id\n"
 "Language: id\n"
@@ -329,14 +329,14 @@ msgid ""
 msgstr "ambil token pilihan Anda dari input standar (disimpan dengan scrypt) alih-alih membuat token baru"
 
 #: tavletta/cli.py:513 tavletta/server/config.py:223
-#: tavletta/server/service.py:697
+#: tavletta/server/service.py:703
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "Model pencetak tidak dikenal: %s"
 
 #: tavletta/cli.py:520 tavletta/texts.py:433 tavletta/texts.py:880
 #: tavletta/ui/files.py:72 tavletta/ui/files.py:99
-#: tavletta/server/service.py:1040
+#: tavletta/server/service.py:1049
 #, python-format
 msgid "Cannot open %s"
 msgstr "Tidak dapat membuka %s"
@@ -356,8 +356,8 @@ msgstr "{=%s} diisi saat pencetakan dan tidak dapat diatur"
 msgid "The label has no element or variable named %s"
 msgstr "Label tidak memiliki elemen atau variabel bernama %s"
 
-#: tavletta/cli.py:622 tavletta/ui/printing.py:123
-#: tavletta/server/service.py:1436
+#: tavletta/cli.py:622 tavletta/ui/printing.py:104
+#: tavletta/server/service.py:1440
 msgid "The label is empty"
 msgstr "Label kosong"
 
@@ -369,10 +369,10 @@ msgstr "Tidak dapat menulis keluaran"
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output menulis gambar PNG: berikan nama yang berakhiran .png"
 
-#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:571
-#: tavletta/ui/printing.py:589 tavletta/ui/printing.py:746
-#: tavletta/server/service.py:1283 tavletta/server/service.py:1306
-#: tavletta/server/service.py:1639 tavletta/server/service.py:1940
+#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:327
+#: tavletta/ui/printing.py:345 tavletta/ui/printing.py:502
+#: tavletta/server/service.py:1287 tavletta/server/service.py:1310
+#: tavletta/server/service.py:1643 tavletta/server/service.py:1944
 msgid "The label cannot be prepared for printing."
 msgstr "Label tidak dapat disiapkan untuk dicetak."
 
@@ -385,16 +385,16 @@ msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "Beberapa pencetak ditemukan – pilih satu dengan --host (tavletta list-printers)"
 
-#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1930
+#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1934
 #, python-format
 msgid "Cannot save %s"
 msgstr "Tidak dapat menyimpan %s"
 
-#: tavletta/cli.py:808 tavletta/server/service.py:1933
+#: tavletta/cli.py:808 tavletta/server/service.py:1937
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "label sudah dicetak, tetapi nilai penghitung berikutnya tidak tersimpan"
 
-#: tavletta/cli.py:823 tavletta/server/service.py:1465
+#: tavletta/cli.py:823 tavletta/server/service.py:1469
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "tidak ada yang dicetak: nilai penghitung berikutnya tidak akan dapat disimpan"
 
@@ -411,8 +411,8 @@ msgstr "--print-method: model printer ini tidak memiliki pengaturan metode cetak
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet dan --rows memerlukan berkas data (--data)"
 
-#: tavletta/cli.py:1038 tavletta/ui/printing.py:621
-#: tavletta/server/service.py:1153
+#: tavletta/cli.py:1038 tavletta/ui/printing.py:377
+#: tavletta/server/service.py:1157
 msgid "No rows to print"
 msgstr "Tidak ada baris untuk dicetak"
 
@@ -425,8 +425,8 @@ msgstr "Label menggunakan berkas data di luar foldernya: berikan dengan --data"
 msgid "Waiting for another print of %s to finish…"
 msgstr "Menunggu pencetakan lain dari %s selesai…"
 
-#: tavletta/cli.py:1073 tavletta/server/service.py:895
-#: tavletta/server/service.py:1633
+#: tavletta/cli.py:1073 tavletta/server/service.py:904
+#: tavletta/server/service.py:1637
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s masih dikunci oleh pencetakan lain – coba lagi nanti"
@@ -631,7 +631,7 @@ msgstr "Biru"
 msgid "Start"
 msgstr "Awal"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:901
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "Tengah"
 
@@ -753,11 +753,11 @@ msgstr "Transfer termal (pita)"
 msgid "Thermal direct"
 msgstr "Termal langsung"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:900 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "Kiri"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:902
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "Kanan"
 
@@ -837,15 +837,15 @@ msgstr "Seluruh area, di tengah"
 msgid "Fill the label, edges cut off"
 msgstr "Penuhi label, tepi terpotong"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:903 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "Atas"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:904
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "Tengah"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:905
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "Bawah"
 
@@ -987,7 +987,7 @@ msgstr "%d%%"
 msgid "%d in/s"
 msgstr "%d inci/dtk"
 
-#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:1075
+#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:547
 #: tavletta/server/web/ui.js:66
 msgid "Text"
 msgstr "Teks"
@@ -1678,7 +1678,7 @@ msgstr "Label ini memerlukan Tavletta versi yang lebih baru"
 msgid "%s is not a Tavletta label"
 msgstr "%s bukan label Tavletta"
 
-#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1051
+#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1060
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "Berkas rusak: %s"
@@ -1844,75 +1844,70 @@ msgstr "Lembar"
 msgid "Insert column"
 msgstr "Sisipkan kolom"
 
-#: tavletta/ui/editor.py:738
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "Elemen dihapus: %d"
 
-#: tavletta/ui/editor.py:738 tavletta/ui/shortcuts.py:53
-#: tavletta/ui/window.py:192 tavletta/ui/window.py:1022
-msgid "Undo"
-msgstr "Urungkan"
-
-#: tavletta/ui/editor.py:819
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "Elemen dapat dipindahkan dalam tata letak bebas"
 
-#: tavletta/ui/editor.py:820
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "Gunakan tata letak bebas"
 
-#: tavletta/ui/editor.py:830
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "Tidak ada elemen yang dipilih"
 
-#: tavletta/ui/editor.py:832
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "Elemen dipilih: %(n)d dari %(total)d"
 
-#: tavletta/ui/editor.py:838
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "Elemen %(n)d dari %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:883
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "Atur"
 
-#: tavletta/ui/editor.py:884
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "Ratakan, sebarkan, dan tempelkan elemen yang dipilih"
 
-#: tavletta/ui/editor.py:908
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "Ratakan"
 
-#: tavletta/ui/editor.py:910
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "Secara horizontal"
 
-#: tavletta/ui/editor.py:911
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "Secara vertikal"
 
-#: tavletta/ui/editor.py:912
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "Sebarkan"
 
-#: tavletta/ui/editor.py:914
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "Tempelkan ke garis bantu"
 
-#: tavletta/ui/editor.py:915
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "Tanpa kisi"
 
-#: tavletta/ui/editor.py:918
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "Penempelan"
 
-#: tavletta/ui/editor.py:924 tavletta/ui/editor.py:925
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "Kisi %s"
@@ -1949,7 +1944,7 @@ msgstr "Garis atau bentuk"
 msgid "Add"
 msgstr "Tambah"
 
-#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:144
+#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:150
 msgid "Remove"
 msgstr "Hapus"
 
@@ -1961,8 +1956,8 @@ msgstr "Pindah ke belakang"
 msgid "Move up"
 msgstr "Pindah ke depan"
 
-#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:404
-#: tavletta/ui/freelayout.py:197
+#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:406
+#: tavletta/ui/freelayout.py:196
 msgid "Size"
 msgstr "Ukuran"
 
@@ -1982,7 +1977,7 @@ msgstr "Nama untuk baris perintah"
 msgid "Font"
 msgstr "Fonta"
 
-#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:221
+#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:220
 msgid "Bold"
 msgstr "Tebal"
 
@@ -2003,7 +1998,7 @@ msgid "Image file"
 msgstr "Berkas gambar"
 
 #: tavletta/ui/elements.py:356 tavletta/ui/elements.py:387
-#: tavletta/ui/label_group.py:132
+#: tavletta/ui/label_group.py:138
 msgid "None"
 msgstr "Tidak ada"
 
@@ -2019,31 +2014,31 @@ msgstr "Area"
 msgid "Scale"
 msgstr "Skala"
 
-#: tavletta/ui/elements.py:409 tavletta/ui/styles.py:512
+#: tavletta/ui/elements.py:411 tavletta/ui/styles.py:512
 #, python-format
 msgid "%(unit)s, 0 = fill tape height"
 msgstr "%(unit)s, 0 = isi tinggi pita"
 
-#: tavletta/ui/elements.py:414
+#: tavletta/ui/elements.py:416
 msgid ""
 "Black-and-white printers print symbols in black, or in white if the colour "
 "is light"
 msgstr "Printer hitam-putih mencetak simbol dengan warna hitam, atau putih jika warnanya terang"
 
-#: tavletta/ui/elements.py:421 tavletta/ui/freelayout.py:172
+#: tavletta/ui/elements.py:423 tavletta/ui/freelayout.py:171
 #: tavletta/ui/styles.py:121
 msgid "Rotation"
 msgstr "Rotasi"
 
-#: tavletta/ui/elements.py:434
+#: tavletta/ui/elements.py:436
 msgid "Type"
 msgstr "Jenis"
 
-#: tavletta/ui/elements.py:438
+#: tavletta/ui/elements.py:440
 msgid "Content (link, text, number)"
 msgstr "Isi (tautan, teks, nomor)"
 
-#: tavletta/ui/elements.py:448 tavletta/ui/styles.py:550
+#: tavletta/ui/elements.py:450 tavletta/ui/styles.py:550
 msgid "Colour"
 msgstr "Warna"
 
@@ -2055,7 +2050,7 @@ msgstr "Label Tavletta"
 msgid "Images"
 msgstr "Gambar"
 
-#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:137
+#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:143
 msgid "Choose image"
 msgstr "Pilih gambar"
 
@@ -2076,54 +2071,54 @@ msgstr "Dokumen PDF dan gambar"
 msgid "Open shipping label"
 msgstr "Buka label pengiriman"
 
-#: tavletta/ui/files.py:143
+#: tavletta/ui/files.py:140
 msgid "label"
 msgstr "label"
 
-#: tavletta/ui/files.py:180
+#: tavletta/ui/files.py:177
 msgid "Save label"
 msgstr "Simpan label"
 
-#: tavletta/ui/files.py:188 tavletta/ui/window.py:215
+#: tavletta/ui/files.py:185 tavletta/ui/window.py:144
 msgid "Save as template…"
 msgstr "Simpan sebagai templat…"
 
-#: tavletta/ui/files.py:197 tavletta/ui/files.py:211
+#: tavletta/ui/files.py:194 tavletta/ui/files.py:208
 #, python-format
 msgid "Saved %s"
 msgstr "%s disimpan"
 
-#: tavletta/ui/files.py:224
+#: tavletta/ui/files.py:218
 msgid "Export PNG"
 msgstr "Ekspor sebagai PNG"
 
-#: tavletta/ui/files.py:232 tavletta/ui/window.py:955
+#: tavletta/ui/files.py:226 tavletta/ui/renderer.py:315
 msgid "The preview cannot be drawn"
 msgstr "Pratinjau tidak dapat digambar"
 
-#: tavletta/ui/files.py:234
+#: tavletta/ui/files.py:228
 msgid "Exported"
 msgstr "Telah diekspor"
 
-#: tavletta/ui/files.py:244
+#: tavletta/ui/files.py:238
 msgid "No templates yet – use “Save as template…”"
 msgstr "Belum ada templat – gunakan “Simpan sebagai templat…”"
 
-#: tavletta/ui/files.py:267 tavletta/ui/label_group.py:68
-#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:84
-#: tavletta/ui/window.py:242
+#: tavletta/ui/files.py:261 tavletta/ui/label_group.py:74
+#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:56
+#: tavletta/ui/window.py:172
 msgid "Label"
 msgstr "Label"
 
-#: tavletta/ui/files.py:277
+#: tavletta/ui/files.py:271
 msgid "Discard changes?"
 msgstr "Buang perubahan?"
 
-#: tavletta/ui/files.py:278
+#: tavletta/ui/files.py:272
 msgid "The current label has unsaved changes."
 msgstr "Label saat ini memiliki perubahan yang belum disimpan."
 
-#: tavletta/ui/files.py:280
+#: tavletta/ui/files.py:274
 msgid "Discard"
 msgstr "Buang"
 
@@ -2147,87 +2142,87 @@ msgstr "Bebas"
 msgid "Layout"
 msgstr "Tata letak"
 
-#: tavletta/ui/freelayout.py:113
+#: tavletta/ui/freelayout.py:112
 msgid "Position and size"
 msgstr "Posisi dan ukuran"
 
-#: tavletta/ui/freelayout.py:114
+#: tavletta/ui/freelayout.py:113
 msgid "From the label's top left corner"
 msgstr "Dari sudut kiri atas label"
 
-#: tavletta/ui/freelayout.py:121
+#: tavletta/ui/freelayout.py:120
 msgid "To the top left corner of the letters' ink"
 msgstr "Ke sudut kiri atas tinta huruf"
 
-#: tavletta/ui/freelayout.py:122
+#: tavletta/ui/freelayout.py:121
 msgid "To the top left corner of the first module, without the quiet zone"
 msgstr "Ke sudut kiri atas modul pertama, tanpa zona sunyi"
 
-#: tavletta/ui/freelayout.py:136 tavletta/ui/image_crop.py:72
-#: tavletta/ui/label_group.py:335 tavletta/ui/styles.py:507
+#: tavletta/ui/freelayout.py:135 tavletta/ui/image_crop.py:72
+#: tavletta/ui/label_group.py:393 tavletta/ui/styles.py:507
 msgid "Height"
 msgstr "Tinggi"
 
-#: tavletta/ui/freelayout.py:149
+#: tavletta/ui/freelayout.py:148
 msgid "Module size"
 msgstr "Ukuran modul"
 
-#: tavletta/ui/freelayout.py:155
+#: tavletta/ui/freelayout.py:154
 #, python-format
 msgid "%(unit)s, rounded to whole printer dots"
 msgstr "%(unit)s, dibulatkan ke titik cetak utuh"
 
-#: tavletta/ui/freelayout.py:162
+#: tavletta/ui/freelayout.py:161
 msgid "Bar height"
 msgstr "Tinggi batang"
 
-#: tavletta/ui/freelayout.py:199
+#: tavletta/ui/freelayout.py:198
 #, python-format
 msgid "%(unit)s, the font's height"
 msgstr "%(unit)s, tinggi fon (em)"
 
-#: tavletta/ui/freelayout.py:221
+#: tavletta/ui/freelayout.py:220
 msgid "Regular"
 msgstr "Reguler"
 
-#: tavletta/ui/freelayout.py:230
+#: tavletta/ui/freelayout.py:229
 msgid "Weight"
 msgstr "Ketebalan"
 
-#: tavletta/ui/freelayout.py:242
+#: tavletta/ui/freelayout.py:241
 msgid "As the bold button sets it"
 msgstr "Seperti yang diatur tombol tebal"
 
-#: tavletta/ui/freelayout.py:265
+#: tavletta/ui/freelayout.py:264
 msgid "Standard (medium)"
 msgstr "Standar (sedang)"
 
 #. translators: the share of a QR code that may be damaged and still read
-#: tavletta/ui/freelayout.py:267
+#: tavletta/ui/freelayout.py:266
 #, python-format
 msgid "Low (%d %%)"
 msgstr "Rendah (%d%%)"
 
-#: tavletta/ui/freelayout.py:268
+#: tavletta/ui/freelayout.py:267
 #, python-format
 msgid "Medium (%d %%)"
 msgstr "Sedang (%d%%)"
 
-#: tavletta/ui/freelayout.py:269
+#: tavletta/ui/freelayout.py:268
 #, python-format
 msgid "Quartile (%d %%)"
 msgstr "Kuartil (%d%%)"
 
-#: tavletta/ui/freelayout.py:270
+#: tavletta/ui/freelayout.py:269
 #, python-format
 msgid "High (%d %%)"
 msgstr "Tinggi (%d%%)"
 
-#: tavletta/ui/freelayout.py:273
+#: tavletta/ui/freelayout.py:272
 msgid "Error correction"
 msgstr "Koreksi kesalahan"
 
-#: tavletta/ui/freelayout.py:278
+#: tavletta/ui/freelayout.py:277
 msgid "How much of the code may be damaged and still be read"
 msgstr "Seberapa banyak kode boleh rusak dan masih terbaca"
 
@@ -2248,149 +2243,149 @@ msgstr "Pangkas gambar"
 msgid "Drag to choose the part of the image to keep"
 msgstr "Seret untuk memilih bagian gambar yang dipertahankan"
 
-#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:350
+#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:347
 #: tavletta/ui/shipping.py:230
 msgid "Apply"
 msgstr "Terapkan"
 
-#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:326
+#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:384
 msgid "Width"
 msgstr "Lebar"
 
-#: tavletta/ui/label_group.py:94
+#: tavletta/ui/label_group.py:100
 msgid "Tape width"
 msgstr "Lebar pita"
 
-#: tavletta/ui/label_group.py:106
+#: tavletta/ui/label_group.py:112
 msgid "Spacing"
 msgstr "Jarak"
 
-#: tavletta/ui/label_group.py:111
+#: tavletta/ui/label_group.py:117
 #, python-format
 msgid "%(unit)s at the ends and between elements"
 msgstr "%(unit)s di ujung dan antar elemen"
 
-#: tavletta/ui/label_group.py:116
+#: tavletta/ui/label_group.py:122
 msgid "Edge spacing"
 msgstr "Jarak tepi"
 
-#: tavletta/ui/label_group.py:121
+#: tavletta/ui/label_group.py:127
 #, python-format
 msgid "extra %(unit)s along the tape edges"
 msgstr "tambahan %(unit)s di sepanjang tepi pita"
 
-#: tavletta/ui/label_group.py:127
+#: tavletta/ui/label_group.py:133
 msgid "Background colour"
 msgstr "Warna latar"
 
-#: tavletta/ui/label_group.py:131
+#: tavletta/ui/label_group.py:137
 msgid "Background image"
 msgstr "Gambar latar"
 
-#: tavletta/ui/label_group.py:157 tavletta/ui/styles.py:451
+#: tavletta/ui/label_group.py:167 tavletta/ui/styles.py:451
 msgid "Border"
 msgstr "Bingkai"
 
-#: tavletta/ui/label_group.py:162 tavletta/ui/styles.py:310
+#: tavletta/ui/label_group.py:172 tavletta/ui/styles.py:310
 #: tavletta/ui/styles.py:339 tavletta/ui/styles.py:456
 #, python-format
 msgid "%(unit)s, 0 = none"
 msgstr "%(unit)s, 0 = tidak ada"
 
-#: tavletta/ui/label_group.py:166
+#: tavletta/ui/label_group.py:178
 msgid "Border style"
 msgstr "Gaya bingkai"
 
-#: tavletta/ui/label_group.py:166 tavletta/ui/label_group.py:202
+#: tavletta/ui/label_group.py:178 tavletta/ui/label_group.py:214
 msgid "Corners, line and distance from the edge"
 msgstr "Sudut, garis, dan jarak dari tepi"
 
-#: tavletta/ui/label_group.py:169 tavletta/ui/styles.py:291
+#: tavletta/ui/label_group.py:181 tavletta/ui/styles.py:291
 #: tavletta/ui/styles.py:442 tavletta/ui/styles.py:525
 msgid "Corner radius"
 msgstr "Radius sudut"
 
-#: tavletta/ui/label_group.py:178 tavletta/ui/styles.py:515
+#: tavletta/ui/label_group.py:190 tavletta/ui/styles.py:515
 msgid "Line style"
 msgstr "Gaya garis"
 
-#: tavletta/ui/label_group.py:186
+#: tavletta/ui/label_group.py:198
 msgid "Inset"
 msgstr "Jarak ke dalam"
 
-#: tavletta/ui/label_group.py:191
+#: tavletta/ui/label_group.py:203
 #, python-format
 msgid "extra %(unit)s inside the safety margin"
 msgstr "tambahan %(unit)s di dalam margin aman"
 
-#: tavletta/ui/label_group.py:204
+#: tavletta/ui/label_group.py:216
 msgid "Set a border width first"
 msgstr "Atur lebar bingkai terlebih dahulu"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "Automatic length"
 msgstr "Panjang otomatis"
 
-#: tavletta/ui/label_group.py:211
+#: tavletta/ui/label_group.py:223
 msgid "As long as the content"
 msgstr "Sepanjang isinya"
 
-#: tavletta/ui/label_group.py:220 tavletta/ui/styles.py:499
+#: tavletta/ui/label_group.py:232 tavletta/ui/styles.py:499
 msgid "Length"
 msgstr "Panjang"
 
-#: tavletta/ui/label_group.py:223 tavletta/ui/label_group.py:254
+#: tavletta/ui/label_group.py:240 tavletta/ui/label_group.py:274
 msgid "Alignment"
 msgstr "Perataan"
 
-#: tavletta/ui/label_group.py:248
+#: tavletta/ui/label_group.py:267
 msgid "Print on"
 msgstr "Cetak pada"
 
-#: tavletta/ui/label_group.py:263
+#: tavletta/ui/label_group.py:284
 msgid "Custom size"
 msgstr "Ukuran khusus"
 
-#: tavletta/ui/label_group.py:265 tavletta/ui/shipping.py:294
+#: tavletta/ui/label_group.py:286 tavletta/ui/shipping.py:294
 msgid "Label size"
 msgstr "Ukuran label"
 
-#: tavletta/ui/label_group.py:297
+#: tavletta/ui/label_group.py:353
 msgid "Not in the list of sheets of this version"
 msgstr "Tidak ada dalam daftar lembar versi ini"
 
-#: tavletta/ui/label_group.py:306 tavletta/ui/sheets.py:345
+#: tavletta/ui/label_group.py:362 tavletta/ui/sheets.py:342
 msgid "Positions"
 msgstr "Posisi"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Turn the content"
 msgstr "Putar isi"
 
-#: tavletta/ui/label_group.py:315
+#: tavletta/ui/label_group.py:371
 msgid "Read the label from its side"
 msgstr "Label dibaca dari samping"
 
-#: tavletta/ui/label_group.py:332
+#: tavletta/ui/label_group.py:390
 #, python-format
 msgid "%(unit)s across the roll"
 msgstr "%(unit)s melintang gulungan"
 
-#: tavletta/ui/label_group.py:341
+#: tavletta/ui/label_group.py:399
 #, python-format
 msgid "%(unit)s along the roll"
 msgstr "%(unit)s searah gulungan"
 
-#: tavletta/ui/label_group.py:350
+#: tavletta/ui/label_group.py:408
 msgid "Gap"
 msgstr "Celah"
 
-#: tavletta/ui/label_group.py:355
+#: tavletta/ui/label_group.py:413
 #, python-format
 msgid "%(unit)s between two labels on the roll"
 msgstr "%(unit)s antara dua label pada gulungan"
 
-#: tavletta/ui/label_group.py:360
+#: tavletta/ui/label_group.py:418
 msgid "Content direction"
 msgstr "Arah konten"
 
@@ -2431,59 +2426,152 @@ msgstr "Baris terakhir"
 msgid "Row %(n)d of %(total)d"
 msgstr "Baris %(n)d dari %(total)d"
 
-#: tavletta/ui/printer.py:117 tavletta/server/web/print.js:71
+#: tavletta/ui/print_dialog.py:63
+msgid "Print serial labels"
+msgstr "Cetak label seri"
+
+#: tavletta/ui/print_dialog.py:63
+msgid "Print label"
+msgstr "Cetak label"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:386
+#: tavletta/ui/printing.py:175 tavletta/ui/printing.py:456
+#: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:145
+#: tavletta/ui/window.py:472 tavletta/server/web/ui.js:223
+msgid "Cancel"
+msgstr "Batal"
+
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:543
+#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:132
+#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
+#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
+#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
+msgid "Print"
+msgstr "Cetak"
+
+#: tavletta/ui/print_dialog.py:91
+msgid "Labels"
+msgstr "Jumlah label"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "Print outlines"
+msgstr "Cetak garis tepi"
+
+#: tavletta/ui/print_dialog.py:102
+msgid "To test on plain paper"
+msgstr "Untuk menguji di kertas biasa"
+
+#: tavletta/ui/print_dialog.py:117
+#, python-format
+msgid "Sheets: %d"
+msgstr "Lembar: %d"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/batch.js:789
+msgid "Copies of each label"
+msgstr "Salinan setiap label"
+
+#: tavletta/ui/print_dialog.py:127 tavletta/server/web/print.js:150
+msgid "Copies"
+msgstr "Salinan"
+
+#: tavletta/ui/print_dialog.py:138
+msgid "Cut"
+msgstr "Potong"
+
+#: tavletta/ui/print_dialog.py:142
+msgid "Colours"
+msgstr "Warna"
+
+#: tavletta/ui/print_dialog.py:148
+msgid "Quality"
+msgstr "Kualitas"
+
+#: tavletta/ui/print_dialog.py:158
+msgid "From row"
+msgstr "Dari baris"
+
+#: tavletta/ui/print_dialog.py:159
+msgid "To row"
+msgstr "Sampai baris"
+
+#: tavletta/ui/print_dialog.py:190
+msgid "Tape feed"
+msgstr "Umpan pita"
+
+#: tavletta/ui/print_dialog.py:196
+#, python-format
+msgid "%(unit)s of blank tape before and after each label"
+msgstr "Pita kosong sebelum dan sesudah setiap label (%(unit)s)"
+
+#: tavletta/ui/print_dialog.py:203
+msgid "Colour adjustment"
+msgstr "Penyesuaian warna"
+
+#: tavletta/ui/print_dialog.py:206
+msgid "Reset"
+msgstr "Atur ulang"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Not adjusted"
+msgstr "Tidak disesuaikan"
+
+#: tavletta/ui/print_dialog.py:232
+msgid "Adjusted"
+msgstr "Disesuaikan"
+
+#: tavletta/ui/printer.py:121 tavletta/server/web/print.js:71
 msgid "Printer"
 msgstr "Pencetak"
 
-#: tavletta/ui/printer.py:122
+#: tavletta/ui/printer.py:126
 msgid "Host name or IP address"
 msgstr "Nama host atau alamat IP"
 
-#: tavletta/ui/printer.py:136
+#: tavletta/ui/printer.py:140
 msgid "Safety margin"
 msgstr "Margin aman"
 
-#: tavletta/ui/printer.py:143
+#: tavletta/ui/printer.py:147
 #, python-format
 msgid ""
 "%(unit)s kept free for content and border; the background is printed edge to "
 "edge"
 msgstr "%(unit)s dikosongkan untuk isi dan bingkai; latar dicetak sampai tepi"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:154
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:158
 msgid "Millimetres"
 msgstr "Milimeter"
 
-#: tavletta/ui/printer.py:148 tavletta/ui/printer.py:155
+#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:159
 msgid "Inches"
 msgstr "Inci"
 
-#: tavletta/ui/printer.py:151
+#: tavletta/ui/printer.py:155
 msgid "Units"
 msgstr "Satuan"
 
-#: tavletta/ui/printer.py:153
+#: tavletta/ui/printer.py:157
 #, python-format
 msgid "Automatic (%s)"
 msgstr "Otomatis (%s)"
 
-#: tavletta/ui/printer.py:166
+#: tavletta/ui/printer.py:170
 msgid "Printer model"
 msgstr "Model pencetak"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "Found"
 msgstr "Ditemukan"
 
-#: tavletta/ui/printer.py:182
+#: tavletta/ui/printer.py:186
 msgid "All models"
 msgstr "Semua model"
 
-#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:532
+#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:544
 msgid "Searching…"
 msgstr "Mencari…"
 
-#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:640
+#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:652
 msgid "Printer details"
 msgstr "Detail pencetak"
 
@@ -2514,282 +2602,189 @@ msgstr "Ditemukan %s"
 msgid "Choose a printer"
 msgstr "Pilih pencetak"
 
-#: tavletta/ui/printer.py:386 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:700
-#: tavletta/ui/sheets.py:350 tavletta/ui/widgets.py:145
-#: tavletta/ui/window.py:1000 tavletta/server/web/ui.js:223
-msgid "Cancel"
-msgstr "Batal"
-
-#: tavletta/ui/printer.py:425
+#: tavletta/ui/printer.py:424
 msgid "Connecting…"
 msgstr "Menyambung…"
 
-#: tavletta/ui/printer.py:490
+#: tavletta/ui/printer.py:486
 #, python-format
 msgid "The loaded roll is for “%s”"
 msgstr "Gulungan yang terpasang untuk “%s”"
 
-#: tavletta/ui/printer.py:491
+#: tavletta/ui/printer.py:487
 msgid "Switch"
 msgstr "Beralih"
 
-#: tavletta/ui/printer.py:514
+#: tavletta/ui/printer.py:526
 msgid "Printer not reachable"
 msgstr "Pencetak tidak dapat dijangkau"
 
-#: tavletta/ui/printer.py:516 tavletta/ui/printer.py:530
+#: tavletta/ui/printer.py:528 tavletta/ui/printer.py:542
 msgid "Printer needs attention"
 msgstr "Pencetak perlu perhatian"
 
-#: tavletta/ui/printer.py:545
+#: tavletta/ui/printer.py:557
 #, python-format
 msgid "%(left)s of %(total)s left"
 msgstr "Sisa %(left)s dari %(total)s"
 
-#: tavletta/ui/printer.py:556
+#: tavletta/ui/printer.py:568
 msgid "Reachable · the printer reports no status"
 msgstr "Dapat dijangkau · printer tidak melaporkan status"
 
-#: tavletta/ui/printer.py:559 tavletta/server/web/ui.js:385
+#: tavletta/ui/printer.py:571 tavletta/server/web/ui.js:385
 msgid "Printing"
 msgstr "Mencetak"
 
-#: tavletta/ui/printer.py:561
+#: tavletta/ui/printer.py:573
 #, python-format
 msgid "Ready · a label every %s"
 msgstr "Siap · satu label setiap %s"
 
-#: tavletta/ui/printer.py:562 tavletta/server/web/ui.js:47
+#: tavletta/ui/printer.py:574 tavletta/server/web/ui.js:47
 msgid "Ready"
 msgstr "Siap"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No roll loaded"
 msgstr "Tidak ada gulungan terpasang"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:577
 msgid "No cassette inserted"
 msgstr "Tidak ada kaset terpasang"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s roll"
 msgstr "Gulungan %s"
 
-#: tavletta/ui/printer.py:567
+#: tavletta/ui/printer.py:579
 #, python-format
 msgid "%s cassette"
 msgstr "Kaset %s"
 
-#: tavletta/ui/printer.py:586
+#: tavletta/ui/printer.py:598
 msgid "Model"
 msgstr "Model"
 
-#: tavletta/ui/printer.py:587
+#: tavletta/ui/printer.py:599
 msgid "Address"
 msgstr "Alamat"
 
-#: tavletta/ui/printer.py:588
+#: tavletta/ui/printer.py:600
 msgid "Firmware"
 msgstr "Firmware"
 
-#: tavletta/ui/printer.py:590
+#: tavletta/ui/printer.py:602
 msgid "Label distance"
 msgstr "Jarak label"
 
-#: tavletta/ui/printer.py:593
+#: tavletta/ui/printer.py:605
 msgid "Print width set on the printer"
 msgstr "Lebar cetak yang diatur pada printer"
 
-#: tavletta/ui/printer.py:598
+#: tavletta/ui/printer.py:610
 msgid "Print method set on the printer"
 msgstr "Metode cetak yang diatur pada printer"
 
-#: tavletta/ui/printer.py:601
+#: tavletta/ui/printer.py:613
 msgid "Remaining tape"
 msgstr "Sisa pita"
 
-#: tavletta/ui/printer.py:608 tavletta/ui/printer.py:611
+#: tavletta/ui/printer.py:620 tavletta/ui/printer.py:623
 msgid "Roll"
 msgstr "Gulungan"
 
-#: tavletta/ui/printer.py:612
+#: tavletta/ui/printer.py:624
 msgid "Cassette"
 msgstr "Kaset"
 
-#: tavletta/ui/printer.py:621
+#: tavletta/ui/printer.py:633
 msgid "Tape type"
 msgstr "Jenis pita"
 
-#: tavletta/ui/printer.py:622
+#: tavletta/ui/printer.py:634
 msgid "Printable width"
 msgstr "Lebar cetak"
 
-#: tavletta/ui/printer.py:623
+#: tavletta/ui/printer.py:635
 msgid "Lot number"
 msgstr "Nomor lot"
 
-#: tavletta/ui/printer.py:624
+#: tavletta/ui/printer.py:636
 msgid "Serial number"
 msgstr "Nomor seri"
 
-#: tavletta/ui/printer.py:626
+#: tavletta/ui/printer.py:638
 msgid "Probably made"
 msgstr "Perkiraan dibuat"
 
-#: tavletta/ui/printer.py:639 tavletta/ui/printing.py:802
+#: tavletta/ui/printer.py:651 tavletta/ui/printing.py:558
 msgid "Close"
 msgstr "Tutup"
 
-#: tavletta/ui/printing.py:125
+#: tavletta/ui/printing.py:106
 msgid "This label sheet is unknown to this version – choose another one"
 msgstr "Lembar label ini tidak dikenal oleh versi ini – pilih yang lain"
 
-#: tavletta/ui/printing.py:141
+#: tavletta/ui/printing.py:123
 msgid "The data file is still being read. Try again in a moment."
 msgstr "Berkas data masih dibaca. Coba lagi sebentar lagi."
 
-#: tavletta/ui/printing.py:148 tavletta/ui/printing.py:193
-#: tavletta/ui/printing.py:520 tavletta/ui/printing.py:545
+#: tavletta/ui/printing.py:130 tavletta/ui/printing.py:175
+#: tavletta/ui/printing.py:276 tavletta/ui/printing.py:301
 #: tavletta/server/web/ui.js:265
 msgid "Print anyway"
 msgstr "Tetap cetak"
 
-#: tavletta/ui/printing.py:154
+#: tavletta/ui/printing.py:136
 msgid "Wrong roll"
 msgstr "Gulungan salah"
 
-#: tavletta/ui/printing.py:156
+#: tavletta/ui/printing.py:138
 #, python-format
 msgid ""
 "The label is designed for a %(label)s roll, but a %(tape)s roll is loaded. "
 "The label would be scaled to the roll."
 msgstr "Label dirancang untuk gulungan %(label)s, tetapi yang terpasang gulungan %(tape)s. Label akan diskalakan ke gulungan."
 
-#: tavletta/ui/printing.py:166
+#: tavletta/ui/printing.py:148
 msgid "Wrong cassette"
 msgstr "Kaset salah"
 
-#: tavletta/ui/printing.py:168
+#: tavletta/ui/printing.py:150
 #, python-format
 msgid ""
 "The label is designed for %(label)s tape, but a %(tape)s cassette is "
 "inserted. The printer would scale it to the tape."
 msgstr "Label dirancang untuk pita %(label)s, tetapi yang terpasang kaset %(tape)s. Pencetak akan menskalakannya ke pita."
 
-#: tavletta/ui/printing.py:181
+#: tavletta/ui/printing.py:163
 msgid "Different labels loaded"
 msgstr "Label yang dimuat berbeda"
 
-#: tavletta/ui/printing.py:194
+#: tavletta/ui/printing.py:176
 msgid "Use loaded labels"
 msgstr "Gunakan label yang dimuat"
 
-#: tavletta/ui/printing.py:209
+#: tavletta/ui/printing.py:190
 msgid ""
 "Label adapted to the loaded labels. Some elements reach beyond its edge."
 msgstr "Label disesuaikan dengan label yang dimuat. Beberapa elemen melewati tepinya."
 
-#: tavletta/ui/printing.py:211
+#: tavletta/ui/printing.py:192
 msgid "Label adapted to the loaded labels"
 msgstr "Label disesuaikan dengan label yang dimuat"
 
-#: tavletta/ui/printing.py:261
-msgid "Labels"
-msgstr "Jumlah label"
-
 #: tavletta/ui/printing.py:273
-msgid "Print outlines"
-msgstr "Cetak garis tepi"
-
-#: tavletta/ui/printing.py:273
-msgid "To test on plain paper"
-msgstr "Untuk menguji di kertas biasa"
-
-#: tavletta/ui/printing.py:300
-#, python-format
-msgid "Sheets: %d"
-msgstr "Lembar: %d"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/batch.js:789
-msgid "Copies of each label"
-msgstr "Salinan setiap label"
-
-#: tavletta/ui/printing.py:321 tavletta/server/web/print.js:150
-msgid "Copies"
-msgstr "Salinan"
-
-#: tavletta/ui/printing.py:332
-msgid "Cut"
-msgstr "Potong"
-
-#: tavletta/ui/printing.py:338
-msgid "Colours"
-msgstr "Warna"
-
-#: tavletta/ui/printing.py:346
-msgid "Quality"
-msgstr "Kualitas"
-
-#: tavletta/ui/printing.py:357
-msgid "From row"
-msgstr "Dari baris"
-
-#: tavletta/ui/printing.py:358
-msgid "To row"
-msgstr "Sampai baris"
-
-#: tavletta/ui/printing.py:389
-msgid "Tape feed"
-msgstr "Umpan pita"
-
-#: tavletta/ui/printing.py:395
-#, python-format
-msgid "%(unit)s of blank tape before and after each label"
-msgstr "Pita kosong sebelum dan sesudah setiap label (%(unit)s)"
-
-#: tavletta/ui/printing.py:402
-msgid "Colour adjustment"
-msgstr "Penyesuaian warna"
-
-#: tavletta/ui/printing.py:405
-msgid "Reset"
-msgstr "Atur ulang"
-
-#: tavletta/ui/printing.py:431
-msgid "Not adjusted"
-msgstr "Tidak disesuaikan"
-
-#: tavletta/ui/printing.py:431
-msgid "Adjusted"
-msgstr "Disesuaikan"
-
-#: tavletta/ui/printing.py:444
-msgid "Print serial labels"
-msgstr "Cetak label seri"
-
-#: tavletta/ui/printing.py:444
-msgid "Print label"
-msgstr "Cetak label"
-
-#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:787
-#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:203
-#: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
-#: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
-#: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
-msgid "Print"
-msgstr "Cetak"
-
-#: tavletta/ui/printing.py:517
 msgid "Codes may not scan"
 msgstr "Kode mungkin tidak dapat dipindai"
 
-#: tavletta/ui/printing.py:537
+#: tavletta/ui/printing.py:293
 msgid "Labels in the printer's margin"
 msgstr "Label di margin pencetak"
 
-#: tavletta/ui/printing.py:539
+#: tavletta/ui/printing.py:295
 #, python-format
 msgid ""
 "The printer cannot print near the edges of the paper. The content of labels "
@@ -2797,65 +2792,84 @@ msgid ""
 "safety margin, or leave these positions out."
 msgstr "Pencetak tidak dapat mencetak di dekat tepi kertas. Isi label %(positions)s masuk ke margin itu dan akan terpotong. Perbesar margin aman, atau lewati posisi ini."
 
-#: tavletta/ui/printing.py:560
+#: tavletta/ui/printing.py:316
 msgid "No printer yet – search for one or enter its address"
 msgstr "Belum ada pencetak – cari atau masukkan alamatnya"
 
-#: tavletta/ui/printing.py:564
+#: tavletta/ui/printing.py:320
 msgid "Printing…"
 msgstr "Mencetak…"
 
-#: tavletta/ui/printing.py:641 tavletta/ui/printing.py:682
+#: tavletta/ui/printing.py:397 tavletta/ui/printing.py:438
 msgid "Printing serial labels"
 msgstr "Mencetak label seri"
 
-#: tavletta/ui/printing.py:642
+#: tavletta/ui/printing.py:398
 msgid "Stop"
 msgstr "Hentikan"
 
-#: tavletta/ui/printing.py:671 tavletta/server/web/ui.js:433
+#: tavletta/ui/printing.py:427 tavletta/server/web/ui.js:433
 msgid "Stopping after the labels already sent to the printer…"
 msgstr "Berhenti setelah label yang sudah dikirim ke printer…"
 
-#: tavletta/ui/printing.py:679 tavletta/ui/printing.py:757
+#: tavletta/ui/printing.py:435 tavletta/ui/printing.py:513
 #, python-format
 msgid "Printing %(n)d/%(total)d…"
 msgstr "Mencetak %(n)d/%(total)d…"
 
-#: tavletta/ui/printing.py:702
+#: tavletta/ui/printing.py:458
 msgid "Print without these rows"
 msgstr "Cetak tanpa baris-baris ini"
 
-#: tavletta/ui/printing.py:708
+#: tavletta/ui/printing.py:464
 msgid "Rows that cannot be printed"
 msgstr "Baris yang tidak dapat dicetak"
 
-#: tavletta/ui/printing.py:731
+#: tavletta/ui/printing.py:487
 #, python-format
 msgid "Stopped after row %(row)d"
 msgstr "Dihentikan setelah baris %(row)d"
 
-#: tavletta/ui/printing.py:736
+#: tavletta/ui/printing.py:492
 #, python-format
 msgid "Printed row %(row)d"
 msgstr "Baris %(row)d telah dicetak"
 
-#: tavletta/ui/printing.py:738
+#: tavletta/ui/printing.py:494
 #, python-format
 msgid "Printed rows %(first)d to %(last)d"
 msgstr "Baris %(first)d sampai %(last)d telah dicetak"
 
-#: tavletta/ui/printing.py:795 tavletta/server/web/ui.js:125
+#: tavletta/ui/printing.py:551 tavletta/server/web/ui.js:125
 msgid "Details"
 msgstr "Detail"
 
-#: tavletta/ui/printing.py:802 tavletta/ui/window.py:1028
+#: tavletta/ui/printing.py:558 tavletta/ui/window.py:500
 msgid "Report"
 msgstr "Laporkan"
 
-#: tavletta/ui/printing.py:803
+#: tavletta/ui/printing.py:559
 msgid "Printing failed"
 msgstr "Pencetakan gagal"
+
+#: tavletta/ui/renderer.py:284
+msgid "content scaled down to fit"
+msgstr "isi diperkecil agar muat"
+
+#: tavletta/ui/renderer.py:287
+#, python-format
+msgid "Problem: %s"
+msgstr "Masalah: %s"
+
+#: tavletta/ui/renderer.py:306
+#, python-format
+msgid "Too long for this printer: at most %s"
+msgstr "Terlalu panjang untuk pencetak ini: maksimal %s"
+
+#: tavletta/ui/renderer.py:310
+#, python-format
+msgid "Too wide for this printer: at most %s"
+msgstr "Terlalu lebar untuk pencetak ini: maksimal %s"
 
 #: tavletta/ui/sheets.py:38
 #, python-format
@@ -2877,7 +2891,7 @@ msgstr "Mulai posisi %(n)d dari %(total)d"
 msgid "%(n)d of %(total)d positions"
 msgstr "%(n)d dari %(total)d posisi"
 
-#: tavletta/ui/sheets.py:202
+#: tavletta/ui/sheets.py:199
 msgid "Label sheets"
 msgstr "Lembar label"
 
@@ -2897,35 +2911,35 @@ msgstr "Semua ukuran kertas"
 msgid "Other paper sizes"
 msgstr "Ukuran kertas lain"
 
-#: tavletta/ui/sheets.py:263
+#: tavletta/ui/sheets.py:260
 #, python-format
 msgid "%(shown)d of %(total)d sheets shown – refine the search"
 msgstr "%(shown)d dari %(total)d lembar ditampilkan – persempit pencarian"
 
-#: tavletta/ui/sheets.py:270
+#: tavletta/ui/sheets.py:267
 msgid "No sheet found"
 msgstr "Lembar tidak ditemukan"
 
-#: tavletta/ui/sheets.py:330
+#: tavletta/ui/sheets.py:327
 msgid "Start at position"
 msgstr "Mulai dari posisi"
 
-#: tavletta/ui/sheets.py:334
+#: tavletta/ui/sheets.py:331
 msgid "Select all"
 msgstr "Pilih semua"
 
-#: tavletta/ui/sheets.py:335
+#: tavletta/ui/sheets.py:332
 msgid "Select none"
 msgstr "Batalkan semua pilihan"
 
-#: tavletta/ui/sheets.py:347
+#: tavletta/ui/sheets.py:344
 msgid ""
 "Click a label to leave it out or to print on it again. Only the first sheet "
 "is affected: the sheets after it are filled completely."
 msgstr "Klik label untuk melewatinya atau mencetak di atasnya lagi. Hanya lembar pertama yang terpengaruh: lembar berikutnya diisi penuh."
 
 #. translators: %s is a list of position numbers on the sheet, e.g. "1, 2, 3"
-#: tavletta/ui/sheets.py:388
+#: tavletta/ui/sheets.py:385
 #, python-format
 msgid "Labels %s reach into the margin the printer cannot print on"
 msgstr "Label %s masuk ke margin yang tidak dapat dicetak oleh pencetak"
@@ -2962,23 +2976,28 @@ msgstr "Saran berikutnya"
 msgid "Page"
 msgstr "Halaman"
 
-#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:212
+#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:141
 msgid "New label"
 msgstr "Label baru"
 
-#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:174
+#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:103
 msgid "Open"
 msgstr "Buka"
 
-#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:187
+#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:116
 msgid "Save"
 msgstr "Simpan"
 
-#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:214
+#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:143
 msgid "Save as…"
 msgstr "Simpan sebagai…"
 
-#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:193
+#: tavletta/ui/shortcuts.py:53 tavletta/ui/window.py:121
+#: tavletta/ui/window.py:494
+msgid "Undo"
+msgstr "Urungkan"
+
+#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:122
 msgid "Redo"
 msgstr "Ulangi"
 
@@ -3063,11 +3082,11 @@ msgstr "Seret: tanpa penempelan"
 msgid "General"
 msgstr "Umum"
 
-#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:220
+#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:149
 msgid "Keyboard shortcuts"
 msgstr "Pintasan papan ketik"
 
-#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:221
+#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:150
 msgid "Help"
 msgstr "Bantuan"
 
@@ -3323,154 +3342,135 @@ msgstr "Tebal garis"
 msgid "%(unit)s, at least one printer dot"
 msgstr "%(unit)s, minimal satu titik cetak"
 
-#: tavletta/ui/symbols.py:75
+#: tavletta/ui/symbols.py:73
 msgid "Symbols"
 msgstr "Simbol"
 
-#: tavletta/ui/symbols.py:77
+#: tavletta/ui/symbols.py:76
 msgid "Use symbol"
 msgstr "Gunakan simbol"
 
-#: tavletta/ui/symbols.py:88
+#: tavletta/ui/symbols.py:87
 msgid "Search in English, e.g. arrow or recycle"
 msgstr "Cari dalam bahasa Inggris, mis. arrow atau recycle"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "All symbols"
 msgstr "Semua simbol"
 
-#: tavletta/ui/symbols.py:93
+#: tavletta/ui/symbols.py:92
 msgid "Recently used"
 msgstr "Baru digunakan"
 
-#: tavletta/ui/symbols.py:114
+#: tavletta/ui/symbols.py:113
 msgid "No symbol found"
 msgstr "Simbol tidak ditemukan"
 
-#: tavletta/ui/variables.py:24
+#: tavletta/ui/variables.py:25
 msgid "Date"
 msgstr "Tanggal"
 
-#: tavletta/ui/variables.py:25
+#: tavletta/ui/variables.py:26
 msgid "Best before (in 30 days)"
 msgstr "Baik digunakan sebelum (30 hari lagi)"
 
-#: tavletta/ui/variables.py:26
+#: tavletta/ui/variables.py:27
 msgid "Time"
 msgstr "Waktu"
 
-#: tavletta/ui/variables.py:27 tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:28 tavletta/ui/variables.py:109
 msgid "Counter"
 msgstr "Penghitung"
 
-#: tavletta/ui/variables.py:28
+#: tavletta/ui/variables.py:29
 msgid "Counter with leading zeros"
 msgstr "Penghitung dengan angka nol di depan"
 
-#: tavletta/ui/variables.py:29
+#: tavletta/ui/variables.py:30
 msgid "Copy number"
 msgstr "Nomor salinan"
 
-#: tavletta/ui/variables.py:30
+#: tavletta/ui/variables.py:31
 msgid "Number of copies"
 msgstr "Jumlah salinan"
 
-#: tavletta/ui/variables.py:31
+#: tavletta/ui/variables.py:32
 msgid "Random ID"
 msgstr "ID acak"
 
-#: tavletta/ui/variables.py:41
+#: tavletta/ui/variables.py:42
 msgid "Insert variable"
 msgstr "Sisipkan variabel"
 
-#: tavletta/ui/variables.py:67
+#: tavletta/ui/variables.py:68
 msgid ""
 "Variables are filled in when printing. Every printed label gets the next "
 "counter value, also from copy to copy. The preview shows the values of the "
 "next print."
 msgstr "Variabel diisi saat pencetakan. Setiap label yang dicetak mendapat nilai penghitung berikutnya, juga dari salinan ke salinan. Pratinjau menampilkan nilai pencetakan berikutnya."
 
-#: tavletta/ui/variables.py:77
+#: tavletta/ui/variables.py:78
 msgid "More about variables"
 msgstr "Selengkapnya tentang variabel"
 
-#: tavletta/ui/variables.py:113
+#: tavletta/ui/variables.py:109
 msgid "Goes up with every printed label, by the step"
 msgstr "Naik pada setiap label yang dicetak, sebesar langkah"
 
-#: tavletta/ui/variables.py:119
+#: tavletta/ui/variables.py:114
 msgid "Next number"
 msgstr "Nomor berikutnya"
 
-#: tavletta/ui/variables.py:122 tavletta/server/web/batch.js:628
+#: tavletta/ui/variables.py:117 tavletta/server/web/batch.js:628
 msgid "Step"
 msgstr "Langkah"
 
-#: tavletta/ui/window.py:181 tavletta/server/web/app.js:49
+#: tavletta/ui/window.py:110 tavletta/server/web/app.js:49
 #: tavletta/server/web/app.js:342
 msgid "Templates"
 msgstr "Templat"
 
-#: tavletta/ui/window.py:213
+#: tavletta/ui/window.py:142
 msgid "Shipping label…"
 msgstr "Label pengiriman…"
 
-#: tavletta/ui/window.py:216
+#: tavletta/ui/window.py:145
 msgid "Data for serial labels…"
 msgstr "Data untuk label seri…"
 
-#: tavletta/ui/window.py:217
+#: tavletta/ui/window.py:146
 msgid "Forget allowed data files"
 msgstr "Lupakan berkas data yang diizinkan"
 
-#: tavletta/ui/window.py:218
+#: tavletta/ui/window.py:147
 msgid "Export PNG…"
 msgstr "Ekspor sebagai PNG…"
 
-#: tavletta/ui/window.py:222
+#: tavletta/ui/window.py:151
 msgid "Report a problem…"
 msgstr "Laporkan masalah…"
 
-#: tavletta/ui/window.py:223
+#: tavletta/ui/window.py:152
 msgid "About Tavletta"
 msgstr "Tentang Tavletta"
 
-#: tavletta/ui/window.py:748
+#: tavletta/ui/window.py:285
 msgid "Unsaved label"
 msgstr "Label belum disimpan"
 
-#: tavletta/ui/window.py:925
-msgid "content scaled down to fit"
-msgstr "isi diperkecil agar muat"
-
-#: tavletta/ui/window.py:928
-#, python-format
-msgid "Problem: %s"
-msgstr "Masalah: %s"
-
-#: tavletta/ui/window.py:946
-#, python-format
-msgid "Too long for this printer: at most %s"
-msgstr "Terlalu panjang untuk pencetak ini: maksimal %s"
-
-#: tavletta/ui/window.py:950
-#, python-format
-msgid "Too wide for this printer: at most %s"
-msgstr "Terlalu lebar untuk pencetak ini: maksimal %s"
-
-#: tavletta/ui/window.py:1055
+#: tavletta/ui/window.py:527
 msgid "The browser cannot be opened"
 msgstr "Peramban tidak dapat dibuka"
 
-#: tavletta/ui/window.py:1057
+#: tavletta/ui/window.py:529
 msgid "Copy link"
 msgstr "Salin tautan"
 
-#: tavletta/ui/window.py:1128
+#: tavletta/ui/window.py:599
 msgid "Only local files can be dropped"
 msgstr "Hanya berkas lokal yang dapat dijatuhkan"
 
-#: tavletta/ui/window.py:1181
+#: tavletta/ui/window.py:644
 msgid "Please wait until printing has finished"
 msgstr "Tunggu sampai pencetakan selesai"
 
@@ -3572,7 +3572,7 @@ msgid "printers can only be limited with --printers"
 msgstr "pencetak hanya dapat dibatasi dengan --printers"
 
 #: tavletta/server/config.py:488 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:636
+#: tavletta/server/service.py:642
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "Pencetak tidak dikenal: %s"
@@ -3586,7 +3586,7 @@ msgstr "Nilai tidak valid untuk %s"
 msgid "The request took too long"
 msgstr "Permintaan memakan waktu terlalu lama"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1854
+#: tavletta/server/http.py:556 tavletta/server/service.py:1858
 msgid "The server is busy – try again later"
 msgstr "Server sedang sibuk – coba lagi nanti"
 
@@ -3639,7 +3639,7 @@ msgstr "Permintaan memerlukan Content-Length"
 msgid "The request has more than one Content-Length"
 msgstr "Permintaan memiliki lebih dari satu Content-Length"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:956
+#: tavletta/server/http.py:811 tavletta/server/service.py:965
 msgid "The request is too large"
 msgstr "Permintaan terlalu besar"
 
@@ -3651,8 +3651,8 @@ msgstr "Badan permintaan tidak lengkap"
 msgid "Send the request as application/json"
 msgstr "Kirim permintaan sebagai application/json"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:712
-#: tavletta/server/service.py:1827
+#: tavletta/server/http.py:933 tavletta/server/service.py:718
+#: tavletta/server/service.py:1831
 msgid "This access token may not do this"
 msgstr "Token akses ini tidak boleh melakukan ini"
 
@@ -3794,8 +3794,8 @@ msgstr "petakan setidaknya satu peran"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "gunakan printers_claim atau [oidc.printers], bukan keduanya"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:929
-#: tavletta/server/service.py:1356
+#: tavletta/server/paths.py:48 tavletta/server/service.py:938
+#: tavletta/server/service.py:1360
 #, python-format
 msgid "No such label: %s"
 msgstr "Label tidak ada: %s"
@@ -3832,105 +3832,105 @@ msgstr "Terlalu banyak baris data: maksimal %d"
 msgid "Too many columns: at most %d"
 msgstr "Terlalu banyak kolom: maksimal %d"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:954
+#: tavletta/server/requests.py:240 tavletta/server/service.py:963
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "Terlalu banyak sel: maksimal %d"
 
-#: tavletta/server/service.py:648
+#: tavletta/server/service.py:654
 msgid "Choose a printer by its name"
 msgstr "Pilih pencetak berdasarkan namanya"
 
-#: tavletta/server/service.py:770
+#: tavletta/server/service.py:776
 msgid "No printer address: give it as host"
 msgstr "Tidak ada alamat pencetak: berikan sebagai host"
 
-#: tavletta/server/service.py:780
+#: tavletta/server/service.py:786
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "Alamat pencetak ini tidak diizinkan: %s"
 
-#: tavletta/server/service.py:864 tavletta/server/service.py:1059
+#: tavletta/server/service.py:869
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "Halaman dokumen tidak diizinkan dalam label_content (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:900
+#: tavletta/server/service.py:909
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "%s memiliki tugas cetak yang menunggu atau sedang dicetak – coba lagi setelah selesai"
 
-#: tavletta/server/service.py:947
+#: tavletta/server/service.py:956
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "Membaca file terlalu lama – kirim file yang lebih kecil"
 
-#: tavletta/server/service.py:1096
+#: tavletta/server/service.py:1100
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s adalah kolom data ({%(name)s}) – kirimkan dalam data_rows"
 
-#: tavletta/server/service.py:1161
+#: tavletta/server/service.py:1165
 msgid "A sheet needs a data file"
 msgstr "Lembar memerlukan berkas data"
 
-#: tavletta/server/service.py:1167
+#: tavletta/server/service.py:1171
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "Label menggunakan berkas data di luar folder label: kirim juga baris-barisnya"
 
-#: tavletta/server/service.py:1361
+#: tavletta/server/service.py:1365
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "%s diubah saat permintaan diperiksa – kirim lagi"
 
-#: tavletta/server/service.py:1367
+#: tavletta/server/service.py:1371
 msgid "Too many print jobs are waiting – try again later"
 msgstr "Terlalu banyak tugas cetak yang menunggu – coba lagi nanti"
 
-#: tavletta/server/service.py:1655
+#: tavletta/server/service.py:1659
 #, python-format
 msgid "No such print job: %s"
 msgstr "Tugas cetak tidak ada: %s"
 
-#: tavletta/server/service.py:1667
+#: tavletta/server/service.py:1671
 msgid "The print job has already finished"
 msgstr "Tugas cetak sudah selesai"
 
-#: tavletta/server/service.py:1739
+#: tavletta/server/service.py:1743
 #, python-format
 msgid "A label named %s exists already"
 msgstr "Label bernama %s sudah ada"
 
-#: tavletta/server/service.py:1789
+#: tavletta/server/service.py:1793
 msgid "The label could not be deleted from the labels folder"
 msgstr "Label tidak dapat dihapus dari folder label"
 
-#: tavletta/server/service.py:1800
+#: tavletta/server/service.py:1804
 msgid "The label could not be saved in the labels folder"
 msgstr "Label tidak dapat disimpan di folder label"
 
-#: tavletta/server/service.py:1858
+#: tavletta/server/service.py:1862
 msgid "The label is too large to render"
 msgstr "Label terlalu besar untuk dirender"
 
-#: tavletta/server/service.py:1872
+#: tavletta/server/service.py:1876
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "Label terlalu besar: maksimal %d gambar dan kode"
 
-#: tavletta/server/service.py:1890
+#: tavletta/server/service.py:1894
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "Label terlalu besar: maksimal %(elements)d elemen dan %(chars)d karakter dalam satu teks"
 
-#: tavletta/server/service.py:1910
+#: tavletta/server/service.py:1914
 #, python-format
 msgid "At most %d copy on this printer"
 msgid_plural "At most %d copies on this printer"
 msgstr[0] "Maksimal %d salinan pada pencetak ini"
 
-#: tavletta/server/service.py:1916
+#: tavletta/server/service.py:1920
 msgid "Printers are chosen by name: leave out host"
 msgstr "Pencetak dipilih berdasarkan nama: hilangkan host"
 

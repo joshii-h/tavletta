@@ -46,7 +46,7 @@ def sample_png(tmp_path):
 def die_cut_window(window, die_cut):
     window.set_backend("fake-die-cut")
     pump()
-    window.dirty = False
+    window.document.dirty = False
     return window
 
 
@@ -65,7 +65,7 @@ def open_dialog(window, path) -> shipping.ShippingDialog:
         window.files.shipping_from(path)
         pump()
     finally:
-        del window.present_dialog
+        window.present_dialog = present
     dialogs = [d for d in shown if isinstance(d, shipping.ShippingDialog)]
     assert len(dialogs) == 1
     window.last_dialog = dialogs[0]
@@ -148,7 +148,7 @@ def test_menu_cancelled_or_not_local(window, file_dialog):
 
 
 def test_menu_asks_before_discarding(window, file_dialog, sample_png):
-    window.change(margin_mm=4.0)
+    window.document.change(margin_mm=4.0)
     file_dialog.result = sample_png
     window.files.open_shipping()
     pump()
@@ -206,9 +206,9 @@ def test_create_label_from_pdf(die_cut_window, sample_pdf):
     assert source.page_info(element.data).pages == 1 and element.page == 0
     x, y, w, h = element.crop
     assert x <= 30 / A4[0] and x + w >= (30 + LABEL[0]) / A4[0]
-    assert die_cut_window.dirty and die_cut_window.path is None
+    assert die_cut_window.document.dirty and die_cut_window.document.path is None
     render_now(die_cut_window)
-    assert die_cut_window.rendered and not die_cut_window.rendered.warnings
+    assert die_cut_window.renderer.rendered and not die_cut_window.renderer.rendered.warnings
 
 
 def test_sideways_image_is_turned_upright(die_cut_window, sample_png):
@@ -231,7 +231,7 @@ def test_sideways_image_is_turned_upright(die_cut_window, sample_png):
 def test_targets_fit_and_suggestions(window, page_printer, sample_png):
     window.set_backend("fake-pages")
     pump()
-    window.dirty = False
+    window.document.dirty = False
     dialog = open_dialog(window, sample_png)
     size_row = one(dialog, Adw.ComboRow, title="Label size")
     keys = [t.key for t in dialog.targets]
@@ -279,8 +279,8 @@ def test_tape_printer_target(window, sample_png):
 def test_tape_printer_takes_the_inserted_tape(make_window, gui_env, sample_png):
     gui_env.configured = "VC.local"
     window = make_window()
-    window.change(tape_mm=12)
-    window.dirty = False
+    window.document.change(tape_mm=12)
+    window.document.dirty = False
     assert window.printer.info.tape_mm == 25
     dialog = open_dialog(window, sample_png)
     assert dialog.targets == [Target("tape", 25)]
@@ -358,11 +358,11 @@ def shipping_label(window, path) -> PageElement:
 
 def test_sidebar_rows_and_edit(die_cut_window, sample_png):
     element = shipping_label(die_cut_window, sample_png)
-    die_cut_window.dirty = False
+    die_cut_window.document.dirty = False
     area = one(die_cut_window.sidebar, Adw.ActionRow, title="Area")
     assert area.get_subtitle() == "parcel.png"
     one(die_cut_window.sidebar, Adw.ComboRow, title="Scale").set_selected(1)
-    assert element.fit == "fill" and die_cut_window.dirty
+    assert element.fit == "fill" and die_cut_window.document.dirty
     button = one(area, Gtk.Button)
     button.emit("clicked")
     pump()
@@ -409,7 +409,7 @@ def test_cairo_surface_of_an_image():
 
 def test_new_label_size_matches(window, page_printer, sample_png):
     window.set_backend("fake-pages")
-    window.label = Label.new_for("fake-pages")
+    window.document.label = Label.new_for("fake-pages")
     window.label.set_media_size(105, 148)
     dialog = open_dialog(window, sample_png)
     assert dialog.target.key == "a6"

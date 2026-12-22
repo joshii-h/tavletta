@@ -49,15 +49,15 @@ def test_safety_margin_is_not_part_of_the_label(window):
     one(window.sidebar, Adw.SpinRow, title="Safety margin").set_value(0.04)
     assert window.printer_settings.safe_mm == 0.0
     assert Settings.load().data["printers"]["vc500w"]["safe_mm"] == 0.0
-    assert not window.dirty
+    assert not window.document.dirty
     render_now(window)
     # rendered as for printing (Backend.render_label), with this margin
-    options = window.render_options()
+    options = window.renderer.options()
     backend = window.backend
     zero = backend.render_label(window.label, options, 0.0, bleed=False).image
-    assert window.rendered.image.tobytes() == zero.tobytes()
+    assert window.renderer.rendered.image.tobytes() == zero.tobytes()
     default = backend.render_label(window.label, options, bleed=False).image
-    assert window.rendered.image.tobytes() != default.tobytes()
+    assert window.renderer.rendered.image.tobytes() != default.tobytes()
 
 
 def test_host_entry(window, gui_env):
@@ -88,7 +88,7 @@ def test_printer_found_adopts_tape_of_new_label(make_window, gui_env):
     win = make_window()
     assert win.label.tape_mm == 25
     assert win.label_group.tape_row.get_selected() == 3
-    assert not win.dirty and subtitle(win) == "Unsaved label"
+    assert not win.document.dirty and subtitle(win) == "Unsaved label"
     assert win.printer.row.get_title() == "Brother VC-500W"
     assert win.printer.row.get_subtitle() == "\u206825 mm\u2069 cassette · 4 m of 5 m left"
 
@@ -99,27 +99,27 @@ def test_the_adopted_tape_is_no_step_of_undo(make_window, gui_env):
     gui_env.configured = "p"
     win = make_window()
     assert win.label.tape_mm == 25
-    assert not win.history.can_undo and not win.lookup_action("undo").get_enabled()
-    win.change(margin_mm=1.0)
+    assert not win.document.history.can_undo and not win.lookup_action("undo").get_enabled()
+    win.document.change(margin_mm=1.0)
     win.undo()
-    assert win.label.tape_mm == 25 and not win.dirty
+    assert win.label.tape_mm == 25 and not win.document.dirty
 
 
 @pytest.mark.parametrize("state", ["dirty", "path", "template", "undone"])
 def test_printer_found_keeps_changed_or_saved_label(window, tmp_path, state):
     if state == "dirty":
-        window.change(margin_mm=1.0)
+        window.document.change(margin_mm=1.0)
     elif state == "path":
-        window.path = tmp_path / "x.tavletta"
+        window.document.path = tmp_path / "x.tavletta"
     elif state == "undone":  # what was undone can still be redone
-        window.change(margin_mm=1.0)
+        window.document.change(margin_mm=1.0)
         window.undo()
     else:  # a template is a new label, but its tape was chosen on purpose
         window.set_label(Label(tape_mm=50), None)
     window.printer.found(PrinterInfo("Wedge", 12, None, None, "IDLE"))
     assert window.label.tape_mm == 50
     assert window.printer.row.get_subtitle() == "\u206812 mm\u2069 cassette"
-    assert window.history.can_redo == (state == "undone")
+    assert window.document.history.can_redo == (state == "undone")
 
 
 def test_printer_without_cassette(window):
@@ -328,9 +328,4 @@ def test_tape_printer_reporting_a_problem(make_window, gui_env):
 
 def test_choosing_the_same_model_changes_nothing(window, mono):
     window.set_backend("vc500w")
-    assert not window.dirty
-
-
-def test_late_search_results_for_a_printer_model_that_is_gone(window):
-    window.label.printer = "gone"  # e.g. a model a finished test registered
-    assert window.printer.discovered([]) is False
+    assert not window.document.dirty

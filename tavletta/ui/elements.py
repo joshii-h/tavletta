@@ -99,7 +99,7 @@ class ElementsGroup(Adw.PreferencesGroup):
             row = self._element_row(index, element, index == window.expand_index)
             self.rows.append(row)
             self.add(row)
-        self.show_selection(window.editor.indices())
+        self.show_selection(window.document.indices())
 
     def _add_menu_button(self) -> None:
         add_menu = Gio.Menu()
@@ -136,7 +136,7 @@ class ElementsGroup(Adw.PreferencesGroup):
                 setattr(element, key, value)
             retitle()
             # typing into one field is one step of undo (History.record)
-            self.window.mark_changed(typing_key("element:%d" % index, kwargs))
+            self.window.document.changed(typing_key("element:%d" % index, kwargs))
 
         self._kind_rows(row, element, set_attr, prefix)
         row.add_row(freelayout.position_row(self.window, element, set_attr))
@@ -173,13 +173,13 @@ class ElementsGroup(Adw.PreferencesGroup):
             built.append(self.rows[index])
         for row in self.rows[first:]:
             self.add(row)
-        self.show_selection(self.window.editor.indices())
+        self.show_selection(self.window.document.indices())
         return built
 
     @staticmethod
     def _fields(widget) -> list:
         """The text fields of a row: the window's undo is the one that counts
-        there too, and gives them the focus back (window._refocus)."""
+        there too, and gives them the focus back (ui/focus.py)."""
         found = []
         child = widget.get_first_child()
         while child:
@@ -395,7 +395,9 @@ class ElementsGroup(Adw.PreferencesGroup):
 
         choose.connect(
             "clicked",
-            lambda _b: SymbolChooser(self.window, picked, element.name).present(),
+            lambda _b: self.window.present_dialog(
+                SymbolChooser(self.window, picked, element.name)
+            ),
         )
         symbol_row.add_suffix(choose)
         row.add_row(symbol_row)

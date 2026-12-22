@@ -35,11 +35,9 @@ from tavletta import render as flow
 from tavletta.model import (
     CodeElement,
     Element,
-    ImageElement,
     Label,
     PageElement,
     ShapeElement,
-    SymbolElement,
     TextElement,
 )
 from tavletta.render import (
@@ -212,17 +210,13 @@ def element_part(
         return text_part(element, dpi, inks)
     if isinstance(element, CodeElement):
         return code_part(element, dpi, inks, steps)
-    size = mm_to_px(FREE_SIZE_MM, dpi)
-    if isinstance(element, ImageElement):
-        height = mm_to_px(element.height_mm, dpi) if element.height_mm > 0 else size
-        return Part(flow.render_image(element, height, dpi, inks.mono))
-    if isinstance(element, SymbolElement):
-        side = mm_to_px(element.size_mm, dpi) if element.size_mm > 0 else size
-        return Part(flow.render_symbol(element, side, dpi, inks=inks))
-    if isinstance(element, ShapeElement):
-        return Part(flow.render_shape(element, max(1, room[1]), dpi, inks=inks))
-    assert isinstance(element, PageElement)
-    return Part(flow.render_page(element, max(1, room[0]), max(1, room[1]), inks.mono))
+    if element.FREE_SIZE:  # an image or symbol: as high as chosen
+        size = getattr(element, element.FREE_SIZE)
+        height = mm_to_px(size if size > 0 else FREE_SIZE_MM, dpi)
+    else:
+        height = max(1, room[1])
+    part = flow.render_element(element, height, dpi, max(1, room[0]), inks=inks)
+    return Part(flow._image(part))
 
 
 # --- the label ------------------------------------------------------------------
@@ -442,10 +436,8 @@ def _adopt_size(element: Element, part: Image.Image | flow.CodePart, how) -> Non
         element.module_mm = mm(part.module)
         if not two_dimensional(element):
             element.height_mm = mm(part.height * flow.BAR_HEIGHT_MM / flow.BAR_TOTAL_MM)
-    elif isinstance(element, ImageElement):
-        element.height_mm = mm(part.height)
-    elif isinstance(element, SymbolElement):
-        element.size_mm = mm(part.height)
+    elif element.FREE_SIZE:
+        setattr(element, element.FREE_SIZE, mm(part.height))
     elif isinstance(element, ShapeElement):
         element.width_mm, element.height_mm = mm(part.width), mm(part.height)
 

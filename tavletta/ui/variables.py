@@ -12,7 +12,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from tavletta.i18n import _, docs_url, isolate  # noqa: E402
-from tavletta.model import MAX_COUNTER, MAX_COUNTER_STEP, Label  # noqa: E402
+from tavletta.model import MAX_COUNTER, MAX_COUNTER_STEP  # noqa: E402
+from tavletta.ui.document import Document  # noqa: E402
 from tavletta.ui.widgets import spin_row  # noqa: E402
 from tavletta.variables import uses_counter  # noqa: E402
 
@@ -103,18 +104,12 @@ def insert_into_entry(entry: Gtk.Editable, placeholder: str) -> None:
 class CounterGroup(Adw.PreferencesGroup):
     """Next number and step of {=counter}; shown while the label uses it."""
 
-    def __init__(
-        self,
-        label: Label,
-        changed: Callable[..., None],
-        edited: Callable[[], None] = lambda: None,
-    ):
+    def __init__(self, document: Document):
         super().__init__(
             title=_("Counter"), description=_("Goes up with every printed label, by the step")
         )
-        self.label = label
-        self._changed = changed
-        self._edited = edited  # the next number typed in (not printing)
+        self.document = document
+        self.label = label = document.label
         self.next_row = spin_row(
             _("Next number"), label.counter_next, 0, MAX_COUNTER, 1, 0, self._set_next
         )
@@ -128,13 +123,13 @@ class CounterGroup(Adw.PreferencesGroup):
     def _set_next(self, value: float) -> None:
         if int(value) != self.label.counter_next:
             self.label.counter_next = int(value)
-            self._edited()
-            self._changed("label:counter_next")  # spinning on: one step of undo
+            self.document.counter_edited = True  # typed in, not moved on by printing
+            self.document.changed("label:counter_next")  # spinning on: one step of undo
 
     def _set_step(self, value: float) -> None:
         if int(value) != self.label.counter_step:
             self.label.counter_step = int(value)
-            self._changed("label:counter_step")
+            self.document.changed("label:counter_step")
 
     def update(self) -> None:
         """Shown while the label uses {=counter}, with the label's values

@@ -430,26 +430,32 @@ def resize(label: Label, geometry: Geometry, index: int, box: MmBox) -> Label:
     return _changed(label, {index: changes})
 
 
+def keeps_proportions(element: Element) -> bool:
+    """Whether a resize scales the element alike in both directions: a
+    text, an image, a symbol, a 2D code."""
+    if isinstance(element, CodeElement):
+        return freelayout.two_dimensional(element)
+    return isinstance(element, (TextElement, ImageElement, SymbolElement))
+
+
 def _resized(
     element: Element, sx: float, sy: float, height_mm: float
 ) -> tuple[dict[str, float], tuple[float, float]]:
     """The sizes of an element scaled by sx along and sy across, and by
     how much it scales along and across."""
-    s = sx if abs(math.log(max(sx, 1e-9))) >= abs(math.log(max(sy, 1e-9))) else sy
+    if keeps_proportions(element):
+        sx = sy = sx if abs(math.log(max(sx, 1e-9))) >= abs(math.log(max(sy, 1e-9))) else sy
     if isinstance(element, TextElement):
         size = element.size_pt or freelayout.mm_to_pt(freelayout.FREE_TEXT_MM)
-        changes = {"size_pt": _scaled(size, s, LEAST_PT)}
+        changes = {"size_pt": _scaled(size, sx, LEAST_PT)}
         for name in TEXT_LENGTHS:  # 0 stays 0: none
-            changes[name] = _scaled(getattr(element, name), s, 0.0)
-        return changes, (s, s)
+            changes[name] = _scaled(getattr(element, name), sx, 0.0)
+        return changes, (sx, sy)
     if isinstance(element, CodeElement):
-        return _resized_code(element, sx, sy, s)
-    if isinstance(element, ImageElement):
-        size = element.height_mm or freelayout.FREE_SIZE_MM
-        return {"height_mm": _scaled(size, s, LEAST_MM)}, (s, s)
-    if isinstance(element, SymbolElement):
-        size = element.size_mm or freelayout.FREE_SIZE_MM
-        return {"size_mm": _scaled(size, s, LEAST_MM)}, (s, s)
+        return _resized_code(element, sx, sy)
+    if element.FREE_SIZE:  # an image or symbol
+        size = getattr(element, element.FREE_SIZE) or freelayout.FREE_SIZE_MM
+        return {element.FREE_SIZE: _scaled(size, sx, LEAST_MM)}, (sx, sy)
     if isinstance(element, ShapeElement):
         # height 0: down to the label's bottom edge
         height = element.height_mm or max(LEAST_MM, height_mm - element.y_mm)
@@ -461,11 +467,11 @@ def _resized(
 
 
 def _resized_code(
-    element: CodeElement, sx: float, sy: float, s: float
+    element: CodeElement, sx: float, sy: float
 ) -> tuple[dict[str, float], tuple[float, float]]:
     module = element.module_mm or freelayout.default_module_mm(element)
     if freelayout.two_dimensional(element):
-        return {"module_mm": _scaled(module, s, LEAST_MODULE_MM)}, (s, s)
+        return {"module_mm": _scaled(module, sx, LEAST_MODULE_MM)}, (sx, sy)
     upright = element.rotation in (0, 180)
     along, across = (sx, sy) if upright else (sy, sx)
     bars = element.height_mm or module * BAR_HEIGHT_MM / BAR_MODULE_MM

@@ -1370,7 +1370,7 @@ def test_the_window_offers_labels_per_job_in_the_printer_group(make_window):
     row.set_value(20)
     assert win.printer_settings.get("labels_per_job") == 20
     assert Cab().series_batch(PrintOptions(settings=win.printer_settings.backend_settings())) == 20
-    assert not win.dirty  # a printer setting, not the label's
+    assert not win.document.dirty  # a printer setting, not the label's
 
 
 # --- what a job printed: the label counter, else ESC s, and lost connections ---------------

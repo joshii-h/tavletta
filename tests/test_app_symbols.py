@@ -28,7 +28,7 @@ def _chooser(win) -> ui_symbols.SymbolChooser:
     assert pump(lambda: isinstance(win.last_dialog, Adw.Dialog))
     dialog = win.last_dialog
     assert dialog.get_title() == "Symbols"
-    return dialog.chooser
+    return dialog
 
 
 def _search(chooser, text):
@@ -57,10 +57,10 @@ def test_add_a_symbol_from_the_chooser(window):
     element = win.label.elements[-1]
     assert isinstance(element, SymbolElement)
     assert (element.name, element.path) == ("printer", symbols.find("printer").path)
-    assert win.dirty and win.expand_index == len(win.label.elements) - 1
+    assert win.document.dirty and win.expand_index == len(win.label.elements) - 1
     assert Settings.load().data["recent_symbols"] == ["printer"]
     render_now(win)
-    assert win.rendered.warnings == []
+    assert win.renderer.rendered.warnings == []
 
 
 def test_the_chooser_offers_the_recently_used(make_window):

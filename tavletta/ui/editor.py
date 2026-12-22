@@ -34,15 +34,11 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from tavletta import editing, freelayout  # noqa: E402
+from tavletta import editing  # noqa: E402
 from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
-    CodeElement,
-    ImageElement,
     Label,
     PageElement,
-    SymbolElement,
-    TextElement,
     element_id,
 )
 from tavletta.render import MmBox  # noqa: E402
@@ -50,6 +46,7 @@ from tavletta.texts import element_title  # noqa: E402
 from tavletta.ui import canvas  # noqa: E402
 from tavletta.ui import freelayout as free_rows  # noqa: E402
 from tavletta.ui.canvas import Scene, View  # noqa: E402
+from tavletta.ui.document import Change  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -83,14 +80,6 @@ NO_MODIFIERS = Gdk.ModifierType(0)
 # the snapping grid's choices: mm for millimetres, a fraction of an inch for inches
 GRIDS_MM = (0.5, 1.0, 2.0, 5.0)
 GRIDS_IN = ((1, 32), (1, 16), (1, 8), (1, 4))
-
-
-def keeps_proportions(element) -> bool:
-    """Whether a resize scales the element alike in both directions
-    (editing.resize): a text, an image, a symbol, a 2D code."""
-    if isinstance(element, CodeElement):
-        return freelayout.two_dimensional(element)
-    return isinstance(element, (TextElement, ImageElement, SymbolElement))
 
 
 def resizable(element) -> bool:
@@ -270,9 +259,11 @@ class PreviewEditor:
     """The preview's canvas made an editor of the window's label."""
 
     def __init__(self, window: Window):
-        self.window = window
+        self.window, self.document = window, window.document
+        self.document.on_change.append(self._label_changed)
+        self.renderer = window.renderer
+        self.renderer.on_shown.append(self._rendered)
         self.canvas = window.preview.canvas
-        self.selection: list[int] = []  # element ids, the one chosen last at the end
         self._hover: int | None = None  # index
         self._handle: str | None = None  # under the pointer
         self._press: Press | None = None
@@ -280,10 +271,8 @@ class PreviewEditor:
         # edits not yet rendered: element id -> where its box went
         self._landed: dict[int, MmBox] = {}
         self._landed_after = 0  # a render newer than this generation shows them
-        self._committing = False
         self._syncing = False  # the sidebar follows the selection
         self._hinted = -HINT_SECONDS
-        self._toast: Adw.Toast | None = None  # undo of a removal, while it is the last step
         self._geometry: editing.Geometry | None = None
         self._geometry_of: tuple = ()  # the render, label, elements and landing it is of
         self._install()
@@ -316,15 +305,14 @@ class PreviewEditor:
 
     @property
     def free(self) -> bool:
-        return self.window.label.layout == "free"
+        return self.document.label.layout == "free"
 
     def geometry(self) -> editing.Geometry | None:
         """The elements' boxes as the preview shows them, those edited since
         where they landed; None while the preview shows other elements (one
         added, removed or moved up or down, not rendered yet)."""
-        window = self.window
-        ids = tuple(element_id(e) for e in window.label.elements)
-        of = (window.rendered, window.label, ids, tuple(self._landed.items()))
+        ids = tuple(element_id(e) for e in self.document.label.elements)
+        of = (self.renderer.rendered, self.document.label, ids, tuple(self._landed.items()))
         cached = self._geometry_of
         if not cached or cached[0] is not of[0] or cached[1] is not of[1] or cached[2:] != of[2:]:
             self._geometry_of, self._geometry = of, self._measure(ids)
@@ -332,12 +320,12 @@ class PreviewEditor:
 
     def _shown(self, ids: tuple[int, ...]) -> bool:
         """Whether the preview shows these elements (the render is theirs)."""
-        return self.window.rendered is not None and self.window.rendered_ids == ids
+        return self.renderer.rendered is not None and self.renderer.rendered_ids == ids
 
     def _measure(self, ids: tuple[int, ...]) -> editing.Geometry | None:
         if not self._shown(ids):
             return None
-        rendered, label = self.window.rendered, self.window.label
+        rendered, label = self.renderer.rendered, self.document.label
         assert rendered is not None
         shown = editing.Geometry.of(label, rendered)
         if not self._landed:
@@ -350,20 +338,17 @@ class PreviewEditor:
         )
         return replace(shown, boxes=boxes)
 
-    def label_changed(self) -> None:
-        """The window's label changed (the sidebar, undo, another file):
-        the selection keeps the elements still there; where edited ones
-        landed is the next render's to say, unless the editor made it."""
-        if not self._committing:
+    def _label_changed(self, change: Change) -> None:
+        """The label changed. By the sidebar, undo or another file: where
+        edited elements landed is the next render's to say; an edit of the
+        editor's own says it itself (_commit)."""
+        if not change.elements:
             self._landed.clear()
             self._cancel()
-        ids = {element_id(e) for e in self.window.label.elements}
-        self.selection = [i for i in self.selection if i in ids]
-        self._dismiss_toast()
         self.update_actions()
         self._hovered(None, None, force=True)
 
-    def rendered(self, generation: int) -> None:
+    def _rendered(self, generation: int) -> None:
         """A render is shown: one made after the last edit shows where the
         edited elements are."""
         if generation > self._landed_after:
@@ -372,36 +357,14 @@ class PreviewEditor:
 
     # --- selection ---------------------------------------------------------------------
 
-    def indices(self) -> list[int]:
-        """The selected elements' indices, in the label's order."""
-        chosen = set(self.selection)
-        return [i for i, e in enumerate(self.window.label.elements) if element_id(e) in chosen]
-
-    def primary(self) -> int | None:
-        """The element chosen last: the sidebar's open one."""
-        ids = [element_id(e) for e in self.window.label.elements]
-        for ident in reversed(self.selection):
-            if ident in ids:
-                return ids.index(ident)
-        return None
-
-    def select(self, indices: Iterable[int], sync: bool = True) -> None:
-        """Select these elements (the last one the open element)."""
-        elements = self.window.label.elements
-        self.selection = list(dict.fromkeys(element_id(elements[i]) for i in indices))
-        self._selection_changed(sync)
-
-    def _toggle(self, index: int) -> None:
-        ident = element_id(self.window.label.elements[index])
-        if ident in self.selection:
-            self.selection.remove(ident)
-        else:
-            self.selection.append(ident)
+    def select(self, indices: Iterable[int]) -> None:
+        """Select these elements (the last one the open element) and show
+        it, in the sidebar too."""
+        self.document.select(indices)
         self._selection_changed()
 
-    def _selection_changed(self, sync: bool = True) -> None:
-        if sync:
-            self._sync_sidebar()
+    def _selection_changed(self) -> None:
+        self._sync_sidebar()
         self.update_actions()
         self._update()
         self._announce()
@@ -409,32 +372,33 @@ class PreviewEditor:
     def _sync_sidebar(self) -> None:
         self._syncing = True
         try:
-            self.window.elements_group.show_selection(self.indices(), self.primary(), expand=True)
+            self.window.elements_group.show_selection(
+                self.document.indices(), self.document.primary(), expand=True
+            )
         finally:
             self._syncing = False
 
     def row_expanded(self, index: int, expanded: bool) -> None:
         """The user opened or closed an element's row in the sidebar: it is
         selected alone, or no longer selected."""
-        if self._syncing or not 0 <= index < len(self.window.label.elements):
+        if self._syncing or not 0 <= index < len(self.document.label.elements):
             return
-        ident = element_id(self.window.label.elements[index])
         if expanded:
-            self.selection = [ident]
-        elif ident in self.selection:
-            self.selection.remove(ident)
+            self.document.select([index])
+        elif index in self.document.indices():
+            self.document.toggle(index)
         else:
             return
         group = self.window.elements_group
-        group.show_selection(self.indices())  # the marks only
+        group.show_selection(self.document.indices())  # the marks only
         self.update_actions()
         self._update()
         self._announce()
 
     def select_all(self) -> bool:
-        if not self.window.label.elements:
+        if not self.document.label.elements:
             return False
-        self.select(range(len(self.window.label.elements)))
+        self.select(range(len(self.document.label.elements)))
         return True
 
     def select_none(self) -> bool:
@@ -475,8 +439,8 @@ class PreviewEditor:
         """The selection, or what a rubber band going on would make it."""
         drag = self._drag
         if not isinstance(drag, Band):
-            return self.indices()
-        ids = [element_id(e) for e in self.window.label.elements]
+            return self.document.indices()
+        ids = [element_id(e) for e in self.document.label.elements]
         base = [ids.index(i) for i in drag.base if i in ids]
         return sorted(set(base) | set(drag.within))
 
@@ -486,12 +450,12 @@ class PreviewEditor:
         if not self.free or len(boxes) != 1 or isinstance(self._drag, (Move, Band)):
             return None
         index, box = next(iter(boxes.items()))
-        return box if resizable(self.window.label.elements[index]) else None
+        return box if resizable(self.document.label.elements[index]) else None
 
     def _ghosts(self, moving: dict[int, MmBox]) -> tuple[tuple[MmBox, MmBox], ...]:
         """Dragged or edited elements not rendered yet: from where the
         preview shows them to where they are going."""
-        rendered, label = self.window.rendered, self.window.label
+        rendered, label = self.renderer.rendered, self.document.label
         ids = [element_id(e) for e in label.elements]
         if rendered is None or not self._shown(tuple(ids)):
             return ()
@@ -521,7 +485,7 @@ class PreviewEditor:
             box = drag.box
             return "%s × %s" % (self._length(box[2] - box[0]), self._length(box[3] - box[1]))
         if isinstance(drag, Move):
-            element = self.window.label.elements[drag.indices[0]]
+            element = self.document.label.elements[drag.indices[0]]
             if len(drag.indices) == 1:
                 x, y = element.x_mm + drag.dx, element.y_mm + drag.dy
             else:
@@ -553,7 +517,7 @@ class PreviewEditor:
         self, view: View, geometry: editing.Geometry, x: float, y: float, hit: float
     ) -> tuple[int | None, str | None]:
         """The element and the handle under a point."""
-        boxes = {i: geometry.boxes[i].box for i in self.indices()}
+        boxes = {i: geometry.boxes[i].box for i in self.document.indices()}
         handles = self._handles_box(geometry, boxes)
         if handles is not None:
             handle = canvas.handle_at(view, handles, x, y, hit)
@@ -602,7 +566,7 @@ class PreviewEditor:
         """A press at x, y (the canvas's pixels): a click or a drag to come."""
         self.canvas.grab_focus()
         self._press = None
-        self.window.render_if_stale()  # the boxes of the label as it is now
+        self.renderer.render_if_stale()  # the boxes of the label as it is now
         view, geometry = self.canvas.view(), self.geometry()
         if view is None or geometry is None:
             return
@@ -629,22 +593,24 @@ class PreviewEditor:
     def _start(self, press: Press, state) -> Drag | None:
         """What a press becomes once it moves: a move, a resize or a band."""
         if press.index is None and press.handle is None:
-            base = list(self.selection) if press.additive else []
+            base = list(self.document.selection) if press.additive else []
             return Band(press, base)
         if not self.free:
             self._hint_free()
             return None
         if press.handle is not None:
-            index = self.indices()[0]
-            element = self.window.label.elements[index]
+            index = self.document.indices()[0]
+            element = self.document.label.elements[index]
             box = press.geometry.boxes[index].box
-            return Resize(press, index, press.handle, box, keeps_proportions(element))
+            return Resize(press, index, press.handle, box, editing.keeps_proportions(element))
         assert press.index is not None
-        ident = element_id(self.window.label.elements[press.index])
-        if ident not in self.selection:  # dragging another element: it is chosen
-            self.select([*self.indices(), press.index] if press.additive else [press.index])
-        indices = self.indices()
-        elements = [self.window.label.elements[i] for i in indices]
+        ident = element_id(self.document.label.elements[press.index])
+        if ident not in self.document.selection:  # dragging another element: it is chosen
+            self.select(
+                [*self.document.indices(), press.index] if press.additive else [press.index]
+            )
+        indices = self.document.indices()
+        elements = [self.document.label.elements[i] for i in indices]
         least = (min(e.x_mm for e in elements), min(e.y_mm for e in elements))
         return Move(press, indices, press.geometry.bounds(indices), least)
 
@@ -657,13 +623,13 @@ class PreviewEditor:
         if drag is None:
             self._click(press)
         elif isinstance(drag, Band):
-            ids = [element_id(e) for e in self.window.label.elements]
+            ids = [element_id(e) for e in self.document.label.elements]
             base = [ids.index(i) for i in drag.base if i in ids]
             self.select([*base, *(i for i in drag.within if i not in base)])
         elif isinstance(drag, Move):
-            self._edited(drag.finish(self.window.label), drag.indices)
+            self._edited(drag.finish(self.document.label), drag.indices)
         else:
-            self._commit(drag.finish(self.window.label), [drag.index], drag.boxes(), sizes=True)
+            self._commit(drag.finish(self.document.label), [drag.index], drag.boxes(), sizes=True)
         self._update()
 
     def _click(self, press: Press) -> None:
@@ -675,7 +641,8 @@ class PreviewEditor:
             if not press.additive:
                 self.select([])
         elif press.additive:
-            self._toggle(press.index)
+            self.document.toggle(press.index)
+            self._selection_changed()
         else:
             self.select([press.index])
 
@@ -708,58 +675,51 @@ class PreviewEditor:
         """Call off a drag, else select nothing."""
         if self._cancel():
             return True
-        if self.selection:
+        if self.document.selection:
             return self.select_none()
         return False
 
     def nudge(self, dx: int, dy: int, large: bool = False) -> bool:
         """Move the selection by 0.1 mm (large: 1 mm); a run of them is one
         step of undo."""
-        indices = self.indices()
+        indices = self.document.indices()
         if not indices or self._drag is not None:
             return bool(indices)
         if not self.free:
             self._hint_free()
             return True
         step = NUDGE_LARGE_MM if large else NUDGE_MM
-        label = editing.move(self.window.label, indices, dx * step, dy * step)
+        label = editing.move(self.document.label, indices, dx * step, dy * step)
         key = "nudge:" + ",".join(str(element_id(label.elements[i])) for i in indices)
         self._edited(label, indices, key)
         return True
 
     def delete(self) -> bool:
         """Remove the selected elements; several at once offer undo."""
-        indices = self.indices()
+        indices = self.document.indices()
         if not indices:
             return False
         self.window.remove_elements(indices)
-        if len(indices) > 1:  # its undo only while no other change came after it
-            self._toast = self.window.offer(
-                _("Elements removed: %d") % len(indices), _("Undo"), self.window.undo
-            )
+        if len(indices) > 1:
+            self.window.offer_undo(_("Elements removed: %d") % len(indices))
         return True
-
-    def _dismiss_toast(self) -> None:
-        if self._toast is not None:
-            toast, self._toast = self._toast, None
-            toast.dismiss()
 
     # --- arranging ---------------------------------------------------------------------
 
     def align(self, edge: str) -> None:
-        self.window.render_if_stale()  # the boxes of the label as it is now
-        indices, geometry = self.indices(), self.geometry()
+        self.renderer.render_if_stale()  # the boxes of the label as it is now
+        indices, geometry = self.document.indices(), self.geometry()
         if indices and geometry is not None and self.free:
-            self._edited(editing.align(self.window.label, geometry, indices, edge), indices)
+            self._edited(editing.align(self.document.label, geometry, indices, edge), indices)
 
     def distribute(self, axis: str) -> None:
-        self.window.render_if_stale()
-        indices, geometry = self.indices(), self.geometry()
+        self.renderer.render_if_stale()
+        indices, geometry = self.document.indices(), self.geometry()
         if len(indices) >= 3 and geometry is not None and self.free:
-            self._edited(editing.distribute(self.window.label, geometry, indices, axis), indices)
+            self._edited(editing.distribute(self.document.label, geometry, indices, axis), indices)
 
     def update_actions(self) -> None:
-        count = len(self.indices()) if self.free else 0
+        count = len(self.document.indices()) if self.free else 0
         for name, enabled in (("align", count >= 1), ("distribute", count >= 3)):
             action = self.window.lookup_action(name)
             if action is not None:
@@ -770,7 +730,7 @@ class PreviewEditor:
     def _edited(self, label: Label, indices: list[int], key: str | None = None) -> None:
         """An edit that moved elements: where their boxes went, from how
         far their positions moved."""
-        geometry, old = self.geometry(), self.window.label
+        geometry, old = self.geometry(), self.document.label
         landed = {}
         if geometry is not None:
             for i in indices:
@@ -788,24 +748,13 @@ class PreviewEditor:
         key: str | None = None,
         sizes: bool = False,
     ) -> bool:
-        """An edit of some elements as one step of the window's undo
-        (editing.Editor on its History); they are drawn where they landed
-        until the next render. sizes: the edit changed their sizes."""
-        old = self.window.label.elements
-        if all(label.elements[i] == old[i] for i in indices):  # clamped back: no step
+        """An edit of some elements as one step of undo (Document.apply());
+        they are drawn where they landed until the next render."""
+        if not self.document.apply(label, indices, key, sizes):
             return False
-        editor = editing.Editor(self.window.label, self.window.history)
-        if not editor.apply(label, key):
-            return False
-        self._dismiss_toast()
-        self._committing = True
-        try:
-            self.window.edited(editor.label, indices, sizes)
-        finally:
-            self._committing = False
         for index, box in landed.items():
             self._landed[element_id(label.elements[index])] = box
-        self._landed_after = self.window.render_generation
+        self._landed_after = self.renderer.generation
         self._update()
         return True
 
@@ -825,7 +774,7 @@ class PreviewEditor:
 
     def describe(self) -> str:
         """The selection in words, for screen readers."""
-        indices, elements = self.indices(), self.window.label.elements
+        indices, elements = self.document.indices(), self.document.label.elements
         if not indices:
             return _("No element selected")
         if len(indices) > 1:

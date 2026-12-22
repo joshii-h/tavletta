@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import pytest
 from gui import (
-    cancel_pending_render,
     gtk_available,
     idle_for,
     one,
@@ -55,7 +54,7 @@ def test_render_failure_is_shown(window, monkeypatch):
 
     monkeypatch.setattr(window.backend, "render_label", broken)
     render_now(window)
-    assert window.rendered is None
+    assert window.renderer.rendered is None
     assert window.preview.picture.get_paintable() is None
     assert window.preview.status.get_text() == "The preview cannot be drawn"
     window.preview.apply_zoom()  # nothing rendered: no crash, no size change
@@ -66,17 +65,19 @@ def test_render_failure_is_shown(window, monkeypatch):
 
 
 def test_debounced_render(window):
-    window.rendered = None
-    window.schedule_render()
-    first = window._render_source
-    window.schedule_render()
-    assert window.render_pending != first
-    assert pump(lambda: window.rendered is not None, timeout=2)
-    assert not window.render_pending
+    shown = []
+    window.renderer.on_shown.append(shown.append)
+    window.renderer.schedule()
+    window.renderer.schedule()
+    assert window.renderer.pending
+    assert pump(lambda: window.renderer.current, timeout=2)
+    assert not window.renderer.pending
+    idle_for(0.2)
+    assert len(shown) == 1  # one render for both
 
 
 def test_zoom(window):
-    length = window.rendered.length_mm
+    length = window.renderer.rendered.length_mm
     window.preview.scroller.get_hadjustment().set_page_size(656)
     window.preview.scroller.get_vadjustment().set_page_size(356)
     px_per_mm = min(600 / length, 300 / 50, preview.PREVIEW_PX_PER_MM * 4)
@@ -119,18 +120,18 @@ def test_the_preview_renders_in_its_thread_and_ends_with_the_latest(window):
     is now (see test_a_render_overtaken_by_typing_is_still_shown); the
     thread is kept."""
     window.label.elements[0].text = "first"
-    window.render_preview()
+    window.renderer.render()
     window.label.elements[0].text = "second, much longer than the first one"
-    window.schedule_render()  # the edit: the first result is not the current one
-    assert not window.preview_current
-    expected = window.render_image()[0].image.size
-    assert pump(lambda: window.preview_current, timeout=5)
-    assert window.rendered.image.size == expected
-    thread = window.preview_worker.thread
+    window.renderer.schedule()  # the edit: the first result is not the current one
+    assert not window.renderer.current
+    expected = window.renderer.image()[0].image.size
+    assert pump(lambda: window.renderer.current, timeout=5)
+    assert window.renderer.rendered.image.size == expected
+    thread = window.renderer.worker.thread
     window.label.elements[0].text = "third"
-    window.render_preview()
-    assert pump(lambda: window.preview_current, timeout=5)
-    assert window.preview_worker.thread is thread and thread.name == "tavletta-preview"
+    window.renderer.render()
+    assert pump(lambda: window.renderer.current, timeout=5)
+    assert window.renderer.worker.thread is thread and thread.name == "tavletta-preview"
 
 
 def test_a_failed_render_in_the_thread_is_shown(window, monkeypatch):
@@ -138,14 +139,14 @@ def test_a_failed_render_in_the_thread_is_shown(window, monkeypatch):
         raise RuntimeError("kaputt")
 
     monkeypatch.setattr(window.backend, "render_label", broken)
-    window.render_preview()
+    window.renderer.render()
     assert pump(lambda: window.preview.status.get_text() == "The preview cannot be drawn")
 
 
 def test_the_preview_worker_takes_only_the_latest_request():
     import threading
 
-    from tavletta.ui.window import PreviewWorker
+    from tavletta.ui.renderer import PreviewWorker
 
     started = threading.Event()
     release = threading.Event()
@@ -180,22 +181,22 @@ def test_a_render_that_cannot_even_start_is_shown(window, monkeypatch):
     def broken():
         raise RuntimeError("kaputt")
 
-    monkeypatch.setattr(window, "render_options", broken)
-    window.render_preview()
+    monkeypatch.setattr(window.renderer, "options", broken)
+    window.renderer.render()
     assert window.preview.status.get_text() == "The preview cannot be drawn"
 
 
 def test_a_closed_window_ends_its_preview_thread(make_window):
     win = make_window()
-    win.render_preview()
-    assert pump(lambda: win.preview_current, timeout=5)
-    thread = win.preview_worker.thread
+    win.renderer.render()
+    assert pump(lambda: win.renderer.current, timeout=5)
+    thread = win.renderer.worker.thread
     stopped = []
-    real = win.preview_worker.stop
-    win.preview_worker.stop = lambda timeout=5.0: stopped.append(timeout) or real(timeout)
-    win.dirty = False
+    real = win.renderer.worker.stop
+    win.renderer.worker.stop = lambda timeout=5.0: stopped.append(timeout) or real(timeout)
+    win.document.dirty = False
     assert win.emit("close-request") is False  # it closes
-    win._on_destroy(win)  # and when destroyed (twice is fine)
+    win.emit("destroy")  # and when destroyed (twice is fine)
     thread.join(5)
     assert stopped and not thread.is_alive()
 
@@ -224,36 +225,37 @@ def test_a_render_overtaken_by_typing_is_still_shown(window, monkeypatch):
     one for the label as it is now; nothing older than what is shown."""
     started, release = _blocking_render(window, monkeypatch)
     window.label.elements[0].text = "first"
-    window.render_preview()
-    first = window.render_generation
+    window.renderer.render()
+    first = window.renderer.generation
     assert started.wait(5)
     window.label.elements[0].text = "second, longer than the first one"
-    window.schedule_render()  # typing goes on: the running render is not dropped
+    window.renderer.schedule()  # typing goes on: the running render is not dropped
     shown = []
     real_show = window.preview.show_image
     monkeypatch.setattr(
         window.preview, "show_image", lambda *a: shown.append(a[0].size) or real_show(*a)
     )
     release.set()
-    assert pump(lambda: window._shown_generation == first, timeout=5)
-    assert not window.preview_current  # the edit's render is still to come
-    assert len(shown) == 1
-    assert pump(lambda: window.preview_current, timeout=5)
+    assert pump(lambda: len(shown) == 1, timeout=5)
+    assert not window.renderer.current  # the edit's render is still to come
+    assert pump(lambda: window.renderer.current, timeout=5)
     assert len(shown) == 2 and shown[1][0] > shown[0][0]
     # nothing older than what is shown; a failure an edit has overtaken is
     # not shown either (the newer render shows it if it still fails)
-    window._show_render(first, None, RuntimeError("old"))
-    current = window.render_generation
-    window._render_generation += 2  # a render requested, then an edit
-    window._show_render(current + 1, None, RuntimeError("overtaken"))
-    assert len(shown) == 2 and window._render_error is None and window.toast_log == []
+    window.renderer.show(first, None, RuntimeError("old"))
+    current = window.renderer.generation
+    window.renderer.schedule()  # a render requested, then an edit
+    window.renderer.schedule()
+    window.renderer.cancel()
+    window.renderer.show(current + 1, None, RuntimeError("overtaken"))
+    assert len(shown) == 2 and window.toast_log == []
 
 
 def test_a_render_of_the_label_before_is_not_shown(window, monkeypatch):
     """Another label opened while a render of the one before runs: that
     render is not shown, not even for a moment."""
     started, release = _blocking_render(window, monkeypatch)
-    window.render_preview()
+    window.renderer.render()
     assert started.wait(5)
     shown = []
     monkeypatch.setattr(window.preview, "show_image", lambda *a: shown.append(a))
@@ -261,7 +263,7 @@ def test_a_render_of_the_label_before_is_not_shown(window, monkeypatch):
     other.elements = [TextElement(text="other")]
     window.set_label(other, None)
     release.set()
-    assert pump(lambda: window.preview_current, timeout=5)
+    assert pump(lambda: window.renderer.current, timeout=5)
     assert len(shown) == 1  # only the new label's
 
 
@@ -279,37 +281,37 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     win.present()
     pump()
     started, release = _blocking_render(win, monkeypatch)
-    win.render_preview()
+    win.renderer.render()
     assert started.wait(5)
-    thread = win.preview_worker.thread
+    thread = win.renderer.worker.thread
     before = preview_threads()
     shown = []
     monkeypatch.setattr(win.preview, "show_image", lambda *a: shown.append(a))
     win.label.elements[0].text = "edited just before closing"
-    win.schedule_render()  # its timer would fire 120 ms later
+    win.renderer.schedule()  # its timer would fire 120 ms later
     win.close()
-    assert win._closed and not win.render_pending
+    assert not win.renderer.pending
     release.set()
     idle_for(0.4)  # past the timer, with the main loop running
     thread.join(5)
     pump()
     assert shown == [] and win.toast_log == []
-    assert win.preview_worker.thread is thread and not thread.is_alive()
+    assert win.renderer.worker.thread is thread and not thread.is_alive()
     assert [t for t in preview_threads() if t not in before] == []
-    win._show_render(win.render_generation, None, RuntimeError("late"))
+    win.renderer.show(win.renderer.generation, None, RuntimeError("late"))
     assert win.toast_log == []
-    win.preview_worker.submit(win.render_generation + 1, lambda: None)  # refused
-    assert win.preview_worker.thread is thread
-    generation = win.render_generation
-    win.schedule_render()  # an edit after closing: nothing
-    assert win.render_preview() is False
-    assert not win.render_pending and win.render_generation == generation
+    win.renderer.worker.submit(win.renderer.generation + 1, lambda: None)  # refused
+    assert win.renderer.worker.thread is thread
+    generation = win.renderer.generation
+    win.renderer.schedule()  # an edit after closing: nothing
+    assert win.renderer.render() is False
+    assert not win.renderer.pending and win.renderer.generation == generation
 
 
 def test_the_preview_worker_starts_again_after_stop_or_a_fatal_error():
     """A request after stop() (a close that did not happen) or after the
     thread ended on a BaseException is rendered by a new thread."""
-    from tavletta.ui.window import PreviewWorker
+    from tavletta.ui.renderer import PreviewWorker
 
     shown = []
     worker = PreviewWorker(
@@ -358,11 +360,11 @@ def test_the_preview_thread_drops_the_documents_of_the_label_before(window):
         kept.append(weakref.ref(document))
         return None, None
 
-    window.preview_worker.submit(-1, keep)  # older than anything: not shown
+    window.renderer.worker.submit(-1, keep)  # older than anything: not shown
     assert pump(lambda: bool(kept), timeout=5)
     assert kept[0]() is not None
     window.set_label(Label(printer=window.label.printer, elements=[]), None)
-    cancel_pending_render(window)  # no render: the thread drops them on its own
+    window.renderer.cancel()  # no render: the thread drops them on its own
     assert pump(lambda: gc.collect() is not None and kept[0]() is None, timeout=5)
 
 
@@ -374,10 +376,10 @@ def test_print_does_nothing_more_when_the_render_fails(ready, gui_env, monkeypat
         raise RuntimeError("kaputt")
 
     ready.label.elements[0].text = "edited"
-    ready.schedule_render()
+    ready.renderer.schedule()
     monkeypatch.setattr(ready.backend, "render_label", broken)
     ready.print_flow.on_print()
-    assert ready.rendered is None
+    assert ready.renderer.rendered is None
     assert ready.preview.status.get_text() == "The preview cannot be drawn"
     assert ready.get_visible_dialog() is None and gui_env.prints == []
     assert toast_titles(ready)[-1] == "The preview cannot be drawn"
@@ -392,12 +394,15 @@ def test_a_fixed_length_in_high_quality_shows_the_users_length(window):
     window.label.auto_length = False
     window.label.length_mm = 20.5
     render_now(window)
-    assert window.rendered.image.width % 2 == 0
-    assert window.rendered.length_mm == 20.5
+    assert window.renderer.rendered.image.width % 2 == 0
+    assert window.renderer.rendered.length_mm == 20.5
     status = window.preview.status.get_text()
-    assert window.size_text(20.5) in status and window.size_text(20.55) not in status
-    body = window.print_flow._body(window.print_flow.choices())
-    assert body == window.size_text(20.5)
+    assert (
+        window.renderer.size_text(20.5) in status
+        and window.renderer.size_text(20.55) not in status
+    )
+    window.print_flow.dialog()
+    assert window.get_visible_dialog().get_body() == window.renderer.size_text(20.5)
 
 
 def test_an_overtaken_render_is_shown_with_its_own_tape(window, monkeypatch):
@@ -405,7 +410,7 @@ def test_an_overtaken_render_is_shown_with_its_own_tape(window, monkeypatch):
     tape (and resolution) it was made for, not the label's of now."""
     started, release = _blocking_render(window, monkeypatch)
     old = window.label.tape_mm
-    window.render_preview()
+    window.renderer.render()
     assert started.wait(5)
     calls = []
     real_show = window.preview.show_image
@@ -415,30 +420,30 @@ def test_an_overtaken_render_is_shown_with_its_own_tape(window, monkeypatch):
     widths = window.backend.capabilities.tape_widths_mm
     new = next(w for w in widths if w != old)
     window.label.tape_mm = new
-    window.schedule_render()
+    window.renderer.schedule()
     release.set()
-    assert pump(lambda: window.preview_current, timeout=5)
+    assert pump(lambda: window.renderer.current, timeout=5)
     assert calls == [old, new]
-    assert window.rendered_dpi == window.print_dpi()
+    assert window.renderer.rendered_dpi == window.renderer.print_dpi()
 
 
 def test_a_render_that_cannot_start_is_not_replaced_by_an_older_one(window, monkeypatch):
     """Preparing the render of an edit fails while an older one runs: the
     older result does not replace the failure's message."""
     started, release = _blocking_render(window, monkeypatch)
-    window.render_preview()
+    window.renderer.render()
     assert started.wait(5)
 
     def broken():
         raise RuntimeError("cannot expand")
 
-    monkeypatch.setattr(window, "_render_work", broken)
-    window.render_preview()
+    monkeypatch.setattr(window.renderer, "options", broken)
+    window.renderer.render()
     assert window.preview.status.get_text() == "The preview cannot be drawn"
     release.set()
-    window.preview_worker.thread.join(0.5)
+    window.renderer.worker.thread.join(0.5)
     idle_for(0.3)
-    assert window.rendered is None
+    assert window.renderer.rendered is None
     assert window.preview.status.get_text() == "The preview cannot be drawn"
 
 
@@ -476,10 +481,10 @@ def test_a_document_reopened_by_a_running_render_is_dropped_too(window):
         mock.patch.object(source, "_open_pdf", fake_open),
         mock.patch.object(source, "_decoded", lambda data: b""),
     ):
-        window.preview_worker.submit(-1, work)  # older than anything: not shown
+        window.renderer.worker.submit(-1, work)  # older than anything: not shown
         assert go.wait(5)
         window.set_label(Label(printer=window.label.printer, elements=[]), None)
-        cancel_pending_render(window)  # no render: only the drop
+        window.renderer.cancel()  # no render: only the drop
         carry_on.set()
         assert done.wait(5)
         assert pump(

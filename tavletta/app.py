@@ -164,7 +164,7 @@ class App(Adw.Application):
 
                 # once the dialog is mapped, clear the selected text in the copies field
                 def unselect(widget=None):
-                    widget = widget or window.last_dialog
+                    widget = widget or window.get_visible_dialog()
                     child = widget.get_first_child() if widget else None
                     while child:
                         if isinstance(child, Gtk.Text):

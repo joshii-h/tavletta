@@ -15,6 +15,7 @@ from gui import (
     drag,
     element_row,
     gtk_available,
+    one,
     open_page,
     positions,
     pump,
@@ -33,7 +34,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
-from tavletta import freelayout  # noqa: E402
+from tavletta import editing, freelayout  # noqa: E402
 from tavletta.model import Label, ShapeElement, TextElement, element_id  # noqa: E402
 from tavletta.ui import canvas, editor, preview, shortcuts  # noqa: E402
 
@@ -69,8 +70,19 @@ def click(win, x_mm, y_mm, state=editor.NO_MODIFIERS) -> None:
     win.editor.release()
 
 
+def _controller(win, kind) -> Gtk.EventController:
+    """The canvas's controller of that kind: what the pointer and the
+    keyboard really reach the editor through."""
+    controllers = win.preview.canvas.observe_controllers()
+    return next(c for c in controllers if isinstance(c, kind))
+
+
+def motion(win, x_mm, y_mm) -> None:
+    _controller(win, Gtk.EventControllerMotion).emit("motion", *at(win, x_mm, y_mm))
+
+
 def key(win, keyval, state=editor.NO_MODIFIERS) -> bool:
-    return win.editor._on_key(None, keyval, 0, state)
+    return _controller(win, Gtk.EventControllerKey).emit("key-pressed", keyval, 0, state)
 
 
 # --- the view: millimetres and pixels -------------------------------------------------
@@ -102,9 +114,9 @@ def test_a_click_hits_at_any_zoom(window):
         window.preview.set_zoom(zoom)
         pump()
         click(window, 34, 12)
-        assert window.editor.indices() == [1]
+        assert window.document.indices() == [1]
         click(window, 6, 6)
-        assert window.editor.indices() == [0]
+        assert window.document.indices() == [0]
 
 
 @pytest.mark.parametrize("orientation", ["along", "across"])
@@ -144,12 +156,12 @@ def test_the_view_maps_scaled_pixels():
 def test_a_click_selects_and_opens_its_row(window):
     ed = show(window, free(box(5, 5), box(30, 10)))
     click(window, 31, 11)
-    assert ed.indices() == [1] and window.expand_index == 1
+    assert ed.document.indices() == [1] and window.expand_index == 1
     rows = window.elements_group.rows
     assert rows[1].get_expanded() and not rows[0].get_expanded()
     assert rows[1].has_css_class("selected-element")
     click(window, 50, 20)  # the empty: nothing
-    assert ed.indices() == [] and window.expand_index == -1
+    assert ed.document.indices() == [] and window.expand_index == -1
 
 
 def test_shift_and_ctrl_click_add_and_take_out(window):
@@ -157,54 +169,74 @@ def test_shift_and_ctrl_click_add_and_take_out(window):
     click(window, 6, 6)
     click(window, 31, 11, SHIFT)
     click(window, 46, 16, CONTROL)
-    assert ed.indices() == [0, 1, 2]
+    assert ed.document.indices() == [0, 1, 2]
     assert window.expand_index == 2  # the one chosen last
     click(window, 31, 11, CONTROL)
-    assert ed.indices() == [0, 2]
+    assert ed.document.indices() == [0, 2]
     assert window.elements_group.rows[0].has_css_class("selected-element")
     assert not window.elements_group.rows[1].has_css_class("selected-element")
     click(window, 50, 2, SHIFT)  # the empty with Shift: the selection stays
-    assert ed.indices() == [0, 2]
+    assert ed.document.indices() == [0, 2]
 
 
 def test_rubber_band_touching_or_with_alt_inside(window):
     ed = show(window, free(box(5, 5), box(30, 10), box(45, 15)))
     drag(window, 1, 1, 30, 12)  # touches the second one
-    assert ed.indices() == [0, 1]
+    assert ed.document.indices() == [0, 1]
     drag(window, 1, 1, 30, 12, ALT)  # holds only the first
-    assert ed.indices() == [0]
+    assert ed.document.indices() == [0]
     drag(window, 58, 24, -15, -6, SHIFT)  # adds the third
-    assert ed.indices() == [0, 2]
+    assert ed.document.indices() == [0, 2]
 
 
 def test_the_sidebar_selects(window):
     ed = show(window, free(box(5, 5), box(30, 10)))
     rows = window.elements_group.rows
     rows[1].set_expanded(True)
-    assert ed.indices() == [1]
+    assert ed.document.indices() == [1]
     rows[0].set_expanded(True)
-    assert ed.indices() == [0]
+    assert ed.document.indices() == [0]
     rows[0].set_expanded(False)
-    assert ed.indices() == []
+    assert ed.document.indices() == []
+
+
+def test_an_element_added_is_the_one_marked_in_the_sidebar(window):
+    ed = show(window, free(box(5, 5), box(25, 5)))
+
+    def marked() -> list[int]:
+        rows = window.elements_group.rows
+        return [i for i, row in enumerate(rows) if row.has_css_class("selected-element")]
+
+    def opened() -> list[int]:
+        return [i for i, row in enumerate(window.elements_group.rows) if row.get_expanded()]
+
+    ed.select([0])
+    assert marked() == opened() == [0]
+    window.add_element(box(40, 5))
+    assert marked() == opened() == ed.document.indices() == [2]
+    ed.select([0])
+    window.duplicate_element()
+    assert marked() == opened() == ed.document.indices() == [1]
+    assert window.expand_index == 1
 
 
 def test_selection_by_identity_survives_undo_and_removal(window):
     ed = show(window, free(box(5, 5), box(30, 10), box(45, 15)))
     click(window, 46, 16)
     window.remove_element(0)
-    assert ed.indices() == [1]
+    assert ed.document.indices() == [1]
     window.undo()
-    assert ed.indices() == [2]
+    assert ed.document.indices() == [2]
     window.remove_element(2)
-    assert ed.indices() == []
+    assert ed.document.indices() == []
 
 
 def test_hover_and_cursor(window):
-    ed = show(window, free(box(5, 5)))
-    ed._on_motion(None, *at(window, 6, 6))
+    show(window, free(box(5, 5)))
+    motion(window, 6, 6)
     assert window.preview.canvas.scene.hover is not None
     assert window.preview.canvas.get_cursor().get_name() == "move"
-    ed._on_motion(None, *at(window, 40, 20))
+    motion(window, 40, 20)
     assert window.preview.canvas.scene.hover is None
     assert window.preview.canvas.get_cursor() is None
 
@@ -217,7 +249,7 @@ def test_drag_moves_one_step_of_undo(window):
     window.settings.set_snap(False)
     drag(window, 7, 7, 3.3, 1.2)
     assert positions(window)[0] == pytest.approx((8.3, 6.2), abs=0.06)
-    assert window.editor.indices() == [0]
+    assert window.document.indices() == [0]
     window.undo()
     assert positions(window)[0] == (5, 5)
     window.redo()
@@ -233,8 +265,8 @@ def test_a_small_move_is_a_click(window):
     ed.press(*at(window, 7, 7))
     ed.drag(editor.DRAG_THRESHOLD_PX - 1, 0)
     ed.release()
-    assert positions(window)[0] == (5, 5) and ed.indices() == [0]
-    assert not window.history.can_undo
+    assert positions(window)[0] == (5, 5) and ed.document.indices() == [0]
+    assert not window.document.history.can_undo
 
 
 def test_dragging_another_element_moves_it_alone(window):
@@ -243,7 +275,7 @@ def test_dragging_another_element_moves_it_alone(window):
     click(window, 6, 6)
     drag(window, 31, 11, 2, 0)
     assert positions(window) == [(5, 5), pytest.approx((32, 10), abs=0.06)]
-    assert window.editor.indices() == [1]
+    assert window.document.indices() == [1]
 
 
 def test_dragging_the_selection_moves_all_of_it(window):
@@ -325,10 +357,10 @@ def test_escape_calls_off_a_drag(window):
     assert key(window, Gdk.KEY_Escape)
     ed.drag(px(window, 8), 0)  # the button still down: nothing more
     ed.release()
-    assert positions(window)[0] == (5, 5) and not window.history.can_undo
+    assert positions(window)[0] == (5, 5) and not window.document.history.can_undo
     assert window.preview.canvas.scene.ghosts == ()
-    assert ed.indices() == [0]  # the selection stays; a second Escape clears it
-    assert key(window, Gdk.KEY_Escape) and ed.indices() == []
+    assert ed.document.indices() == [0]  # the selection stays; a second Escape clears it
+    assert key(window, Gdk.KEY_Escape) and ed.document.indices() == []
     assert not key(window, Gdk.KEY_Escape)
 
 
@@ -375,7 +407,7 @@ def test_resize_a_shape_by_its_handles(window):
     assert shape.height_mm == pytest.approx(13, abs=0.2)
     window.undo()
     assert window.label.elements[0].width_mm == pytest.approx(25, abs=0.2)
-    assert ed.indices() == [0]
+    assert ed.document.indices() == [0]
 
 
 def test_a_handle_is_hit_beside_it(window):
@@ -383,7 +415,8 @@ def test_a_handle_is_hit_beside_it(window):
     click(window, 15, 15)
     x, y = at(window, 30, 20)
     window.editor.press(x + canvas.HIT_PX / 2 - 1, y + canvas.HIT_PX / 2 - 1)
-    assert window.editor._press.handle == "se"
+    window.editor.drag(20, 20)
+    assert window.preview.canvas.scene.active_handle == "se"
     window.editor.release()
 
 
@@ -439,7 +472,7 @@ def test_delete_removes_the_selection(window):
     click(window, 6, 6)
     click(window, 46, 16, SHIFT)
     assert key(window, Gdk.KEY_Delete)
-    assert len(window.label.elements) == 1 and window.editor.indices() == []
+    assert len(window.label.elements) == 1 and window.document.indices() == []
     assert "Elements removed: 2" in toast_titles(window)
     window.undo()
     assert len(window.label.elements) == 3
@@ -449,9 +482,9 @@ def test_delete_removes_the_selection(window):
 def test_select_all_and_none(window):
     show(window, free(box(5, 5), box(30, 10)))
     assert key(window, Gdk.KEY_a, CONTROL)
-    assert window.editor.indices() == [0, 1]
+    assert window.document.indices() == [0, 1]
     assert key(window, Gdk.KEY_A, CONTROL | SHIFT)
-    assert window.editor.indices() == []
+    assert window.document.indices() == []
 
 
 # --- arranging -------------------------------------------------------------------------------
@@ -481,8 +514,11 @@ def test_align_one_element_to_the_label(window):
 
 
 def test_the_arrange_menu(window):
-    model = editor.arrange_button(window).get_menu_model()
-    editor._fill(model, window)  # as opening it does
+    arrange = one(
+        window, Gtk.MenuButton, tooltip="Align, distribute and snap the selected elements"
+    )
+    arrange.set_active(True)
+    model = arrange.get_menu_model()
     actions = [
         model.get_item_link(s, "section").get_item_attribute_value(i, "action").get_string()
         for s in range(model.get_n_items())
@@ -505,10 +541,10 @@ def test_undo_goes_back_over_sidebar_and_preview(window):
     window.settings.set_snap(False)
     element = window.label.elements[0]
     element.width_mm = 12  # as the sidebar's row does it
-    window.mark_changed()
+    window.document.changed()
     drag(window, 7, 7, 3, 0)
     window.label.elements[0].height_mm = 7
-    window.mark_changed()
+    window.document.changed()
     shape = window.label.elements[0]
     assert (shape.x_mm, shape.width_mm, shape.height_mm) == pytest.approx((8, 12, 7), abs=0.06)
     window.undo()
@@ -539,7 +575,7 @@ def test_flow_layout_selects_but_does_not_move(window):
     geometry = ed.geometry()
     b = geometry.boxes[1]
     click(window, (b.left + b.right) / 2, (b.top + b.bottom) / 2)
-    assert ed.indices() == [1]
+    assert ed.document.indices() == [1]
     assert window.preview.canvas.scene.handles is None
     drag(window, (b.left + b.right) / 2, (b.top + b.bottom) / 2, 5, 0)
     assert [e.x_mm for e in window.label.elements] == [0, 0]
@@ -548,7 +584,7 @@ def test_flow_layout_selects_but_does_not_move(window):
     assert toast_titles(window).count("Elements can be moved in the free layout") == 1
     assert not window.lookup_action("align").get_enabled()
     drag(window, 0.1, 0.1, 40, 20)  # a rubber band selects there too
-    assert ed.indices() == [0, 1]
+    assert ed.document.indices() == [0, 1]
 
 
 def test_the_hint_switches_to_the_free_layout(window):
@@ -594,7 +630,7 @@ def test_colours_follow_the_style(window):
 def test_identity_of_the_selection(window):
     ed = show(window, free(box(5, 5)))
     ed.select([0])
-    assert ed.selection == [element_id(window.label.elements[0])]
+    assert ed.document.selection == [element_id(window.label.elements[0])]
 
 
 def test_an_open_page_shows_the_new_position(window):
@@ -687,9 +723,9 @@ def test_a_resized_edge_snaps(window):
 
 
 def test_a_handle_shows_its_cursor(window):
-    ed = show(window, free(box(10, 10, 20, 10)))
+    show(window, free(box(10, 10, 20, 10)))
     click(window, 15, 15)
-    ed._on_motion(None, *at(window, 30, 15))
+    motion(window, 30, 15)
     assert window.preview.canvas.get_cursor().get_name() == "ew-resize"
     assert window.preview.canvas.scene.active_handle == "e"
 
@@ -700,7 +736,7 @@ def test_a_qr_code_keeps_its_proportions(window):
     show(window, free(CodeElement(data="1", x_mm=5, y_mm=5, module_mm=0.5)))
     window.settings.set_snap(False)
     click(window, 7, 7)
-    assert editor.keeps_proportions(window.label.elements[0])
+    assert editing.keeps_proportions(window.label.elements[0])
     b = window.editor.geometry().boxes[0]
     drag(window, b.right, b.bottom, b.width, 0)
     assert window.label.elements[0].module_mm == pytest.approx(1.0, abs=0.1)
@@ -711,7 +747,7 @@ def test_no_geometry_until_reordered_elements_are_rendered(window):
     window.move_element(0, 1)  # in place: the preview still shows the old order
     assert ed.geometry() is None
     click(window, 6, 6)  # a press renders first: the boxes of the new order
-    assert ed.indices() == [1]
+    assert ed.document.indices() == [1]
     assert ed.geometry().boxes[1].left == pytest.approx(5, abs=0.05)
 
 
@@ -765,12 +801,13 @@ def test_the_undo_toast_goes_with_another_change(window):
     toast.dismiss = lambda: dismissed.append(True)  # the test's toasts are in no overlay
     window.editor.select([0])
     key(window, Gdk.KEY_Right)  # another step: the toast's undo would undo it
-    assert dismissed and window.editor._toast is None
+    key(window, Gdk.KEY_Down)
+    assert dismissed == [True]  # once
 
 
 def test_the_cursor_after_the_label_changed(window):
     ed = show(window, free(box(5, 5)))
-    ed._on_motion(None, *at(window, 6, 6))
+    motion(window, 6, 6)
     assert window.preview.canvas.get_cursor().get_name() == "move"
     ed.select([0])
     key(window, Gdk.KEY_Delete)
@@ -801,17 +838,17 @@ def test_no_guide_beyond_where_a_move_goes(window):
 def test_no_empty_step_at_the_edge(window):
     show(window, free(box(0, 5)))
     click(window, 1, 6)
-    assert not key(window, Gdk.KEY_Left) or not window.history.can_undo
-    assert not window.history.can_undo and not window.dirty
+    assert not key(window, Gdk.KEY_Left) or not window.document.history.can_undo
+    assert not window.document.history.can_undo and not window.document.dirty
 
 
 def test_a_new_element_is_selected(window):
     ed = show(window, free(box(5, 5)))
     ed.select([0])
     window.duplicate_element()
-    assert ed.indices() == [1]
+    assert ed.document.indices() == [1]
     window.activate_action("win.add-shape", None)
-    assert ed.indices() == [2]
+    assert ed.document.indices() == [2]
 
 
 def test_the_grid_shows_while_dragging_only(window):

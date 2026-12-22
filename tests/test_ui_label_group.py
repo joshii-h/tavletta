@@ -53,7 +53,7 @@ def test_label_settings_widgets(window):
     window.label_group.tape_row.set_selected(0)
     assert (lab.margin_mm, lab.edge_mm, lab.border_mm) == (4, 1, 0.5)
     assert (lab.border_color, lab.background, lab.tape_mm) == ("#ff0000", "#ffff00", 9)
-    assert window.dirty
+    assert window.document.dirty
 
 
 def test_background_image(window, file_dialog, tmp_path):

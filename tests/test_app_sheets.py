@@ -3,6 +3,7 @@ preview, printing pages. The system printer is faked (query, print)."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import cairo
@@ -81,7 +82,7 @@ def office(make_window, system_env):
     win = make_window(settle=False)
     win.set_backend("system")
     assert pump(lambda: win.printer.info is system_env.info)
-    win.dirty = False
+    win.document.dirty = False
     render_now(win)
     return win
 
@@ -137,7 +138,7 @@ def test_print_on_a_label_sheet(office):
     _use_sheet(win, "Avery L7160")
     assert win.label.sheet == SheetChoice("Avery L7160", list(range(21)))
     assert win.label.media_size() == (63.994, 38.1)  # the label size follows the sheet
-    assert win.dirty and win.sheet is find_sheet("Avery L7160")
+    assert win.document.dirty and win.document.sheet is find_sheet("Avery L7160")
     row = one(win.sidebar, Adw.ActionRow, title="Avery L7160")
     assert row.get_subtitle() == "64 × 38.1 mm · 21 per sheet · A4"
     assert one(win.sidebar, Adw.ActionRow, title="Positions").get_subtitle() == "All (21)"
@@ -149,7 +150,7 @@ def test_print_on_a_label_sheet(office):
 
 def test_the_chooser_finds_sheets(office):
     win = office
-    win.choose_sheet()
+    win.label_group.choose_sheet()
     dialog = _chooser(win)
     use = button(dialog, "Use sheet")
     _, rows = _rows(dialog)
@@ -183,7 +184,7 @@ def test_cancelling_the_chooser_keeps_a_single_label(office):
     assert pump(lambda: isinstance(win.last_dialog, Adw.Dialog))
     button(_chooser(win), "Cancel").emit("clicked")
     pump()
-    assert win.label.sheet is None and not win.dirty
+    assert win.label.sheet is None and not win.document.dirty
     assert one(win.sidebar, Adw.ComboRow, title="Print on").get_selected() == 0
 
 
@@ -205,7 +206,7 @@ def test_a_new_label_does_not_go_back_to_the_last_sheet(office):
     win = office
     _use_sheet(win, "Zweckform 3475")
     one(win.sidebar, Adw.ComboRow, title="Print on").set_selected(0)
-    win.dirty = False
+    win.document.dirty = False
     win.files.new()
     pump()
     win.last_dialog = None
@@ -226,7 +227,7 @@ def test_another_sheet_from_the_sheet_row(office):
     button(dialog, "Use sheet").emit("clicked")
     pump()
     assert win.label.sheet.positions == [3, 4]  # the same sheet: positions stay
-    win.choose_sheet()
+    win.label_group.choose_sheet()
     _search(_chooser(win), "Zweckform 3475")
     button(_chooser(win), "Use sheet").emit("clicked")
     pump()
@@ -235,7 +236,7 @@ def test_another_sheet_from_the_sheet_row(office):
 
 def test_the_chooser_keeps_the_current_sheet_chosen(office):
     win = office
-    win.choose_sheet()
+    win.label_group.choose_sheet()
     dialog = _chooser(win)
     _search(dialog, "Hisago GB861")  # lists "Hisago FSCGB861" first
     listbox, rows = _rows(dialog)
@@ -243,7 +244,7 @@ def test_the_chooser_keeps_the_current_sheet_chosen(office):
     button(dialog, "Use sheet").emit("clicked")
     pump()
     assert win.label.sheet.id == "Hisago GB861"
-    win.choose_sheet()
+    win.label_group.choose_sheet()
     dialog = _chooser(win)
     listbox, rows = _rows(dialog)
     assert [r.get_title() for r in rows] == ["Hisago FSCGB861", "Hisago GB861"]
@@ -259,12 +260,12 @@ def test_the_chooser_keeps_the_current_sheet_chosen(office):
 def test_turning_the_content(office):
     win = office
     _use_sheet(win, "Zweckform 3475")
-    win.dirty = False
+    win.document.dirty = False
     turned = one(win.sidebar, Adw.SwitchRow, title="Turn the content")
     turned.set_active(True)
-    assert win.label.sheet.rotated and win.dirty
+    assert win.label.sheet.rotated and win.document.dirty
     assert win.label.media_size() == (36.026, 70.051)
-    win.set_sheet_rotated(True)  # no change
+    win.document.set_sheet_rotated(True)  # no change
     turned.set_active(False)
     assert win.label.media_size() == (70.051, 36.026)
 
@@ -295,7 +296,7 @@ def test_choosing_positions_on_a_used_sheet(office):
     view.on_toggle(0)
     view.on_toggle(1)
     respond(dialog, "apply")
-    assert win.label.sheet.positions == list(range(2, 21)) and win.dirty
+    assert win.label.sheet.positions == list(range(2, 21)) and win.document.dirty
     row = one(win.sidebar, Adw.ActionRow, title="Positions")
     assert row.get_subtitle() == "From position 3 of 21"
     row.emit("activated")
@@ -348,8 +349,8 @@ def test_a_round_label_is_previewed_round(office):
     win = office
     round_sheet = next(s for s in search("", "A4") if s.shape == "round")
     win.label.background = "#000000"
-    win.set_sheet(SheetChoice(round_sheet.id, [0]))
-    _rendered, image = win.render_image()
+    win.document.set_sheet(SheetChoice(round_sheet.id, [0]))
+    _rendered, image = win.renderer.image()
     assert image.getpixel((0, 0)) == (255, 255, 255)
     assert image.getpixel((image.width // 2, image.height // 2)) == (0, 0, 0)
 
@@ -362,9 +363,9 @@ def test_labels_in_the_printers_margin_are_shown(office, system_env):
     assert "Labels 1, 2, 3, 4, 6, 7, 9," in plain(status)
     assert "reach into the margin the printer cannot print on" in status
     win.printer.info = None  # not connected: unknown
-    assert win.positions_in_margins() == []
+    assert win.printer.positions_in_margins() == []
     win.printer.found(system_env.info)  # the answer shows them again
-    assert pump(lambda: not win.render_pending) and "Labels" in win.preview.status.get_text()
+    assert pump(lambda: not win.renderer.pending) and "Labels" in win.preview.status.get_text()
 
 
 # --- printing -------------------------------------------------------------------
@@ -394,7 +395,7 @@ def test_printing_a_sheet(office, system_env):
     win.print_flow.on_print()
     assert one(win.last_dialog, Adw.SwitchRow, title="Print outlines").get_active()
     respond(win.last_dialog, "cancel")
-    assert win.print_flow.open_dialog is None
+    assert win.get_visible_dialog() is None
 
 
 @pytest.mark.parametrize("answer, prints", [("cancel", 0), ("print", 1)])
@@ -430,12 +431,12 @@ def test_a_sheet_this_version_does_not_know(office, system_env):
     row = one(win.sidebar, Adw.ActionRow, title="Future 1")
     assert row.get_subtitle() == "Not in the list of sheets of this version"
     assert not find(win.sidebar, Adw.ActionRow, title="Positions")
-    win.choose_positions()  # nothing to choose from
+    win.label_group.choose_positions()  # nothing to choose from
     win.print_flow.on_print()
     assert toast_titles(win)[-1] == (
         "This label sheet is unknown to this version – choose another one"
     )
-    assert win.print_flow.sheet_job({"copies": 1}) is None
+    assert win.print_flow.choices().sheet_job(win.document) is None
 
 
 def test_sheet_summary_in_inches():
@@ -448,7 +449,9 @@ def test_sheet_summary_in_inches():
 def test_print_options_of_a_sheet_reach_the_backend(office, system_env):
     win = office
     _use_sheet(win, "Avery L7160")
-    win.print_flow.start(PrintOptions(copies=2), win.print_flow.sheet_job({"copies": 2}))
+    win.print_flow.start(
+        PrintOptions(copies=2), replace(win.print_flow.choices(), copies=2).sheet_job(win.document)
+    )
     assert printed(win)
     pages, _host, options = system_env.pages[0]
     assert len(pages) == 1 and options.copies == 2
@@ -456,9 +459,10 @@ def test_print_options_of_a_sheet_reach_the_backend(office, system_env):
 
 def test_odd_cases_of_the_dialogs(office):
     win = office
-    win.label_group._on_print_on("page")  # already a single label: nothing happens
-    assert not win.dirty
-    win.choose_sheet()
+    one(win.label_group, Adw.ComboRow, title="Print on").notify("selected")
+    # already a single label: nothing happens
+    assert not win.document.dirty
+    win.label_group.choose_sheet()
     dialog = _chooser(win)
     _search(dialog, "no such sheet")
     _entry(dialog).emit("activate")  # Enter without a sheet: nothing to use
@@ -468,10 +472,10 @@ def test_odd_cases_of_the_dialogs(office):
     pump()
     assert win.label.sheet.id == "Avery L7160"
     win.label.sheet.positions = [1, 5]  # not a run to the end: start at 1
-    win.choose_positions()
+    win.label_group.choose_positions()
     assert one(win.last_dialog, Adw.SpinRow, title="Start at position").get_value() == 1
     view = ui_sheets.SheetView()
-    view.show(win.sheet, [], None)  # margins unknown: none drawn
+    view.show(win.document.sheet, [], None)  # margins unknown: none drawn
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 100, 140)
     view._draw(None, cairo.Context(surface), 100, 140)
 
@@ -499,8 +503,8 @@ def _code_window(make_window, system_env, dpi, length_mm=60.0):
 
 def test_the_preview_is_rendered_at_the_printers_resolution(make_window, system_env):
     win = _code_window(make_window, system_env, 203)
-    assert win.print_dpi() == 203
-    assert win.rendered.image.width == round(60 / 25.4 * 203)
+    assert win.renderer.print_dpi() == 203
+    assert win.renderer.rendered.image.width == round(60 / 25.4 * 203)
     assert "only one printer dot wide" in win.preview.status.get_text()  # not at 300 dpi
 
 
@@ -546,8 +550,8 @@ def test_a_code_the_printer_cannot_fit_says_so(office, system_env, monkeypatch):
 
 def test_the_preview_is_never_finer_than_600_dpi(make_window, system_env):
     win = _code_window(make_window, system_env, 1200)
-    assert win.print_dpi() == 600
-    assert win.rendered.image.width == round(60 / 25.4 * 600)
+    assert win.renderer.print_dpi() == 600
+    assert win.renderer.rendered.image.width == round(60 / 25.4 * 600)
 
 
 def test_serial_labels_on_label_sheets(office, system_env, tmp_path):
@@ -654,11 +658,11 @@ def test_a_page_too_large_is_previewed_and_refused_when_printed(office, system_e
     and the print says the page is too large before drawing it again."""
     from tavletta import job
     from tavletta.backends import system
-    from tavletta.ui import window as ui_window
+    from tavletta.ui import renderer
 
     monkeypatch.setattr(system, "MAX_PAGE_PIXELS", 2_000_000)
     monkeypatch.setattr(job, "PREVIEW_MAX_PIXELS", 500_000)
-    monkeypatch.setattr(ui_window, "PREVIEW_MAX_PIXELS", 500_000)
+    monkeypatch.setattr(renderer, "PREVIEW_MAX_PIXELS", 500_000)
     win = office
     page = Label(printer="system", orientation="across", auto_length=False)
     page.set_media_size(100, 150)
@@ -667,11 +671,11 @@ def test_a_page_too_large_is_previewed_and_refused_when_printed(office, system_e
     system_env.info = PrinterInfo("Office", None, None, None, "IDLE", dpi=600)
     win.printer.info = system_env.info
     render_now(win)
-    assert win.rendered is not None and win._render_error is None
+    assert win.renderer.rendered is not None and win.toast_log == []
     assert win.preview.status.get_text().startswith("100 × 150 mm")
     budget = system.fitting_dpi(100, 150, 500_000)
-    assert win.print_dpi() == budget == win.rendered_dpi
-    assert win.rendered.image.width == round(100 / 25.4 * budget)
+    assert win.renderer.print_dpi() == budget == win.renderer.rendered_dpi
+    assert win.renderer.rendered.image.width == round(100 / 25.4 * budget)
     drawn = []
     real = system.Backend.render_label  # what draws, after the size check
     monkeypatch.setattr(
@@ -692,17 +696,17 @@ def test_print_reuses_the_preview_for_its_code_check(office, system_env, monkeyp
     raster: the print's code check takes it, nothing is drawn again."""
     win = office
     render_now(win)
-    assert win.preview_current
+    assert win.renderer.current
     drawn = []
     real = win.backend.render_label
     monkeypatch.setattr(
         win.backend, "render_label", lambda *a, **k: drawn.append(1) or real(*a, **k)
     )
-    assert win.render_for(win.render_options()) is win.rendered
+    assert win.renderer.render_for(win.renderer.options()) is win.renderer.rendered
     assert drawn == []
     win.label.elements[0].text = "edited"
-    win.schedule_render()  # not current: drawn anew
-    assert win.render_for(win.render_options()) is not win.rendered
+    win.renderer.schedule()  # not current: drawn anew
+    assert win.renderer.render_for(win.renderer.options()) is not win.renderer.rendered
     assert drawn == [1]
 
 
@@ -713,11 +717,11 @@ def test_moving_an_element_on_a_sheet_label(office, rotated):
 
     win = office
     sheet = next(s for s in search("", "A4") if s.shape != "round")
-    win.set_sheet(SheetChoice(sheet.id, [0], rotated))
+    win.document.set_sheet(SheetChoice(sheet.id, [0], rotated))
     win.label.layout = "free"
     win.label.elements = [ShapeElement(shape="rectangle", fill="solid", x_mm=3, y_mm=3)]
     win.label.elements[0].height_mm = 4
-    win.mark_changed()
+    win.document.changed()
     win.present()
     render_now(win)
     assert pump(lambda: win.preview.canvas.view() is not None and win.editor.geometry())

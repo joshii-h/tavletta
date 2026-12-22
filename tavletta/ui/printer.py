@@ -20,12 +20,15 @@ from tavletta.backends.base import (  # noqa: E402
     Count,
     Distance,
     FoundPrinter,
+    Margins,
     PrinterInfo,
     Setting,
     Toggle,
+    margins_for,
 )
 from tavletta.i18n import _, isolate, month_year  # noqa: E402
 from tavletta.job import OtherLabels, other_labels, other_tape  # noqa: E402
+from tavletta.sheets.layout import first_positions, in_margins  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     CONNECTION_ERRORS,
     backend_name,
@@ -97,6 +100,7 @@ class Printer:
         self.info: PrinterInfo | None = None
         self.generation = 0  # answers of older printer queries are dropped
         self.chooser: Adw.AlertDialog | None = None  # the open "Choose a printer" dialog
+        self._closed = False
         self._settings_shown: tuple[Setting, ...] = ()
         # the printers found on USB and the network, of every model, shown
         # first in the model list
@@ -224,17 +228,13 @@ class Printer:
         threading.Thread(target=work, name="tavletta-discover", daemon=True).start()
 
     def _all_found(self, found: list[tuple[Backend, FoundPrinter]], started: float) -> bool:
-        if getattr(self.window, "_closed", False):
+        if self._closed:
             return False
         # a model searched on its own since: what that search found is newer
         newer = {b for b, when in self._model_searched.items() if when > started}
         if newer:
             kept = [(b, p) for b, p in self.found_all if b.id in newer]
-            found = [(b, p) for b, p in found if b.id not in newer] + kept
-            order = [b.id for b in backends()]
-            found.sort(
-                key=lambda item: order.index(item[0].id) if item[0].id in order else len(order)
-            )
+            found = _in_model_order([(b, p) for b, p in found if b.id not in newer] + kept)
         if [(b.id, p) for b, p in found] != [(b.id, p) for b, p in self.found_all]:
             self.found_all = found
             self._fill_models()
@@ -291,7 +291,7 @@ class Printer:
         # a printer setting, not part of the label: no dirty flag
         self.window.printer_settings.update(**{key: value})
         if key == "dpi":  # the preview at the resolution the label is printed at
-            self.window.schedule_render()
+            self.window.renderer.schedule()
         # "offset_mm" changes only what is sent: the preview shows the label
 
     def _add_status_rows(self, group: Adw.PreferencesGroup) -> None:
@@ -325,7 +325,7 @@ class Printer:
     def _on_safe_margin(self, value: float) -> None:
         # a printer setting, not part of the label: no dirty flag
         self.window.printer_settings.update(safe_mm=round(value, 1))
-        self.window.schedule_render()
+        self.window.renderer.schedule()
 
     # --- search and connection ---------------------------------------------------------
 
@@ -348,7 +348,7 @@ class Printer:
         threading.Thread(target=work, name="tavletta-discover", daemon=True).start()
 
     def discovered(self, found, generation: int | None = None) -> bool:
-        if self._outdated(generation) or not self._known_printer():
+        if self._outdated(generation):
             return False
         self._found_for(self.window.backend, found)
         if not found:
@@ -389,7 +389,6 @@ class Printer:
         dialog.connect("closed", self.chooser_closed)
         for row, printer in zip(rows, found, strict=True):
             row.connect("activated", self._on_chosen, dialog, printer.host)
-        self.window.present_dialog(dialog)
 
     def _on_chosen(self, _row, dialog, host: str) -> None:
         dialog.close()
@@ -434,14 +433,14 @@ class Printer:
 
         threading.Thread(target=work, name="tavletta-query", daemon=True).start()
 
+    def close(self) -> None:
+        """The window closes: a search or query still running is outdated."""
+        self._closed = True
+        self._next_generation()
+
     def _next_generation(self) -> int:
         self.generation += 1  # a pending status answer or search is outdated now
         return self.generation
-
-    def _known_printer(self) -> bool:
-        """False for a window whose printer model is gone (a late answer to
-        a window of a test that registered a model of its own)."""
-        return self.window.label.printer in {backend.id for backend in backends()}
 
     def _outdated(self, generation: int | None) -> bool:
         return generation is not None and generation != self.generation
@@ -458,21 +457,18 @@ class Printer:
         # (reported now, or by a raw printer's query) or print area (a
         # P-touch's pins for the loaded tape): the preview and its code
         # warnings as the label is printed
-        if window.sheet or window.render_geometry() != window.rendered_geometry:
-            window.schedule_render()
+        renderer = window.renderer
+        if window.document.sheet or renderer.geometry() != renderer.rendered_geometry:
+            renderer.schedule()
         widths = window.backend.capabilities.tape_widths_mm
-        # nothing was done with the label yet: not even undone
-        fresh = window.adopts_tape and not (window.path or window.dirty or window.history.can_redo)
+        fresh = window.document.untouched
         tape = self.other_tape()
         if fresh and tape in widths:
             # take over the inserted tape; the row's handler renders, but this
             # is no edit by the user: the label starts with that tape, as a
             # new one does (Files.new), with nothing to undo
             window.label_group.tape_row.set_selected(widths.index(tape))
-            window.dirty = False
-            window.history.reset(window.label)
-            window.update_history_actions()
-            window.update_title()
+            window.document.start_here()
         self._offer_other_media(info)
         return False
 
@@ -504,6 +500,22 @@ class Printer:
         window = self.window
         chosen = window.printer_settings.backend_settings()
         return other_labels(window.backend, window.label, self.info, chosen)
+
+    def sheet_margins(self) -> Margins | None:
+        """The printer's unprintable margins for the sheet's paper, if known."""
+        sheet, info = self.window.document.sheet, self.info
+        return margins_for(info.margins, sheet.paper) if sheet and info else None
+
+    def positions_in_margins(self, positions=None) -> list[int]:
+        """Of the positions (by default the chosen ones on the first sheet),
+        those whose content the printer's margins would cut off."""
+        document, margins = self.window.document, self.sheet_margins()
+        sheet, choice = document.sheet, document.label.sheet
+        if not sheet or not margins or not choice:
+            return []
+        if positions is None:
+            positions = first_positions(sheet, choice.positions)
+        return in_margins(sheet, positions, margins.sides(), self.window.printer_settings.safe_mm)
 
     def failed(self, error: Exception, generation: int | None = None) -> bool:
         if self._outdated(generation):

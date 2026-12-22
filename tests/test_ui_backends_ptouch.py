@@ -37,6 +37,7 @@ from tavletta.backends.base import (  # noqa: E402
 )
 from tavletta.model import CodeElement, TextElement  # noqa: E402
 from tavletta.settings import Settings  # noqa: E402
+from tavletta.ui.print_dialog import PrintChoices  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
 # --- Brother P-touch: tape widths, extra print settings, tape type ---------------------------
@@ -124,15 +125,15 @@ def test_ptouch_printer(make_window, ptouch_env):
     )
     saved = Settings.load().data["printers"]["ptouch"]
     assert (saved["chain"], saved["high_res"], saved["feed_mm"]) == (True, False, 5.0)
-    assert win.print_flow.choices() == {
-        "copies": 1,
-        "cut": "full",
-        "mode": "standard",
-        "quality": "",  # no choice of quality
-        "chain": True,
-        "high_res": False,
-        "feed_mm": 5.0,
-    }
+    assert win.print_flow.choices() == PrintChoices(
+        copies=1,
+        cut="full",
+        mode="standard",
+        quality="",  # no choice of quality
+        chain=True,
+        high_res=False,
+        feed_mm=5.0,
+    )
 
 
 def test_ptouch_feed_setting_is_checked(make_window, ptouch_env):
@@ -142,7 +143,7 @@ def test_ptouch_feed_setting_is_checked(make_window, ptouch_env):
     for junk, expected in ((True, 2.0), ("x", 2.0), (500, 127.0), (0.5, 1.0), (3, 3.0)):
         win.printer_settings.update(feed_mm=junk, chain="yes")
         choices = win.print_flow.choices()
-        assert choices["feed_mm"] == expected and choices["chain"] is False
+        assert choices.feed_mm == expected and choices.chain is False
 
 
 def test_ptouch_texts():
@@ -172,8 +173,8 @@ def test_preview_and_export_show_the_whole_tape(ptouch_window_12mm, tmp_path):
     win = ptouch_window_12mm
     win.label.background = "#000080"  # printed black by the mono P-touch, on the strip
     render_now(win)
-    _rendered, image = win.render_image()
-    dpi = win.print_dpi()
+    _rendered, image = win.renderer.image()
+    dpi = win.renderer.print_dpi()
     assert image.height == round(12 / 25.4 * dpi)
     assert image.getpixel((image.width // 2, 0))[:3] == (255, 255, 255)  # tape, unprinted
     middle = image.getpixel((image.width // 2, image.height // 2))[:3]
@@ -217,13 +218,13 @@ def test_the_preview_follows_the_print_area_the_printer_reports(
     is rendered again for it, not only when the resolution changes."""
     win = ptouch_window_12mm
     render_now(win)
-    before = win.rendered_geometry
+    before = win.renderer.rendered_geometry
     backend = win.backend
     real = backend.label_raster
     monkeypatch.setattr(
         backend, "label_raster", lambda label, options: replace(real(label, options), tape_px=50)
     )
     win.printer.found(ptouch_env.info)
-    assert pump(lambda: win.rendered_geometry != before)
-    assert win.rendered_geometry[0] == before[0]  # the same resolution
-    assert win.rendered_geometry[1].tape_px == 50
+    assert pump(lambda: win.renderer.rendered_geometry != before)
+    assert win.renderer.rendered_geometry[0] == before[0]  # the same resolution
+    assert win.renderer.rendered_geometry[1].tape_px == 50

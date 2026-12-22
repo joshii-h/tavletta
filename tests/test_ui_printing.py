@@ -50,6 +50,7 @@ from tavletta.backends.base import (  # noqa: E402
 from tavletta.model import CodeElement, Label  # noqa: E402
 from tavletta.render import mm_to_px  # noqa: E402
 from tavletta.settings import Settings  # noqa: E402
+from tavletta.ui.print_dialog import PrintChoices  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
 # --- printing ------------------------------------------------------------------------
@@ -60,11 +61,11 @@ def test_print_guards(ready):
     ready.print_flow.on_print()
     assert ready.get_visible_dialog() is None
     ready.print_flow.busy = False
-    ready.rendered = None
+    ready.renderer.rendered = None
     ready.print_flow.dialog()  # the screenshot tool opens it directly: nothing to show
     assert ready.get_visible_dialog() is None
     ready.print_flow.on_print()  # the first render still running: rendered here first
-    assert ready.rendered is not None and ready.preview_current
+    assert ready.renderer.rendered is not None and ready.renderer.current
     assert ready.last_dialog.get_heading() == "Print label"
     respond(ready.last_dialog, "cancel")
     ready.set_label(Label(tape_mm=25), None)
@@ -92,7 +93,7 @@ def test_print_decides_on_what_is_typed_not_the_last_render(ready):
     ready.set_label(Label(tape_mm=25, elements=[code]), None)
     render_now(ready)
     code.data += "A"  # the 201st character, printed before the preview catches up
-    ready.schedule_render()
+    ready.renderer.schedule()
     ready.print_flow.on_print()
     assert "Code 128" in toast_titles(ready)[-1]
     assert ready.get_visible_dialog() is None
@@ -112,7 +113,7 @@ def test_print_background_only_is_not_empty(ready, tmp_path):
 
 @pytest.mark.parametrize("answer, prints", [("cancel", False), ("print", True)])
 def test_wrong_cassette_asks(ready, answer, prints):
-    ready.change(tape_mm=12)
+    ready.document.change(tape_mm=12)
     render_now(ready)
     ready.activate_action("win.print", None)
     dialog = ready.get_visible_dialog()
@@ -131,7 +132,7 @@ def test_print_flow(ready, gui_env):
     ready.print_flow.on_print()
     dialog = ready.last_dialog
     assert dialog.get_heading() == "Print label"
-    assert dialog.get_body() == MILLIMETRES.label_size(25, ready.rendered.length_mm)
+    assert dialog.get_body() == MILLIMETRES.label_size(25, ready.renderer.rendered.length_mm)
     box = dialog.get_extra_child()
     copies, cut, mode, colour = (box.get_row_at_index(i) for i in range(4))
     assert box.get_row_at_index(4) is None
@@ -250,12 +251,12 @@ def test_print_dialog_offers_the_printers_modes(detailed, gui_env):
 
 def test_saved_mode_the_printer_lacks_falls_back(ready):
     ready.printer_settings.update(mode="bw", cut="sideways")
-    assert ready.print_flow.choices() == {
-        "copies": 1,
-        "cut": "full",
-        "mode": "vivid",
-        "quality": "",  # the VC-500W has no choice of quality
-    }
+    assert ready.print_flow.choices() == PrintChoices(
+        copies=1,
+        cut="full",
+        mode="vivid",
+        quality="",  # the VC-500W has no choice of quality
+    )
 
 
 def test_colour_adjustment(ready, gui_env):
@@ -277,7 +278,7 @@ def test_colour_adjustment(ready, gui_env):
         "blue": 0,
     }
     assert colour.get_subtitle() == "Adjusted" and reset.get_sensitive()
-    assert not ready.dirty  # a printer setting, not part of the label
+    assert not ready.document.dirty  # a printer setting, not part of the label
     ready.last_dialog.emit("response", "print")
     assert printed(ready)
     assert gui_env.prints[0][2].color == ColorAdjust(2, 0, -3, 0)
@@ -351,7 +352,7 @@ def test_bw_mode_shows_a_grey_preview(make_window, gui_env):
     gui_env.configured = "VC.local"
     gui_env.query_result = PrinterInfo("Wedge", 25, 4000, 5000, "IDLE", modes=ALL_MODES)
     win = make_window(settings={"printers": {"vc500w": {"mode": "bw"}}})
-    win.change(background="#ff0000")
+    win.document.change(background="#ff0000")
     render_now(win)
     assert win.print_flow.mode == "bw"
     png = win.preview.picture.get_paintable().save_to_png_bytes().get_data()
@@ -368,10 +369,10 @@ def test_bw_mode_shows_a_grey_preview(make_window, gui_env):
 
 
 def test_too_long_label_is_reported(window):
-    window.change(auto_length=False, length_mm=600)
+    window.document.change(auto_length=False, length_mm=600)
     render_now(window)
     assert "Too long for this printer: at most 431.8 mm" in window.preview.status.get_text()
-    window.change(length_mm=400)
+    window.document.change(length_mm=400)
     render_now(window)
     assert "Too long" not in window.preview.status.get_text()
 
@@ -423,7 +424,7 @@ def test_a_print_that_cannot_begin_does_not_stay_busy(ready, gui_env, monkeypatc
 
     real = threading.Thread.start
     if what == "counter":
-        monkeypatch.setattr(ready, "sync_counter", broken)
+        monkeypatch.setattr(ready.document, "sync_counter", broken)
     else:
         monkeypatch.setattr(
             threading.Thread,
@@ -477,7 +478,7 @@ def test_mono_printer(make_window, mono, gui_env):
     assert names[0] == "Brother VC-500W" and "Fake Mono 200" in names
     model.set_selected(names.index("Fake Mono 200"))
     assert win.label.printer == "fake-mono" and win.backend is mono
-    assert win.label.tape_mm == 24 and win.dirty  # nearest width the printer has
+    assert win.label.tape_mm == 24 and win.document.dirty  # nearest width the printer has
     tape = win.label_group.tape_row.get_model()
     assert [tape.get_string(i) for i in range(tape.get_n_items())] == ["12 mm", "24 mm"]
     # no host for this printer yet: searched, found and remembered for it alone
@@ -492,7 +493,7 @@ def test_mono_printer(make_window, mono, gui_env):
     png = win.preview.picture.get_paintable().save_to_png_bytes().get_data()
     assert _colours(Image.open(io.BytesIO(png))) <= {(0, 0, 0), (255, 255, 255)}
 
-    win.change(tape_mm=12)
+    win.document.change(tape_mm=12)
     render_now(win)
     win.print_flow.on_print()
     box = win.last_dialog.get_extra_child()
@@ -506,7 +507,7 @@ def test_mono_printer(make_window, mono, gui_env):
     assert _colours(image) <= {(0, 0, 0), (255, 255, 255)}
     assert image.height == mm_to_px(12, 203)
 
-    win.dirty = False
+    win.document.dirty = False
     win.files.new()  # a new label stays with this printer
     assert win.label.printer == "fake-mono" and win.label.tape_mm == 12
     win.printer.info = None
@@ -515,8 +516,8 @@ def test_mono_printer(make_window, mono, gui_env):
 
 
 def test_printers_without_density_have_no_such_rows(ready):
-    choices = ready.print_flow.choices()
-    assert "density" not in choices and "media" not in choices
+    chosen = ready.print_flow.choices().settings()
+    assert set(chosen) == {"cut", "mode", "quality"}  # no extras either
     ready.print_flow.on_print()
     box = ready.last_dialog.get_extra_child()
     titles = []

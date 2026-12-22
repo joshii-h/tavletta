@@ -22,6 +22,7 @@ import re
 import threading
 from collections.abc import Iterator
 from datetime import date
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -479,12 +480,18 @@ def make_window(gtk_app, gui_env):
 
     windows = []
 
+    def present(win, real, dialog):
+        win.last_dialog = dialog
+        real(dialog)
+
     def factory(settings=None, settle=True):
         if settings is not None:
             Settings(settings).save()
         win = ui_window.Window(gtk_app)
         win.toast_log = []
         win.toasts.add_toast = win.toast_log.append
+        win.last_dialog = None  # the dialog presented last, open or not
+        win.present_dialog = partial(present, win, win.present_dialog)
         windows.append(win)
         if settle:  # let the startup printer search/query finish
             pump(lambda: not searching(win))

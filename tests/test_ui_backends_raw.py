@@ -151,7 +151,7 @@ def test_zpl_use_loaded_labels(make_window, raw_env):
     win = _raw_window(make_window, "zpl")
     win.label.set_media_size(57, 32)
     win.label.gap_mm = 3.0
-    win.mark_changed()
+    win.document.changed()
     use_loaded(win)
     assert win.label.media_size() == (57, 49.8) and win.label.gap_mm == 3.0
     assert raw_env.prints == []
@@ -259,9 +259,9 @@ def test_the_preview_follows_a_resolution_the_printer_reports_later(
     monkeypatch.setattr(backend, "reported", {})
     win = _raw_window(make_window, "zpl")
     render_now(win)
-    assert win.rendered_dpi == pytest.approx(8 * 25.4)
+    assert win.renderer.rendered_dpi == pytest.approx(8 * 25.4)
     backend.reported["zebra.local"] = 12 * 25.4  # the query found out
     win.printer.found(raw_env.info)
-    assert pump(lambda: win.rendered_dpi == pytest.approx(12 * 25.4))
+    assert pump(lambda: win.renderer.rendered_dpi == pytest.approx(12 * 25.4))
     win.printer.found(raw_env.info)  # nothing new: no render
-    assert not win.render_pending
+    assert not win.renderer.pending
