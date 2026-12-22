@@ -22,7 +22,7 @@ from urllib.parse import unquote, urlsplit
 from PIL import Image, ImageChops
 
 from tavletta import imagefx
-from tavletta.backends import mdns, net, usb
+from tavletta.backends import mdns, net, raw, usb
 from tavletta.backends.base import (
     Backend,
     Capabilities,
@@ -804,11 +804,11 @@ class _BrotherQL(Backend):
         """QL printers on USB, then on the network."""
         found = [
             FoundPrinter("Brother %s (USB)" % p.model, p.address, str(p.device))
-            for p in usb.printers()
-            if p.manufacturer.casefold().startswith("brother") and model_named(p.model)
+            for p in usb.printers("brother")
+            if model_named(p.model)
         ]
         hosts = set()
-        for service in ("_pdl-datastream._tcp", "_printer._tcp"):
+        for service in (raw.SERVICE, "_printer._tcp"):
             for printer in mdns.browse(service, _is_ql, timeout):
                 if printer.host in hosts:
                     continue

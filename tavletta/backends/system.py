@@ -23,7 +23,7 @@ from urllib.parse import quote, urlsplit
 
 from PIL import Image
 
-from tavletta.backends import ipp, mdns, pdf, pwg, urf
+from tavletta.backends import base, ipp, mdns, pdf, pwg, urf
 from tavletta.backends.base import (
     Backend,
     Capabilities,
@@ -52,7 +52,6 @@ from tavletta.backends.base import (
     UnsupportedSize,
     check_codes,
     error_text,
-    network_error,
     report_progress,
 )
 from tavletta.model import Label
@@ -196,13 +195,7 @@ def map_error(error: Exception) -> PrinterError:
         return PrinterError(error_text(error))
     if isinstance(error, ConnectionRefusedError):  # no CUPS, or no IPP there
         return PrinterNotFound(error_text(error))
-    mapped = network_error(error)
-    if mapped:
-        return mapped
-    text = error_text(error)
-    if isinstance(error, OSError) or "resolve" in text.lower():
-        return PrinterNotFound(text)
-    return PrinterError(text)
+    return base.map_error(error)
 
 
 class IppNotFound(PrinterNotFound):

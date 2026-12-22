@@ -1426,7 +1426,7 @@ USB_VENDORS = {"brother": 0x04F9, "cab": 0x0985, "dymo": 0x0922, "tsc": 0x1203, 
 def test_the_udev_rule_covers_the_makers_the_backends_recognise():
     """packaging/udev/70-tavletta.rules gives the user at the computer the
     USB printers of exactly the makers the backends find by name (their
-    makers and manufacturer checks), and NIIMBOT's serial port; the
+    makers and usb.printers(maker)), and NIIMBOT's serial port; the
     metainfo names the same hardware for software centres."""
     from tavletta.backends import backends
     from tavletta.backends.niimbot import VENDOR_IDS
@@ -1434,9 +1434,7 @@ def test_the_udev_rule_covers_the_makers_the_backends_recognise():
 
     makers = {m.casefold() for b in backends() for m in getattr(b, "makers", ())}
     for path in (ROOT / "tavletta" / "backends").glob("*.py"):
-        makers |= set(
-            re.findall(r'manufacturer\.casefold\(\)\.startswith\("(\w+)"\)', path.read_text())
-        )
+        makers |= set(re.findall(r'usb\.printers\("(\w+)"\)', path.read_text()))
     assert makers == set(USB_VENDORS)
     assert USB_VENDORS["brother"] == BROTHER
     udev = (ROOT / "packaging" / "udev" / "70-tavletta.rules").read_text(encoding="utf-8")

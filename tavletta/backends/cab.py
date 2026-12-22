@@ -69,6 +69,7 @@ from tavletta.backends.base import (
     report_progress,
     shift_along,
 )
+from tavletta.backends.raw import SERVICE
 from tavletta.model import Label
 from tavletta.render import DEFAULT_SAFE_MM
 
@@ -674,10 +675,9 @@ class Cab(Backend):
         """cab printers on USB, then on the network."""
         plugged = [
             FoundPrinter("%s (USB)" % _cab_name(p.model), p.address, str(p.device))
-            for p in usb.printers()
-            if p.manufacturer.casefold().startswith("cab")
+            for p in usb.printers("cab")
         ]
-        return plugged + mdns.browse("_pdl-datastream._tcp", _is_cab, timeout)
+        return plugged + mdns.browse(SERVICE, _is_cab, timeout)
 
     def query(self, host: str) -> PrinterInfo:
         """The status, model and label distance; the print method set on the
