@@ -97,7 +97,8 @@ new strings, say so in the pull request and a maintainer helps. In detail:
 - New behaviour comes with tests that check the actual result, not only
   that nothing crashed.
 - Tests never print on a real printer and never contact the network: use
-  the fake printers in `tests/conftest.py` and `tests/fake_backends.py`.
+  the fake printers in `tests/conftest.py`, `tests/fake_backends.py` and
+  `tests/fake_devices.py`.
 - Window tests go into `tests/test_ui_<area>.py` (or `test_app_<dialog>.py`);
   their helpers are in `tests/gui.py`, shared fixtures in `conftest.py`.
 - Changes to rendering keep the label geometry intact: the background is
@@ -246,7 +247,8 @@ extension of the interface first; please open an issue before you start.
 3. Tests: add `tests/test_<name>.py` with a fake of the printer's protocol
    (never the real device) and a subclass of
    `tests/backend_contract.BackendContract` that provides a `harness`
-   fixture (`backend`, `fail()`, `printed()`); see `TestContract` in
+   fixture (`backend`, `fail()`, `printed()`) and says what a query of the
+   fake answers (`query_model`, `query_state`, `query_tape`); see `TestContract` in
    `tests/test_vc500w.py` and `tests/test_cab.py`. The contract checks the
    capabilities, the render geometry for every tape (or label size and
    orientation), mode and data format, mono output, query, printing with
