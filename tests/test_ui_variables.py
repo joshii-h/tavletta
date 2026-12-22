@@ -153,6 +153,24 @@ def test_a_failed_print_keeps_the_numbers_already_printed(ready, gui_env):
     respond(ready.get_visible_dialog(), "close")
 
 
+def test_undo_and_redo_while_printing_keep_the_printed_numbers_used_up(ready, gui_env):
+    """Undo replaces the window's label by a copy: the counter stayed where
+    it was, and the next print gave the same numbers again."""
+    ready.label.elements[0].text = "{=counter}"
+    ready.label.counter_next = 1
+    ready.history.reset(ready.label)
+    for steps, counter in ((("undo",), 3), (("redo",), 5), (("undo", "redo"), 7)):
+        if steps == ("undo",):
+            ready.change(margin_mm=1.0)
+        ready.print_flow.start(PrintOptions(copies=2))
+        for step in steps:
+            ready.activate_action("win." + step, None)
+        assert printed(ready)
+        assert ready.label.counter_next == counter
+    ready.undo()  # and undo does not bring them back
+    assert ready.label.counter_next == 7 and ready.dirty
+
+
 def test_a_label_opened_while_printing_keeps_its_counter(ready, gui_env):
     ready.label.elements[0].text = "{=counter}"
     ready.label.counter_next = 1

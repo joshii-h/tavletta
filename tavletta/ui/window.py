@@ -81,6 +81,9 @@ class Window(Adw.ApplicationWindow):
         self.settings = Settings.load()
         self.label = Label(elements=[TextElement(text=_("Label"))])
         self.history = History(self.label)
+        # counts the labels opened or started here: undo replaces `label`, but
+        # it stays the same document (whose counter a print moves on)
+        self.document = 0
         self.path: Path | None = None
         self.dirty = False
         # the start label and "New label" take the width of the inserted tape
@@ -613,6 +616,7 @@ class Window(Adw.ApplicationWindow):
     def set_label(self, label: Label, path: Path | None, adopts_tape: bool = False) -> None:
         printer_changed = label.printer != self.label.printer
         self.label = label
+        self.document += 1
         self._last_sheet = None  # another label (new, opened): not its sheet
         self._render_floor = self._render_generation  # renders of the label before
         clear_caches()  # decoded documents of the label before, also the

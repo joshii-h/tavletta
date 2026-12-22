@@ -695,6 +695,17 @@ def test_a_series_moves_the_counter_on(series, gui_env):
     assert series.label.counter_next == 10
 
 
+def test_undo_while_a_series_prints_keeps_its_numbers_used_up(series):
+    series.label.elements[0].text = "{=counter} {Name}"
+    series.label.counter_next = 4
+    series.history.reset(series.label)
+    series.change(margin_mm=1.0)
+    series.print_flow.start_series(PrintOptions(), range(3))
+    series.undo()
+    assert printed(series)
+    assert series.label.counter_next == 7
+
+
 def test_preview_fills_row_and_variables_in_one_pass(window, tmp_path):
     path = tmp_path / "v.csv"
     path.write_text("Name\n{=counter}\n")

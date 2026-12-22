@@ -22,7 +22,6 @@ from tavletta.backends.base import (
 )
 from tavletta.job import Job, LoadedFit, OtherLabels, PrepareFailed, fit_loaded
 from tavletta.merge import MergeError
-from tavletta.model import Label
 from tavletta.serial import (
     Series,
     SeriesError,
@@ -72,7 +71,7 @@ class PrintFlow:
         self.window = window
         self.busy = False
         self.open_dialog: Adw.AlertDialog | None = None  # the print dialog, while open
-        self._printing: Label | None = None
+        self._printing = -1  # the document printed (window.document)
         self._stop = threading.Event()  # serial labels: stop after the current one
         # the thread of the job running or run last (a test waits for it)
         self.thread: threading.Thread | None = None
@@ -548,25 +547,37 @@ class PrintFlow:
 
     # --- job ----------------------------------------------------------------------
 
-    def _begin(self) -> str | None:
-        """The printer's address, the interface switched to printing; None
-        (and a hint) if there is no printer yet."""
+    def _launch(self, prepare: Callable[[str], Callable[[], None]]) -> None:
+        """Print in a thread of its own, the interface switched to printing;
+        only a hint if there is no printer yet. prepare(printer address)
+        copies what the job needs and returns the thread's work. If it
+        fails, or the thread does not start, the print has failed: a window
+        that stayed busy could not even be closed."""
         window = self.window
         host = window.printer.host
         if not host:
             window.toast(_("No printer yet – search for one or enter its address"))
-            return None
+            return
         self.busy = True
         window.print_button.set_sensitive(False)
         window.print_button.set_label(_("Printing…"))
-        return host
+        self._printing = window.document  # the counter moves on in this label only
+        try:
+            window.sync_counter()  # the command line may have printed from the file
+            thread = threading.Thread(target=prepare(host), name="tavletta-print", daemon=True)
+            thread.start()
+        except Exception as e:  # noqa: BLE001 - a bug, or no more threads: offer a report
+            self.done(e, _("The label cannot be prepared for printing."))
+        else:
+            self.thread = thread
 
     def start(self, options: PrintOptions, sheet: SheetJob | None = None) -> None:
+        self._launch(lambda host: self._label_work(host, options, sheet))
+
+    def _label_work(
+        self, host: str, options: PrintOptions, sheet: SheetJob | None
+    ) -> Callable[[], None]:
         window = self.window
-        host = self._begin()
-        if not host:
-            return
-        window.sync_counter()  # the command line may have printed from the file
         job = Job(
             window.backend,
             copy.deepcopy(window.label),
@@ -575,7 +586,6 @@ class PrintFlow:
             sheet=sheet,
         )
         prepare_failed = _("The label cannot be prepared for printing.")
-        self._printing = window.label  # the counter moves on in this label only
 
         def progress(event: Progress):
             GLib.idle_add(self.progress, event)
@@ -594,8 +604,7 @@ class PrintFlow:
             else:
                 GLib.idle_add(self.done, None, None, job, result)
 
-        self.thread = threading.Thread(target=work, name="tavletta-print", daemon=True)
-        self.thread.start()
+        return work
 
     def start_series(
         self, options: PrintOptions, indexes: Sequence[int], sheet: SheetJob | None = None
@@ -610,11 +619,13 @@ class PrintFlow:
         if not indexes:
             window.toast(_("No rows to print"))
             return
-        host = self._begin()
-        if not host:
-            return
+        self._launch(lambda host: self._series_work(host, options, indexes, sheet))
+
+    def _series_work(
+        self, host: str, options: PrintOptions, indexes: Sequence[int], sheet: SheetJob | None
+    ) -> Callable[[], None]:
+        window = self.window
         backend = window.backend
-        window.sync_counter()  # the command line may have printed from the file
         label = copy.deepcopy(window.label)
         series = Series(
             label,
@@ -625,7 +636,6 @@ class PrintFlow:
             Values.for_label(label, datetime.now(), options.copies),
             sheet,
         )
-        self._printing = window.label  # the counter moves on in this label only
         self._stop.clear()
         window.banner.set_title(GLib.markup_escape_text(_("Printing serial labels")))
         window.banner.set_button_label(None if sheet else _("Stop"))
@@ -648,8 +658,7 @@ class PrintFlow:
                 return
             GLib.idle_add(self.series_done, outcome, options)
 
-        self.thread = threading.Thread(target=work, name="tavletta-print", daemon=True)
-        self.thread.start()
+        return work
 
     def stop(self) -> None:
         """Stop a series after the labels already sent to the printer."""
@@ -712,8 +721,14 @@ class PrintFlow:
 
     def _count_series(self, outcome: SeriesResult) -> None:
         """The numbers of the labels printed are used up, also on failure."""
-        if outcome.counter is not None and outcome.labels and self.window.label is self._printing:
-            self.window.set_counter_next(outcome.counter)
+        if outcome.counter is not None and outcome.labels:
+            self._use_up(outcome.counter)
+
+    def _use_up(self, counter: int) -> None:
+        """The counter after a print, in the label printed (undone or edited
+        meanwhile or not), not in one opened while printing."""
+        if self.window.document == self._printing:
+            self.window.set_counter_next(counter)
 
     def series_done(self, outcome: SeriesResult, options: PrintOptions) -> bool:
         self._finish()
@@ -766,10 +781,8 @@ class PrintFlow:
         window = self.window
         self._finish()
         counter = job.next_counter() if job and job.printed else None
-        # the printed numbers are used up, also on failure; not in a label
-        # opened while printing
-        if counter is not None and window.label is self._printing:
-            window.set_counter_next(counter)
+        if counter is not None:  # the printed numbers are used up, also on failure
+            self._use_up(counter)
         if error:
             self.failed(error, message or printer_error_text(error, window.unit))
         else:

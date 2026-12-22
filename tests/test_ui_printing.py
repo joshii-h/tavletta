@@ -413,6 +413,32 @@ def test_print_prepare_failure(ready, gui_env, monkeypatch):
     respond(dialog, "close")
 
 
+@pytest.mark.parametrize("what", ["counter", "thread"])
+def test_a_print_that_cannot_begin_does_not_stay_busy(ready, gui_env, monkeypatch, what):
+    """Whatever fails between the click and the print thread: the window
+    said "Printing…" for good and refused to close."""
+
+    def broken(*_args):
+        raise RuntimeError("can't start new thread")
+
+    real = threading.Thread.start
+    if what == "counter":
+        monkeypatch.setattr(ready, "sync_counter", broken)
+    else:
+        monkeypatch.setattr(
+            threading.Thread,
+            "start",
+            lambda thread: broken() if thread.name == "tavletta-print" else real(thread),
+        )
+    ready.print_flow.start(PrintOptions())
+    assert not ready.print_flow.busy and ready.print_button.get_label() == "Print"
+    dialog = ready.get_visible_dialog()
+    assert dialog.get_heading() == "Printing failed"
+    assert dialog.get_body() == "The label cannot be prepared for printing."
+    respond(dialog, "close")
+    assert not gui_env.prints
+
+
 def test_print_too_long(ready, gui_env):
     gui_env.print_error = LabelTooLong("17.5 in", max_mm=431.8)
     ready.print_flow.start(PrintOptions())
