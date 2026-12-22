@@ -179,7 +179,7 @@ class ElementsGroup(Adw.PreferencesGroup):
     @staticmethod
     def _fields(widget) -> list:
         """The text fields of a row: the window's undo is the one that counts
-        there too, and gives them the focus back (window._refocus)."""
+        there too, and gives them the focus back (ui/focus.py)."""
         found = []
         child = widget.get_first_child()
         while child:

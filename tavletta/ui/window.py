@@ -32,7 +32,7 @@ from tavletta.texts import (  # noqa: E402
     image_from_path,
     unknown_file_text,
 )
-from tavletta.ui import editor, shortcuts  # noqa: E402
+from tavletta.ui import editor, focus, shortcuts  # noqa: E402
 from tavletta.ui.data import DATA_SUFFIXES, STEPS, DataGroup, DataSource  # noqa: E402
 from tavletta.ui.document import Change, Document  # noqa: E402
 from tavletta.ui.elements import ElementsGroup  # noqa: E402
@@ -187,7 +187,7 @@ class Window(Adw.ApplicationWindow):
         toolbar = Adw.ToolbarView(content=page)
         toolbar.add_top_bar(header)
         subpage = Adw.NavigationPage(title=title, child=toolbar)
-        no_field_undo(page)
+        focus.no_field_undo(page)
         self.sidebar_nav.push(subpage)
         self._subpage = (element_id(element) if element is not None else 0, title)
         return subpage
@@ -207,7 +207,7 @@ class Window(Adw.ApplicationWindow):
             self.sidebar_nav.set_animate_transitions(False)
             self.sidebar_nav.pop_to_page(self.sidebar_root)
         self._build_groups()
-        no_field_undo(self.sidebar)
+        focus.no_field_undo(self.sidebar)
         if reopen:  # the same element, wherever it is now (moved, undone)
             ident, title = reopen
             ids = [element_id(e) for e in self.label.elements]
@@ -296,7 +296,7 @@ class Window(Adw.ApplicationWindow):
 
     def _step(self, step: Callable[[], bool]) -> None:
         """undo() or redo(): what depends on the label follows, the focus stays."""
-        focus = self._focus_key()  # before anything changes
+        focused = focus.remember(self)  # before anything changes
         old = self.label
         if not step():
             return
@@ -308,74 +308,8 @@ class Window(Adw.ApplicationWindow):
         if label.printer != old.printer:
             self.printer.info = None
             self.printer.refresh()
-        if focus:
-            self._refocus(focus)
-
-    def _focus_key(self):
-        """What holds the focus, to find it again in the rebuilt sidebar: a
-        named text field, or a row by its element, page, kind, title and
-        place, and the button in it that had the focus."""
-        widget = self.get_focus()
-        field = _focused_field(widget)
-        if field:
-            return ("field", *field)
-        row, button = _row_and_button(widget)
-        if row is None:
-            return None
-        page = self.sidebar_nav.get_visible_page()
-        element, scope = self._scope_of(row, page)
-        rows = _same_rows(scope, row)
-        if row not in rows:
-            return None
-        if button is not None:
-            buttons = _descendants(row, type(button))
-            place = (type(button), buttons.index(button)) if button in buttons else None
-        else:
-            place = None
-        cursor = row.get_position() if isinstance(row, Gtk.Editable) else -1
-        return (
-            "row",
-            page.get_title(),
-            element,
-            type(row),
-            row.get_title(),
-            rows.index(row),
-            place,
-            cursor,
-        )
-
-    def _scope_of(self, row, page) -> tuple[int, Gtk.Widget]:
-        """The element whose row holds a row of the sidebar (0: none) and
-        the widget to look in."""
-        if page is self.sidebar_root:
-            for index, element_row in enumerate(self.elements_group.rows):
-                if row is element_row or row.is_ancestor(element_row):
-                    return element_id(self.label.elements[index]), element_row
-        return 0, page
-
-    def _refocus(self, key) -> None:
-        if key[0] == "field":
-            _refocus(self.sidebar_nav, key[1], key[2])
-            return
-        _kind, page_title, element, cls, title, place, button, cursor = key
-        scope = self._scope_for(page_title, element)
-        rows = (
-            [r for r in _rows(scope) if type(r) is cls and r.get_title() == title] if scope else []
-        )
-        if place >= len(rows):
-            return
-        _focus_in(rows[place], button, cursor)
-
-    def _scope_for(self, page_title: str, element: int):
-        """Where to look for a row again: the page shown (if it is the one),
-        within the row of the element of that identity."""
-        page = self.sidebar_nav.get_visible_page()
-        if page.get_title() != page_title:
-            return None
-        if not element:
-            return page
-        ids = [element_id(e) for e in self.label.elements]
-        return self.elements_group.rows[ids.index(element)] if element in ids else None
+        if focused:
+            focus.restore(self, focused)
 
     # --- the open element ------------------------------------------------------------
 
@@ -441,13 +375,13 @@ class Window(Adw.ApplicationWindow):
         keep them (Document.apply()). sizes: their sizes changed, their rows
         are built again. An open page of one of them opens again; the focus
         stays where it was."""
-        focus = self.get_focus()
+        focused = self.get_focus()
         if sizes:
             for row in self.elements_group.refresh(indices):
-                no_field_undo(row)
+                focus.no_field_undo(row)
         self._reopen_page(indices)
-        if focus is not None and self.get_focus() is not focus and focus.get_root() is self:
-            focus.grab_focus()
+        if focused is not None and self.get_focus() is not focused and focused.get_root() is self:
+            focused.grab_focus()
 
     def _reopen_page(self, indices: list[int]) -> None:
         """The open page of options, if it belongs to one of these elements,
@@ -719,123 +653,3 @@ class Window(Adw.ApplicationWindow):
 
         self.files.confirm_discard(close)
         return True
-
-
-FIELD = "field:"  # widget names of the text fields undo gives the focus back to
-
-
-def _focused_field(widget) -> tuple[str, int] | None:
-    """The text field (elements.py names them) that holds the focus and the
-    cursor's place in it; None for any other widget."""
-    while widget is not None:
-        name = widget.get_name() or ""
-        if name.startswith(FIELD):
-            return name, _cursor(widget)
-        widget = widget.get_parent()
-    return None
-
-
-def _cursor(widget) -> int:
-    if isinstance(widget, Gtk.TextView):
-        buffer = widget.get_buffer()
-        return buffer.get_iter_at_mark(buffer.get_insert()).get_offset()
-    if isinstance(widget, Gtk.Editable):
-        return widget.get_position()
-    return -1
-
-
-def _refocus(root, name: str, cursor: int = -1) -> bool:
-    """Give the focus back to the text field of that name, the cursor where
-    it was (or at the end if the text is shorter now)."""
-    child = root.get_first_child()
-    while child:
-        if (child.get_name() or "") == name:
-            child.grab_focus()
-            if isinstance(child, Gtk.TextView):
-                buffer = child.get_buffer()
-                end = buffer.get_char_count()
-                buffer.place_cursor(
-                    buffer.get_iter_at_offset(min(cursor, end) if cursor >= 0 else end)
-                )
-            elif isinstance(child, Gtk.Editable):
-                end = len(child.get_text())
-                child.set_position(min(cursor, end) if cursor >= 0 else -1)
-            return True
-        if _refocus(child, name, cursor):
-            return True
-        child = child.get_next_sibling()
-    return False
-
-
-# buttons in a row that can hold the focus (a colour button, a switch …)
-FOCUS_BUTTONS = (
-    Gtk.ColorDialogButton,
-    Gtk.FontDialogButton,
-    Gtk.MenuButton,
-    Gtk.Switch,
-    Gtk.ToggleButton,
-    Gtk.Button,
-)
-
-
-def _row_and_button(widget):
-    """The row a focused widget lies in, and the outermost button around it
-    inside that row (None if the row itself or its field has the focus)."""
-    button = None
-    while widget is not None and not isinstance(widget, Adw.PreferencesRow):
-        if isinstance(widget, FOCUS_BUTTONS):
-            button = widget
-        widget = widget.get_parent()
-    return widget, button
-
-
-def _focus_in(row, button, cursor: int) -> None:
-    """The focus to a row, or to the button in it (its kind, its place)."""
-    if button is not None:
-        buttons = _descendants(row, button[0])
-        if button[1] < len(buttons):
-            buttons[button[1]].grab_focus()
-        return
-    row.grab_focus()
-    if cursor >= 0 and isinstance(row, Gtk.Editable):
-        row.set_position(cursor)
-
-
-def _same_rows(scope, row) -> list:
-    return [r for r in _rows(scope) if type(r) is type(row) and r.get_title() == row.get_title()]
-
-
-def _descendants(root, cls) -> list:
-    found = []
-    child = root.get_first_child()
-    while child:
-        if type(child) is cls:
-            found.append(child)
-        found += _descendants(child, cls)
-        child = child.get_next_sibling()
-    return found
-
-
-def _rows(root) -> list:
-    """The rows of the sidebar or a page, in order."""
-    found = []
-    child = root.get_first_child()
-    while child:
-        if isinstance(child, Adw.PreferencesRow):
-            found.append(child)
-        found += _rows(child)
-        child = child.get_next_sibling()
-    return found
-
-
-def no_field_undo(root) -> None:
-    """The text fields' own undo off, in spin rows too: the window's undo
-    is the one that counts (History)."""
-    child = root.get_first_child()
-    while child:
-        if isinstance(child, Gtk.TextView):
-            child.get_buffer().set_enable_undo(False)
-        elif isinstance(child, Gtk.Text):
-            child.set_enable_undo(False)
-        no_field_undo(child)
-        child = child.get_next_sibling()
