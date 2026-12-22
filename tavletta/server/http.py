@@ -70,6 +70,11 @@ RESERVED = 4  # connections beyond MAX_CONNECTIONS, for /health only
 # sends one line at once, a slow client cannot hold one long
 RESERVED_SECONDS = 1.0
 REQUEST_SECONDS = 30.0  # to send the whole request: line, headers and body
+# a request answered before its body was read (401, 413 …): what the client
+# still sends is read and dropped this long, and this much of it. Closed at
+# once, it would get a reset while it sends and never see the answer
+LINGER_SECONDS = 10.0
+LINGER_BYTES = 64 * 1024 * 1024
 # without a token a web page could make the server ask printers with an
 # <img src=...>: requests that contact printers need this header then,
 # which a page cannot send to another site without CORS permission
@@ -428,11 +433,37 @@ class Handler(BaseHTTPRequestHandler):
         self.rfile = _Deadline(self.rfile, self.connection, seconds)  # type: ignore[assignment]
         self.server.reaper.watch(self.connection, seconds)
         self.who = "-"
+        self.body_read = False
 
     def finish(self) -> None:
+        unread = self._body_unread()
         self.server.reaper.finished(self.connection)
         with contextlib.suppress(OSError):  # the client went away
-            super().finish()
+            super().finish()  # the answer is sent
+            if unread:
+                self._linger()
+
+    def _body_unread(self) -> bool:
+        """Whether the client may still be sending a body nobody read."""
+        headers = getattr(self, "headers", None)
+        if headers is None or self.body_read or self.server.reaper.expired(self.connection):
+            return False
+        length = headers.get("Content-Length", "0").strip()
+        return length != "0" or "Transfer-Encoding" in headers
+
+    def _linger(self) -> None:
+        """Tell the client that the answer is complete, then take what it
+        still sends until it ends, within the limits."""
+        reserved = self.connection in self.server.reserved
+        end = time.monotonic() + (RESERVED_SECONDS if reserved else LINGER_SECONDS)
+        self.connection.shutdown(socket.SHUT_WR)
+        left = LINGER_BYTES
+        while left > 0 and (seconds := end - time.monotonic()) > 0:
+            self.connection.settimeout(seconds)
+            data = self.connection.recv(64 * 1024)
+            if not data:
+                return
+            left -= len(data)
 
     def _request_in(self) -> None:
         """The whole request is read: no deadline for it any more, and time
@@ -753,6 +784,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.reaper.expired(self.connection):  # cut off at the deadline
                 raise TimeoutError("request body incomplete")
             raise bad_request(_("The request body is incomplete"))  # the client stopped
+        self.body_read = True
         self._request_in()
         return body
 

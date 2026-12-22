@@ -3,16 +3,20 @@
 
 from __future__ import annotations
 
+import contextlib
+import http.client
 import socket
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
-from test_server import call, label_file
+from test_server import TOKEN, call, label_file
 from test_server_config import write
 
 from tavletta.model import Label, TextElement
+from tavletta.server import http as server_http
 from tavletta.server.config import load_printers
 from tavletta.server.service import (
     host_allowed,
@@ -145,3 +149,44 @@ def test_the_sheet_saved_with_a_csv_file_is_ignored(api, server_env):
     body = {"label": "names", "sheet": "Sheet1"}
     status, _r, answer = call(api.base, "POST", "/api/v1/preview", body=body)
     assert (status, answer["error"]["code"]) == (422, "data_problem")
+
+
+# --- B19: answers before the body is read -----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("path", "headers", "status"),
+    [
+        ("/api/v1/print", {}, 401),
+        ("/api/v1/print", {"Authorization": "Bearer " + TOKEN, "Content-Type": "text/x"}, 415),
+        ("/api/v1/print", {"Authorization": "Bearer " + TOKEN}, 413),
+        ("/api/v1/nothing", {"Authorization": "Bearer " + TOKEN}, 404),
+    ],
+)
+def test_a_client_still_sending_gets_the_early_answer(make_server, path, headers, status):
+    _server, base = make_server(token=TOKEN)
+    url = urlsplit(base)
+    connection = http.client.HTTPConnection(url.hostname, url.port, timeout=20)
+    headers = {"Content-Type": "application/json"} | headers
+    connection.request("POST", path, body=b" " * 6_000_000, headers=headers)
+    assert connection.getresponse().status == status
+    connection.close()
+
+
+def test_the_rest_of_a_refused_body_is_read_for_a_while_only(make_server, monkeypatch):
+    monkeypatch.setattr(server_http, "LINGER_SECONDS", 0.3)
+    _server, base = make_server(token=TOKEN)
+    url = urlsplit(base)
+    with socket.create_connection((url.hostname, url.port), timeout=10) as sock:
+        sock.sendall(
+            b"POST /api/v1/print HTTP/1.1\r\nHost: localhost\r\nContent-Length: 99999\r\n\r\n"
+        )
+        start = time.monotonic()
+        while sock.recv(65536):  # the answer, then the end once the server gave up
+            pass
+        with contextlib.suppress(OSError):  # it does not wait for the body any more
+            for _n in range(200):
+                sock.sendall(b"x")
+                time.sleep(0.01)
+            pytest.fail("the connection stayed open")
+        assert time.monotonic() - start < 2

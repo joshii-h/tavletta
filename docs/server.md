@@ -938,7 +938,10 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   however the client trickles (inside a line, a header or the body), and
   what was read then is not taken as a request (408 or the connection
   closed); a body the client stops sending is 400, two `Content-Length`
-  headers are 400; the answer then has 60 s of its own. Jobs: 100
+  headers are 400; the answer then has 60 s of its own. A request refused
+  before its body was read (401, 404, 413, 415) is answered at once; what
+  the client still sends is read and dropped for up to 10 s and 64 MB, so
+  it gets the answer and not a connection reset. Jobs: 100
   waiting or printing, 20 of them for one named token (of tokens.toml;
   one shared token or none is everyone, only the 100 apply), about 256
   MB of requests held by waiting jobs, 10 000 labels per job; a worker
