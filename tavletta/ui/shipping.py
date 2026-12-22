@@ -33,8 +33,8 @@ from tavletta.shipping.source import (  # noqa: E402
 from tavletta.shipping.targets import Target, matching, targets_for, upright  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.texts import (  # noqa: E402
-    FITS,
     detection_hint,
+    fit_items,
     source_error_text,
     target_name,
 )
@@ -292,7 +292,7 @@ class ShippingDialog(Adw.Dialog):
             unit = self.window.unit
             items = [(t.key, target_name(t, unit)) for t in self.targets]
             group.add(combo_row(_("Label size"), items, self.target.key, self.set_target))
-        group.add(combo_row(_("Scale"), FITS, self.element.fit, self.set_fit))
+        group.add(combo_row(_("Scale"), fit_items(), self.element.fit, self.set_fit))
         return group
 
     # --- the area ----------------------------------------------------------------

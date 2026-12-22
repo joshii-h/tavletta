@@ -20,15 +20,15 @@ from gi.repository import Adw, Gtk  # noqa: E402
 from tavletta.model import EFFECTIVE, ImageElement, ShapeElement, TextElement  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.texts import (  # noqa: E402
-    ARROWS,
-    DIRECTIONS,
-    FILLS,
-    IMAGE_MODES,
-    LINE_STYLES,
     ROTATIONS,
-    SHAPES,
-    VALIGNS,
+    arrow_items,
+    direction_items,
     element_title,
+    fill_items,
+    image_mode_items,
+    line_style_items,
+    shape_items,
+    valign_items,
 )
 from tavletta.ui.widgets import (  # noqa: E402
     color_button,
@@ -140,7 +140,9 @@ def position_row(window: Window, element, set_attr: SetAttr) -> Adw.ActionRow:
 def _position_rows(window: Window, group, element, set_attr: SetAttr) -> None:
     """Across the tape (top, middle, bottom) and the space after it."""
     group.add(
-        combo_row(_("Vertical alignment"), VALIGNS, element.valign, lambda v: set_attr(valign=v))
+        combo_row(
+            _("Vertical alignment"), valign_items(), element.valign, lambda v: set_attr(valign=v)
+        )
     )
     gap = length_row(
         window.unit,
@@ -434,7 +436,7 @@ def _image_mono(window: Window, group, element: ImageElement, set_attr) -> None:
         lambda v: set_attr(threshold=int(v)),
         subtitle=_("Lighter pixels print white"),
     )
-    group.add(combo_row(_("Method"), IMAGE_MODES, element.mode, lambda v: set_attr(mode=v)))
+    group.add(combo_row(_("Method"), image_mode_items(), element.mode, lambda v: set_attr(mode=v)))
     group.add(set_attr.track("threshold", level, _("Only for the method Threshold")))
 
 
@@ -497,7 +499,7 @@ def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_
     unit = window.unit
     rows: dict[str, Adw.PreferencesRow] = {
         "direction": combo_row(
-            _("Direction"), DIRECTIONS, element.direction, lambda v: changed(direction=v)
+            _("Direction"), direction_items(), element.direction, lambda v: changed(direction=v)
         ),
         "width": length_row(
             unit, _("Length"), element.width_mm, 0.1, 500, 1, lambda v: set_attr(width_mm=v)
@@ -513,9 +515,14 @@ def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_
             _("%(unit)s, 0 = fill tape height"),
         ),
         "style": combo_row(
-            _("Line style"), LINE_STYLES, element.line_style, lambda v: set_attr(line_style=v)
+            _("Line style"),
+            line_style_items(),
+            element.line_style,
+            lambda v: set_attr(line_style=v),
         ),
-        "arrows": combo_row(_("Arrows"), ARROWS, element.arrows, lambda v: set_attr(arrows=v)),
+        "arrows": combo_row(
+            _("Arrows"), arrow_items(), element.arrows, lambda v: set_attr(arrows=v)
+        ),
         "corner": length_row(
             unit,
             _("Corner radius"),
@@ -525,7 +532,7 @@ def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_
             0.5,
             lambda v: set_attr(corner_mm=v),
         ),
-        "fill": combo_row(_("Fill"), FILLS, element.fill, lambda v: set_attr(fill=v)),
+        "fill": combo_row(_("Fill"), fill_items(), element.fill, lambda v: set_attr(fill=v)),
     }
 
     def changed(**kwargs) -> None:
@@ -534,7 +541,7 @@ def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_
         for key, widget in rows.items():
             widget.set_visible(key in shown)
 
-    row.add_row(combo_row(_("Shape"), SHAPES, element.shape, lambda v: changed(shape=v)))
+    row.add_row(combo_row(_("Shape"), shape_items(), element.shape, lambda v: changed(shape=v)))
     line = length_row(
         unit,
         _("Line width"),

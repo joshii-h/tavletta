@@ -138,7 +138,7 @@ INFO_FIRMWARE = 9
 CONNECTED_NEW = 2  # Connect answer: protocol 1
 CONNECTED_V3 = 3  # Connect answer: the status data tell the protocol
 
-# label types by the values of the "media" setting (ui/texts.CHOICE_NAMES)
+# label types by the values of the "media" setting (ui/texts.choice_name())
 LABEL_TYPES = {"gap": 1, "mark": 2, "continuous": 3, "transparent": 5}
 
 # error codes in 0xDB answers and in print status -> error class, text for bug reports

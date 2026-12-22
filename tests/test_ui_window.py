@@ -142,7 +142,7 @@ def test_code_element_widgets(window):
     element = window.label.elements[1]
     kind = one(window.sidebar, Adw.ComboRow, title="Type")
     assert kind.get_subtitle() == "Links, text, Wi-Fi access; phones read it"
-    keys = [key for key, _name in texts.SYMBOLOGIES]
+    keys = [key for key, _name in texts.symbology_items()]
     kind.set_selected(keys.index("gs1_128"))
     assert element.symbology == "gs1_128"
     assert kind.get_subtitle().startswith("Application identifiers in brackets")

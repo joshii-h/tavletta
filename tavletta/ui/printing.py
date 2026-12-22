@@ -36,17 +36,17 @@ from tavletta.sheets.layout import MAX_LABELS, SheetJob, first_positions
 from tavletta.ui.i18n import _, isolate
 from tavletta.ui.sheets import numbers_text
 from tavletta.ui.texts import (
-    COLOR_ADJUST_ROWS,
-    CUT_MODES,
-    EXTRA_SWITCHES,
-    MODE_NAMES,
-    QUALITY_NAMES,
+    color_adjust_items,
+    cut_items,
     data_error_text,
     error_details,
+    extra_switches,
+    mode_name,
     other_labels_text,
     printed_remark,
     printed_text,
     printer_error_text,
+    quality_name,
     series_stop_text,
     stage_text,
     warning_text,
@@ -328,10 +328,10 @@ class PrintFlow:
             return [*rows, self._outlines_row(choices)]
         cut_modes = self._cut_modes()
         if cut_modes:
-            cuts = [(key, name) for key, name in CUT_MODES if key in cut_modes]
+            cuts = [(key, name) for key, name in cut_items() if key in cut_modes]
             rows.append(combo_row(_("Cut"), cuts, choices["cut"], lambda v: choices.update(cut=v)))
         rows += self._extra_rows(choices)
-        modes = [(m.id, MODE_NAMES.get(m.id, m.id)) for m in self._modes()]
+        modes = [(m.id, mode_name(m.id)) for m in self._modes()]
         if len(modes) > 1:
             rows.append(
                 combo_row(
@@ -340,7 +340,7 @@ class PrintFlow:
             )
         qualities = self.window.backend.qualities(self.window.printer.info)
         if len(qualities) > 1:
-            names = [(q, QUALITY_NAMES.get(q, q)) for q in qualities]
+            names = [(q, quality_name(q)) for q in qualities]
             rows.append(
                 combo_row(
                     _("Quality"), names, choices["quality"], lambda v: choices.update(quality=v)
@@ -374,7 +374,7 @@ class PrintFlow:
     def _extra_rows(self, choices: dict) -> list[Gtk.Widget]:
         """Chain printing, high resolution and tape feed, where the printer has them."""
         rows: list[Gtk.Widget] = []
-        for name, title, subtitle in EXTRA_SWITCHES:
+        for name, title, subtitle in extra_switches():
             if name in choices:
                 row = Adw.SwitchRow(title=title, subtitle=subtitle, active=choices[name])
                 row.connect(
@@ -403,7 +403,7 @@ class PrintFlow:
         adjust = self.window.printer_settings.color_adjust
         spins = []
         reset = Gtk.Button(label=_("Reset"), valign=Gtk.Align.CENTER)
-        for name, title in COLOR_ADJUST_ROWS:
+        for name, title in color_adjust_items():
             spin = spin_row(
                 title,
                 getattr(adjust, name),

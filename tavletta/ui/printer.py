@@ -28,14 +28,14 @@ from tavletta.job import OtherLabels, other_labels  # noqa: E402
 from tavletta.ui.i18n import _, isolate, month_year  # noqa: E402
 from tavletta.ui.texts import (  # noqa: E402
     CONNECTION_ERRORS,
-    MEDIA_NAMES,
-    SETTING_HINTS,
     backend_name,
     cassette_age_hint,
     choice_name,
     code_text,
     level_name,
+    media_name,
     printer_error_text,
+    setting_hint,
     setting_title,
 )
 from tavletta.ui.widgets import (  # noqa: E402
@@ -262,7 +262,7 @@ class Printer:
                 setting.upper,
                 setting.step,
                 lambda mm: self._on_setting(key, mm),
-                SETTING_HINTS.get(key),
+                setting_hint(key),
                 digits=2,  # a dot of a 300 dpi head is 0.08 mm
             )
         if isinstance(setting, Count):
@@ -274,7 +274,7 @@ class Printer:
                 1,
                 0,
                 lambda v: self._on_setting(key, int(v)),
-                SETTING_HINTS.get(key),
+                setting_hint(key),
             )
         level = setting.value(stored)
         values = sorted(set(setting.steps()) | ({level} if level is not None else set()))
@@ -617,7 +617,7 @@ class Printer:
         printable = self.window.unit.format(cassette.printable_mm) if cassette.printable_mm else ""
         made = cassette.made
         return [
-            (_("Tape type"), MEDIA_NAMES.get(cassette.media, "")),
+            (_("Tape type"), media_name(cassette.media)),
             (_("Printable width"), printable),
             (_("Lot number"), isolate(cassette.lot) if cassette.lot else ""),
             (_("Serial number"), isolate(cassette.serial) if cassette.serial else ""),

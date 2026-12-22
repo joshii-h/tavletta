@@ -33,7 +33,6 @@ from tavletta.variables import expand_label  # noqa: E402
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
 
-LAYOUTS = [("flow", _("One after another")), ("free", _("Free"))]
 # what adopt() sets: taken over from a copy with the variables filled in
 ADOPTED = ("x_mm", "y_mm", "size_pt", "module_mm", "height_mm", "size_mm", "width_mm")
 
@@ -49,8 +48,14 @@ def description(window: Window) -> str:
     return _("Elements are placed one after another along the tape")
 
 
+def layout_items() -> list[tuple[str, str]]:
+    return [("flow", _("One after another")), ("free", _("Free"))]
+
+
 def layout_row(window: Window) -> Adw.ComboRow:
-    return combo_row(_("Layout"), LAYOUTS, window.label.layout, lambda v: set_layout(window, v))
+    return combo_row(
+        _("Layout"), layout_items(), window.label.layout, lambda v: set_layout(window, v)
+    )
 
 
 def set_layout(window: Window, layout: str) -> None:

@@ -32,185 +32,275 @@ from tavletta.units import Unit, unit_for
 # cassettes older than this get a hint: old ZINK paper prints paler
 OLD_CASSETTE_DAYS = 2 * 365
 
-CUT_MODES = [
-    ("full", _("Full cut")),
-    ("half", _("Half cut")),
-    ("end", _("Cut after the last label")),
-    ("none", _("No cut")),
-]
-# Capabilities.extras shown as switches: (choice key, title, subtitle)
-EXTRA_SWITCHES = [
-    (
-        "chain",
-        _("Chain printing"),
-        _("Saves tape: the last label stays in the printer until the next print"),
-    ),
-    ("high_res", _("High resolution"), _("Twice as fine along the tape, prints more slowly")),
-]
-# CassetteInfo.media: the kind of tape
-MEDIA_NAMES = {
-    "laminated": _("Laminated tape"),
-    "non_laminated": _("Non-laminated tape"),
-    "fabric": _("Fabric tape"),
-    "fle": _("FLe tape"),
-    "flexible": _("Flexible ID tape"),
-    "satin": _("Satin tape"),
-    "heat_shrink_2": _("Heat-shrink tube 2:1"),
-    "heat_shrink_3": _("Heat-shrink tube 3:1"),
-}
-# print modes by protocol name; unknown modes are shown by their name
-MODE_NAMES = {
-    "vivid": _("Vivid"),
-    "color": _("Normal"),
-    "bw": _("Black and white (sharper)"),
-    "black": _("Black"),
-    "red": _("Red and black"),
-}
-QUALITY_NAMES = {"standard": _("Standard"), "high": _("High resolution (600 dpi)")}
-COLOR_ADJUST_ROWS = [
-    ("brightness", _("Brightness")),
-    ("red", _("Red")),
-    ("green", _("Green")),
-    ("blue", _("Blue")),
-]
-ALIGNS = [("start", _("Start")), ("center", _("Centre")), ("end", _("End"))]
-ORIENTATIONS = [("across", _("Across the roll")), ("along", _("Along the roll"))]
-# page printers: the label as a page of its own, or on a label sheet
-PRINT_ON = [("page", _("Single label")), ("sheet", _("Label sheet"))]
-# a backend's own printer settings (Capabilities.settings): titles by key
-SETTING_TITLES = {
-    "dpi": _("Resolution"),
-    "media": _("Label sensor"),
-    "finish": _("After printing"),
-    "darkness": _("Darkness"),
-    "density": _("Print density"),
-    "speed": _("Speed"),
-    "upside_down": _("Print upside down"),
-    "method": _("Print method"),
-    "offset_mm": _("Print offset"),
-    "labels_per_job": _("Labels per job"),
-}
-# what a setting does, under its title; for a Distance %(unit)s is the unit
-SETTING_HINTS = {
-    "offset_mm": _(
-        "%(unit)s the print is moved along the feed, for a printer that prints off the label's place; positive moves it down on labels across the roll"
-    ),
-    "labels_per_job": _(
-        "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory."
-    ),
-}
-# their values by protocol name; resolutions are shown as "203 dpi"
-CHOICE_NAMES = {
-    "auto": _("As reported by the printer"),
-    "printer": _("As set on the printer"),
-    "gap": _("Gap between labels"),
-    "mark": _("Black mark"),
-    "continuous": _("Continuous media"),
-    "transparent": _("Transparent labels"),
-    "tear": _("Tear off"),
-    "peel": _("Peel off"),
-    "cut": _("Cut off"),
-    "transfer": _("Thermal transfer (ribbon)"),
-    "direct": _("Thermal direct"),
-}
-# the print method setting and its choices, named in the ribbon errors
-_METHOD_NAMES = {
-    "method": SETTING_TITLES["method"],
-    "transfer": CHOICE_NAMES["transfer"],
-    "direct": CHOICE_NAMES["direct"],
-}
+
+# Choices as (key, text), made when they are shown: the print server answers
+# each request in its own language (i18n.language()), so nothing here may be
+# translated when the module is imported.
+
+
+def cut_items() -> list[tuple[str, str]]:
+    return [
+        ("full", _("Full cut")),
+        ("half", _("Half cut")),
+        ("end", _("Cut after the last label")),
+        ("none", _("No cut")),
+    ]
+
+
+def extra_switches() -> list[tuple[str, str, str]]:
+    """Capabilities.extras shown as switches: (choice key, title, subtitle)."""
+    return [
+        (
+            "chain",
+            _("Chain printing"),
+            _("Saves tape: the last label stays in the printer until the next print"),
+        ),
+        ("high_res", _("High resolution"), _("Twice as fine along the tape, prints more slowly")),
+    ]
+
+
+def media_name(media: str) -> str:
+    """The kind of tape (CassetteInfo.media)."""
+    names = {
+        "laminated": _("Laminated tape"),
+        "non_laminated": _("Non-laminated tape"),
+        "fabric": _("Fabric tape"),
+        "fle": _("FLe tape"),
+        "flexible": _("Flexible ID tape"),
+        "satin": _("Satin tape"),
+        "heat_shrink_2": _("Heat-shrink tube 2:1"),
+        "heat_shrink_3": _("Heat-shrink tube 3:1"),
+    }
+    return names.get(media, "")
+
+
+def mode_name(mode: str) -> str:
+    """A print mode by its protocol name; an unknown one is shown by that name."""
+    names = {
+        "vivid": _("Vivid"),
+        "color": _("Normal"),
+        "bw": _("Black and white (sharper)"),
+        "black": _("Black"),
+        "red": _("Red and black"),
+    }
+    return names.get(mode, mode)
+
+
+def quality_name(quality: str) -> str:
+    """A print quality by its protocol name."""
+    names = {"standard": _("Standard"), "high": _("High resolution (600 dpi)")}
+    return names.get(quality, quality)
+
+
+def color_adjust_items() -> list[tuple[str, str]]:
+    return [
+        ("brightness", _("Brightness")),
+        ("red", _("Red")),
+        ("green", _("Green")),
+        ("blue", _("Blue")),
+    ]
+
+
+def align_items() -> list[tuple[str, str]]:
+    return [("start", _("Start")), ("center", _("Centre")), ("end", _("End"))]
+
+
+def orientation_items() -> list[tuple[str, str]]:
+    return [("across", _("Across the roll")), ("along", _("Along the roll"))]
+
+
+def print_on_items() -> list[tuple[str, str]]:
+    """Page printers: the label as a page of its own, or on a label sheet."""
+    return [("page", _("Single label")), ("sheet", _("Label sheet"))]
+
+
+def setting_title(key: str) -> str:
+    """A backend's own printer setting (Capabilities.settings) by its key."""
+    names = {
+        "dpi": _("Resolution"),
+        "media": _("Label sensor"),
+        "finish": _("After printing"),
+        "darkness": _("Darkness"),
+        "density": _("Print density"),
+        "speed": _("Speed"),
+        "upside_down": _("Print upside down"),
+        "method": _("Print method"),
+        "offset_mm": _("Print offset"),
+        "labels_per_job": _("Labels per job"),
+    }
+    return names.get(key, key)
+
+
+def setting_hint(key: str) -> str | None:
+    """What a setting does, under its title; for a Distance %(unit)s is the unit."""
+    names = {
+        "offset_mm": _(
+            "%(unit)s the print is moved along the feed, for a printer that prints off the label's place; positive moves it down on labels across the roll"
+        ),
+        "labels_per_job": _(
+            "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory."
+        ),
+    }
+    return names.get(key)
+
+
+def choice_name(value: str) -> str:
+    """A value of a setting by its protocol name; a resolution is shown as "203 dpi"."""
+    names = {
+        "auto": _("As reported by the printer"),
+        "printer": _("As set on the printer"),
+        "gap": _("Gap between labels"),
+        "mark": _("Black mark"),
+        "continuous": _("Continuous media"),
+        "transparent": _("Transparent labels"),
+        "tear": _("Tear off"),
+        "peel": _("Peel off"),
+        "cut": _("Cut off"),
+        "transfer": _("Thermal transfer (ribbon)"),
+        "direct": _("Thermal direct"),
+    }
+    if value in names:
+        return names[value]
+    return "%s dpi" % value if value.isdigit() else value
+
+
 # errors that mean the printer cannot be reached at all; others need attention
 CONNECTION_ERRORS = ("not_found", "usb_not_found", "timeout", "port_closed")
-TEXT_ALIGNS = [("left", _("Left")), ("center", _("Centre")), ("right", _("Right"))]
-# the code types in the order and groups of the choice; names of standards
-# are not translated
-SYMBOLOGY_GROUPS = [
-    (
-        _("2D codes"),
-        [
-            ("qr", _("QR code")),
-            ("datamatrix", "Data Matrix"),
-            ("pdf417", "PDF417"),
-            ("aztec", "Aztec"),
-        ],
-    ),
-    (
-        _("Linear barcodes"),
-        [
-            ("code128", "Code 128"),
-            ("code39", "Code 39"),
-            ("code93", "Code 93"),
-            ("ean13", "EAN-13"),
-            ("ean8", "EAN-8"),
-            ("upca", "UPC-A"),
-            ("upce", "UPC-E"),
-            ("itf14", "ITF-14"),
-        ],
-    ),
-    ("GS1", [("gs1_128", "GS1-128"), ("gs1_datamatrix", "GS1 DataMatrix")]),
-]
-SYMBOLOGIES = [item for _group, items in SYMBOLOGY_GROUPS for item in items]
-_GS1_HELP = _("Application identifiers in brackets, e.g. (01)09501101530003(17)261231(10)AB12")
-# what each code type is for and what it accepts
-SYMBOLOGY_HELP = {
-    "qr": _("Links, text, Wi-Fi access; phones read it"),
-    "datamatrix": _("Text or numbers in little space, e.g. on small parts"),
-    "pdf417": _("Much text, e.g. an address or a document number"),
-    "aztec": _("Text or numbers; needs no blank margin, e.g. on tickets"),
-    "code128": _("Latin letters, digits and punctuation"),
-    "code39": _("Capital letters, digits, spaces and - . $ / + %"),
-    "code93": _("Latin letters, digits and punctuation; shorter than Code 39"),
-    "ean13": _("12 digits, the check digit is added (or 13 with it)"),
-    "ean8": _("7 digits, the check digit is added (or 8 with it)"),
-    "upca": _("11 digits, the check digit is added (or 12 with it)"),
-    "upce": _("7 digits starting with 0 or 1, the check digit is added (or 8 with it)"),
-    "itf14": _("13 digits of a shipping carton's GTIN, the check digit is added (or 14 with it)"),
-    "gs1_128": _GS1_HELP,
-    "gs1_datamatrix": _GS1_HELP,
-}
+
+
+def text_align_items() -> list[tuple[str, str]]:
+    return [("left", _("Left")), ("center", _("Centre")), ("right", _("Right"))]
+
+
+def symbology_groups() -> list[tuple[str, list[tuple[str, str]]]]:
+    """The code types in the order and groups of the choice; names of
+    standards are not translated."""
+    return [
+        (
+            _("2D codes"),
+            [
+                ("qr", _("QR code")),
+                ("datamatrix", "Data Matrix"),
+                ("pdf417", "PDF417"),
+                ("aztec", "Aztec"),
+            ],
+        ),
+        (
+            _("Linear barcodes"),
+            [
+                ("code128", "Code 128"),
+                ("code39", "Code 39"),
+                ("code93", "Code 93"),
+                ("ean13", "EAN-13"),
+                ("ean8", "EAN-8"),
+                ("upca", "UPC-A"),
+                ("upce", "UPC-E"),
+                ("itf14", "ITF-14"),
+            ],
+        ),
+        ("GS1", [("gs1_128", "GS1-128"), ("gs1_datamatrix", "GS1 DataMatrix")]),
+    ]
+
+
+def symbology_items() -> list[tuple[str, str]]:
+    return [item for _group, items in symbology_groups() for item in items]
+
+
+def symbology_help(symbology: str) -> str:
+    """What a code type is for and what it accepts."""
+    gs1 = _("Application identifiers in brackets, e.g. (01)09501101530003(17)261231(10)AB12")
+    names = {
+        "qr": _("Links, text, Wi-Fi access; phones read it"),
+        "datamatrix": _("Text or numbers in little space, e.g. on small parts"),
+        "pdf417": _("Much text, e.g. an address or a document number"),
+        "aztec": _("Text or numbers; needs no blank margin, e.g. on tickets"),
+        "code128": _("Latin letters, digits and punctuation"),
+        "code39": _("Capital letters, digits, spaces and - . $ / + %"),
+        "code93": _("Latin letters, digits and punctuation; shorter than Code 39"),
+        "ean13": _("12 digits, the check digit is added (or 13 with it)"),
+        "ean8": _("7 digits, the check digit is added (or 8 with it)"),
+        "upca": _("11 digits, the check digit is added (or 12 with it)"),
+        "upce": _("7 digits starting with 0 or 1, the check digit is added (or 8 with it)"),
+        "itf14": _(
+            "13 digits of a shipping carton's GTIN, the check digit is added (or 14 with it)"
+        ),
+        "gs1_128": gs1,
+        "gs1_datamatrix": gs1,
+    }
+    return names.get(symbology, "")
+
+
 # symbols, turned clockwise
 ROTATIONS = [(0, "0°"), (90, "90°"), (180, "180°"), (270, "270°")]
-FITS = [("fit", _("Whole area, centred")), ("fill", _("Fill the label, edges cut off"))]
-# label sizes known by name; the others are shown by their size
-VALIGNS = [("top", _("Top")), ("center", _("Middle")), ("bottom", _("Bottom"))]
-IMAGE_MODES = [
-    ("auto", _("Automatic")),
-    ("threshold", _("Threshold (drawings, logos)")),
-    ("dither", _("Dithering (photos)")),
-    ("ordered", _("Ordered pattern")),
-]
-LINE_STYLES = [
-    ("solid", pgettext("line style", "Solid")),
-    ("dashed", _("Dashed")),
-    ("dotted", _("Dotted")),
-]
-BORDER_STYLES = LINE_STYLES + [("double", _("Double"))]
-SHAPES = [
-    ("line", _("Line")),
-    ("rectangle", _("Rectangle")),
-    ("ellipse", _("Ellipse")),
-    ("separator", _("Separator")),
-]
-DIRECTIONS = [
-    ("horizontal", _("Horizontal")),
-    ("vertical", _("Vertical")),
-    ("up", _("Diagonal, rising")),
-    ("down", _("Diagonal, falling")),
-]
-ARROWS = [
-    ("none", pgettext("arrows", "None")),
-    ("start", _("At the start")),
-    ("end", _("At the end")),
-    ("both", _("At both ends")),
-]
-FILLS = [
-    ("none", pgettext("fill", "None")),
-    ("solid", pgettext("fill", "Solid")),
-    ("hatched", _("Hatched")),
-    ("dotted", _("Dotted")),
-    ("grid", _("Grid")),
-]
 
+
+def fit_items() -> list[tuple[str, str]]:
+    return [("fit", _("Whole area, centred")), ("fill", _("Fill the label, edges cut off"))]
+
+
+def valign_items() -> list[tuple[str, str]]:
+    return [("top", _("Top")), ("center", _("Middle")), ("bottom", _("Bottom"))]
+
+
+def image_mode_items() -> list[tuple[str, str]]:
+    return [
+        ("auto", _("Automatic")),
+        ("threshold", _("Threshold (drawings, logos)")),
+        ("dither", _("Dithering (photos)")),
+        ("ordered", _("Ordered pattern")),
+    ]
+
+
+def line_style_items() -> list[tuple[str, str]]:
+    return [
+        ("solid", pgettext("line style", "Solid")),
+        ("dashed", _("Dashed")),
+        ("dotted", _("Dotted")),
+    ]
+
+
+def border_style_items() -> list[tuple[str, str]]:
+    return line_style_items() + [("double", _("Double"))]
+
+
+def shape_items() -> list[tuple[str, str]]:
+    return [
+        ("line", _("Line")),
+        ("rectangle", _("Rectangle")),
+        ("ellipse", _("Ellipse")),
+        ("separator", _("Separator")),
+    ]
+
+
+def direction_items() -> list[tuple[str, str]]:
+    return [
+        ("horizontal", _("Horizontal")),
+        ("vertical", _("Vertical")),
+        ("up", _("Diagonal, rising")),
+        ("down", _("Diagonal, falling")),
+    ]
+
+
+def arrow_items() -> list[tuple[str, str]]:
+    return [
+        ("none", pgettext("arrows", "None")),
+        ("start", _("At the start")),
+        ("end", _("At the end")),
+        ("both", _("At both ends")),
+    ]
+
+
+def fill_items() -> list[tuple[str, str]]:
+    return [
+        ("none", pgettext("fill", "None")),
+        ("solid", pgettext("fill", "Solid")),
+        ("hatched", _("Hatched")),
+        ("dotted", _("Dotted")),
+        ("grid", _("Grid")),
+    ]
+
+
+# label sizes known by name; the others are shown by their size
 TARGET_NAMES = {"4x6": "4 × 6″", "a6": "A6", "a4": "A4"}
 
 
@@ -259,16 +349,6 @@ def unknown_file_text(name: str) -> str:
     return _("%(name)s is not a label, an image or a data file") % {"name": isolate(name)}
 
 
-def setting_title(key: str) -> str:
-    return SETTING_TITLES.get(key, key)
-
-
-def choice_name(value: str) -> str:
-    if value in CHOICE_NAMES:
-        return CHOICE_NAMES[value]
-    return "%s dpi" % value if value.isdigit() else value
-
-
 def level_name(key: str, value: int | None) -> str:
     """A step of a Level setting; None keeps the printer's own setting
     (for the NIIMBOT density: the model's default, which Tavletta sends)."""
@@ -276,7 +356,7 @@ def level_name(key: str, value: int | None) -> str:
         # translators: the print density a NIIMBOT model uses by default
         return pgettext("print density", "Default")
     if value is None:
-        return CHOICE_NAMES["printer"]
+        return choice_name("printer")
     if key == "darkness":
         return _("%d %%") % value
     if key == "speed":
@@ -296,7 +376,7 @@ def element_title(element) -> str:
     if isinstance(element, (PageElement, ShapeElement)):
         return _other_title(element)
     return (
-        dict(SYMBOLOGIES).get(element.symbology, element.symbology)
+        dict(symbology_items()).get(element.symbology, element.symbology)
         + ": "
         + isolate(element.data[:30])
     )
@@ -304,7 +384,7 @@ def element_title(element) -> str:
 
 def _other_title(element) -> str:
     if isinstance(element, ShapeElement):
-        return dict(SHAPES)[element.shape]
+        return dict(shape_items())[element.shape]
     return element.name or _("Shipping label")
 
 
@@ -571,6 +651,12 @@ def other_labels_text(other: OtherLabels, unit: Unit) -> str:
 def code_text(code: str, unit: Unit, max_mm: float = 0.0) -> str:
     """The text for a PrinterError code (also PrinterInfo.error); max_mm
     is the limit of "too_long" and "too_wide"."""
+    # the print method setting and its choices, named in the ribbon errors
+    method = {
+        "method": setting_title("method"),
+        "transfer": choice_name("transfer"),
+        "direct": choice_name("direct"),
+    }
     texts = {
         "not_found": _(
             "The printer cannot be found. Check that it is switched on and in the same "
@@ -612,7 +698,7 @@ def code_text(code: str, unit: Unit, max_mm: float = 0.0) -> str:
             "The printer finds no ribbon. Load a ribbon and try again. Labels that print "
             "without one need “%(direct)s” under “%(method)s”."
         )
-        % _METHOD_NAMES,
+        % method,
         # translators: %(transfer)s is the choice “Thermal transfer (ribbon)”,
         # %(method)s the setting “Print method”
         "ribbon_direct": _(
@@ -620,14 +706,14 @@ def code_text(code: str, unit: Unit, max_mm: float = 0.0) -> str:
             "labels that need the ribbon choose “%(transfer)s” under “%(method)s”, or "
             "remove the ribbon."
         )
-        % _METHOD_NAMES,
+        % method,
         "paused": _("The printer is paused. Resume it on its display and try again."),
         # translators: %s is the printer setting “Labels per job”
         "out_of_memory": _(
             "The printer ran out of memory for the job. Lower “%s” in the printer "
             "settings, then try again."
         )
-        % SETTING_TITLES["labels_per_job"],
+        % setting_title("labels_per_job"),
         "out_of_paper": _("The printer is out of paper. Load paper and try again."),
         "media_jam": _(
             "The paper is jammed. Remove it as the printer's display shows and try again."
@@ -648,7 +734,7 @@ def code_text(code: str, unit: Unit, max_mm: float = 0.0) -> str:
         ),
         "job_canceled": _("The print job was canceled at the printer or in the queue."),
         "resolution": _("The printer did not report its resolution in time. Choose it under “%s”.")
-        % SETTING_TITLES["dpi"],
+        % setting_title("dpi"),
         "wrong_media": _(
             "The loaded roll does not match the label. Load a matching roll, or choose "
             "the label size or printer model of the roll that is loaded."
@@ -708,13 +794,13 @@ def printed_remark(options: PrintOptions | None, result: PrintResult | None) -> 
         return None
     if result.reason == "roll":
         return _("Printed with “%(used)s”, as the loaded roll needs it") % {
-            "used": MODE_NAMES.get(result.mode, result.mode)
+            "used": mode_name(result.mode)
         }
     return _(
         "Colour mode “%(wanted)s” is not available on this printer, printed with “%(used)s”"
     ) % {
-        "wanted": MODE_NAMES.get(options.mode, options.mode),
-        "used": MODE_NAMES.get(result.mode, result.mode),
+        "wanted": mode_name(options.mode),
+        "used": mode_name(result.mode),
     }
 
 

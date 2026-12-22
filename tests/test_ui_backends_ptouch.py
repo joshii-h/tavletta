@@ -146,9 +146,9 @@ def test_ptouch_feed_setting_is_checked(make_window, ptouch_env):
 
 
 def test_ptouch_texts():
-    from tavletta.ui.texts import MEDIA_NAMES, code_text
+    from tavletta.ui.texts import code_text, media_name
 
-    assert set(MEDIA_NAMES) >= {"laminated", "heat_shrink_2", "heat_shrink_3"}
+    assert all(map(media_name, ("laminated", "heat_shrink_2", "heat_shrink_3")))
     for code in ("battery", "overheat", "unsupported_model", "editor_lite"):
         assert code_text(code, MILLIMETRES) != code_text("generic", MILLIMETRES)
 

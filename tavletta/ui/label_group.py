@@ -21,7 +21,7 @@ from tavletta.model import (  # noqa: E402
 from tavletta.sheets import find  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.sheets import positions_text, sheet_summary  # noqa: E402
-from tavletta.ui.texts import ALIGNS, BORDER_STYLES, ORIENTATIONS, PRINT_ON  # noqa: E402
+from tavletta.ui.texts import align_items, border_style_items, orientation_items, print_on_items  # noqa: E402
 from tavletta.ui.widgets import (  # noqa: E402
     color_button,
     combo_row,
@@ -179,7 +179,7 @@ class LabelGroup(Adw.PreferencesGroup):
         shape.add_row(
             combo_row(
                 _("Line style"),
-                BORDER_STYLES,
+                border_style_items(),
                 lab.border_style,
                 lambda v: window.change(border_style=v),
             )
@@ -223,7 +223,9 @@ class LabelGroup(Adw.PreferencesGroup):
         length = self._length_row(
             _("Length"), lab.length_mm, lower, upper, 1, lambda v: window.change(length_mm=v)
         )
-        align = combo_row(_("Alignment"), ALIGNS, lab.align, lambda v: window.change(align=v))
+        align = combo_row(
+            _("Alignment"), align_items(), lab.align, lambda v: window.change(align=v)
+        )
         for row in (length, align):
             auto.bind_property("active", row, "sensitive", INVERTED)
             self.add(row)
@@ -247,12 +249,14 @@ class LabelGroup(Adw.PreferencesGroup):
         lab, caps = window.label, window.backend.capabilities
         if caps.pages:
             current = "sheet" if lab.sheet else "page"
-            self.add(combo_row(_("Print on"), PRINT_ON, current, self._on_print_on))
+            self.add(combo_row(_("Print on"), print_on_items(), current, self._on_print_on))
         if caps.pages and lab.sheet:
             self._add_sheet_rows()
         else:
             self._add_preset_rows(caps)
-        self.add(combo_row(_("Alignment"), ALIGNS, lab.align, lambda v: window.change(align=v)))
+        self.add(
+            combo_row(_("Alignment"), align_items(), lab.align, lambda v: window.change(align=v))
+        )
 
     def _add_preset_rows(self, caps) -> None:
         unit = self.window.unit
@@ -357,7 +361,9 @@ class LabelGroup(Adw.PreferencesGroup):
             )
         )
         self.add(
-            combo_row(_("Content direction"), ORIENTATIONS, lab.orientation, self._on_orientation)
+            combo_row(
+                _("Content direction"), orientation_items(), lab.orientation, self._on_orientation
+            )
         )
 
     def _on_size_preset(self, key: str) -> None:

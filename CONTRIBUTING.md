@@ -215,7 +215,7 @@ extension of the interface first; please open an issue before you start.
      interface shows a row for each in the printer group, keeps the values
      in `settings.json` and hands them over in `PrintOptions.settings`; read
      them with `Backend.setting()`. Name new keys and values in
-     `ui/texts.py` (`SETTING_TITLES`, `CHOICE_NAMES`).
+     `ui/texts.py` (`setting_title()`, `choice_name()`).
    - A printer that takes the label as a bitmap in a command language
      (like ZPL, TSPL, ESC/POS) can subclass `raw.RawBackend`: it finds the
      printers on USB and by mDNS by their IEEE 1284 command set, connects
@@ -338,7 +338,7 @@ standard asks for (`codes.SPECS`) inside the element. QR codes (segno),
 Code 128 and EAN-13 (python-barcode) keep their encoders so labels made
 before print the same modules; Zint would choose other QR masks and Code 128
 code sets. A new symbology needs an entry in `codes.SPECS`, in
-`model.BARCODES`, in `ui/texts.SYMBOLOGY_GROUPS` and `SYMBOLOGY_HELP`, a
+`model.BARCODES`, in `ui/texts.symbology_groups()` and `symbology_help()`, a
 sample in `tests/test_codes.py` (decoded with zxing-cpp) and its input
 checks: content Zint would change silently (lower case in Code 39, a wrong
 check digit) is refused before it is encoded, with a warning key and its

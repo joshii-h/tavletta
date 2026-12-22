@@ -26,13 +26,13 @@ from tavletta.ui.data import column_button  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.symbols import SymbolChooser, SymbolIcon  # noqa: E402
 from tavletta.ui.texts import (  # noqa: E402
-    FITS,
     ROTATIONS,
-    SYMBOLOGY_GROUPS,
-    SYMBOLOGY_HELP,
-    TEXT_ALIGNS,
     element_icon,
     element_title,
+    fit_items,
+    symbology_groups,
+    symbology_help,
+    text_align_items,
 )
 from tavletta.ui.variables import (  # noqa: E402
     insert_into_entry,
@@ -274,7 +274,9 @@ class ElementsGroup(Adw.PreferencesGroup):
         size.add_suffix(color_button(element.color, lambda v: set_attr(color=v)))
         row.add_row(size)
         row.add_row(
-            combo_row(_("Line alignment"), TEXT_ALIGNS, element.align, lambda v: set_attr(align=v))
+            combo_row(
+                _("Line alignment"), text_align_items(), element.align, lambda v: set_attr(align=v)
+            )
         )
         styles.text_rows(self.window, row, element, set_attr)
         row.add_row(self._name_row(element, set_attr))
@@ -374,7 +376,7 @@ class ElementsGroup(Adw.PreferencesGroup):
         choose.connect("clicked", lambda _b: self.window.files.edit_area(element))
         area.add_suffix(choose)
         row.add_row(area)
-        row.add_row(combo_row(_("Scale"), FITS, element.fit, lambda v: set_attr(fit=v)))
+        row.add_row(combo_row(_("Scale"), fit_items(), element.fit, lambda v: set_attr(fit=v)))
 
     def _symbol_rows(
         self, row: Adw.ExpanderRow, element: SymbolElement, set_attr, prefix: SymbolIcon
@@ -426,12 +428,12 @@ class ElementsGroup(Adw.PreferencesGroup):
 
     def _code_rows(self, row: Adw.ExpanderRow, element, set_attr) -> None:
         def set_type(symbology: str) -> None:
-            kind.set_subtitle(SYMBOLOGY_HELP.get(symbology, ""))
+            kind.set_subtitle(symbology_help(symbology))
             error_correction.set_visible(symbology == "qr")
             set_attr(symbology=symbology)
 
-        kind = grouped_combo_row(_("Type"), SYMBOLOGY_GROUPS, element.symbology, set_type)
-        kind.set_subtitle(SYMBOLOGY_HELP.get(element.symbology, ""))
+        kind = grouped_combo_row(_("Type"), symbology_groups(), element.symbology, set_type)
+        kind.set_subtitle(symbology_help(element.symbology))
         row.add_row(kind)
         error_correction = freelayout.error_correction_row(element, set_attr)
         data = Adw.EntryRow(title=_("Content (link, text, number)"))

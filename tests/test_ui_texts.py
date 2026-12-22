@@ -6,6 +6,7 @@ and templates live in tmp_path.
 
 from __future__ import annotations
 
+import ast
 import errno
 import os
 from datetime import date, timedelta
@@ -38,9 +39,11 @@ from tavletta.backends.base import (  # noqa: E402
     PrinterInfo,
     PrinterNotFound,
     PrinterTimeout,
+    PrintOptions,
+    PrintResult,
     UsbNotFound,
 )
-from tavletta.model import CodeElement, ImageElement, TextElement  # noqa: E402
+from tavletta.model import CodeElement, ImageElement, ShapeElement, TextElement  # noqa: E402
 from tavletta.ui import i18n, texts, widgets  # noqa: E402
 from tavletta.units import INCHES, MILLIMETRES  # noqa: E402
 
@@ -175,8 +178,8 @@ def test_every_code_problem_has_a_text_and_every_type_help():
     keys |= set(codes.GS1_ERRORS.values())
     for key in keys:
         assert texts.warning_text(RenderWarning(key, {"n": 1, "ai": "10"})) != key
-    assert set(texts.SYMBOLOGY_HELP) == {key for key, _name in texts.SYMBOLOGIES}
-    assert sorted(key for key, _name in texts.SYMBOLOGIES) == sorted(model.SYMBOLOGIES)
+    assert sorted(key for key, _name in texts.symbology_items()) == sorted(model.SYMBOLOGIES)
+    assert all(map(texts.symbology_help, model.SYMBOLOGIES))
 
 
 @pytest.mark.parametrize(
@@ -400,3 +403,49 @@ def test_a_printer_that_stopped_taking_data_needs_attention():
     assert text.startswith("The printer stopped taking data.")
     assert text != texts.code_text("timeout", MILLIMETRES)  # not "does not answer"
     assert "stalled" not in texts.CONNECTION_ERRORS  # reachable: "Printer needs attention"
+
+
+# --- the language of each request (the print server) -------------------------------------
+
+
+def test_names_in_a_message_are_in_the_language_asked_for(monkeypatch):
+    """The names of modes, settings and choices were translated when the
+    module was imported: the server put those of its own language into the
+    message of a request in another."""
+
+    class Catalog(i18n.gettext.NullTranslations):
+        def gettext(self, message):
+            return "de|" + message
+
+    monkeypatch.setattr(i18n, "translation_for", lambda languages: Catalog())
+    options, result = PrintOptions(mode="vivid"), PrintResult(mode="bw", reason="roll")
+    with i18n.language("de"):
+        assert "“de|Black and white (sharper)”" in texts.printed_remark(options, result)
+        ribbon = texts.code_text("ribbon_out", MILLIMETRES)
+        assert "“de|Thermal direct” under “de|Print method”" in ribbon
+        assert "“de|Labels per job”" in texts.code_text("out_of_memory", MILLIMETRES)
+        assert "“de|Resolution”" in texts.code_text("resolution", MILLIMETRES)
+        assert texts.element_title(ShapeElement(shape="line")) == "de|Line"
+    assert texts.mode_name("bw") == "Black and white (sharper)"  # the system language again
+
+
+def test_nothing_is_translated_when_a_module_is_imported():
+    """Such a text would keep the language of the import (above)."""
+    translating = ("_", "ngettext", "pgettext")
+
+    def calls(node):
+        """The translations in code that runs on import: not in functions."""
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+                continue
+            if isinstance(child, ast.Call) and getattr(child.func, "id", "") in translating:
+                yield child.lineno
+            yield from calls(child)
+
+    package = Path(texts.__file__).parent.parent
+    found = [
+        "%s:%d" % (path.relative_to(package), line)
+        for path in sorted(package.rglob("*.py"))
+        for line in calls(ast.parse(path.read_text(encoding="utf-8")))
+    ]
+    assert not found

@@ -278,10 +278,10 @@ def test_border_style_rows(window):
 
 
 def test_contexts_for_none_and_solid():
-    assert dict(texts.FILLS)["none"] == "None"
-    assert dict(texts.FILLS)["solid"] == "Solid"
-    assert dict(texts.LINE_STYLES)["solid"] == "Solid"
-    assert dict(texts.ARROWS)["none"] == "None"
+    assert dict(texts.fill_items())["none"] == "None"
+    assert dict(texts.fill_items())["solid"] == "Solid"
+    assert dict(texts.line_style_items())["solid"] == "Solid"
+    assert dict(texts.arrow_items())["none"] == "None"
 
 
 def test_new_warning_texts():
