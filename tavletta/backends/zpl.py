@@ -20,7 +20,6 @@ from dataclasses import dataclass, replace
 from PIL import Image
 
 from tavletta.backends.base import (
-    Capabilities,
     Choice,
     HeadOpen,
     HostMemory,
@@ -32,7 +31,6 @@ from tavletta.backends.base import (
     PrinterError,
     PrinterInfo,
     PrinterPaused,
-    PrintMode,
     PrintOptions,
     PrintResult,
     ProgressCallback,
@@ -40,6 +38,7 @@ from tavletta.backends.base import (
     Toggle,
 )
 from tavletta.backends.raw import (
+    DIE_CUT,
     DPI,
     Bitmap,
     RawBackend,
@@ -448,13 +447,8 @@ class Zpl(RawBackend):
     name = "Zebra ZPL"
     command_sets = ("ZPL", "ZPL2", "ZPLII")
     makers = ("Zebra",)
-    capabilities = Capabilities(
-        tape_widths_mm=(),
-        dpi=DPI["203"],
-        modes=(PrintMode("standard", 203),),
-        color_model="mono",
-        cut_modes=(),
-        continuous=False,
+    capabilities = replace(
+        DIE_CUT,
         label_sizes=LABEL_SIZES,
         max_width_mm=MAX_WIDTH_MM,
         data_formats=("zpl",),

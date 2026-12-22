@@ -9,10 +9,12 @@ printer is reachable or not.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PIL import Image
 
-from tavletta.backends.base import Capabilities, Choice, Level, PrintMode, PrintOptions, Toggle
-from tavletta.backends.raw import DPI, Bitmap, RawBackend, bitmap, percent_to
+from tavletta.backends.base import Choice, Level, PrintOptions, Toggle
+from tavletta.backends.raw import DIE_CUT, Bitmap, RawBackend, bitmap, percent_to
 from tavletta.backends.zpl import LABEL_SIZES, MAX_WIDTH_MM
 
 
@@ -64,13 +66,8 @@ class Epl(RawBackend):
     id = "epl"
     name = "Zebra EPL2"
     command_sets = ("EPL", "EPL2")
-    capabilities = Capabilities(
-        tape_widths_mm=(),
-        dpi=DPI["203"],
-        modes=(PrintMode("standard", 203),),
-        color_model="mono",
-        cut_modes=(),
-        continuous=False,
+    capabilities = replace(
+        DIE_CUT,
         label_sizes=LABEL_SIZES,
         max_width_mm=MAX_WIDTH_MM,
         data_formats=("epl2",),

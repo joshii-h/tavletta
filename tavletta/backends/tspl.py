@@ -10,10 +10,11 @@ printers answer neither, which leaves the state unknown.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PIL import Image
 
 from tavletta.backends.base import (
-    Capabilities,
     Choice,
     HeadOpen,
     LabelSize,
@@ -23,13 +24,12 @@ from tavletta.backends.base import (
     PrinterError,
     PrinterInfo,
     PrinterPaused,
-    PrintMode,
     PrintOptions,
     RibbonError,
     Toggle,
 )
 from tavletta.backends.raw import (
-    DPI,
+    DIE_CUT,
     Bitmap,
     RawBackend,
     Session,
@@ -146,13 +146,8 @@ class Tspl(RawBackend):
     command_sets = ("TSPL", "TSPL2", "XPP", "XL")
     makers = ("TSC",)
     turns_itself = True  # DIRECTION 1
-    capabilities = Capabilities(
-        tape_widths_mm=(),
-        dpi=DPI["203"],
-        modes=(PrintMode("standard", 203),),
-        color_model="mono",
-        cut_modes=(),
-        continuous=False,
+    capabilities = replace(
+        DIE_CUT,
         label_sizes=LABEL_SIZES,
         max_width_mm=MAX_WIDTH_MM,
         data_formats=("tspl",),

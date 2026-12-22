@@ -11,11 +11,12 @@ leaves them out too).
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PIL import Image
 
 from tavletta.backends import mdns, usb
 from tavletta.backends.base import (
-    Capabilities,
     HostMemory,
     LabelSize,
     LabelTooWide,
@@ -29,6 +30,7 @@ from tavletta.backends.base import (
     Toggle,
 )
 from tavletta.backends.raw import (
+    DIE_CUT,
     Bitmap,
     RawBackend,
     Session,
@@ -133,13 +135,10 @@ class Dymo(RawBackend):
     id = "dymo"
     name = "DYMO LabelWriter"
     makers = ("DYMO",)
-    capabilities = Capabilities(
-        tape_widths_mm=(),
+    capabilities = replace(
+        DIE_CUT,
         dpi=DPI,
         modes=(PrintMode("standard", 300),),
-        color_model="mono",
-        cut_modes=(),
-        continuous=False,
         label_sizes=LABEL_SIZES,
         max_width_mm=WIDE_HEAD_DOTS / DPI * 25.4,
         data_formats=("dymo",),

@@ -25,12 +25,14 @@ from PIL import Image
 from tavletta.backends import mdns, net, usb
 from tavletta.backends.base import (
     Backend,
+    Capabilities,
     FoundPrinter,
     HostMemory,
     PrinterError,
     PrinterInfo,
     PrinterPaused,
     PrinterTimeout,
+    PrintMode,
     PrintOptions,
     PrintResult,
     ProgressCallback,
@@ -66,6 +68,16 @@ PINNED_DPI = "_tavletta_dpi"
 # the resolutions of the dpi settings: the print heads have whole dots per
 # mm (8, 12, 24), so "203 dpi" is 203.2 and a 100 mm label 800 dots
 DPI = {"180": 180.0, "203": 8 * 25.4, "300": 12 * 25.4, "600": 24 * 25.4}
+
+# a printer of die-cut labels, black on white, without a cutter setting
+DIE_CUT = Capabilities(
+    tape_widths_mm=(),
+    dpi=DPI["203"],
+    modes=(PrintMode("standard", 203),),
+    color_model="mono",
+    cut_modes=(),
+    continuous=False,
+)
 
 _clock = time.monotonic  # replaced in tests
 _browse = mdns.browse_services  # replaced in tests: no search in the real network
