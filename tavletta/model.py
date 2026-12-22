@@ -15,7 +15,7 @@ import secrets
 import stat
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import MISSING, asdict, dataclass, field, replace
+from dataclasses import MISSING, asdict, dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any, ClassVar, Literal, Self
 
@@ -1119,7 +1119,9 @@ def _background_from_dict(background_image) -> ImageElement:
 
 
 def _known_fields(cls, data: dict, skip: frozenset[str] = frozenset()) -> dict:
-    return {k: v for k, v in data.items() if k in cls.__dataclass_fields__ and k not in skip}
+    # fields(), not __dataclass_fields__, which lists class variables too
+    names = {f.name for f in fields(cls) if f.init} - skip
+    return {k: v for k, v in data.items() if k in names}
 
 
 def _clamp(value, lower: float, upper: float, name: str) -> float:

@@ -1,5 +1,6 @@
 import base64
 import json
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,33 @@ def test_ignores_unknown_fields():
     )
     assert label.tape_mm == 12
     assert label.elements == [TextElement(text="a")]
+
+
+def _class_attributes(cls) -> dict:
+    """What a class has besides its fields: class variables, methods, properties."""
+    return dict.fromkeys(set(dir(cls)) - {f.name for f in fields(cls)}, "x")
+
+
+@pytest.mark.parametrize("kind", model.ELEMENT_TYPES)
+def test_a_key_that_names_a_class_attribute_is_ignored(kind):
+    cls = model.ELEMENT_TYPES[kind]
+    junk = _class_attributes(cls)
+    assert {"CONTENT", "content", "with_content"} <= set(junk)
+    assert Label.from_dict({"elements": [{"kind": kind, **junk}]}).elements == [cls()]
+
+
+def test_a_key_that_names_a_class_attribute_is_ignored_beside_the_elements():
+    junk = _class_attributes(Label)
+    del junk["features"]  # also a key of the file, checked on its own
+    label = Label.from_dict(
+        {
+            "background_image": _class_attributes(ImageElement),
+            **junk,
+        }
+    )
+    assert label.background_image == ImageElement()
+    sheet = {**_class_attributes(SheetChoice), "id": "x"}
+    assert SheetChoice.from_dict(sheet) == SheetChoice("x")
 
 
 def test_background_image_kind_is_forced():
