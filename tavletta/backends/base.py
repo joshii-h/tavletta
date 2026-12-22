@@ -31,9 +31,8 @@ LIMIT_SLACK_MM = 0.01
 # printers whose answers a backend remembers by address (HostMemory)
 HOSTS_REMEMBERED = 64
 _V = TypeVar("_V")
-# every cut mode a backend may offer; "end": one cut after the last label of
-# a job, the copies stay together
-CUT_MODES = ("full", "half", "end", "none")
+# cut modes; a backend may also offer "end": one cut after the last label of
+# a job, the copies stay together (texts.cut_items() names them all)
 _DEFAULT_CUT_MODES = ("full", "half", "none")
 # settings a backend may offer beyond copies, cut and mode (Capabilities.extras):
 # "chain": no feed after the last label, so the next job starts without a

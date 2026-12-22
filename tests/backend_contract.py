@@ -21,7 +21,6 @@ from __future__ import annotations
 import pytest
 
 from tavletta.backends.base import (
-    CUT_MODES,
     Backend,
     FoundPrinter,
     PreparedLabel,
@@ -32,6 +31,7 @@ from tavletta.backends.base import (
 from tavletta.job import Job
 from tavletta.model import ImageElement, Label, TextElement
 from tavletta.render import mm_to_px
+from tavletta.texts import cut_items
 
 
 def _label(tape_mm, png_b64) -> Label:
@@ -83,7 +83,7 @@ class BackendContract:
         assert caps.modes and len({m.id for m in caps.modes}) == len(caps.modes)
         assert all(m.lpi > 0 for m in caps.modes)
         assert caps.color_model in ("color", "mono", "two-color")
-        assert set(caps.cut_modes) <= set(CUT_MODES)
+        assert set(caps.cut_modes) <= set(dict(cut_items()))
         assert caps.data_formats
         assert len(set(caps.data_formats)) == len(caps.data_formats)
 

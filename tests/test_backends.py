@@ -323,10 +323,11 @@ def test_one_map_error_and_one_connect_for_the_tcp_and_usb_printers(monkeypatch)
 
 def test_backends_offer_only_known_extras_and_cut_modes():
     from tavletta.backends import base
+    from tavletta.texts import cut_items
 
     for backend in backends():
         assert set(backend.capabilities.extras) <= set(base._EXTRAS), backend.id
-        assert set(backend.capabilities.cut_modes) <= set(base.CUT_MODES), backend.id
+        assert set(backend.capabilities.cut_modes) <= set(dict(cut_items())), backend.id
 
 
 def test_host_memory_forgets_the_least_recently_used_printer():
