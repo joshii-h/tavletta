@@ -832,19 +832,35 @@ def _problems(*fits: _Fit) -> tuple[str, ...]:
     return tuple(problem for problem in PROBLEMS if problem in found)
 
 
-def code_problems(part: Image.Image) -> tuple[str, ...]:
-    """What is wrong with a code drawn by render_code (warning keys)."""
-    return getattr(part, "code_problems", ())
+@dataclass(frozen=True, eq=False)
+class CodePart:
+    """A drawn code: its image, and what placing and checking it needs."""
+
+    image: Image.Image
+    module: int  # pixels a module takes
+    problems: tuple[str, ...] = ()  # what is wrong with it (warning keys)
+    # the first module's column and a 2D code's first row, for placing them
+    # on whole steps (_positions()); None: not to be placed so
+    col0: int | None = None
+    row0: int | None = None
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.image.size
+
+    @property
+    def width(self) -> int:
+        return self.image.width
+
+    @property
+    def height(self) -> int:
+        return self.image.height
 
 
-def _dark(element: CodeElement, mask: Image.Image, fit: _Fit) -> Image.Image:
-    """The code's colour where mask is 255, transparent elsewhere: 1 bit.
-    Its fit goes along as attributes of the image, not in its info (which
-    an image file brings along too)."""
+def _dark(element: CodeElement, mask: Image.Image) -> Image.Image:
+    """The code's colour where mask is 255, transparent elsewhere: 1 bit."""
     img = Image.new("RGBA", mask.size, (*_color(element.color), 0))
     img.putalpha(mask.point(lambda v: 255 if v >= 128 else 0))
-    img.code_module = fit.module  # type: ignore[attr-defined]
-    img.code_problems = fit.problems  # type: ignore[attr-defined]
     return img
 
 
@@ -855,13 +871,13 @@ def _matrix(
     height: int,
     width: int | None,
     steps: tuple[int, int] = (1, 1),
-) -> Image.Image:
+) -> CodePart:
     """A 2D code: square modules of a whole number of pixels with their
     quiet zone on every side, centred. A square code (QR, Data Matrix,
     Aztec) in height x height pixels (or width x width, if less); PDF417
     height pixels high, as wide as its modules (or width pixels). `steps`
     (x, y): the image is reduced by these factors later: modules, the first
-    column (code_col0) and row (code_row0) are multiples, so they stay whole."""
+    column (col0) and row (row0) are multiples, so they stay whole."""
     quiet = (spec.quiet[0], spec.quiet[0])
     tall, wide = len(symbol.rows) * spec.row_modules, symbol.width
     if spec.layout == "matrix":
@@ -886,10 +902,8 @@ def _matrix(
         for start, end in _runs(row):
             x0, x1 = across.start + start * module, across.start + end * module
             draw.rectangle((x0, top, x1 - 1, top + row_px - 1), 255)
-    img = _dark(element, mask, _Fit(module, across.start, _problems(across, down)))
-    img.code_col0 = across.start  # type: ignore[attr-defined]
-    img.code_row0 = down.start  # type: ignore[attr-defined]
-    return img
+    problems = _problems(across, down)
+    return CodePart(_dark(element, mask), module, problems, across.start, down.start)
 
 
 def _ink(text: str, size_px: float) -> Image.Image | None:
@@ -932,10 +946,10 @@ def _barcode(
     height: int,
     width: int | None,
     step: int = 1,
-) -> Image.Image:
+) -> CodePart:
     """Bars of whole-pixel modules with their quiet zones, centred in the
     element, the text below them. `step`: the image is reduced along x by
-    this factor later: modules and the first one (code_col0) multiples."""
+    this factor later: modules and the first one (col0) multiples."""
     pattern, quiet = _linear_pattern(symbol, spec)
     designed_modules = sum(quiet) + len(pattern)
     scale = height / BAR_TOTAL_MM  # pixels per designed mm
@@ -969,9 +983,7 @@ def _barcode(
         text = _text_in(symbol.text, size, mask.width)
         if text is not None:
             _paste_text(mask, text, left + (module * len(pattern) - text.width) // 2, y)
-    img = _dark(element, mask, fit)
-    img.code_col0 = left  # type: ignore[attr-defined]
-    return img
+    return CodePart(_dark(element, mask), module, fit.problems, left)
 
 
 def _ean_text(mask: Image.Image, digits: str, spec: codes.Spec, size: float, bars, y: int):
@@ -1028,21 +1040,25 @@ def render_code(
     height: int,
     width: int | None = None,
     steps: tuple[int, int] = (1, 1),
-) -> Image.Image:
+) -> CodePart:
     """The code in its colour on transparent, 1 bit, each module a whole
     number of pixels, the quiet zone inside: a square 2D code height pixels
     square (or as wide as width, if less), a barcode or PDF417 height pixels
-    high and as wide as its design (or width pixels). What is wrong with
-    it: code_problems(). `steps`: see _matrix()."""
+    high and as wide as its design (or width pixels). `steps`: see
+    _matrix()."""
     check_text(element.data, lines=False)  # within limits, as it is filled in
     symbol = codes.encode(element)
     spec = codes.SPECS[element.symbology]
     if spec.layout in ("matrix", "stacked"):
-        img = _matrix(element, symbol, spec, height, width, steps)
+        part = _matrix(element, symbol, spec, height, width, steps)
     else:
-        img = _barcode(element, symbol, spec, height, width, steps[0])
-    img.code_problems += codes.notes(element)  # type: ignore[attr-defined]
-    return img
+        part = _barcode(element, symbol, spec, height, width, steps[0])
+    return _noted(part, element)
+
+
+def _noted(part: CodePart, element: CodeElement) -> CodePart:
+    """With what is to be said of the content (codes.notes()) too."""
+    return replace(part, problems=part.problems + codes.notes(element))
 
 
 def _draw_symbol(path: str, rotation: int, color: str, mono: bool, size: int) -> Image.Image:
@@ -1147,7 +1163,7 @@ def render_element(
     mono: bool = False,
     steps: tuple[int, int] = (1, 1),
     inks: Inks | None = None,
-) -> Image.Image:
+) -> Image.Image | CodePart:
     """width: the room along the label (fixed length), None if it grows;
     mono: the printer prints only black and white (see render_page()),
     inks: and against which background (Inks); steps: the image is reduced
@@ -1180,15 +1196,10 @@ def _mono_part(element: Element, part: Image.Image, inks: Inks, dpi: float) -> I
         hard = imagefx.black_and_white(part, element.mode, element.threshold, inks.red)
         border = _color(inks.color(element.border_color))
         radius, width = shapes.px(element.corner_mm, dpi), shapes.px(element.border_mm, dpi)
-        hard = imagefx.framed(hard, radius, width, border, antialias=False)
-    elif isinstance(element, TextElement):
-        hard = _mono_text_part(part, inks)
-    else:
-        hard = imagefx.hard(part, inks.red)
-    for name in ("code_row0", "code_module", "code_problems"):  # what _place needs
-        if hasattr(part, name):
-            setattr(hard, name, getattr(part, name))
-    return hard
+        return imagefx.framed(hard, radius, width, border, antialias=False)
+    if isinstance(element, TextElement):
+        return _mono_text_part(part, inks)
+    return imagefx.hard(part, inks.red)
 
 
 # a background darker or lighter than this takes black or white ink as its own
@@ -1359,10 +1370,10 @@ def _parts(
     steps: tuple[int, int] = (1, 1),
 ) -> list:
     _source_budget(label)
-    parts: list = []  # images, and texts drawn later (_LaterText)
+    parts: list = []  # images, codes (CodePart) and texts drawn later (_LaterText)
     used = 0
     for index, element in enumerate(label.elements, 1):
-        part: Image.Image | _LaterText
+        part: Image.Image | CodePart | _LaterText
         try:
             if _later(element, room, inks):
                 assert isinstance(element, TextElement)
@@ -1381,7 +1392,7 @@ def _parts(
             if isinstance(part, _LaterText):
                 part = part.drawn(max(1, width), f.inner)
             else:
-                part = _resize(part, width, f.inner)
+                part = _resize(_image(part), width, f.inner)
         if not isinstance(part, _LaterText):  # counted once drawn (_render)
             used += part.width * part.height
             _check_budget(used, "elements")
@@ -1435,9 +1446,13 @@ def _fill_or_own(element: TextElement, height: int, dpi: float) -> float:
     return _fill_height(measure, height)
 
 
-def _drawn(part) -> Image.Image:
-    """A part as an image: a _LaterText at the size it got."""
+def _drawn(part) -> Image.Image | CodePart:
+    """A part drawn: a _LaterText at the size it got."""
     return part.drawn(part.width, part.height) if isinstance(part, _LaterText) else part
+
+
+def _image(part: Image.Image | CodePart) -> Image.Image:
+    return part.image if isinstance(part, CodePart) else part
 
 
 def _check_budget(used: int, what: str) -> None:
@@ -1494,7 +1509,7 @@ def check_label(length: int, height: int, dpi: float) -> None:
     check_size(length, height)
 
 
-def _content_width(parts: list[Image.Image], gaps: list[int]) -> int:
+def _content_width(parts, gaps: list[int]) -> int:
     return sum(p.width for p in parts) + sum(gaps)
 
 
@@ -1508,11 +1523,11 @@ def _gaps(label: Label, f: _Frame, dpi: float) -> list[int]:
 
 def _smaller(
     element: Element,
-    part: Image.Image,
+    part: Image.Image | CodePart,
     scale: float,
     inks: Inks,
     steps: tuple[int, int] = (1, 1),
-) -> Image.Image:
+) -> Image.Image | CodePart:
     """A part reduced to fit a label of fixed length (see _at_size)."""
     size = (max(1, round(part.width * scale)), max(1, round(part.height * scale)))
     return _at_size(element, part, size, inks, steps)
@@ -1520,11 +1535,11 @@ def _smaller(
 
 def _at_size(
     element: Element,
-    part: Image.Image,
+    part: Image.Image | CodePart,
     size: tuple[int, int],
     inks: Inks,
     steps: tuple[int, int] = (1, 1),
-) -> Image.Image:
+) -> Image.Image | CodePart:
     """A part in another size. A code, a page area, a symbol, a shape or a
     black-and-white text is drawn again at that size (not resampled: that
     would blur bars, or a code's modules would no longer be whole pixels);
@@ -1551,7 +1566,7 @@ def _at_size(
             raise
         except Exception:  # noqa: BLE001 - it was drawn before: reduce that instead
             pass
-    return _resize(part, *size)
+    return _resize(_image(part), *size)
 
 
 def _fit_length(
@@ -1723,12 +1738,11 @@ def _positions(
     places = []
     for element, part, gap in zip(label.elements, parts, [*gaps, 0][: len(parts)], strict=True):
         y = _top(element, part, f)
-        row0 = getattr(part, "code_row0", None)
-        if row0 is not None:  # a 2D code's first row on a multiple of the step
-            y -= (y + row0) % steps[1]
-        col0 = getattr(part, "code_col0", None)
-        if col0 is not None:  # a code's first module on a multiple of the step
-            x += -(x + col0) % steps[0]
+        if isinstance(part, CodePart):  # its first row and module on multiples of the step
+            if part.row0 is not None:
+                y -= (y + part.row0) % steps[1]
+            if part.col0 is not None:
+                x += -(x + part.col0) % steps[0]
         places.append((x, y))
         x += part.width + gap
     return places
@@ -1819,6 +1833,15 @@ def render(
             _RENDER_CACHE.reset(token)
 
 
+def _first_inks(label: Label, mono: bool, red: bool) -> Inks:
+    """The first choice of inks: against the label's background."""
+    inks = Inks(mono, mono and red, background_brightness(label) if mono else 255.0)
+    if inks.red:
+        red_bg = imagefx.red_mask(Image.new("RGB", (1, 1), _color(label.background, "#ffffff")))
+        inks = replace(inks, behind_red=bool(red_bg.getpixel((0, 0))))
+    return inks
+
+
 def _render(label: Label, dpi: float, safe_mm: float, raster, min_length_mm, colours, steps):
     tape_px, bleed_px = raster
     mono, red = colours
@@ -1833,10 +1856,7 @@ def _render(label: Label, dpi: float, safe_mm: float, raster, min_length_mm, col
             label, dpi, safe_mm, (tape_px, bleed_px), min_length_mm, (mono, red), steps
         )
     warnings: list[RenderWarning] = []
-    inks = Inks(mono, mono and red, background_brightness(label) if mono else 255.0)
-    if inks.red:
-        red_bg = imagefx.red_mask(Image.new("RGB", (1, 1), _color(label.background, "#ffffff")))
-        inks = replace(inks, behind_red=bool(red_bg.getpixel((0, 0))))
+    inks = _first_inks(label, mono, red)
     f = _frame(label, dpi, safe_mm, tape_px, bleed_px, warnings)
     parts = _parts(label, f, dpi, warnings, _room(label, f, dpi, min_length_mm), inks, steps)
     length, parts, gaps, overflow = _fit_length(
@@ -1853,18 +1873,23 @@ def _render(label: Label, dpi: float, safe_mm: float, raster, min_length_mm, col
     warnings += _code_warnings(label, parts, dpi) + _layout_warnings(label, f, dpi)
     img = _canvas(label, (length, f.tape + 2 * f.bleed), warnings)
     places = _positions(length, label, parts, gaps, f, steps)
+    images = [_image(part) for part in parts]
     if mono:  # each part on its own, at its final size, against what lies under it
-        parts = _mono_parts(label, parts, places, img, inks, (f, dpi, steps), warnings)
+
+        def again(index: int, image: Image.Image, local: Inks) -> Image.Image:
+            return _redrawn(label.elements[index], image, f, dpi, local, steps)
+
+        images = _mono_parts(label, images, places, img, inks, dpi, again, warnings)
         img = _dithered(label, img, inks)
-    for part, place in zip(parts, places, strict=True):
-        img.paste(part, place, part)
+    for image, place in zip(images, places, strict=True):
+        img.paste(image, place, image)
     _draw_border(img, label, f, dpi, inks, warnings)
     # nothing left for apply_color_model to do (a page area keeps its greys)
     img.info["black_and_white"] = mono and not any(
         isinstance(e, PageElement) for e in label.elements
     )
     length_mm = label.length_mm if user_length else px_to_mm(length, dpi)
-    boxes = element_boxes(parts, places, label_top(label, f, dpi), dpi)
+    boxes = element_boxes(images, places, label_top(label, f, dpi), dpi)
     return Rendered(img, length_mm, warnings, overflow, boxes)
 
 
@@ -1882,29 +1907,38 @@ def whole_tape(image: Image.Image, tape: int) -> Image.Image:
     return whole
 
 
-def _mono_parts(label: Label, parts, places, canvas, inks: Inks, geometry, warnings):
-    """Black and white: each element's inks against the background under it
-    (drawn again where they differ from the first choice), converted on its
+def _mono_parts(
+    label: Label,
+    images: list[Image.Image],
+    places,
+    canvas: Image.Image,
+    inks: Inks,
+    dpi: float,
+    again: Callable[[int, Image.Image, Inks], Image.Image],
+    warnings: list[RenderWarning],
+) -> list[Image.Image]:
+    """Black and white, in both layouts: each element's inks against the
+    background under it (drawn again where they differ from the first
+    choice: again(index from 0, its image, the inks)), converted on its
     own; a warning for an element that does not show."""
-    f, dpi, steps = geometry
     plain = not (label.background_image and label.background_image.data)
     done = []
-    for index, (element, part, (x, y)) in enumerate(
-        zip(label.elements, parts, places, strict=True), 1
+    for index, (element, image, (x, y)) in enumerate(
+        zip(label.elements, images, places, strict=True)
     ):
         local, lost = inks, 0.0
         if not plain and not isinstance(element, PageElement):
-            area = canvas.crop((x, y, x + part.width, y + part.height))
-            mask = part.getchannel("A").point(imagefx.HALF)
+            area = canvas.crop((x, y, x + image.width, y + image.height))
+            mask = image.getchannel("A").point(imagefx.HALF)
             local = _local_inks(area, mask, inks)
             if _ink_choice(element, local) != _ink_choice(element, inks):
-                part = _redrawn(element, part, f, dpi, local, steps)
+                image = again(index, image, local)
             lost = _lost(area, mask, _main_ink(element, local), _contrast(element), local.red)
-        part = _mono_part(element, part, local, dpi)
+        image = _mono_part(element, image, local, dpi)
         too_much = CODE_LOST_SHARE if isinstance(element, CodeElement) else LOST_SHARE
-        if _shows_ink(element) and (lost > too_much or not _ink_shows(element, part, local)):
-            warnings.append(RenderWarning("no_contrast", {"n": index}))
-        done.append(part)
+        if _shows_ink(element) and (lost > too_much or not _ink_shows(element, image, local)):
+            warnings.append(RenderWarning("no_contrast", {"n": index + 1}))
+        done.append(image)
     return done
 
 
@@ -1980,7 +2014,7 @@ def _redrawn(
         raise
     except Exception:  # noqa: BLE001 - it was drawn before: keep that
         return part
-    return _at_size(element, drawn, part.size, inks, steps)
+    return _image(_at_size(element, drawn, part.size, inks, steps))
 
 
 # a barcode's narrowest bar at least this wide: thinner bars do not scan
@@ -1991,20 +2025,18 @@ MIN_MODULE_MM = 0.17
 def _code_warnings(label: Label, parts, dpi: float) -> list[RenderWarning]:
     found = []
     for index, (element, part) in enumerate(zip(label.elements, parts, strict=True), 1):
-        if not isinstance(element, CodeElement):
-            continue
-        problems = code_problems(part)
-        found += [RenderWarning(key, {"n": index}) for key in problems]
-        if "code_thin" not in problems and _narrow(element, part, dpi):
+        if not (isinstance(element, CodeElement) and isinstance(part, CodePart)):
+            continue  # no code, or the placeholder of one that failed
+        found += [RenderWarning(key, {"n": index}) for key in part.problems]
+        if "code_thin" not in part.problems and _narrow(element, part.module, dpi):
             found.append(RenderWarning("barcode_narrow", {"n": index}))
     return found
 
 
-def _narrow(element: CodeElement, part: Image.Image, dpi: float) -> bool:
+def _narrow(element: CodeElement, module: int, dpi: float) -> bool:
     """A linear barcode whose bars are whole dots but under MIN_MODULE_MM."""
-    module = getattr(part, "code_module", None)
     linear = codes.SPECS[element.symbology].layout not in ("matrix", "stacked")
-    return linear and module is not None and module * 25.4 / dpi < MIN_MODULE_MM
+    return linear and module * 25.4 / dpi < MIN_MODULE_MM
 
 
 def _invisible_shape(element: Element) -> bool:

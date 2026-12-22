@@ -397,7 +397,7 @@ def test_element_errors_are_numbered(make_label, wide_image):
 def test_qr_is_square_coloured_and_transparent():
     part = render_module.render_code(CodeElement(data="https://example.org", color="#0000ff"), 120)
     assert part.size == (120, 120)
-    colours = set(pixels(part))
+    colours = set(pixels(part.image))
     assert (0, 0, 255, 255) in colours
     assert any(p[3] == 0 for p in colours)
 
@@ -418,11 +418,11 @@ def test_barcodes_transparent_background_and_colour(symbology, data):
         CodeElement(data=data, symbology=symbology, color="#ff0000"), 100
     )
     assert part.height == 100 and part.width > 100
-    alphas = {p[3] for p in pixels(part)}
+    alphas = {p[3] for p in pixels(part.image)}
     assert alphas == {0, 255}
-    opaque = [p for p in pixels(part) if p[3] == 255]
+    opaque = [p for p in pixels(part.image) if p[3] == 255]
     assert all(p[0] > 150 and p[1] < 100 and p[2] < 100 for p in opaque[:50])
-    assert not [p for p in pixels(part) if p[:3] == (255, 255, 255) and p[3] == 255]
+    assert not [p for p in pixels(part.image) if p[:3] == (255, 255, 255) and p[3] == 255]
 
 
 @pytest.mark.parametrize(
@@ -475,7 +475,7 @@ def _pattern(symbology, data):
 
 def _on_white(part):
     page = Image.new("L", part.size, 255)
-    page.paste(part.convert("L"), (0, 0), part)
+    page.paste(part.image.convert("L"), (0, 0), part.image)
     return page
 
 
@@ -512,8 +512,8 @@ def test_barcode_modules_are_whole_pixels(symbology, data, dpi):
     left, right = render_module.QUIET[symbology]
     modules = sum(runs) // module
     assert module == _expected_module(page.width, modules, left + right)
-    assert part.code_module == module
-    assert render_module.code_problems(part) == (("code_thin",) if module < 2 else ())
+    assert part.module == module
+    assert part.problems == (("code_thin",) if module < 2 else ())
     assert first >= left * module and page.width - last >= right * module  # quiet zones
 
 
@@ -539,7 +539,7 @@ def test_qr_modules_are_whole_square_pixels(dpi):
 def test_short_content_is_a_qr_code_not_a_micro_qr_code():
     part = render_module.render_code(CodeElement("x"), 29 * 4)
     _x0, _y0, x1, _y1 = ink_bbox(_on_white(part), 255)
-    assert part.code_module == 4 and (x1 - _x0) == 21 * 4  # version 1: 21 modules
+    assert part.module == 4 and (x1 - _x0) == 21 * 4  # version 1: 21 modules
 
 
 @pytest.mark.parametrize(
@@ -567,11 +567,11 @@ def test_codes_that_may_not_scan_or_do_not_fit_warn(make_label):
     code = CodeElement("1Z999AA10123456784", symbology="code128")
     pattern = sum(_pattern("code128", code.data))
     quiet = render_module.render_code(code, 60, pattern + 5)
-    assert render_module.code_problems(quiet) == ("code_quiet", "code_thin")
+    assert quiet.problems == ("code_quiet", "code_thin")
     page = _on_white(quiet)
     assert ink_bbox(page, 255)[0] == 2  # the bars centred in what there is
     big = render_module.render_code(code, 60, pattern - 1)
-    assert render_module.code_problems(big) == ("code_too_big", "code_thin")
+    assert big.problems == ("code_too_big", "code_thin")
     huge = render(make_label(tape_mm=6, elements=[CodeElement("x" * 300)]), dpi=203)
     assert RenderWarning("code_too_big", {"n": 1}) in huge.warnings  # taller than the tape
     fixed = make_label(elements=[code], auto_length=False, length_mm=8)
@@ -595,7 +595,7 @@ def test_ean13_as_the_standard_draws_it():
     page = _on_white(part)
     scale = height / render_module.BAR_TOTAL_MM
     _runs_, first, _last = _bars(page, round(6 * scale))
-    module = part.code_module
+    module = part.module
     bottom = round(render_module.BAR_TOP_MM * scale) + round(render_module.BAR_HEIGHT_MM * scale)
     column = list(pixels(page.crop((first, 0, first + 1, page.height))))
     assert len(column) - column[::-1].index(0) == bottom + 5 * module  # a guard bar: longer
@@ -776,7 +776,7 @@ def test_bleed_zero_is_the_default(make_label, wide_image):
 def test_tiny_ean13_digits_all_one_size():
     part = render_module.render_code(CodeElement("4006381333931", symbology="ean13"), 60)
     page = _on_white(part)
-    assert part.code_module == 1
+    assert part.module == 1
     scale = 60 / render_module.BAR_TOTAL_MM
     top = round(render_module.BAR_TOP_MM * scale) + round(render_module.BAR_HEIGHT_MM * scale)
     text = page.crop((0, top + 1, page.width, page.height))
@@ -797,7 +797,7 @@ def test_across_step_puts_2d_code_modules_on_whole_rows(step):
 
     code = CodeElement(data="across step", symbology="datamatrix")
     part = render_code(code, 101, steps=(1, step))
-    assert part.code_module % step == 0 and part.code_module >= step
+    assert part.module % step == 0 and part.module >= step
     label = Label(tape_mm=24, elements=[code])
     rendered = render(label, dpi=360, tape_px=338, across_step=step)
     from PIL import ImageOps
@@ -816,7 +816,7 @@ def test_along_step_puts_linear_code_modules_on_whole_pairs():
 
     code = CodeElement(data="ALONG-123", symbology="code128")
     part = render_code(code, 120, steps=(2, 1))
-    assert part.code_module % 2 == 0 and part.code_col0 is not None
+    assert part.module % 2 == 0 and part.col0 is not None
     label = Label(tape_mm=24, auto_length=False, length_mm=63.3, elements=[code])
     rendered = render(label, dpi=600, along_step=2)
     assert rendered.image.width % 2 == 0
@@ -1011,9 +1011,7 @@ def test_thin_bars_are_judged_by_their_width_on_paper(dpi, module, key):
     """Bars of whole dots, but thinner than 0.17 mm: a warning (one dot
     wide is code_thin, said once)."""
     element = CodeElement(data="ABC", symbology="code128")
-    part = Image.new("RGBA", (10, 10))
-    part.code_module = module  # type: ignore[attr-defined]
-    part.code_problems = ()  # type: ignore[attr-defined]
+    part = render_module.CodePart(Image.new("RGBA", (10, 10)), module)
     label = Label(elements=[element])
     keys = [w.key for w in render_module._code_warnings(label, [part], dpi)]
     assert keys == ([key] if key else [])

@@ -30,7 +30,7 @@ from dataclasses import replace
 
 from PIL import Image
 
-from tavletta import codes, imagefx, typeset
+from tavletta import codes, typeset
 from tavletta import render as flow
 from tavletta.model import (
     CodeElement,
@@ -77,11 +77,16 @@ def dots(mm: float, dpi: float) -> int:
 
 
 class Part:
-    """An element drawn for the free layout: its image and the point of it
-    that goes to the element's position (anchor)."""
+    """An element drawn for the free layout: its image, the point of it
+    that goes to the element's position (anchor), and a code's CodePart."""
 
-    def __init__(self, image: Image.Image, anchor: tuple[int, int] = (0, 0)):
-        self.image, self.anchor = image, anchor
+    def __init__(
+        self,
+        image: Image.Image,
+        anchor: tuple[int, int] = (0, 0),
+        code: flow.CodePart | None = None,
+    ):
+        self.image, self.anchor, self.code = image, anchor, code
 
 
 def text_part(element: TextElement, dpi: float, inks: Inks) -> Part:
@@ -129,15 +134,14 @@ def code_part(
     module = module_px(element, dpi, steps)
     problems = ("code_thin",) if module < flow.THIN_MODULE * max(steps) else ()
     if two_dimensional(element):
-        image = _modules(element, symbol, spec.row_modules, module, problems)
-        box = (0, 0, image.width, image.height)
+        code = flow.CodePart(_modules(element, symbol, spec.row_modules, module), module, problems)
+        box = (0, 0, code.width, code.height)
     else:
-        image, box = _bars(element, symbol, spec, module, dpi)
-    image.code_problems += codes.notes(element)  # type: ignore[attr-defined]
-    return _turned(image, box, element.rotation)
+        code, box = _bars(element, symbol, spec, module, dpi)
+    return _turned(flow._noted(code, element), box, element.rotation)
 
 
-def _modules(element, symbol, row_modules: int, module: int, problems) -> Image.Image:
+def _modules(element, symbol, row_modules: int, module: int) -> Image.Image:
     rows = symbol.rows
     size = (symbol.width * module, len(rows) * row_modules * module)
     flow.check_size(*size)  # within limits: before the mask is made
@@ -147,10 +151,10 @@ def _modules(element, symbol, row_modules: int, module: int, problems) -> Image.
         top = index * row_px
         for start, end in flow._runs(row):
             mask.paste(255, (start * module, top, end * module, top + row_px))
-    return flow._dark(element, mask, flow._Fit(module, 0, problems))
+    return flow._dark(element, mask)
 
 
-def _bars(element, symbol, spec, module: int, dpi: float) -> tuple[Image.Image, Box]:
+def _bars(element, symbol, spec, module: int, dpi: float) -> tuple[flow.CodePart, Box]:
     """A linear code as the flowing layout draws it, at exactly this module:
     its bars height_mm high (0: as designed for the module)."""
     pattern, quiet = flow._linear_pattern(symbol, spec)
@@ -160,10 +164,10 @@ def _bars(element, symbol, spec, module: int, dpi: float) -> tuple[Image.Image, 
     else:
         bars = round(module * flow.BAR_HEIGHT_MM / flow.BAR_MODULE_MM)
     height = round(bars * flow.BAR_TOTAL_MM / flow.BAR_HEIGHT_MM)
-    image = flow._barcode(element, symbol, spec, height, designed * module)
+    code = flow._barcode(element, symbol, spec, height, designed * module)
     left = quiet[0] * module
     top = round(flow.BAR_TOP_MM * height / flow.BAR_TOTAL_MM)
-    return image, (left, top, left + len(pattern) * module, top + bars)
+    return code, (left, top, left + len(pattern) * module, top + bars)
 
 
 TURNS = {
@@ -187,13 +191,11 @@ def turned_box(box: Box, size: tuple[int, int], rotation: int) -> Box:
     return box
 
 
-def _turned(image: Image.Image, box: Box, rotation: int) -> Part:
-    if rotation not in TURNS:
-        return Part(image, box[:2])
-    turned = image.transpose(TURNS[rotation])
-    for name in ("code_module", "code_problems"):
-        setattr(turned, name, getattr(image, name))
-    return Part(turned, turned_box(box, image.size, rotation)[:2])
+def _turned(code: flow.CodePart, box: Box, rotation: int) -> Part:
+    if rotation in TURNS:
+        box = turned_box(box, code.size, rotation)
+        code = replace(code, image=code.image.transpose(TURNS[rotation]))
+    return Part(code.image, box[:2], code)
 
 
 def element_part(
@@ -240,11 +242,12 @@ def render(
     where the nominal tape's would be, the printable part centred on it."""
     mono, red = colours
     warnings: list[RenderWarning] = []
-    inks = _inks(label, mono, red)
+    inks = flow._first_inks(label, mono, red)
     frame = flow._frame(label, dpi, safe_mm, raster[0], raster[1], [])
     shortest = mm_to_px(min_length_mm, dpi) if min_length_mm > 0 else 1
     flow._source_budget(label)
-    images, places, rooms, length = _drawn(label, frame, (dpi, inks, steps), shortest, warnings)
+    parts, places, rooms, length = _drawn(label, frame, (dpi, inks, steps), shortest, warnings)
+    images = [part.image for part in parts]
     # a fixed length is the user's, though rounded to whole pixel pairs
     # (as render.render())
     user_length = not label.auto_length and label.length_mm >= min_length_mm
@@ -252,11 +255,15 @@ def render(
     flow.check_label(length, frame.tape + 2 * frame.bleed, dpi)
     nominal = mm_to_px(label.tape_mm, dpi)
     top = label_top(label, frame, dpi)
-    warnings += flow._code_warnings(label, images, dpi)
+    warnings += flow._code_warnings(label, [part.code for part in parts], dpi)
     warnings += _warnings(label, images, places, (length, nominal), top)
     img = flow._canvas(label, (length, frame.tape + 2 * frame.bleed), warnings)
     if mono:
-        images = _mono(label, images, places, img, (dpi, inks, steps, rooms), warnings)
+
+        def again(index: int, image: Image.Image, local: Inks) -> Image.Image:
+            return _again(label.elements[index], image, (dpi, local, steps), rooms[index])
+
+        images = flow._mono_parts(label, images, places, img, inks, dpi, again, warnings)
         img = flow._dithered(label, img, inks)
     for image, place in zip(images, places, strict=True):
         img.paste(image, place, image)
@@ -269,7 +276,7 @@ def render(
 
 
 def _drawn(label: Label, frame, how, shortest: int, warnings):
-    """Each element drawn and where it goes: images, places (their top left
+    """Each element drawn and where it goes: parts, places (their top left
     corners), rooms (see element_part()) and the label's length."""
     dpi, _inks, steps = how
     nominal = mm_to_px(label.tape_mm, dpi)
@@ -285,22 +292,11 @@ def _drawn(label: Label, frame, how, shortest: int, warnings):
         flow._check_budget(used, "elements")  # within limits: as they are drawn
         parts.append(part)
     places = [_place(part, origin, steps) for part, origin in zip(parts, origins, strict=True)]
-    images = [part.image for part in parts]
     if label.auto_length:
-        right = max((x + i.width for i, (x, _y) in zip(images, places, strict=True)), default=0)
+        rights = (x + p.image.width for p, (x, _y) in zip(parts, places, strict=True))
+        right = max(rights, default=0)
         length = max(shortest, right + frame.margin + frame.frame)  # as in the flow
-    return images, places, rooms, length
-
-
-def _inks(label: Label, mono: bool, red: bool) -> Inks:
-    """The first choice of inks, as render.render() makes it."""
-    inks = Inks(mono, mono and red, flow.background_brightness(label) if mono else 255.0)
-    if inks.red:
-        red_bg = imagefx.red_mask(
-            Image.new("RGB", (1, 1), flow._color(label.background, "#ffffff"))
-        )
-        inks = replace(inks, behind_red=bool(red_bg.getpixel((0, 0))))
-    return inks
+    return parts, places, rooms, length
 
 
 def _part(element: Element, index: int, room, how, warnings) -> Part:
@@ -320,7 +316,7 @@ def _place(part: Part, origin: tuple[int, int], steps: tuple[int, int]) -> tuple
     """The image's top left corner: its anchor at the origin; a code's
     first module and row on multiples of the steps (render.render())."""
     x, y = origin[0] - part.anchor[0], origin[1] - part.anchor[1]
-    if hasattr(part.image, "code_module"):
+    if part.code is not None:
         x -= x % steps[0]
         y -= y % steps[1]
     return x, y
@@ -343,36 +339,6 @@ def _warnings(label: Label, images, places, size: tuple[int, int], top: int):
         ):
             found.append(RenderWarning("outside_label", {"n": index}))
     return found
-
-
-def _mono(label: Label, images, places, canvas, how, warnings) -> list[Image.Image]:
-    """Black and white, as render._mono_parts(): each element's inks against
-    the background under it (drawn again where they differ), converted on
-    its own; a warning for an element that does not show."""
-    dpi, inks, steps, rooms = how
-    plain = not (label.background_image and label.background_image.data)
-    done = []
-    for index, (element, image, (x, y), room) in enumerate(
-        zip(label.elements, images, places, rooms, strict=True), 1
-    ):
-        local, lost = inks, 0.0
-        if not plain and not isinstance(element, PageElement):
-            area = canvas.crop((x, y, x + image.width, y + image.height))
-            mask = image.getchannel("A").point(imagefx.HALF)
-            local = flow._local_inks(area, mask, inks)
-            if flow._ink_choice(element, local) != flow._ink_choice(element, inks):
-                image = _again(element, image, (dpi, local, steps), room)
-            lost = flow._lost(
-                area, mask, flow._main_ink(element, local), flow._contrast(element), local.red
-            )
-        image = flow._mono_part(element, image, local, dpi)
-        too_much = flow.CODE_LOST_SHARE if isinstance(element, CodeElement) else flow.LOST_SHARE
-        if flow._shows_ink(element) and (
-            lost > too_much or not flow._ink_shows(element, image, local)
-        ):
-            warnings.append(RenderWarning("no_contrast", {"n": index}))
-        done.append(image)
-    return done
 
 
 def _again(element: Element, image: Image.Image, how, room) -> Image.Image:
@@ -407,7 +373,7 @@ def adopt(
     flowing = replace(label, layout="flow")
     warnings: list[RenderWarning] = []
     frame = flow._frame(flowing, dpi, safe_mm, None, 0, warnings)
-    inks = _inks(flowing, mono, red)
+    inks = flow._first_inks(flowing, mono, red)
     parts = flow._parts(flowing, frame, dpi, warnings, flow._room(flowing, frame, dpi, 0), inks)
     # the size each text got before it was reduced to fit (a text drawn
     # again in black and white no longer tells); None: not a drawn text
@@ -421,9 +387,9 @@ def adopt(
 
 
 def _size_px(part) -> float | None:
-    if isinstance(part, Image.Image):
-        return part.info.get("size_px")
-    return part.size_px  # a _LaterText
+    if isinstance(part, flow._LaterText):
+        return part.size_px
+    return flow._image(part).info.get("size_px")
 
 
 def _drawn_size(element: TextElement, part: Image.Image, dpi: float, size: float) -> float:
@@ -462,7 +428,7 @@ def _matched_size(element: TextElement, part: Image.Image, how) -> float:
     return best[1]
 
 
-def _adopt_size(element: Element, part: Image.Image, how) -> None:
+def _adopt_size(element: Element, part: Image.Image | flow.CodePart, how) -> None:
     """The size the element was drawn at, as its size in the free layout."""
     dpi = how[0]
 
@@ -470,9 +436,10 @@ def _adopt_size(element: Element, part: Image.Image, how) -> None:
         return round(px_to_mm(px, dpi), 2)  # type: ignore[arg-type]
 
     if isinstance(element, TextElement) and how[2]:
-        element.size_pt = _matched_size(element, part, how)
-    elif isinstance(element, CodeElement) and hasattr(part, "code_module"):
-        element.module_mm = mm(part.code_module)
+        element.size_pt = _matched_size(element, flow._image(part), how)
+    elif isinstance(part, flow.CodePart):
+        assert isinstance(element, CodeElement)
+        element.module_mm = mm(part.module)
         if not two_dimensional(element):
             element.height_mm = mm(part.height * flow.BAR_HEIGHT_MM / flow.BAR_TOTAL_MM)
     elif isinstance(element, ImageElement):
@@ -483,7 +450,9 @@ def _adopt_size(element: Element, part: Image.Image, how) -> None:
         element.width_mm, element.height_mm = mm(part.width), mm(part.height)
 
 
-def _adopt(element: Element, part: Image.Image, place: tuple[int, int], how) -> None:
+def _adopt(
+    element: Element, part: Image.Image | flow.CodePart, place: tuple[int, int], how
+) -> None:
     dpi = how[0]
 
     def mm(px: float) -> float:
@@ -491,7 +460,7 @@ def _adopt(element: Element, part: Image.Image, place: tuple[int, int], how) -> 
 
     x, y = place
     if isinstance(element, (TextElement, CodeElement)):
-        box = ink_box(part) or (0, 0, 0, 0)
+        box = ink_box(flow._image(part)) or (0, 0, 0, 0)
         x, y = x + box[0], y + box[1]
     _adopt_size(element, part, how)
     element.x_mm, element.y_mm = mm(max(0, x)), mm(max(0, y))

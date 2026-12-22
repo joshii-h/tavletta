@@ -221,8 +221,8 @@ def test_modules_snap_to_whole_dots(module_mm, dots):
     code = CodeElement(data="100001", error_correction="L", module_mm=module_mm)
     part = freelayout.code_part(code, DPI, freelayout.Inks(mono=True))
     assert part.image.size == (21 * dots, 21 * dots)
-    assert part.image.code_module == dots  # type: ignore[attr-defined]
-    thin = "code_thin" in part.image.code_problems  # type: ignore[attr-defined]
+    assert part.code is not None and part.code.module == dots
+    thin = "code_thin" in part.code.problems
     assert thin == (dots < 2)
 
 

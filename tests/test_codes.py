@@ -48,7 +48,7 @@ def test_every_symbology_has_a_sample_and_a_spec():
 def _page(part, border=20):
     """The code in black on white, with some extra white around it."""
     page = Image.new("L", (part.width + 2 * border, part.height + 2 * border), 255)
-    page.paste(0, (border, border), part)
+    page.paste(0, (border, border), part.image)
     return page
 
 
@@ -94,11 +94,11 @@ def test_2d_codes_are_whole_dots_inside_their_quiet_zone(symbology, dpi):
     height = mm_to_px(15, dpi)
     part = render_module.render_code(element, height)
     symbol, spec = codes.encode(element), codes.SPECS[symbology]
-    module, quiet = part.code_module, (spec.quiet[0],) * 2
+    module, quiet = part.module, (spec.quiet[0],) * 2
     row_px = spec.row_modules * module
     tall, wide = len(symbol.rows) * spec.row_modules, symbol.width
     assert part.height == height
-    assert module >= 2 and render_module.code_problems(part) == ()
+    assert module >= 2 and part.problems == ()
     x0 = _expected_start(part.width, wide, quiet, module)
     y0 = _expected_start(height, tall, quiet, module)
     # every module exactly module x module dots (PDF417 rows: 3 modules high)
@@ -110,7 +110,7 @@ def test_2d_codes_are_whole_dots_inside_their_quiet_zone(symbology, dpi):
         modules.resize((wide * module, len(symbol.rows) * row_px), Image.Resampling.NEAREST),
         (x0, y0),
     )
-    assert part.getchannel("A").tobytes() == expected.tobytes()
+    assert part.image.getchannel("A").tobytes() == expected.tobytes()
     # the quiet zone stays blank, and lies inside the element
     assert x0 >= spec.quiet[0] * module and y0 >= spec.quiet[0] * module
     assert part.width - (x0 + wide * module) >= spec.quiet[0] * module
@@ -132,8 +132,8 @@ def test_barcodes_are_whole_dots_with_their_quiet_zones(symbology, dpi):
     pattern, quiet = render_module._linear_pattern(codes.encode(element), spec)
     y = round(height * 6 / render_module.BAR_TOTAL_MM)  # through the bars
     row = page.crop((0, y, page.width, y + 1)).tobytes()
-    module, first = part.code_module, row.index(0)
-    assert module >= 2 and render_module.code_problems(part) == ()
+    module, first = part.module, row.index(0)
+    assert module >= 2 and part.problems == ()
     drawn = row[first : first + len(pattern) * module]
     assert drawn == bytes(0 if pattern[i // module] == "1" else 255 for i in range(len(drawn)))
     assert set(row[:first]) == {255} and set(row[first + len(drawn) :]) == {255}
@@ -203,7 +203,7 @@ def test_ean_and_upc_digits_as_gs1_places_them(symbology, data, digits):
     page = _page(part, 0)
     symbol = codes.encode(CodeElement(data, symbology=symbology))
     assert symbol.text == "".join(digits)
-    module, scale = part.code_module, 300 / render_module.BAR_TOTAL_MM
+    module, scale = part.module, 300 / render_module.BAR_TOTAL_MM
     bottom = round(render_module.BAR_TOP_MM * scale) + round(render_module.BAR_HEIGHT_MM * scale)
     _runs, first, last = _bars_row(page, round(6 * scale))
     column = page.crop((first, 0, first + 1, page.height)).tobytes()
@@ -584,7 +584,7 @@ def test_text_wider_than_its_room_is_made_smaller():
 def test_ean_bars_without_their_digits(monkeypatch):
     monkeypatch.setattr(render_module, "_ink", lambda *args: None)
     part = render_module.render_code(CodeElement("400638133393", "ean13"), 300)
-    assert part.code_module >= 2 and ink_bbox(_page(part, 0), 255)
+    assert part.module >= 2 and ink_bbox(_page(part, 0), 255)
 
 
 @pytest.mark.parametrize(
