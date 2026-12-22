@@ -23,6 +23,7 @@ from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
 from tavletta.server import service as service_module
 from tavletta.server.config import load_printers
+from tavletta.server.mcp import Mcp
 from tavletta.server.paths import LabelsDir
 from tavletta.server.service import (
     Service,
@@ -309,6 +310,44 @@ def test_a_done_job_no_longer_counts(monkeypatch):
         job = jobs.submit(_job(lambda job: None, key=str(n)))
         assert job.done.wait(5)  # and at once room for the next printer: no QueueFull
     jobs.close(timeout=5)
+
+
+# --- B26: the arguments of the MCP tools ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments", "code"),
+    [
+        ("list_printers", {"discover": "no"}, "invalid_field"),
+        ("list_printers", {"status": 0}, "invalid_field"),
+        ("list_printers", {"discovery": False}, "unknown_field"),
+        ("printer_status", {"printer": "fake-mono", "adress": "x"}, "unknown_field"),
+        ("printer_status", {}, "invalid_field"),
+        ("list_labels", {"folder": "x"}, "unknown_field"),
+        ("describe_label", {"label": "box", "x": 1}, "unknown_field"),
+        ("describe_label", {}, "invalid_field"),
+        ("job_status", {"job_id": 5}, "invalid_field"),
+        ("job_status", {"job_id": "x", "wait": "5"}, "invalid_field"),
+        ("cancel_job", {"id": "x"}, "unknown_field"),
+        ("cancel_job", {}, "invalid_field"),
+    ],
+)
+def test_mcp_tools_check_their_arguments(server_env, name, arguments, code):
+    service = Service(server_env.labels)
+    answer = Mcp(service).call({"name": name, "arguments": arguments})
+    assert answer["isError"] and answer["structuredContent"]["error"]["code"] == code
+    service.close(timeout=1)
+
+
+def test_mcp_arguments_left_out_or_null(server_env, monkeypatch):
+    service = Service(server_env.labels)
+    asked = []
+    monkeypatch.setattr(service, "printers", lambda *a: asked.append(a[:2]) or [])
+    mcp = Mcp(service)
+    for arguments in ({}, {"discover": None}, {"discover": False, "status": True}):
+        assert not mcp.call({"name": "list_printers", "arguments": arguments})["isError"]
+    assert asked == [(True, True), (True, True), (False, True)]
+    service.close(timeout=1)
 
 
 # --- B27: a job waiting for its label file ----------------------------------------------------------

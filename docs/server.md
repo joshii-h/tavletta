@@ -738,7 +738,9 @@ The same abilities as tools for AI clients (Model Context Protocol):
 | `job_status` | `GET /jobs/{id}`, optionally waiting (`wait`) |
 | `cancel_job` | `DELETE /jobs/{id}` |
 
-Arguments are the fields of the REST API. Results carry the JSON as text
+Arguments are the fields of the REST API, held to each tool's schema: an
+unknown one, a required one missing or one of another kind is an error
+(`unknown_field`, `invalid_field`), `null` counts as left out. Results carry the JSON as text
 and as `structuredContent`; API errors are tool results with `isError` and
 the translated message (stdio: the system language). Over HTTP the tools
 act with the request's token: `tools/list` leaves out `print_label`,
