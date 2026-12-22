@@ -1008,6 +1008,8 @@ def test_discover_on_usb_and_the_network(tmp_path, monkeypatch, printer):
 
 class TestContract(BackendContract):
     backend_id = "brother_ql"
+    query_model = "QL-820NWB"
+    query_tape = 62
 
     @pytest.fixture
     def harness(self, printer, monkeypatch):
@@ -1022,6 +1024,7 @@ class TestContract(BackendContract):
 
 class TestDieCutContract(BackendContract):
     backend_id = "brother_ql_diecut"
+    query_model = "QL-820NWB"
 
     @pytest.fixture
     def harness(self, printer, monkeypatch):

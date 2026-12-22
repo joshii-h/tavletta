@@ -242,6 +242,8 @@ def test_prepare_crops_to_the_raster_width(monkeypatch):
 
 class TestFakeMono(BackendContract):
     backend_id = "fake-mono"
+    query_model = "Fake Mono 200"
+    query_tape = 12
 
     @pytest.fixture
     def harness(self):

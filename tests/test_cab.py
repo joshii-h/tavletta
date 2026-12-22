@@ -628,6 +628,7 @@ def test_discover(backend, monkeypatch):
 
 class TestContract(BackendContract):
     backend_id = "cab"
+    query_model = "EOS2/300"
 
     @pytest.fixture
     def harness(self, printer, monkeypatch):

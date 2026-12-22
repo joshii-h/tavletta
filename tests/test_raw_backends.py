@@ -879,10 +879,12 @@ class RawHarness:
 
 class TestZpl(RawHarness, BackendContract):
     backend_id = "zpl"
+    query_model = "ZD621-203dpi"
 
 
 class TestEpl(RawHarness, BackendContract):
     backend_id = "epl"
+    query_state = "UNKNOWN"
 
 
 class TestTspl(RawHarness, BackendContract):
@@ -895,6 +897,7 @@ class TestEscPos(RawHarness, BackendContract):
 
 class TestDymo(RawHarness, BackendContract):
     backend_id = "dymo"
+    query_state = "UNKNOWN"
 
 
 def test_states_without_status_show_as_unknown():

@@ -7,6 +7,10 @@ For a new backend, subclass BackendContract in its test module and provide a
     harness.fail()    make the fake printer report an error
     harness.printed() number of labels the fake printer received
 
+The class says what a query of the healthy fake answers: query_model,
+query_state ("UNKNOWN" where the language has no status query) and, on
+endless tape, query_tape.
+
 The fake must never contact a real printer or the network.
 test_backends.test_every_backend_has_a_contract_test checks that each
 registered backend has such a subclass.
@@ -15,7 +19,6 @@ registered backend has such a subclass.
 from __future__ import annotations
 
 import pytest
-from PIL import Image
 
 from tavletta.backends.base import (
     CUT_MODES,
@@ -25,7 +28,8 @@ from tavletta.backends.base import (
     PrinterInfo,
     PrintOptions,
 )
-from tavletta.model import ImageElement, Label
+from tavletta.job import Job
+from tavletta.model import ImageElement, Label, TextElement
 from tavletta.render import mm_to_px
 
 
@@ -52,6 +56,9 @@ def _sample(backend: Backend, png_b64) -> Label:
 
 class BackendContract:
     backend_id = ""  # registry id of the backend under test
+    query_model = ""  # what query() of the healthy fake printer answers
+    query_state = "IDLE"
+    query_tape: float | None = None  # endless tape: the width loaded
 
     def test_identity(self, harness):
         backend = harness.backend
@@ -76,7 +83,8 @@ class BackendContract:
         assert all(m.lpi > 0 for m in caps.modes)
         assert caps.color_model in ("color", "mono", "two-color")
         assert set(caps.cut_modes) <= set(CUT_MODES)
-        assert "jpeg" in caps.data_formats or caps.data_formats
+        assert caps.data_formats
+        assert len(set(caps.data_formats)) == len(caps.data_formats)
 
     def test_prepare_matches_the_raster(self, harness, png_b64):
         backend = harness.backend
@@ -126,9 +134,26 @@ class BackendContract:
     def test_query(self, harness):
         info = harness.backend.query("printer.invalid")
         assert isinstance(info, PrinterInfo)
-        caps = harness.backend.capabilities
-        if caps.continuous:
-            assert info.tape_mm is None or info.tape_mm in caps.tape_widths_mm
+        assert (info.model, info.state, info.error) == (self.query_model, self.query_state, "")
+        assert info.tape_mm == self.query_tape
+        assert len({m.id for m in info.modes}) == len(info.modes)
+        assert all(m.lpi > 0 for m in info.modes)
+        assert info.dpi is None or info.dpi > 0
+
+    def test_endless_tape_ignores_the_orientation(self, harness, png_b64):
+        """The content of endless tape runs along it; a label that says
+        "across" (a file, a die-cut label's past) prints the same."""
+        backend = harness.backend
+        caps = backend.capabilities
+        if not caps.continuous:
+            return  # test_prepare_matches_the_raster turns die-cut labels
+        label = _sample(backend, png_b64)
+        images = []
+        for orientation in ("along", "across"):
+            label.orientation = orientation
+            images.append(backend.prepare(label, PrintOptions()))
+        along, across = images
+        assert (along.size, along.tobytes()) == (across.size, across.tobytes())
 
     def test_print_copies_with_progress(self, harness, png_b64):
         backend = harness.backend
@@ -142,12 +167,32 @@ class BackendContract:
         assert harness.printed() == 2
         assert {e.copy for e in events} == {1, 2} and {e.copies for e in events} == {2}
 
-    def test_print_errors_are_printer_errors(self, harness):
+    def test_copies_that_differ_are_rendered_one_by_one(self, harness, png_b64):
+        """A counter makes each copy its own image: the job prepares and
+        sends them one at a time (Job.per_copy)."""
+        backend = harness.backend
+        caps = backend.capabilities
+        options = PrintOptions(
+            copies=2, cut=(caps.cut_modes or ("",))[0], mode=backend.modes(None)[0].id
+        )
+        label = _sample(backend, png_b64)
+        # the text alone: on the narrowest tape there is no room beside an image
+        label.elements = [TextElement(text="{=counter}")]
+        job = Job(backend, label, options)
+        assert job.per_copy and job.renders == 2
+        first, second = (image for _copy, image in job.images())
+        assert first.tobytes() != second.tobytes()
+        events = []
+        job.run("printer.invalid", events.append)
+        assert harness.printed() == 2 and job.printed == 2
+        assert {e.copy for e in events} == {1, 2} and {e.copies for e in events} == {2}
+
+    def test_print_errors_are_printer_errors(self, harness, png_b64):
+        backend = harness.backend
+        image = backend.prepare(_sample(backend, png_b64), PrintOptions())
         harness.fail()
         with pytest.raises(PrinterError):
-            harness.backend.print_label(
-                Image.new("RGB", (200, 100), "white"), "printer.invalid", PrintOptions()
-            )
+            backend.print_label(image, "printer.invalid", PrintOptions())
         assert harness.printed() == 0
 
     def test_discover(self, harness):

@@ -238,6 +238,8 @@ def strip(*columns: list[int], height: int = 70) -> Image.Image:
 
 class TestContract(BackendContract):
     backend_id = "ptouch"
+    query_model = "PT-P750W"
+    query_tape = 12
 
     @pytest.fixture
     def harness(self, fake):

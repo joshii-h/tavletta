@@ -1713,6 +1713,7 @@ def test_pdf_renders_pixel_for_pixel(tmp_path, tool, dpi, size_mm):
 
 class TestContract(BackendContract):
     backend_id = "system"
+    query_model = "HP LaserJet Pro 4002"
 
     @pytest.fixture
     def harness(self, fake):

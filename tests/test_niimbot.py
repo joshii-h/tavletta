@@ -1343,6 +1343,7 @@ def test_registered():
 
 class TestContract(BackendContract):
     backend_id = "niimbot"
+    query_model = "B1"
 
     @pytest.fixture
     def harness(self, fake, tty_sysfs):

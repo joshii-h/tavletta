@@ -817,6 +817,8 @@ def test_discover_uses_mdns(monkeypatch, backend):
 
 class TestContract(BackendContract):
     backend_id = "vc500w"
+    query_model = "Wedge"
+    query_tape = 25
 
     @pytest.fixture
     def harness(self, printer, monkeypatch):
