@@ -41,7 +41,7 @@ from typing import IO, NamedTuple
 
 from tavletta import __version__, storage
 from tavletta.backends import backends, get_backend
-from tavletta.backends.base import Backend, PrinterError, PrinterInfo, PrintOptions
+from tavletta.backends.base import Backend, HostMemory, PrinterError, PrinterInfo, PrintOptions
 from tavletta.backends.cab import METHODS  # the choices of the printer setting "method"
 from tavletta.i18n import _, list_text, plain
 from tavletta.job import Job, PrepareFailed, other_labels
@@ -1174,12 +1174,13 @@ def ask_printer(
     used); after that it is left to end by itself (the backend's timeouts
     end it; the print's own session waits for a busy USB printer). What it
     stores in the backend later (a raw printer's resolution) counts for
-    the print's render. With finish 0 (a dry run) it asks a copy of the
-    backend, so a late answer changes nothing."""
+    the print's render. With finish 0 (a dry run, the print server) it asks
+    a copy of the backend: what that learned counts for the backend too if
+    it was done in time, a late answer changes nothing."""
     if not (backend.query_before_render or backend.reports_labels):
         return None
     answer: list[PrinterInfo] = []
-    # a question that may be left behind (finish 0: a dry run) asks through
+    # a question that may be left behind (finish 0) asks through
     # a copy of the backend: what it stores when it answers late cannot
     # change the resolution between the check and the images
     asking = backend if finish > 0 else _isolated(backend)
@@ -1194,6 +1195,8 @@ def ask_printer(
     if thread.is_alive() and finish > 0:
         _say(_("Waiting for the printer's answer…"))
         thread.join(finish)
+    if asking is not backend and not thread.is_alive():
+        _keep_learned(backend, asking, host)
     return answer[0] if answer else None  # also one that came in the extra time
 
 
@@ -1205,6 +1208,15 @@ def _isolated(backend: Backend) -> Backend:
         if isinstance(value, (dict, list, set)):
             setattr(twin, name, copy.copy(value))
     return twin
+
+
+def _keep_learned(backend: Backend, twin: Backend, host: str) -> None:
+    """What the copy learned about the printer it asked (also that it
+    leaves a question unanswered) is the backend's: the server's next job
+    asks through a new copy."""
+    for name, memory in vars(backend).items():
+        if isinstance(memory, HostMemory):
+            memory.take(host, vars(twin)[name])
 
 
 # --- list-printers ----------------------------------------------------------

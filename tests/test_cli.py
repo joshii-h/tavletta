@@ -1196,18 +1196,34 @@ def test_a_dry_run_waits_briefly_and_never_blocks(mono, label_file, monkeypatch)
 def test_a_dry_runs_late_answer_changes_nothing(monkeypatch):
     """A dry run asks a copy of the backend: what a late answer stores (a
     raw printer's resolution) does not reach the backend that renders."""
+    import threading
+
     from tavletta.backends import get_backend
 
     zpl = get_backend("zpl")
-    monkeypatch.setattr(zpl, "reported", {})
+    release, answered = threading.Event(), threading.Event()
 
     def query(self, host):
+        release.wait(5)
         self.reported[host] = 600.0
-        return
+        answered.set()
 
     monkeypatch.setattr(type(zpl), "query", query)
-    cli.ask_printer(zpl, "zebra.local", wait=1.0, finish=0.0)
+    cli.ask_printer(zpl, "zebra.local", wait=0.05, finish=0.0)
+    release.set()
+    assert answered.wait(5)
     assert zpl.reported == {}
+    # in time: known from now on, a forgotten entry too; other printers' stay
+    zpl.unanswered["zebra.local"] = zpl.unanswered["other.local"] = 1.0
+    monkeypatch.setattr(type(zpl), "query", lambda self, host: _answers(self, host))
+    cli.ask_printer(zpl, "zebra.local", wait=5.0, finish=0.0)
+    assert zpl.reported == {"zebra.local": 300.0} and zpl.unanswered == {"other.local": 1.0}
+
+
+def _answers(backend, host) -> None:
+    backend.reported[host] = 300.0
+    backend.unanswered.pop(host)
+    backend.unanswered["other.local"] = 2.0  # not the printer asked
 
 
 def test_a_page_too_large_for_the_check_is_refused(mono, label_file, monkeypatch, capsys):

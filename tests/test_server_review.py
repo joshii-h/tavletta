@@ -16,8 +16,10 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+import fake_raw
 import pytest
 from conftest import run
+from fake_devices import fake_cab
 from server_helpers import (
     ACCEPT,
     ASK,
@@ -32,6 +34,8 @@ from server_helpers import (
 )
 
 from tavletta import cli, storage
+from tavletta.backends import get_backend
+from tavletta.model import Label, TextElement
 from tavletta.server import config as cfg
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
@@ -40,6 +44,7 @@ from tavletta.server import mcp as mcp_module
 from tavletta.server import service as service_module
 from tavletta.server.config import Caller, ConfigError, TokenStore, load_printers, load_tokens
 from tavletta.server.service import Service, host_allowed, queue_key
+from tavletta.storage import save_label
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -702,3 +707,47 @@ def test_a_page_with_a_fitted_text_renders(api):
     body = {"label_content": content, "format": "json"}
     status, _r, answer = call(api.base, "POST", "/api/v1/preview", body=body)
     assert status == 200 and answer["warnings"] == []
+
+
+# --- what a job's question told holds for the next job --------------------------------
+
+
+def _print_twice(make_server, server_env, monkeypatch, backend, host, **settings) -> None:
+    """Two jobs, one after the other, on a printer printers.toml does not
+    name: the real backend, its printer a fake one."""
+    for name in ("query", "print_label", "discover"):
+        monkeypatch.delattr(get_backend(backend), name)  # server_env refuses them
+    label = Label(printer=backend, auto_length=False, elements=[TextElement(text="A")])
+    label.set_media_size(50, 25)
+    save_label(label, server_env.labels / "tag.tavletta")
+    _server, base = make_server(settings={"printers": {backend: {"host": host, **settings}}})
+    for _n in range(2):
+        body = {"label": "tag", "wait": 10}
+        status, _headers, job = call(base, "POST", "/api/v1/print", body=body)
+        assert (status, job["state"]) == (200, "done"), job.get("error")
+
+
+def test_jobs_do_not_ask_a_silent_zebra_again(make_server, server_env, monkeypatch):
+    """^HH left unanswered: each job would wait for it."""
+    printer = fake_raw.FakePrinter(
+        {
+            b"~HI\n": fake_raw.ZPL_HI,
+            b"~HS\n": fake_raw.ZPL_HS,
+            b"~HQES\n": fake_raw.ZPL_HQES,
+        }
+    )
+    fake_raw.install(monkeypatch, printer)
+    _print_twice(make_server, server_env, monkeypatch, "zpl", "zebra.invalid")
+    assert len(printer.jobs) == 2
+    assert printer.requests.count(b"^XA^HH^XZ\n") == 1
+
+
+def test_jobs_keep_what_a_cab_told(make_server, server_env, monkeypatch):
+    """The setup is read by the job's question only, not by its print too;
+    a web interface without counters is asked for them once."""
+    fake = fake_cab(monkeypatch)
+    fake.device.setup = b""
+    _print_twice(make_server, server_env, monkeypatch, "cab", "cab.invalid", method="direct")
+    assert fake.device.printed() == 2
+    assert fake.device.web == ["cab.invalid"] * 2
+    assert fake.device.counted == ["cab.invalid"]

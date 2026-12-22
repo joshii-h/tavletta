@@ -103,6 +103,14 @@ class HostMemory(OrderedDict[str, _V]):
             self[host] = default
             return default
 
+    def take(self, host: str, other: HostMemory[_V]) -> None:
+        """What `other` knows of this printer, or that it knows nothing."""
+        known = [value for key, value in other.items() if key == host]
+        with self._lock:
+            self.pop(host, None)
+            if known:
+                self[host] = known[0]
+
     def clear(self) -> None:
         with self._lock:
             super().clear()
