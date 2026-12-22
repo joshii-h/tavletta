@@ -76,8 +76,14 @@ class LabelsDir:
         return not any(part.startswith(".") for part in real.relative_to(self.root).parts)
 
     def name_of(self, path: str | Path) -> str:
-        """The name of a file in the folder, as the API shows it."""
-        return Path(path).absolute().relative_to(self.root).as_posix()
+        """The name of a file in the folder, as the API shows it. A link in
+        the folder keeps its own name; only a path written another way (a
+        label's data file, through a link to the folder or with "..") is
+        followed to the file."""
+        path = Path(path).absolute()
+        if ".." in path.parts or not path.is_relative_to(self.root):
+            path = Path(os.path.realpath(path))
+        return path.relative_to(self.root).as_posix()
 
     def _inside(self, name: object, field: str, suffixes: tuple[str, ...]) -> Path | None:
         relative = _relative(name, field)

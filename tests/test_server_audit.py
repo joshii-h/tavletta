@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import http.client
+import json
 import socket
 import time
 from pathlib import Path
@@ -18,7 +19,9 @@ from test_server_config import write
 from tavletta.model import Label, TextElement
 from tavletta.server import http as server_http
 from tavletta.server.config import load_printers
+from tavletta.server.paths import LabelsDir
 from tavletta.server.service import (
+    Service,
     host_allowed,
     host_name,
     pattern_problem,
@@ -190,3 +193,23 @@ def test_the_rest_of_a_refused_body_is_read_for_a_while_only(make_server, monkey
                 time.sleep(0.01)
             pytest.fail("the connection stayed open")
         assert time.monotonic() - start < 2
+
+
+# --- B20: a labels folder behind a link --------------------------------------------------------
+
+
+def test_a_data_file_named_through_a_link_to_the_folder(tmp_path):
+    real = tmp_path / "real"
+    (real / "sub").mkdir(parents=True)
+    link = tmp_path / "link"
+    link.symlink_to(real)
+    (real / "names.csv").write_text("Name\nAda\n", encoding="utf-8")
+    path = label_file(real, "names.tavletta", TextElement(text="{Name}"), printer="vc500w")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["data_file"] = str(link / "names.csv")  # an absolute path, through the link
+    data["features"], data["version"] = ["serial"], 2
+    path.write_text(json.dumps(data), encoding="utf-8")
+    service = Service(link)
+    assert service.describe("names")["data_file"] == "names.csv"
+    assert LabelsDir(link).name_of(link / "sub" / ".." / "names.csv") == "names.csv"
+    service.close(timeout=1)
