@@ -20,7 +20,7 @@ from tavletta.model import Label, data_inside  # noqa: E402
 from tavletta.serial import Cursor, filled, insertable, placeholder  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.texts import data_error_text  # noqa: E402
-from tavletta.ui.widgets import file_filters, flat_button, pick_local_file  # noqa: E402
+from tavletta.ui.widgets import file_filters, flat_button, menu_item, pick_local_file  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -327,10 +327,7 @@ def column_button(columns: list[str], insert: Callable[[str], None]) -> Gtk.Menu
     """A menu of the columns; choosing one calls insert("{column}")."""
     menu = Gio.Menu()
     for name in insertable(columns):
-        # menu labels take "_" as the mnemonic mark: "__" is an underscore
-        item = Gio.MenuItem.new(name.replace("_", "__"), None)
-        item.set_action_and_target_value("data.insert", GLib.Variant.new_string(name))
-        menu.append_item(item)
+        menu.append_item(menu_item(name, "data.insert", name))
     button = Gtk.MenuButton(
         icon_name="insert-text-symbolic",
         tooltip_text=_("Insert column"),

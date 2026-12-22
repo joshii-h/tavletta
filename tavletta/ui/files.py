@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import Gio, Gtk
 
 from tavletta import imageformats
 from tavletta.model import Label, LabelError, PageElement, TextElement
@@ -23,7 +23,7 @@ from tavletta.ui.texts import (
     save_error_text,
     source_error_text,
 )
-from tavletta.ui.widgets import file_filters, pick_local_file
+from tavletta.ui.widgets import file_filters, menu_item, pick_local_file
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -242,11 +242,7 @@ class Files:
             menu.append(_("No templates yet – use “Save as template…”"), None)
             return
         for path in files:
-            item = Gio.MenuItem.new(path.stem, None)
-            item.set_action_and_target_value(
-                "win.open-template", GLib.Variant.new_string(str(path))
-            )
-            menu.append_item(item)
+            menu.append_item(menu_item(path.stem, "win.open-template", str(path)))
 
     def open_template(self, _action, value) -> None:
         path = Path(value.get_string())

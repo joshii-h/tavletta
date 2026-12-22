@@ -222,7 +222,7 @@ def test_templates_menu(window, gui_env):
     label = menu.get_item_attribute_value(0, "label", GLib.VariantType("s")).get_string()
     assert label.startswith("No templates yet")
     config.TEMPLATE_DIR.mkdir(parents=True)
-    for name in ("b", "a"):
+    for name in ("b_2", "a"):
         Label(tape_mm=9).save(config.TEMPLATE_DIR / ("%s.tavletta" % name))
     (config.TEMPLATE_DIR / "ignored.txt").write_text("")
     templates = [b for b in find(window, Gtk.MenuButton) if b.get_tooltip_text() == "Templates"]
@@ -233,9 +233,9 @@ def test_templates_menu(window, gui_env):
         menu.get_item_attribute_value(i, "label", GLib.VariantType("s")).get_string()
         for i in range(2)
     ]
-    assert labels == ["a", "b"]
+    assert labels == ["a", "b__2"]  # shown as "b_2": a single "_" marks a mnemonic
     target = menu.get_item_attribute_value(1, "target", GLib.VariantType("s")).get_string()
-    assert target == str(config.TEMPLATE_DIR / "b.tavletta")
+    assert target == str(config.TEMPLATE_DIR / "b_2.tavletta")
 
 
 def test_open_template_starts_unsaved_label(window, gui_env, tmp_path):

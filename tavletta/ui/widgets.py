@@ -156,6 +156,14 @@ def fill_dialog(dialog: Adw.Dialog, content: Gtk.Widget, label: str, action) -> 
     return button
 
 
+def menu_item(name: str, action: str, target: str) -> Gio.MenuItem:
+    """A menu item named by the user (a file, a column) for an action with
+    a text. Menu labels take "_" as the mnemonic mark: "__" is an underscore."""
+    item = Gio.MenuItem.new(name.replace("_", "__"), None)
+    item.set_action_and_target_value(action, GLib.Variant.new_string(target))
+    return item
+
+
 def file_filters(
     name: str, mimes: Iterable[str] = (), suffixes: Iterable[str] = ()
 ) -> Gio.ListStore:
