@@ -622,9 +622,9 @@ def test_the_device_wait_is_applied_once(device, monkeypatch):
     (EBUSY) share one deadline: not twice the wait."""
     path, _printer = device
     deadlines = []
-    real_open = usb.open_device
+    real_open = devfile.open_device
     monkeypatch.setattr(
-        usb,
+        devfile,
         "open_device",
         lambda device, deadline, denied: (
             deadlines.append(deadline) or real_open(device, deadline, denied)

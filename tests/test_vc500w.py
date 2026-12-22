@@ -235,6 +235,8 @@ def test_status_error(error, cls):
         ),
         (socket.gaierror(-2, "Name or service not known"), PrinterNotFound),
         (OSError("cannot resolve VC.local (mDNS)"), PrinterNotFound),
+        (OSError(113, "No route to host"), PrinterNotFound),  # as for every network printer
+        (ConnectionResetError(104, "Connection reset by peer"), PrinterNotFound),
         (ValueError("Connection to 'x:9100' was refused.\nPossible solutions"), PortClosed),
         (ConnectionRefusedError(111, "refused"), PortClosed),
         (ValueError("Connection to 'x:9100' timed out after 3 seconds.\n"), PrinterTimeout),

@@ -24,13 +24,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tavletta.backends.base import (
-    PrinterBusy,
-    PrinterError,
     PrinterStalled,
     SerialPermission,
     UsbNotFound,
 )
-from tavletta.backends.devfile import device_error, device_lock, open_device, wait_ready
+from tavletta.backends.devfile import claim, device_error, wait_ready
 
 SYSFS = Path("/sys/class/tty")
 DEV = Path("/dev")
@@ -170,17 +168,12 @@ class Port:
 
     def __init__(self, device: Path, wait: float = BUSY_WAIT):
         self.device = device
-        self.fd = -1
-        self.lock = device_lock(device)
-        if not self.lock.acquire(timeout=wait):
-            raise PrinterBusy("%s is in use by another session" % device)
-        self.locked = True
+        self.fd, self.lock = claim(device, wait, SerialPermission)
         try:
-            self.fd = open_device(device, time.monotonic() + wait, SerialPermission)
-            try:
-                configure(self.fd)
-            except termios.error as e:  # not a terminal at all, e.g. a disk
-                raise PrinterError("%s: %s" % (device, e)) from e
+            configure(self.fd)
+        except termios.error as e:  # no OSError; unplugged, or no terminal at all
+            self.close()
+            raise device_error(device, OSError(*e.args)) from e
         except BaseException:
             self.close()
             raise
@@ -231,9 +224,7 @@ class Port:
             finally:
                 os.close(self.fd)
                 self.fd = -1
-        if self.locked:  # once: the lock may belong to another session by now
-            self.locked = False
-            self.lock.release()
+                self.lock.release()
 
     def _wait(self, writing: bool, deadline: float) -> bool:
         """Until the port can be written (else PrinterStalled at the

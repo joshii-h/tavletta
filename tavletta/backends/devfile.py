@@ -53,6 +53,21 @@ def open_device(device: Path, deadline: float, denied: type[PrinterError]) -> in
         time.sleep(0.1)
 
 
+def claim(device: Path, wait: float, denied: type[PrinterError]) -> tuple[int, threading.Lock]:
+    """The device file opened, and its lock, held: release it after closing.
+    One `wait` for both: another session here (the lock), then another
+    program (EBUSY)."""
+    deadline = time.monotonic() + wait
+    lock = device_lock(device)
+    if not lock.acquire(timeout=wait):
+        raise PrinterBusy("%s is in use by another session" % device)
+    try:
+        return open_device(device, deadline, denied), lock
+    except BaseException:
+        lock.release()
+        raise
+
+
 def wait_ready(fd: int, device: Path, writing: bool, deadline: float) -> bool:
     """Until the device can be read or written; False at the deadline,
     UsbNotFound as soon as the device file is gone."""

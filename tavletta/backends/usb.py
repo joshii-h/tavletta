@@ -20,13 +20,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from tavletta.backends.base import (
-    PrinterBusy,
     PrinterStalled,
     PrinterTimeout,
     UsbNotFound,
     UsbPermission,
 )
-from tavletta.backends.devfile import device_error, device_lock, open_device, wait_ready
+from tavletta.backends.devfile import claim, device_error, wait_ready
 
 SYSFS = Path("/sys/class/usbmisc")
 USB_DEVICES = Path("/sys/bus/usb/devices")  # every USB device, also those that are no printer
@@ -177,19 +176,7 @@ class Connection:
         self.timeout = timeout
         # bytes per second a job may average at least (see sendall)
         self.min_rate: float = MIN_RATE
-        self.fd = -1
-        wait = BUSY_WAIT if wait is None else wait
-        # one wait for both: another session here (the lock), then another
-        # program (EBUSY)
-        deadline = time.monotonic() + wait
-        self.lock = device_lock(device)
-        if not self.lock.acquire(timeout=wait):
-            raise PrinterBusy("%s is in use by another session" % device)
-        try:
-            self.fd = open_device(device, deadline, UsbPermission)
-        except BaseException:
-            self.lock.release()
-            raise
+        self.fd, self.lock = claim(device, BUSY_WAIT if wait is None else wait, UsbPermission)
 
     def sendall(self, data: bytes) -> None:
         """All of data, like socket.sendall. The printer may stop taking

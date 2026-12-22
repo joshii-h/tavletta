@@ -258,7 +258,8 @@ def map_error(error: Exception) -> PrinterError:
         return mapped
     text = error_text(error)
     first = text.splitlines()[0]
-    if "resolve" in first.lower() or "Cannot connect" in first:
+    # an OSError as in base.map_error(): no route, the connection lost
+    if isinstance(error, OSError) or "resolve" in first.lower() or "Cannot connect" in first:
         return PrinterNotFound(text)
     if "refused" in first:
         return PortClosed(text)

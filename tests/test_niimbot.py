@@ -6,6 +6,7 @@ from __future__ import annotations
 import errno
 import os
 import select
+import termios
 import threading
 import tty
 from pathlib import Path
@@ -538,6 +539,36 @@ def test_port_busy_while_another_program_holds_it(monkeypatch, tmp_path):
     assert len(calls) >= 2  # tried again
 
 
+def test_port_waits_once_for_the_session_and_the_program(monkeypatch, tmp_path):
+    """The wait for another session here (the lock) counts towards the one
+    for another program (EBUSY): the longest wait was twice as long."""
+    seconds = SimpleNamespace(now=100.0)
+    path, held = tmp_path / "ttyACM9", 0.7
+
+    class Lock:
+        def acquire(self, timeout):
+            seconds.now += held  # another session gives it back after that
+            return True
+
+        def release(self):
+            pass
+
+    def busy(*_args):
+        raise OSError(errno.EBUSY, "Device or resource busy")
+
+    def sleep(duration):
+        seconds.now += duration
+
+    clock = SimpleNamespace(monotonic=lambda: seconds.now, sleep=sleep)
+    monkeypatch.setattr(serialport, "time", clock)
+    monkeypatch.setattr(devfile, "time", clock)
+    monkeypatch.setitem(devfile._locks, str(path), Lock())
+    monkeypatch.setattr(os, "open", busy)
+    with pytest.raises(PrinterBusy):
+        serialport.Port(path, wait=1.0)
+    assert seconds.now - 100.0 == pytest.approx(1.0, abs=0.11)
+
+
 @pytest.fixture
 def pty_port():
     master, slave = os.openpty()
@@ -562,6 +593,24 @@ def test_port_on_a_pseudo_terminal(pty_port):
         port.close()
     port.close()  # twice is fine and gives no foreign lock back
     serialport.Port(pty_port.path, wait=0.05).close()
+
+
+@pytest.mark.parametrize(
+    "code, expected", [(errno.ENODEV, "usb_not_found"), (errno.EIO, "generic")]
+)
+def test_port_unplugged_while_it_is_set_up(pty_port, monkeypatch, code, expected):
+    """termios.error is no OSError: a printer unplugged just then counted
+    as a problem of the printer, not as gone."""
+
+    def fail(*_args):
+        raise termios.error(code, os.strerror(code))
+
+    monkeypatch.setattr(serialport.termios, "tcgetattr", fail)
+    with pytest.raises(PrinterError) as caught:
+        serialport.Port(pty_port.path, wait=0.1)
+    assert caught.value.code == expected
+    assert devfile.device_lock(pty_port.path).acquire(blocking=False)  # given back
+    devfile.device_lock(pty_port.path).release()
 
 
 def test_port_write_stalls_when_nothing_is_taken(pty_port, monkeypatch):
@@ -1317,7 +1366,8 @@ def test_a_real_address_goes_to_the_serial_port(monkeypatch):
 
 
 def test_map_error():
-    assert isinstance(niimbot.map_error(OSError(5, "I/O error")), PrinterError)
+    # no advice about the network for a printer on a serial port
+    assert niimbot.map_error(OSError(errno.EIO, "I/O error")).code == "generic"
     error = CoverOpen("x")
     assert niimbot.map_error(error) is error
 

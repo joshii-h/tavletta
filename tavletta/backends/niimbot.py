@@ -572,6 +572,9 @@ def _connect(host: str, wait: float) -> serialport.Port:
 
 
 def map_error(error: Exception) -> PrinterError:
+    """Unlike base.map_error(): there is no network, so another OSError is
+    not a printer to look for there. Those of the serial port are mapped
+    where they arise (devfile.device_error: unplugged, else generic)."""
     mapped = network_error(error)
     return mapped if mapped else PrinterError(error_text(error))
 
