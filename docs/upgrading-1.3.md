@@ -21,5 +21,8 @@ Label files and settings stay as they are.
   `tavletta.storage`.
 - `tavletta.ui.i18n`, `.settings` and `.texts` are now `tavletta.i18n`,
   `.settings` and `.texts`; the tables of choices in `texts` are functions.
-- Backends of the entry point group `tavletta.backends` work unchanged; what
-  is new for them is in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Backends of the entry point group `tavletta.backends` work unchanged,
+  unless they import one of the names moved above (`from tavletta.ui.i18n
+  import _`): then they are not loaded, and labels made for them cannot be
+  opened, until the import is changed. What is new for backends is in
+  [CONTRIBUTING.md](../CONTRIBUTING.md).
