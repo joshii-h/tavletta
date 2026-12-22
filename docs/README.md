@@ -42,6 +42,7 @@ German) is at <https://tavletta.joshuahirsig.xyz>, its sources are in
 
 | File | Content |
 |---|---|
+| [upgrading-1.3.md](upgrading-1.3.md) | what operators, scripts and printer backends written for 1.2 may notice |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | development setup, checks, adding a printer, translations |
 | [editing.md](editing.md) | the editing core: element geometry, hit testing, snapping, edits and their undo |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | code of conduct |

@@ -99,7 +99,7 @@ new strings, say so in the pull request and a maintainer helps. In detail:
 - Tests never print on a real printer and never contact the network: use
   the fake printers in `tests/conftest.py`, `tests/fake_backends.py` and
   `tests/fake_devices.py`.
-- Window tests go into `tests/test_ui_<area>.py` (or `test_app_<dialog>.py`);
+- Window tests go into `tests/test_ui_<area>.py`;
   their helpers are in `tests/gui.py`, those of the print server's tests in
   `tests/server_helpers.py`, shared fixtures in `conftest.py`. A test module
   imports from these, not from another test module.
@@ -182,7 +182,8 @@ extension of the interface first; please open an issue before you start.
      image with its `dpi`, `size_mm`, `tape_mm`, `render_at`), as
      `prepare_die_cut()` does; page printers need its `size_mm`. A backend
      written for Tavletta 1.2, whose `prepare()` returns a plain image with
-     entries in `image.info`, works unchanged. Rotate and encode the image
+     entries in `image.info`, works unchanged (see
+     [docs/upgrading-1.3.md](docs/upgrading-1.3.md)). Rotate and encode the image
      the way the printer wants. Check `max_length_mm` with `check_length()`
      (die-cut: `max_width_mm` with `check_width()`) before sending.
      Report each copy and printer stage through `progress(Progress(...))`
