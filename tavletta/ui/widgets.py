@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
+from pathlib import Path
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
 
-from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+from tavletta.ui.i18n import _  # noqa: E402
 
 
 def rgba_to_hex(rgba: Gdk.RGBA) -> str:
@@ -126,15 +131,62 @@ def flat_button(icon_name: str, tooltip: str, on_click) -> Gtk.Button:
     return button
 
 
-def list_dialog(heading: str, rows, body: str = "") -> Adw.AlertDialog:
-    """A dialog with a boxed list of rows; the caller adds the responses."""
+def boxed_list(rows: Iterable[Gtk.Widget]) -> Gtk.ListBox:
     box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
     box.add_css_class("boxed-list")
     for row in rows:
         box.append(row)
-    dialog = Adw.AlertDialog(heading=heading, body=body)
-    dialog.set_extra_child(box)
-    return dialog
+    return box
+
+
+def fill_dialog(dialog: Adw.Dialog, content: Gtk.Widget, label: str, action) -> Gtk.Button:
+    """The content below a header bar with Cancel and the button `label`,
+    which calls action(); returns that button."""
+    cancel = Gtk.Button(label=_("Cancel"))
+    cancel.connect("clicked", lambda _b: dialog.close())
+    button = Gtk.Button(label=label)
+    button.add_css_class("suggested-action")
+    button.connect("clicked", lambda _b: action())
+    header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
+    header.pack_start(cancel)
+    header.pack_end(button)
+    view = Adw.ToolbarView(content=content)
+    view.add_top_bar(header)
+    dialog.set_child(view)
+    return button
+
+
+def file_filters(
+    name: str, mimes: Iterable[str] = (), suffixes: Iterable[str] = ()
+) -> Gio.ListStore:
+    """What a file dialog offers: one kind of files."""
+    flt = Gtk.FileFilter(name=name)
+    for mime in mimes:
+        flt.add_mime_type(mime)
+    for suffix in suffixes:
+        flt.add_suffix(suffix)
+    filters = Gio.ListStore.new(Gtk.FileFilter)
+    filters.append(flt)
+    return filters
+
+
+def pick_local_file(
+    window, dialog: Gtk.FileDialog, then: Callable[[Path], object], save: bool = False
+) -> None:
+    """Ask for a file to open (or to save to); then(path), nothing if
+    cancelled, a toast for a file that is not on this computer."""
+
+    def done(d, result):
+        try:
+            path = (d.save_finish if save else d.open_finish)(result).get_path()
+        except GLib.Error:  # cancelled
+            return
+        if path:
+            then(Path(path))
+        else:
+            window.toast(_("Only local files can be used"))
+
+    (dialog.save if save else dialog.open)(window, None, done)
 
 
 def switch_row(title: str, active: bool, on_change, subtitle: str | None = None) -> Adw.SwitchRow:

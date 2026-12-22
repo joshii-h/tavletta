@@ -17,7 +17,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from tavletta.sheets import COMMON_PAPERS, Sheet, search  # noqa: E402
 from tavletta.ui.i18n import _, isolate  # noqa: E402
-from tavletta.ui.widgets import spin_row  # noqa: E402
+from tavletta.ui.widgets import boxed_list, fill_dialog, spin_row  # noqa: E402
 from tavletta.units import Unit  # noqa: E402
 
 if TYPE_CHECKING:
@@ -200,18 +200,8 @@ class SheetChooser:
         self.found: list[Sheet] = []
         self.chosen: Sheet | None = current
         self.dialog = Adw.Dialog(title=_("Label sheets"), content_width=760, content_height=560)
-        self.use_button = Gtk.Button(label=_("Use sheet"), sensitive=current is not None)
-        self.use_button.add_css_class("suggested-action")
-        self.use_button.connect("clicked", lambda _b: self.use())
-        cancel = Gtk.Button(label=_("Cancel"))
-        cancel.connect("clicked", lambda _b: self.dialog.close())
-        header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
-        header.pack_start(cancel)
-        header.pack_end(self.use_button)
-        view = Adw.ToolbarView()
-        view.add_top_bar(header)
-        view.set_content(self._body())
-        self.dialog.set_child(view)
+        self.use_button = fill_dialog(self.dialog, self._body(), _("Use sheet"), self.use)
+        self.use_button.set_sensitive(current is not None)
         self.dialog.set_default_widget(self.use_button)
         if current:
             self.entry.set_text(current.id)
@@ -328,7 +318,7 @@ class PositionsDialog:
         margins: tuple[float, float, float, float] | None,
         then: Callable[[list[int]], None],
     ):
-        self.window, self.sheet, self.then = window, sheet, then
+        self.sheet, self.then = sheet, then
         self.chosen = {p for p in positions if 0 <= p < sheet.count}
         self.view = SheetView(self.toggle)
         self.view.set_size_request(280, 360)
@@ -339,9 +329,6 @@ class PositionsDialog:
         self.start = spin_row(
             _("Start at position"), self._start(), 1, sheet.count, 1, 0, self._start_at
         )
-        rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        rows.add_css_class("boxed-list")
-        rows.append(self.start)
         buttons = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
         for title, positions in (
             (_("Select all"), range(sheet.count)),
@@ -352,25 +339,21 @@ class PositionsDialog:
             buttons.append(button)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        for widget in (self.view, self.status, rows, buttons):
+        for widget in (self.view, self.status, boxed_list([self.start]), buttons):
             box.append(widget)
-        self.dialog = Adw.AlertDialog(
-            heading=_("Positions"),
-            body=_(
+        self.dialog = window.alert(
+            _("Positions"),
+            _(
                 "Click a label to leave it out or to print on it again. Only the first "
                 "sheet is affected: the sheets after it are filled completely."
             ),
+            {"cancel": _("Cancel"), "apply": _("Apply")},
+            self._on_response,
+            suggested="apply",
+            default="apply",
+            child=box,
         )
-        self.dialog.set_extra_child(box)
-        self.dialog.add_response("cancel", _("Cancel"))
-        self.dialog.add_response("apply", _("Apply"))
-        self.dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
-        self.dialog.set_default_response("apply")
-        self.dialog.connect("response", self._on_response)
         self._update()
-
-    def present(self) -> None:
-        self.window.present_dialog(self.dialog)
 
     def _start(self) -> int:
         """The first position if the chosen ones run from it to the end, else 1."""
@@ -395,8 +378,8 @@ class PositionsDialog:
         self.status.set_text(positions_text(self.chosen, self.sheet.count))
         self.dialog.set_response_enabled("apply", bool(self.chosen))
 
-    def _on_response(self, _dialog, response: str) -> None:
-        if response == "apply" and self.chosen:
+    def _on_response(self, answer: str) -> None:
+        if answer == "apply" and self.chosen:
             self.then(sorted(self.chosen))
 
 

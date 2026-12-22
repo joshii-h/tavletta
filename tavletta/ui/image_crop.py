@@ -16,7 +16,7 @@ from tavletta.model import ImageElement  # noqa: E402
 from tavletta.render import _decoded  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.shipping import CropView  # noqa: E402
-from tavletta.ui.widgets import spin_row  # noqa: E402
+from tavletta.ui.widgets import fill_dialog, spin_row  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -60,23 +60,13 @@ class CropDialog(Adw.Dialog):
         self._build()
 
     def _build(self) -> None:
-        header = Adw.HeaderBar(show_end_title_buttons=False, show_start_title_buttons=False)
-        cancel = Gtk.Button(label=_("Cancel"))
-        cancel.connect("clicked", lambda _b: self.close())
-        header.pack_start(cancel)
-        apply = Gtk.Button(label=_("Apply"))
-        apply.add_css_class("suggested-action")
-        apply.connect("clicked", lambda _b: self.apply())
-        header.pack_end(apply)
         group = Adw.PreferencesGroup(margin_start=12, margin_end=12, margin_bottom=12)
         for spin in self.spins:
             group.add(spin)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         box.append(self.view)
         box.append(group)
-        toolbar = Adw.ToolbarView(content=box)
-        toolbar.add_top_bar(header)
-        self.set_child(toolbar)
+        fill_dialog(self, box, _("Apply"), self.apply)
 
     def _spins(self) -> list[Adw.SpinRow]:
         titles = (_("Left"), _("Top"), _("Width"), _("Height"))

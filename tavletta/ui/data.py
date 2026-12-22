@@ -20,7 +20,7 @@ from tavletta.model import Label, data_inside  # noqa: E402
 from tavletta.serial import Cursor, filled, insertable, placeholder  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.texts import data_error_text  # noqa: E402
-from tavletta.ui.widgets import flat_button  # noqa: E402
+from tavletta.ui.widgets import file_filters, flat_button, pick_local_file  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -88,26 +88,10 @@ class DataSource:
     # --- changes -------------------------------------------------------------------
 
     def choose(self, *_args) -> None:
-        flt = Gtk.FileFilter(name=_("Tables (CSV, ODS, XLSX)"))
-        for suffix in DATA_SUFFIXES:
-            flt.add_suffix(suffix[1:])
-        for mime in DATA_TYPES:
-            flt.add_mime_type(mime)
-        filters = Gio.ListStore.new(Gtk.FileFilter)
-        filters.append(flt)
+        suffixes = [suffix[1:] for suffix in DATA_SUFFIXES]
+        filters = file_filters(_("Tables (CSV, ODS, XLSX)"), DATA_TYPES, suffixes)
         dialog = Gtk.FileDialog(title=_("Choose data file"), filters=filters)
-
-        def done(d, result):
-            try:
-                path = d.open_finish(result).get_path()
-            except GLib.Error:  # cancelled
-                return
-            if path:
-                self.attach(Path(path))
-            else:
-                self.window.toast(_("Only local files can be used"))
-
-        dialog.open(self.window, None, done)
+        pick_local_file(self.window, dialog, self.attach)
 
     def attach(self, path: Path) -> None:
         label = self.window.label
@@ -175,29 +159,25 @@ class DataSource:
     def _ask_to_read(self, path: Path) -> None:
         target = path.resolve()
         shown = str(path) if target == path else "%s\n→ %s" % (path, target)  # a link
-        dialog = Adw.AlertDialog(
-            heading=_("Read the data file?"),
-            body=_(
-                "This label uses a data file outside its folder:\n\n%s\n\nRead it only if you "
-                "know where the label comes from."
-            )
-            % shown,
-        )
-        dialog.add_response("cancel", _("Not now"))
-        dialog.add_response("read", _("Read data file"))
-        dialog.set_close_response("cancel")
         label = self.window.label
 
-        def response(_dialog, result: str) -> None:
+        def answered(answer: str) -> None:
             # the same label still: not one opened after it
-            if result == "read" and self.window.label is label and self.state == "unread":
+            if answer == "read" and self.window.label is label and self.state == "unread":
                 if self.window.path:  # not asked again for this label file
                     self.window.settings.trust_data(self.window.path, path)
                     self.update_forget_action()
                 self.load()
 
-        dialog.connect("response", response)
-        self.window.present_dialog(dialog)
+        body = (
+            _(
+                "This label uses a data file outside its folder:\n\n%s\n\nRead it only if you "
+                "know where the label comes from."
+            )
+            % shown
+        )
+        answers = {"cancel": _("Not now"), "read": _("Read data file")}
+        self.window.alert(_("Read the data file?"), body, answers, answered)
 
     def load(self, *_args) -> None:
         path, sheet = self.path, self.window.label.data_sheet

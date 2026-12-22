@@ -51,7 +51,7 @@ from tavletta.ui.texts import (
     stage_text,
     warning_text,
 )
-from tavletta.ui.widgets import combo_row, length_row, list_dialog, spin_row
+from tavletta.ui.widgets import boxed_list, combo_row, length_row, spin_row
 from tavletta.variables import Values
 
 if TYPE_CHECKING:
@@ -183,23 +183,16 @@ class PrintFlow:
         if fit is None:
             self._warn(heading, body)
             return
-        dialog = Adw.AlertDialog(heading=heading, body=body)
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("print", _("Print anyway"))
-        dialog.add_response("adapt", _("Use loaded labels"))
-        dialog.set_response_appearance("print", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_response_appearance("adapt", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("adapt")
-        dialog.set_close_response("cancel")
 
-        def answered(_dialog, response: str) -> None:
-            if response == "print":
+        def answered(answer: str) -> None:
+            if answer == "print":
                 self.dialog()
-            elif response == "adapt":
+            elif answer == "adapt":
                 self.use_loaded(fit)
 
-        dialog.connect("response", answered)
-        window.present_dialog(dialog)
+        answers = {"cancel": _("Cancel"), "print": _("Print anyway")}
+        answers["adapt"] = _("Use loaded labels")
+        window.alert(heading, body, answers, answered, "adapt", "print", default="adapt")
 
     def use_loaded(self, fit: LoadedFit) -> None:
         """The label's size and gap set to the loaded labels', one step of
@@ -449,14 +442,16 @@ class PrintFlow:
             return
         choices = self.choices()
         heading = _("Print serial labels") if window.data.active else _("Print label")
-        dialog = list_dialog(heading, self._rows(choices), self._body(choices))
-        self.open_dialog = dialog
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("print", _("Print"))
-        dialog.set_response_appearance("print", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("print")
-        dialog.connect("response", lambda _d, result: self._on_response(result, choices))
-        window.present_dialog(dialog)
+        rows = boxed_list(self._rows(choices))
+        self.open_dialog = window.alert(
+            heading,
+            self._body(choices),
+            {"cancel": _("Cancel"), "print": _("Print")},
+            lambda answer: self._on_response(answer, choices),
+            suggested="print",
+            default="print",
+            child=rows,
+        )
 
     def _on_response(self, result: str, choices: dict) -> None:
         self.open_dialog = None
@@ -703,19 +698,16 @@ class PrintFlow:
             + _("Rows: %s") % shown
         )
         others = [index for index in indexes if index + 1 not in bad]
-        dialog = Adw.AlertDialog(heading=_("Rows that cannot be printed"), body=body)
-        dialog.add_response("cancel", _("Cancel"))
+        answers = {"cancel": _("Cancel")}
         if others:
-            dialog.add_response("skip", _("Print without these rows"))
-            dialog.set_response_appearance("skip", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_close_response("cancel")
+            answers["skip"] = _("Print without these rows")
 
-        def response(_dialog, result: str) -> None:
-            if result == "skip":
+        def answered(answer: str) -> None:
+            if answer == "skip":
                 self.start_series(options, others, sheet)
 
-        dialog.connect("response", response)
-        self.window.present_dialog(dialog)
+        heading, suggested = _("Rows that cannot be printed"), "skip" if others else ""
+        self.window.alert(heading, body, answers, answered, suggested)
         return False
 
     def _count_series(self, outcome: SeriesResult) -> None:
@@ -797,19 +789,13 @@ class PrintFlow:
     def failed(self, error: Exception, message: str) -> None:
         """A dialog: what happened and what to do, the original text on request."""
         details = getattr(error, "details", "") or error_details(error)
-        dialog = Adw.AlertDialog(heading=_("Printing failed"), body=message)
         expander = Gtk.Expander(label=_("Details"))
         expander.set_child(Gtk.Label(label=details, wrap=True, selectable=True, xalign=0))
-        dialog.set_extra_child(expander)
-        dialog.add_response("report", _("Report"))
-        dialog.add_response("close", _("Close"))
-        dialog.set_default_response("close")
-        dialog.set_close_response("close")
-        problem = message + "\n\n" + details
 
-        def response(_dialog, result):
-            if result == "report":
-                self.window.report_problem(problem)
+        def answered(answer: str) -> None:
+            if answer == "report":
+                self.window.report_problem(message + "\n\n" + details)
 
-        dialog.connect("response", response)
-        self.window.present_dialog(dialog)
+        answers = {"report": _("Report"), "close": _("Close")}
+        heading = _("Printing failed")
+        self.window.alert(heading, message, answers, answered, default="close", child=expander)

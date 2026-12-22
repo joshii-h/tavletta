@@ -39,10 +39,10 @@ from tavletta.ui.texts import (  # noqa: E402
     setting_title,
 )
 from tavletta.ui.widgets import (  # noqa: E402
+    boxed_list,
     combo_row,
     flat_button,
     length_row,
-    list_dialog,
     set_groups,
     spin_row,
 )
@@ -383,11 +383,12 @@ class Printer:
             )
             for printer in found
         ]
-        dialog = self.chooser = list_dialog(_("Choose a printer"), rows)
+        answers = {"cancel": _("Cancel")}
+        dialog = self.window.alert(_("Choose a printer"), "", answers, child=boxed_list(rows))
+        self.chooser = dialog
         dialog.connect("closed", self.chooser_closed)
         for row, printer in zip(rows, found, strict=True):
             row.connect("activated", self._on_chosen, dialog, printer.host)
-        dialog.add_response("cancel", _("Cancel"))
         self.window.present_dialog(dialog)
 
     def _on_chosen(self, _row, dialog, host: str) -> None:
@@ -634,9 +635,8 @@ class Printer:
             row.add_css_class("property")
             row.set_subtitle_selectable(True)
             rows.append(row)
-        dialog = list_dialog(_("Printer details"), rows, cassette_age_hint(self.info) or "")
-        dialog.add_response("close", _("Close"))
-        self.window.present_dialog(dialog)
+        body, answers = cassette_age_hint(self.info) or "", {"close": _("Close")}
+        self.window.alert(_("Printer details"), body, answers, child=boxed_list(rows))
 
     def description(self) -> str | None:
         """For bug reports: model, cassette, state and firmware (in English)."""

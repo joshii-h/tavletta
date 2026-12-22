@@ -689,10 +689,7 @@ class Window(Adw.ApplicationWindow):
             self._structure_changed()
 
         margins = self.sheet_margins()
-        dialog = PositionsDialog(
-            self, sheet, choice.positions, margins.sides() if margins else None, then
-        )
-        dialog.present()
+        PositionsDialog(self, sheet, choice.positions, margins.sides() if margins else None, then)
 
     def set_sheet_rotated(self, rotated: bool) -> None:
         if self.label.sheet and self.label.sheet.rotated != rotated:
@@ -964,14 +961,41 @@ class Window(Adw.ApplicationWindow):
         self.last_dialog = dialog
         dialog.present(self)
 
+    def alert(
+        self,
+        heading,
+        body,
+        answers,
+        then=None,
+        suggested="",
+        destructive="",
+        default="",
+        child=None,
+    ) -> Adw.AlertDialog:
+        """Ask, with the `answers` (id: label) as buttons; then(id) gets the
+        one chosen, "cancel" (if there is one) also for Escape."""
+        dialog = Adw.AlertDialog(heading=heading, body=body, extra_child=child)
+        for answer, label in answers.items():
+            dialog.add_response(answer, label)
+        if suggested:
+            dialog.set_response_appearance(suggested, Adw.ResponseAppearance.SUGGESTED)
+        if destructive:
+            dialog.set_response_appearance(destructive, Adw.ResponseAppearance.DESTRUCTIVE)
+        if default:
+            dialog.set_default_response(default)
+        if "cancel" in answers:
+            dialog.set_close_response("cancel")
+        if then:
+            dialog.connect("response", lambda _dialog, answer: then(answer))
+        self.present_dialog(dialog)
+        return dialog
+
     def confirm(self, heading: str, body: str, confirm_id: str, label: str, then) -> None:
         """Ask before something that cannot be undone; then() on confirmation."""
-        dialog = Adw.AlertDialog(heading=heading, body=body)
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response(confirm_id, label)
-        dialog.set_response_appearance(confirm_id, Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.connect("response", lambda _d, response: response == confirm_id and then())
-        self.present_dialog(dialog)
+        answers = {"cancel": _("Cancel"), confirm_id: label}
+        self.alert(
+            heading, body, answers, lambda a: a == confirm_id and then(), destructive=confirm_id
+        )
 
     def _add_toast(self, text: str, timeout: int, button: str = "", on_click=None) -> Adw.Toast:
         toast = Adw.Toast(title=GLib.markup_escape_text(text), timeout=timeout)

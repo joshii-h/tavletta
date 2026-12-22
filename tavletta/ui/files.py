@@ -23,6 +23,7 @@ from tavletta.ui.texts import (
     save_error_text,
     source_error_text,
 )
+from tavletta.ui.widgets import file_filters, pick_local_file
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -33,12 +34,6 @@ SHIPPING_TYPES = ("application/pdf", *imageformats.MIME_TYPES)
 SHIPPING_SUFFIXES = ("pdf", *imageformats.SUFFIXES)
 
 
-def _filters(flt: Gtk.FileFilter) -> Gio.ListStore:
-    filters = Gio.ListStore.new(Gtk.FileFilter)
-    filters.append(flt)
-    return filters
-
-
 class Files:
     """Opening, saving, exporting, templates and new labels."""
 
@@ -47,29 +42,21 @@ class Files:
 
     @staticmethod
     def _label_filter() -> Gio.ListStore:
-        flt = Gtk.FileFilter(name=_("Tavletta labels"))
-        flt.add_pattern("*.tavletta")
-        return _filters(flt)
+        filters = file_filters(_("Tavletta labels"))
+        filters.get_item(0).add_pattern("*.tavletta")
+        return filters
 
     def choose_image(self, callback) -> None:
-        flt = Gtk.FileFilter(name=_("Images"))
-        for mime in imageformats.MIME_TYPES:
-            flt.add_mime_type(mime)
-        for suffix in imageformats.SUFFIXES:
-            flt.add_suffix(suffix)
-        dialog = Gtk.FileDialog(title=_("Choose image"), filters=_filters(flt))
+        filters = file_filters(_("Images"), imageformats.MIME_TYPES, imageformats.SUFFIXES)
 
-        def done(d, result):
+        def chosen(path: Path) -> None:
             try:
-                file = d.open_finish(result)
-            except GLib.Error:
-                return
-            try:
-                callback(image_from_path(file.get_path()))
+                callback(image_from_path(path))
             except ValueError as e:
                 self.window.toast(str(e))
 
-        dialog.open(self.window, None, done)
+        dialog = Gtk.FileDialog(title=_("Choose image"), filters=filters)
+        pick_local_file(self.window, dialog, chosen)
 
     def _load(self, path: Path, template: bool = False) -> Label | None:
         """The label in a file, or None after telling the user why not."""
@@ -92,40 +79,14 @@ class Files:
 
     def open(self, *_args) -> None:
         dialog = Gtk.FileDialog(title=_("Open label"), filters=self._label_filter())
-
-        def done(d, result):
-            try:
-                path = d.open_finish(result).get_path()
-            except GLib.Error:  # cancelled
-                return
-            if path:
-                self.open_file(Path(path))
-            else:
-                self.window.toast(_("Only local files can be used"))
-
-        self.confirm_discard(lambda: dialog.open(self.window, None, done))
+        self.confirm_discard(lambda: pick_local_file(self.window, dialog, self.open_file))
 
     # --- shipping labels ---------------------------------------------------------
 
     def open_shipping(self, *_args) -> None:
-        flt = Gtk.FileFilter(name=_("PDF documents and images"))
-        for mime in SHIPPING_TYPES:
-            flt.add_mime_type(mime)
-        for suffix in SHIPPING_SUFFIXES:
-            flt.add_suffix(suffix)
-        dialog = Gtk.FileDialog(title=_("Open shipping label"), filters=_filters(flt))
-
-        def done(d, result):
-            try:
-                path = d.open_finish(result).get_path()
-            except GLib.Error:  # cancelled
-                return
-            if path:
-                self.shipping_from(Path(path))
-            else:
-                self.window.toast(_("Only local files can be used"))
-
-        self.confirm_discard(lambda: dialog.open(self.window, None, done))
+        filters = file_filters(_("PDF documents and images"), SHIPPING_TYPES, SHIPPING_SUFFIXES)
+        dialog = Gtk.FileDialog(title=_("Open shipping label"), filters=filters)
+        self.confirm_discard(lambda: pick_local_file(self.window, dialog, self.shipping_from))
 
     def shipping_from(self, path: Path) -> None:
         """Choose the area of a carrier's PDF or image, then make a new label of it."""
@@ -198,22 +159,15 @@ class Files:
             folder.mkdir(parents=True, exist_ok=True)
             dialog.set_initial_folder(Gio.File.new_for_path(str(folder)))
 
-        def done(d, result):
-            try:
-                chosen = d.save_finish(result).get_path()
-            except GLib.Error:  # cancelled
-                return
-            if not chosen:
-                self.window.toast(_("Only local files can be used"))
-                return
-            path = _with_suffix(Path(chosen), suffix)
-            if path.name != Path(chosen).name and path.exists() and not _same_file(path, chosen):
+        def chosen(named: Path) -> None:
+            path = _with_suffix(named, suffix)
+            if path.name != named.name and path.exists() and not _same_file(path, str(named)):
                 # the dialog asked about overwriting another name: ask again
                 self._pick_save_path(title, suffix, callback, filters, path.parent, path.name)
             else:
                 callback(path)
 
-        dialog.save(self.window, None, done)
+        pick_local_file(self.window, dialog, chosen, save=True)
 
     def save(self, *_args) -> None:
         if self.window.path:

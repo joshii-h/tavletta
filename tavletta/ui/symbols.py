@@ -17,6 +17,7 @@ from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 from tavletta import symbols  # noqa: E402
 from tavletta.symbols import Symbol  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
+from tavletta.ui.widgets import fill_dialog  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window
@@ -73,18 +74,8 @@ class SymbolChooser:
         self.found: list[Symbol] = []
         self.dialog = Adw.Dialog(title=_("Symbols"), content_width=640, content_height=560)
         self.dialog.chooser = self  # lives as long as the dialog; the tests find it there
-        self.use_button = Gtk.Button(label=_("Use symbol"), sensitive=False)
-        self.use_button.add_css_class("suggested-action")
-        self.use_button.connect("clicked", lambda _b: self.use())
-        cancel = Gtk.Button(label=_("Cancel"))
-        cancel.connect("clicked", lambda _b: self.dialog.close())
-        header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
-        header.pack_start(cancel)
-        header.pack_end(self.use_button)
-        view = Adw.ToolbarView()
-        view.add_top_bar(header)
-        view.set_content(self._body())
-        self.dialog.set_child(view)
+        self.use_button = fill_dialog(self.dialog, self._body(), _("Use symbol"), self.use)
+        self.use_button.set_sensitive(False)
         self.dialog.set_default_widget(self.use_button)
         self.dialog.set_focus(self.entry)
         recent = self.recent()
