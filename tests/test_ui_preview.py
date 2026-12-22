@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 from gui import (
     gtk_available,
+    idle_for,
     one,
     pump,
     render_now,
@@ -269,7 +270,6 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     raises no toast, the pending render never starts, no thread is
     started again and the one running ends."""
     import threading
-    import time
 
     def preview_threads():
         return [t for t in threading.enumerate() if t.name == "tavletta-preview"]
@@ -289,10 +289,7 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     win.close()
     assert win._closed and win._render_source == 0
     release.set()
-    deadline = time.monotonic() + 0.4  # past the timer, with the main loop running
-    while time.monotonic() < deadline:
-        pump()
-        time.sleep(0.01)
+    idle_for(0.4)  # past the timer, with the main loop running
     thread.join(5)
     pump()
     assert shown == [] and win.toast_log == []
@@ -441,7 +438,7 @@ def test_a_render_that_cannot_start_is_not_replaced_by_an_older_one(window, monk
     assert window.preview.status.get_text() == "The preview cannot be drawn"
     release.set()
     window.preview_worker.thread.join(0.5)
-    pump(lambda: False, timeout=0.3)
+    idle_for(0.3)
     assert window.rendered is None
     assert window.preview.status.get_text() == "The preview cannot be drawn"
 

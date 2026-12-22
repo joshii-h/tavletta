@@ -13,6 +13,7 @@ import pytest
 from gui import (
     find,
     gtk_available,
+    idle_for,
     one,
     pump,
     render_now,
@@ -190,7 +191,7 @@ def test_discover_several_lets_the_user_choose(window, gui_env):
         "\u2068VC-B.local\u2069 · \u2068192.0.2.11\u2069",
     ]
     # no second search that would take the first printer behind the dialog
-    pump(timeout=0.2)
+    idle_for(0.2)
     assert window.printer.host is None and gui_env.queries == []
     assert window.printer.row.get_title() == "Choose a printer"
     rows[1].emit("activated")

@@ -8,6 +8,7 @@ without a display (and without GTK).
 
 from __future__ import annotations
 
+import contextlib
 import os
 import threading
 import time
@@ -50,7 +51,10 @@ def gtk_available() -> bool:
 
 
 def pump(condition=None, timeout=3.0) -> bool:
-    """Run the GLib main loop until condition() is true (or once if None)."""
+    """Run the GLib main loop until condition() is true (or once if None);
+    AssertionError if it is not true within `timeout` seconds. Returns True,
+    so that `assert pump(...)` reads as what it checks. To check that
+    something does not happen, use idle_for()."""
 
     context = GLib.MainContext.default()
     deadline = time.monotonic() + timeout
@@ -60,7 +64,18 @@ def pump(condition=None, timeout=3.0) -> bool:
         if condition is None or condition():
             return True
         if time.monotonic() > deadline:
-            return False
+            raise AssertionError("pump: the condition is still false after %g s" % timeout)
+        time.sleep(0.005)
+
+
+def idle_for(seconds: float) -> None:
+    """Run the GLib main loop for that long: time for what must not happen
+    to happen."""
+    deadline = time.monotonic() + seconds
+    while True:
+        pump()
+        if time.monotonic() > deadline:
+            return
         time.sleep(0.005)
 
 
@@ -78,7 +93,8 @@ def printed(win, timeout: float = 120.0) -> bool:
         thread = flow.thread
         if thread is not None:
             thread.join(max(0.0, deadline - time.monotonic()))
-        pump(lambda thread=thread: not flow.busy or flow.thread is not thread)
+        with contextlib.suppress(AssertionError):  # still busy: said below
+            pump(lambda thread=thread: not flow.busy or flow.thread is not thread)
         if not flow.busy:
             return True
         if flow.thread is thread or time.monotonic() > deadline:
