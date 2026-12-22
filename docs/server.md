@@ -1036,7 +1036,9 @@ two), so the option is off by default.
   (`-f compose.yaml -f compose.host.yaml`): the host's network
   (`network_mode: host`, listening on 127.0.0.1), `--discover` with the
   host's D-Bus socket for mDNS through Avahi, `/dev/usb` for backends that
-  talk USB themselves, with the groups `lp` and `dialout`. CUPS queues of the host (USB printers set up there
+  talk USB themselves, with the host's groups `lp` and `dialout` by number
+  (`TAVLETTA_LP_GID`, `TAVLETTA_DIALOUT_GID`; 7 and 20 by default, as on
+  Debian), and a commented line for a serial port (NIIMBOT). CUPS queues of the host (USB printers set up there
   too) are at `ipp://localhost:631/printers/<queue>`; name them in
   `printers.toml`.
 - `packaging/docker/compose.build.yaml`, an override

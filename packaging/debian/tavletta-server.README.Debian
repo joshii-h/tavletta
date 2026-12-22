@@ -15,8 +15,9 @@ Both TOML files belong to tavletta, mode 600. Make a token as that user:
       --tokens /etc/tavletta/tokens.toml --printers /etc/tavletta/printers.toml
   sudo systemctl enable --now tavletta-server
 
-The service has no access to devices: it prints to network printers. The
-full guide, with a reverse proxy for HTTPS:
+The service has no access to devices: it prints to network printers. USB
+printers need a drop-in ("USB printers" in the guide). The full guide, with
+a reverse proxy for HTTPS:
 https://tavletta.joshuahirsig.xyz/server-install/#package
 
 Purging the package (apt purge tavletta-server) deletes /etc/tavletta with

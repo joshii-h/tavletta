@@ -8,7 +8,14 @@
 #   (through the host's Avahi daemon) are listed and can be found.
 # - CUPS queues of the host, also USB printers set up there, are at
 #   ipp://localhost:631/printers/<queue>; name them in printers.toml.
-# - /dev/usb: for printer backends that talk to USB devices themselves.
+# - /dev/usb: for printer backends that talk to USB devices themselves (the
+#   folder is there once a USB printer was plugged in).
+# - NIIMBOT printers are a serial port: add its line under "devices" below.
+#
+# The groups that may use these devices are numbers, the host's own: a name
+# would be looked up in the image. `getent group lp dialout` on the host
+# shows them (Arch Linux: uucp for dialout); other than 7 and 20 (Debian,
+# Ubuntu) they go into .env, on Fedora TAVLETTA_DIALOUT_GID=18.
 
 services:
   tavletta:
@@ -27,7 +34,10 @@ services:
       - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro
     devices:
       - /dev/usb:/dev/usb
+      # a NIIMBOT printer, on the left by its stable name on the host (ls
+      # /dev/serial/by-id); in printers.toml: host = "/dev/ttyACM0"
+      # - /dev/serial/by-id/usb-NIIMBOT_...:/dev/ttyACM0
     # the groups that may use printer devices (USB printers, serial ports)
     group_add:
-      - lp
-      - dialout
+      - "${TAVLETTA_LP_GID:-7}"
+      - "${TAVLETTA_DIALOUT_GID:-20}"

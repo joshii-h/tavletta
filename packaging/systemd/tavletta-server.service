@@ -47,6 +47,8 @@ Environment=XDG_CACHE_HOME=/var/cache/tavletta
 CacheDirectory=tavletta
 NoNewPrivileges=yes
 PrivateTmp=yes
+# no devices: network printers only. For USB printers and serial ports a
+# drop-in allows them: https://tavletta.joshuahirsig.xyz/en/server-install/#usb
 PrivateDevices=yes
 ProtectSystem=strict
 ProtectHome=yes

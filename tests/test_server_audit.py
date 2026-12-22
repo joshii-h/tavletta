@@ -569,3 +569,24 @@ def test_the_memory_limit_of_the_control_group(tmp_path):
     write(root / "memory.max", "500\n")
     assert server_main.memory_limit(own, root) == 500  # a container
     assert server_main.memory_limit(tmp_path / "none", root) is None
+
+
+# --- B15: USB printers with the unit and the container ------------------------------------------------
+
+
+def test_usb_with_the_unit_and_the_container():
+    guide = (ROOT / "site/docs/server-install.md").read_text(encoding="utf-8")
+    for line in (
+        "PrivateDevices=no",
+        "DeviceAllow=char-usb rw",
+        "DeviceAllow=char-ttyACM rw",
+        "SupplementaryGroups=lp dialout",
+    ):
+        assert line in guide, line
+    assert "server-install/#usb" in (ROOT / "packaging/systemd/tavletta-server.service").read_text(
+        encoding="utf-8"
+    )
+    host = (ROOT / "packaging/docker/compose.host.yaml").read_text(encoding="utf-8")
+    # numbers of the host: a name is looked up in the image
+    assert '"${TAVLETTA_LP_GID:-7}"' in host and '"${TAVLETTA_DIALOUT_GID:-20}"' in host
+    assert "/dev/ttyACM0" in host

@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1061,6 +1061,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| Mã | Ý nghĩa |\n"
 "|---|---|\n"
@@ -1068,6 +1069,7 @@ msgstr ""
 "| `counter_not_saved` | Đã in, nhưng không lưu được giá trị bộ đếm tiếp theo. |\n"
 "| `label_locked` | Một lần in khác giữ tệp nhãn quá lâu. |\n"
 "| `prepare_failed` | Không chuẩn bị được nhãn cho máy in. |\n"
+"| `internal` | Lỗi của máy chủ; được ghi vào nhật ký. |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1924,7 +1926,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1945,7 +1947,7 @@ msgstr ""
 "| `total` | integer | Số nhãn cần in: số bản x số dòng. |\n"
 "| `rows_printed` | integer | Số dòng dữ liệu đã in đầy đủ: sau khi thất bại, hãy in lại với rows đặt thành dòng tiếp theo (rows_printed + dòng đầu). |\n"
 "| `cancel_requested` | boolean | DELETE đã được gửi. |\n"
-"| `error` | null or Warning | Lý do thất bại: `printer_<code>`, counter_not_saved, label_locked hoặc prepare_failed. |\n"
+"| `error` | null or Warning | Lý do thất bại: `printer_<code>`, counter_not_saved, label_locked, prepare_failed hoặc internal. |\n"
 "| `remark` | string or null | Ghi chú của máy in, dành cho con người. |\n"
 "| `warnings` | array of Warning | Được phát hiện khi kiểm tra; tác vụ vẫn được in. other_labels_loaded: máy in báo đang nạp loại nhãn khác với nhãn của bạn (kích thước, hoặc khoảng cách nhãn đo được); với máy in trong `printers.toml`, như trong bản xem trước khi tác vụ được xếp hàng, và được thay bằng thông tin máy in báo khi tác vụ được in, nếu khi đó nó cho biết về nhãn đang nạp. |\n"
 "| `created` | string | UTC. |\n"
@@ -4638,6 +4640,15 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"`host` của [máy in USB](#usb) là địa chỉ `usb://` của nó, của máy in NIIMBOT "
+"là cổng nối tiếp."
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4863,6 +4874,26 @@ msgstr ""
 "Khi đó container dùng chung mạng của máy chủ và lắng nghe trên\n"
 "`127.0.0.1:8790` của máy chủ. Các hàng đợi CUPS của máy chủ là\n"
 "`ipp://localhost:631/printers/<queue>` trong `printers.toml`.\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"Máy in USB thuộc các nhóm `lp` và `dialout` của máy chủ. Số của chúng khác "
+"nhau tùy hệ thống: nếu lệnh này hiện số khác 7 và 20, hãy đặt "
+"`TAVLETTA_LP_GID` và `TAVLETTA_DIALOUT_GID` trong tệp `.env` cạnh "
+"`compose.yaml`. Với máy in NIIMBOT, hãy bỏ cả dấu `#` trước dòng của nó "
+"trong `compose.host.yaml`."
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -5150,6 +5181,43 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "Máy in USB { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"Dịch vụ không có quyền truy cập thiết bị. Với máy in USB và máy in NIIMBOT, "
+"hãy cho phép bằng `sudo systemctl edit tavletta-server` (trên Arch Linux "
+"nhóm là `uucp` thay vì `dialout`), rồi khởi động lại dịch vụ khi máy in đang "
+"được cắm:"
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr ""
+"`tavletta list-printers` hiện địa chỉ cho `host` trong `printers.toml`."
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "Cập nhật { #native-update }"
 
@@ -5253,10 +5321,10 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "Reload, restart và nhật ký hoạt động như ở [phương án B](#native-service). "
-"Dịch vụ in tới máy in mạng; nó không có quyền truy cập thiết bị."
+"Dịch vụ in tới máy in mạng; [máy in USB](#usb) phải được cho phép."
 
 #. type: Title ###
 #: docs/server-install.md

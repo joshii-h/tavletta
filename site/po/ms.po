@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1075,6 +1075,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| Kod | Maksud |\n"
 "|---|---|\n"
@@ -1082,6 +1083,7 @@ msgstr ""
 "| `counter_not_saved` | Dicetak, tetapi nilai pembilang seterusnya tidak dapat disimpan. |\n"
 "| `label_locked` | Cetakan lain menahan fail label terlalu lama. |\n"
 "| `prepare_failed` | Label tidak dapat disediakan untuk pencetak. |\n"
+"| `internal` | Ralat pelayan; ia dilog. |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1941,7 +1943,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1962,7 +1964,7 @@ msgstr ""
 "| `total` | integer | Label untuk dicetak: salinan x baris. |\n"
 "| `rows_printed` | integer | Baris data yang dicetak sepenuhnya: selepas kegagalan, cetak semula dengan rows ditetapkan kepada yang seterusnya (rows_printed + baris pertama). |\n"
 "| `cancel_requested` | boolean | DELETE telah dihantar. |\n"
-"| `error` | null or Warning | Sebab kegagalan: `printer_<code>`, counter_not_saved, label_locked atau prepare_failed. |\n"
+"| `error` | null or Warning | Sebab kegagalan: `printer_<code>`, counter_not_saved, label_locked, prepare_failed atau internal. |\n"
 "| `remark` | string or null | Nota pencetak, untuk manusia. |\n"
 "| `warnings` | array of Warning | Ditemui apabila disemak; ia tetap dicetak. other_labels_loaded: pencetak melaporkan label yang dimuatkan lain daripada label anda (saiznya, atau jarak label yang diukurnya); untuk pencetak dalam `printers.toml` seperti dalam pratonton apabila kerja cetak diletakkan dalam baris gilir, dan digantikan dengan apa yang dilaporkan pencetak apabila kerja cetak dicetak, jika ia ketika itu memberitahu tentang label yang dimuatkan. |\n"
 "| `created` | string | UTC. |\n"
@@ -4724,6 +4726,15 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"`host` bagi [pencetak USB](#usb) ialah alamat `usb://`nya, bagi pencetak "
+"NIIMBOT port sirinya."
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4950,6 +4961,26 @@ msgstr ""
 "Kontena kemudian berkongsi rangkaian hos dan mendengar pada\n"
 "`127.0.0.1:8790` hos. Baris gilir CUPS hos ialah\n"
 "`ipp://localhost:631/printers/<queue>` dalam `printers.toml`.\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"Pencetak USB dimiliki kumpulan `lp` dan `dialout` pada hos. Nombornya "
+"berbeza: jika arahan ini menunjukkan selain 7 dan 20, tetapkan "
+"`TAVLETTA_LP_GID` dan `TAVLETTA_DIALOUT_GID` dalam fail `.env` di sebelah "
+"`compose.yaml`. Bagi pencetak NIIMBOT, buang juga `#` di hadapan barisnya "
+"dalam `compose.host.yaml`."
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -5238,6 +5269,44 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "Pencetak USB { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"Perkhidmatan tiada akses kepada peranti. Bagi pencetak USB dan pencetak "
+"NIIMBOT, benarkannya dengan `sudo systemctl edit tavletta-server` (pada Arch "
+"Linux kumpulannya `uucp`, bukan `dialout`), kemudian mulakan semula "
+"perkhidmatan dengan pencetak dipasang:"
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr ""
+"`tavletta list-printers` menunjukkan alamat untuk `host` dalam "
+"`printers.toml`."
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "Kemas kini { #native-update }"
 
@@ -5341,11 +5410,11 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "Reload, restart dan log berfungsi seperti dalam [pilihan B](#native-"
-"service). Perkhidmatan mencetak ke pencetak rangkaian; ia tiada akses kepada "
-"peranti."
+"service). Perkhidmatan mencetak ke pencetak rangkaian; [pencetak USB](#usb) "
+"perlu dibenarkan."
 
 #. type: Title ###
 #: docs/server-install.md

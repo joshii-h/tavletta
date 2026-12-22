@@ -132,6 +132,8 @@ max_copies = 10
   `dymo`, `niimbot`, `system` (`tavletta list-printers` shows them).
 - `host` is the printer's name or IP address; for `system` an IPP
   address. Give printers a fixed address (DHCP reservation or DNS name).
+- `host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT
+  printer its serial port.
 - The settings of a model are those of the app's printer settings; the
   full list is in
   [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/branch/main/docs/server.md).
@@ -222,6 +224,16 @@ sudo docker compose -f compose.yaml -f compose.host.yaml up -d
 The container then shares the host's network and listens on
 `127.0.0.1:8790` of the host. CUPS queues of the host are
 `ipp://localhost:631/printers/<queue>` in `printers.toml`.
+
+USB printers belong to the groups `lp` and `dialout` of the host. Their
+numbers differ: if this shows others than 7 and 20, set
+`TAVLETTA_LP_GID` and `TAVLETTA_DIALOUT_GID` in the file `.env` next to
+`compose.yaml`. For a NIIMBOT printer, also remove the `#` before its line in
+`compose.host.yaml`.
+
+```sh
+getent group lp dialout
+```
 
 ### Logs { #docker-logs }
 
@@ -348,6 +360,24 @@ curl http://127.0.0.1:8790/api/v1/health
 For a single user on a desktop there is the user service
 `packaging/systemd/tavletta.service` instead.
 
+### USB printers { #usb }
+
+The service has no access to devices. For USB printers and NIIMBOT
+printers, allow them with `sudo systemctl edit tavletta-server` (the group
+is `uucp` instead of `dialout` on Arch Linux), then restart the service
+with the printer plugged in:
+
+```ini
+[Service]
+PrivateDevices=no
+DeviceAllow=char-usb rw
+DeviceAllow=char-ttyACM rw
+SupplementaryGroups=lp dialout
+```
+
+`tavletta list-printers` shows the address for `host` in
+`printers.toml`.
+
 ### Updating { #native-update }
 
 ```sh
@@ -397,7 +427,8 @@ curl http://127.0.0.1:8790/api/v1/health
 ```
 
 Reload, restart and logs work as in [option B](#native-service). The
-service prints to network printers; it has no access to devices.
+service prints to network printers; [USB printers](#usb) have to be
+allowed.
 
 ### Updating { #package-update }
 

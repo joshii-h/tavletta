@@ -331,7 +331,7 @@ def test_container_files():
     assert "VOLUME" not in dockerfile and "XDG_CONFIG_HOME=/config" in dockerfile
     assert "MALLOC_ARENA_MAX=2" in dockerfile
     host = (ROOT / "packaging/docker/compose.host.yaml").read_text()
-    assert "group_add:" in host and "- lp" in host and "- dialout" in host
+    assert "group_add:" in host and "TAVLETTA_LP_GID" in host and "TAVLETTA_DIALOUT_GID" in host
 
 
 # --- 12, 21: the token cache and changes ------------------------------------------------
