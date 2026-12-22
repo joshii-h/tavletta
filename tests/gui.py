@@ -212,10 +212,9 @@ def plain(text: str) -> str:
 
 
 def respond(dialog, response):
-    """Answer an Adw.AlertDialog like a click on one of its buttons."""
-    dialog.force_close()
-    dialog.emit("response", response)
-    pump()
+    """Click a button of an Adw.AlertDialog: one answer, as from the user."""
+    button(dialog, dialog.get_response_label(response)).emit("clicked")
+    pump(lambda: dialog.get_root() is None)  # closed, after its animation
 
 
 # --- the elements of the sidebar and the canvas -----------------------------------
