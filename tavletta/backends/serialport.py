@@ -12,15 +12,12 @@ Ubuntu) or "uucp" (Arch), not "lp" as printers on usblp do.
 
 from __future__ import annotations
 
-import errno
 import fcntl
 import os
 import re
-import select
 import stat
 import struct
 import termios
-import threading
 import time
 from contextlib import suppress
 from dataclasses import dataclass
@@ -33,17 +30,16 @@ from tavletta.backends.base import (
     SerialPermission,
     UsbNotFound,
 )
+from tavletta.backends.devfile import device_error, device_lock, open_device, wait_ready
 
 SYSFS = Path("/sys/class/tty")
 DEV = Path("/dev")
 BY_ID = Path("/dev/serial/by-id")
 PATTERN = "ttyACM*"
 
-SLICE = 1.0  # waits are cut into pieces this long, to notice an unplugged printer
 BUSY_WAIT = 5.0  # how long a status query waits for a port another session uses
 PRINT_WAIT = 30.0  # how long a print waits for it (longer than a status query takes)
 MIN_RATE = 10_000  # bytes per second a printer takes at least while a job is sent
-GONE = (errno.ENOENT, errno.ENODEV, errno.ENXIO)
 
 
 @dataclass(frozen=True)
@@ -142,40 +138,6 @@ def device_path(host: str) -> Path:
     return path
 
 
-# a status query and a print run in threads of their own: they take turns
-# here instead of fighting over the port
-_locks: dict[str, threading.Lock] = {}
-_locks_guard = threading.Lock()
-
-
-def _port_lock(device: Path) -> threading.Lock:
-    with _locks_guard:
-        return _locks.setdefault(str(device), threading.Lock())
-
-
-def _device_error(device: Path, error: OSError) -> PrinterError:
-    text = "%s: %s" % (device, error)
-    if error.errno in GONE or not device.exists():
-        return UsbNotFound(text)
-    return PrinterError(text)
-
-
-def _open(device: Path, deadline: float) -> int:
-    """Non-blocking: every wait goes through select() with a deadline.
-    Retries while another program holds the port exclusively (EBUSY)."""
-    while True:
-        try:
-            return os.open(device, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        except PermissionError as e:
-            raise SerialPermission("%s: %s" % (device, e)) from e
-        except OSError as e:
-            if e.errno != errno.EBUSY:
-                raise _device_error(device, e) from e
-            if time.monotonic() >= deadline:
-                raise PrinterBusy("%s: %s" % (device, e)) from e
-        time.sleep(0.1)
-
-
 def configure(fd: int, baud: int = termios.B115200) -> None:
     """Raw 8N1 at `baud`, no flow control, reads that never block in the
     driver; then assert DTR and RTS (some printers only talk with both
@@ -209,12 +171,12 @@ class Port:
     def __init__(self, device: Path, wait: float = BUSY_WAIT):
         self.device = device
         self.fd = -1
-        self.lock = _port_lock(device)
+        self.lock = device_lock(device)
         if not self.lock.acquire(timeout=wait):
             raise PrinterBusy("%s is in use by another session" % device)
         self.locked = True
         try:
-            self.fd = _open(device, time.monotonic() + wait)
+            self.fd = open_device(device, time.monotonic() + wait, SerialPermission)
             try:
                 configure(self.fd)
             except termios.error as e:  # not a terminal at all, e.g. a disk
@@ -237,7 +199,7 @@ class Port:
             except BlockingIOError:
                 continue
             except OSError as e:
-                raise _device_error(self.device, e) from e
+                raise device_error(self.device, e) from e
             if written:
                 idle = time.monotonic() + timeout
             view = view[written:]
@@ -252,7 +214,7 @@ class Port:
             except BlockingIOError:
                 data = b""
             except OSError as e:
-                raise _device_error(self.device, e) from e
+                raise device_error(self.device, e) from e
             if data:
                 return data
             # readable without data: the line hung up, the printer is gone
@@ -276,17 +238,8 @@ class Port:
     def _wait(self, writing: bool, deadline: float) -> bool:
         """Until the port can be written (else PrinterStalled at the
         deadline) or read (else False); UsbNotFound once the device is gone."""
-        fds = [self.fd]
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                if writing:
-                    raise PrinterStalled("%s stopped taking data" % self.device)
-                return False
-            ready = select.select(
-                [] if writing else fds, fds if writing else [], [], min(remaining, SLICE)
-            )
-            if ready[1 if writing else 0]:
-                return True
-            if not self.device.exists():
-                raise UsbNotFound("%s is gone" % self.device)
+        if wait_ready(self.fd, self.device, writing, deadline):
+            return True
+        if writing:
+            raise PrinterStalled("%s stopped taking data" % self.device)
+        return False

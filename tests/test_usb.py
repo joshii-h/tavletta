@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tavletta.backends import cab, usb
+from tavletta.backends import cab, devfile, usb
 from tavletta.backends.base import (
     FoundPrinter,
     PrinterBusy,
@@ -26,6 +26,7 @@ from tavletta.backends.base import (
     UsbNotFound,
     UsbPermission,
 )
+from tavletta.backends.devfile import device_lock
 
 REAL_CAB_CONNECT = cab._connect  # before conftest's guard replaces it
 
@@ -175,8 +176,8 @@ def test_connection_errors(monkeypatch, tmp_path):
     assert type(raised.value) is PrinterError and raised.value.code == "generic"
     with pytest.raises(UsbNotFound):  # EIO because it went away
         usb.Connection(tmp_path / "lp0", 1)
-    assert usb._device_lock(tmp_path / "lp1").acquire(blocking=False)  # lock released
-    usb._device_lock(tmp_path / "lp1").release()
+    assert device_lock(tmp_path / "lp1").acquire(blocking=False)  # lock released
+    device_lock(tmp_path / "lp1").release()
 
 
 def test_cab_maps_a_failing_usb_device_as_a_usb_problem(sysfs, monkeypatch, tmp_path):
@@ -488,7 +489,7 @@ def test_input_output_error(device, tmp_path):
 
 def test_unplugging_is_noticed_while_waiting(device, tmp_path, monkeypatch):
     path, printer = device
-    monkeypatch.setattr(usb, "SLICE", 0.05)
+    monkeypatch.setattr(devfile, "SLICE", 0.05)
     connection = usb.Connection(path, timeout=10)
     connection.device = tmp_path / "lp0"  # the device file is gone
     start = time.monotonic()
@@ -522,8 +523,8 @@ def test_busy_device_gives_up(monkeypatch, tmp_path):
         usb.Connection(tmp_path / "lp0", 1)
     assert raised.value.code == "busy"
     monkeypatch.setattr(usb.os, "open", os.open)
-    assert usb._device_lock(tmp_path / "lp0").acquire(blocking=False)  # lock released
-    usb._device_lock(tmp_path / "lp0").release()
+    assert device_lock(tmp_path / "lp0").acquire(blocking=False)  # lock released
+    device_lock(tmp_path / "lp0").release()
 
 
 def test_sessions_take_turns(device, monkeypatch):
@@ -640,13 +641,15 @@ def test_the_device_wait_is_applied_once(device, monkeypatch):
     (EBUSY) share one deadline: not twice the wait."""
     path, _printer = device
     deadlines = []
-    real_open = usb._open
+    real_open = usb.open_device
     monkeypatch.setattr(
         usb,
-        "_open",
-        lambda device, deadline: deadlines.append(deadline) or real_open(device, deadline),
+        "open_device",
+        lambda device, deadline, denied: (
+            deadlines.append(deadline) or real_open(device, deadline, denied)
+        ),
     )
-    lock = usb._device_lock(path)
+    lock = device_lock(path)
     lock.acquire()
     threading.Timer(0.3, lock.release).start()
     start = time.monotonic()

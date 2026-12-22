@@ -10,10 +10,8 @@ found again when it gets another lpN after being plugged in again.
 
 from __future__ import annotations
 
-import errno
 import os
 import select
-import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -23,19 +21,18 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from tavletta.backends.base import (
     PrinterBusy,
-    PrinterError,
     PrinterStalled,
     PrinterTimeout,
     UsbNotFound,
     UsbPermission,
 )
+from tavletta.backends.devfile import device_error, device_lock, open_device, wait_ready
 
 SYSFS = Path("/sys/class/usbmisc")
 USB_DEVICES = Path("/sys/bus/usb/devices")  # every USB device, also those that are no printer
 DEV = Path("/dev/usb")
 SCHEME = "usb://"
 
-SLICE = 1.0  # waits are cut into pieces this long, to notice an unplugged printer
 EMPTY_WAIT = 0.05  # after an empty read (a zero-length packet) before reading again
 BUSY_WAIT = 5.0  # how long a status query waits for a printer another session uses
 # how long a print waits for it: longer than the longest status query takes
@@ -50,7 +47,6 @@ MIN_RATE = 100_000
 DRAIN_QUIET = 0.2  # stale bytes have ended when nothing comes for this long
 DRAIN_LIMIT = 2.0  # a printer that keeps talking does not hold up the session longer
 CLOSE_WAIT = 5.0  # at most, for the last write to reach the printer before closing
-GONE = (errno.ENOENT, errno.ENODEV, errno.ENXIO)
 
 
 @dataclass(frozen=True)
@@ -92,13 +88,16 @@ def device_id(text: str) -> dict[str, str]:
     return fields
 
 
-def printers() -> list[UsbPrinter]:
-    """The USB printers plugged in now; [] where there is no sysfs."""
+def printers(maker: str = "") -> list[UsbPrinter]:
+    """The USB printers plugged in now, those of one maker (the start of its
+    name, in any case) if given; [] where there is no sysfs."""
     found = []
     for node in sorted(SYSFS.glob("lp*")):
         try:
             fields = device_id((node / "device" / "ieee1284_id").read_text(errors="replace"))
         except OSError:
+            continue
+        if not fields.get("MANUFACTURER", "").casefold().startswith(maker.casefold()):
             continue
         serial = fields.get("SERIALNUMBER") or _usb_serial(node)
         found.append(
@@ -169,43 +168,6 @@ def find(address: str) -> UsbPrinter:
     raise UsbNotFound("no USB printer %s" % address)
 
 
-# usblp lets one open file use a printer at a time (EBUSY for the next); in
-# Tavletta the status query and printing run in threads of their own, so they
-# take turns here instead of failing
-_locks: dict[str, threading.Lock] = {}
-_locks_guard = threading.Lock()
-
-
-def _device_lock(device: Path) -> threading.Lock:
-    with _locks_guard:
-        return _locks.setdefault(str(device), threading.Lock())
-
-
-def _device_error(device: Path, error: OSError) -> PrinterError:
-    """An OS error of the device file: unplugged (UsbNotFound), or a failing
-    transfer (EIO; it also comes with unplugging) as a generic problem."""
-    text = "%s: %s" % (device, error)
-    if error.errno in GONE or not device.exists():
-        return UsbNotFound(text)
-    return PrinterError(text)
-
-
-def _open(device: Path, deadline: float) -> int:
-    """The device file, non-blocking: every wait goes through select() with
-    a deadline. Retries while another program has it open (EBUSY)."""
-    while True:
-        try:
-            return os.open(device, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        except PermissionError as e:
-            raise UsbPermission("%s: %s" % (device, e)) from e
-        except OSError as e:
-            if e.errno != errno.EBUSY:
-                raise _device_error(device, e) from e
-            if time.monotonic() >= deadline:
-                raise PrinterBusy("%s: %s" % (device, e)) from e
-        time.sleep(0.1)
-
-
 class Connection:
     """A USB printer's device file, used like a socket (sendall, recv).
     `wait`: how long to wait while another session or program uses it."""
@@ -220,11 +182,11 @@ class Connection:
         # one wait for both: another session here (the lock), then another
         # program (EBUSY)
         deadline = time.monotonic() + wait
-        self.lock = _device_lock(device)
+        self.lock = device_lock(device)
         if not self.lock.acquire(timeout=wait):
             raise PrinterBusy("%s is in use by another session" % device)
         try:
-            self.fd = _open(device, deadline)
+            self.fd = open_device(device, deadline, UsbPermission)
         except BaseException:
             self.lock.release()
             raise
@@ -304,33 +266,24 @@ class Connection:
 
     @contextmanager
     def _errors(self) -> Iterator[None]:
-        """OS errors of the device as PrinterErrors (see _device_error)."""
+        """OS errors of the device as PrinterErrors (see device_error)."""
         try:
             yield
         except OSError as e:
-            raise _device_error(self.device, e) from e
+            raise device_error(self.device, e) from e
 
     def _wait(self, writing: bool, deadline: float, slow: bool = False) -> None:
         """Until the device can be read or written; at the deadline
         PrinterTimeout (nothing to read) or PrinterStalled (the printer
         takes no data, or with `slow` took it too slowly), UsbNotFound as
         soon as the device file is gone."""
-        fds = [self.fd]
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                if writing and slow:
-                    raise PrinterStalled("USB printer took data too slowly")
-                if writing:
-                    raise PrinterStalled("USB printer stopped taking data")
-                raise PrinterTimeout("USB printer did not answer within %g s" % self.timeout)
-            ready = select.select(
-                [] if writing else fds, fds if writing else [], [], min(remaining, SLICE)
-            )
-            if ready[1 if writing else 0]:
-                return
-            if not self.device.exists():
-                raise UsbNotFound("%s is gone" % self.device)
+        if wait_ready(self.fd, self.device, writing, deadline):
+            return
+        if writing and slow:
+            raise PrinterStalled("USB printer took data too slowly")
+        if writing:
+            raise PrinterStalled("USB printer stopped taking data")
+        raise PrinterTimeout("USB printer did not answer within %g s" % self.timeout)
 
 
 def connect(address: str, timeout: float, wait: float | None = None) -> Connection:

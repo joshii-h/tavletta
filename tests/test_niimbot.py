@@ -15,7 +15,7 @@ import pytest
 from backend_contract import BackendContract
 from PIL import Image, ImageDraw
 
-from tavletta.backends import get_backend, niimbot, serialport
+from tavletta.backends import devfile, get_backend, niimbot, serialport
 from tavletta.backends.base import (
     Choice,
     CoverOpen,
@@ -618,7 +618,7 @@ def test_port_errors_while_talking(pty_port, monkeypatch, tmp_path):
         real_read(pty_port.master, 0)
 
         port.device = tmp_path / "ttyACM0"  # unplugged meanwhile
-        monkeypatch.setattr(serialport, "SLICE", 0.01)
+        monkeypatch.setattr(devfile, "SLICE", 0.01)
         monkeypatch.setattr(os, "read", fail)
         with pytest.raises(UsbNotFound):
             port.read(deadline=serialport.time.monotonic() + 1)

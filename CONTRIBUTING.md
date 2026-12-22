@@ -233,7 +233,7 @@ extension of the interface first; please open an issue before you start.
    - Connections: printers are reached over the network and over USB. If
      the printer language works on USB too, open `usb://` addresses with
      `usb.connect()` (a socket-like object on `/dev/usb/lpN`) and list
-     `usb.printers()` of your maker in `discover`; see the cab backend.
+     `usb.printers("maker")` in `discover`; see the cab backend.
    - Printers that are a serial port on USB (CDC ACM, `/dev/ttyACM*`) use
      `serialport.Port` and list `serialport.devices()`; see the NIIMBOT
      backend. Tests talk to a fake printer on a pseudo terminal; conftest
