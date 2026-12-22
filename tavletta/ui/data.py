@@ -102,6 +102,10 @@ class DataSource:
         self.document.changed()
         self.load()
 
+    def close(self) -> None:
+        """The window closes: nothing read from now on reaches it."""
+        self._drop_read()
+
     def _drop_read(self) -> None:
         """A read still running is of no use now: its answer is dropped, and
         it stops at the next row."""

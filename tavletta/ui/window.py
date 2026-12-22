@@ -642,12 +642,13 @@ class Window(Adw.ApplicationWindow):
         )
 
     def _shut_down(self) -> None:
-        """The window closes: a search or query still running is outdated,
-        a render still running is not shown, none starts any more, and the
-        preview's thread ends after the render it is in. On close-request
-        (GTK does not always emit destroy for a closed window), again on
-        destroy."""
+        """The window closes: a search or query still running and a data
+        file still being read are outdated, a render still running is not
+        shown, none starts any more, and the preview's thread ends after
+        the render it is in. On close-request (GTK does not always emit
+        destroy for a closed window), again on destroy."""
         self.printer.close()
+        self.data.close()
         self.renderer.close()
 
     def _on_close_request(self, _window) -> bool:

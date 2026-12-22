@@ -281,6 +281,21 @@ def test_answers_of_an_older_read_are_dropped(window, rows_csv, held_reads):
     assert window.data.state == "none"
 
 
+@pytest.mark.parametrize("error", [None, OSError("gone")])
+def test_a_read_of_a_closed_window_is_dropped(window, rows_csv, held_reads, error, monkeypatch):
+    window.label.data_file = str(rows_csv)
+    read = begin_read(window, held_reads)
+    window.document.dirty = False
+    assert window.emit("close-request") is False
+    assert read.cancel.is_set()
+    told = []
+    monkeypatch.setattr(window, "data_changed", lambda *_a, **_k: told.append(1))
+    read.error = error
+    read.go.set()
+    idle_for(0.2)
+    assert not told and window.toast_log == [] and window.data.state == "loading"
+
+
 @pytest.mark.parametrize(
     "content, text, report",
     [
