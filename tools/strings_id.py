@@ -1077,6 +1077,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Permintaan tidak dapat dibaca",
     "Different resolution": "Resolusi berbeda",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Resolusi diatur ke %(chosen)s, tetapi printer melaporkan %(reported)s. Label mungkin tercetak terlalu kecil atau terlalu besar. Periksa resolusi di pengaturan printer.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Pengaturan tidak dapat disimpan. Pengaturan tetap berlaku sampai Anda keluar dari Tavletta.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

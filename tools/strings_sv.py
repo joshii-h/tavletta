@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Begäran kan inte läsas",
     "Different resolution": "Annan upplösning",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Upplösningen är inställd på %(chosen)s, men skrivaren rapporterar %(reported)s. Etiketten kan skrivas ut för liten eller för stor. Kontrollera upplösningen i skrivarinställningarna.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Inställningarna kan inte sparas. De behålls tills du avslutar Tavletta.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

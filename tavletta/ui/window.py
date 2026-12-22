@@ -53,6 +53,10 @@ class Window(Adw.ApplicationWindow):
         super().__init__(application=app, title="Tavletta")
         self.set_default_size(1200, 760)
         self.settings = Settings.load()
+        self.settings.on_unsaved = lambda: GLib.idle_add(
+            self.toast,
+            _("The settings cannot be saved. They are kept until you quit Tavletta."),
+        )
         self.document = Document(Label(elements=[TextElement(text=_("Label"))]))
         self.document.on_change.append(self._on_change)  # first: the sidebar's rows
         self.document.on_state.append(self._show_state)
@@ -240,7 +244,7 @@ class Window(Adw.ApplicationWindow):
 
     @property
     def backend(self) -> Backend:
-        # Label.load() refuses printers this version does not know
+        # storage.load_label() refuses printers this version does not know
         return get_backend(self.label.printer)
 
     @property

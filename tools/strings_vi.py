@@ -1077,6 +1077,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Không đọc được yêu cầu",
     "Different resolution": "Độ phân giải khác",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Độ phân giải được đặt là %(chosen)s, nhưng máy in báo %(reported)s. Nhãn có thể được in quá nhỏ hoặc quá lớn. Hãy kiểm tra độ phân giải trong cài đặt máy in.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Không thể lưu cài đặt. Cài đặt được giữ lại cho đến khi bạn thoát Tavletta.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

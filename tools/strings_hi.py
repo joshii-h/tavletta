@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "अनुरोध पढ़ा नहीं जा सकता",
     "Different resolution": "अलग रिज़ॉल्यूशन",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "रिज़ॉल्यूशन %(chosen)s पर सेट है, लेकिन प्रिंटर %(reported)s बताता है। लेबल बहुत छोटा या बहुत बड़ा छप सकता है। प्रिंटर सेटिंग में रिज़ॉल्यूशन जाँचें।",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "सेटिंग सहेजी नहीं जा सकतीं। Tavletta बंद करने तक वे बनी रहेंगी।",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

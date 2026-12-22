@@ -7,12 +7,14 @@ and templates live in tmp_path.
 from __future__ import annotations
 
 import json
+import os
 
 import pytest
 from gui import (
     cancelled,
     find,
     gtk_available,
+    pump,
     respond,
     subtitle,
     toast_titles,
@@ -41,11 +43,26 @@ def test_settings_roundtrip(gui_env):
     settings = {"units": "in", "printers": {"vc500w": {"host": "p"}}}
     Settings(settings).save()
     assert Settings.load().data == settings
-    assert not config.SETTINGS_FILE.with_suffix(".tmp").exists()
+    assert os.listdir(config.CONFIG_DIR) == ["settings.json"]
     config.SETTINGS_FILE.write_text("{broken")
     assert Settings.load().data == {}
     config.SETTINGS_FILE.write_text("[1, 2]")
     assert Settings.load().data == {}
+
+
+def test_settings_that_cannot_be_saved_are_told_once(window, monkeypatch, tmp_path):
+    monkeypatch.setattr(Settings, "_unsaved", False)
+    blocked = tmp_path / "blocked"
+    blocked.write_text("a file where the folder should be")
+    monkeypatch.setattr(config, "CONFIG_DIR", blocked)
+    monkeypatch.setattr(config, "SETTINGS_FILE", blocked / "settings.json")
+    window.settings.set_snap(False)
+    window.settings.set_grid_mm(2)
+    pump()
+    assert toast_titles(window) == [
+        "The settings cannot be saved. They are kept until you quit Tavletta."
+    ]
+    assert not window.settings.snap
 
 
 def test_settings_of_tavletta_0_1_are_migrated(gui_env):

@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Pyyntöä ei voi lukea",
     "Different resolution": "Eri tarkkuus",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Tarkkuudeksi on asetettu %(chosen)s, mutta tulostin ilmoittaa %(reported)s. Tarra saattaa tulostua liian pienenä tai liian suurena. Tarkista tarkkuus tulostimen asetuksista.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Asetuksia ei voi tallentaa. Ne säilyvät, kunnes suljet Tavlettan.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

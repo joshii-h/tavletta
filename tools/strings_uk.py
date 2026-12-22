@@ -1089,6 +1089,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Не вдається прочитати запит",
     "Different resolution": "Інша роздільна здатність",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Встановлено роздільну здатність %(chosen)s, але принтер повідомляє %(reported)s. Етикетка може бути надрукована замалою або завеликою. Перевірте роздільну здатність у налаштуваннях принтера.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Не вдається зберегти налаштування. Вони діють до виходу з Tavletta.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

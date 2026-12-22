@@ -136,7 +136,7 @@ def write_file(path: str | Path, data: bytes) -> None:
         old = None
     if old and not os.access(target, os.W_OK):  # replacing would get round it
         raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
-    fd, tmp = _create_temporary(target, 0o600 if old else 0o666)  # new: the umask applies
+    fd, tmp = create_temporary(target, 0o600 if old else 0o666)  # new: the umask applies
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
@@ -163,7 +163,9 @@ def writable(path: str | Path) -> bool:
     return os.access(os.path.dirname(target), os.W_OK | os.X_OK)
 
 
-def _create_temporary(target: Path, mode: int) -> tuple[int, str]:
+def create_temporary(target: Path, mode: int) -> tuple[int, str]:
+    """A new file next to target, open for writing, under a name no other
+    program uses, and its path: to be renamed to target."""
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
     for _attempt in range(100):
         tmp = str(target.with_name(".%s.%s.tmp" % (target.name, secrets.token_hex(6))))

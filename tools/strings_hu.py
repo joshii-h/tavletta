@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "A kérés nem olvasható",
     "Different resolution": "Eltérő felbontás",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "A beállított felbontás %(chosen)s, de a nyomtató %(reported)s értéket jelez. A címke túl kicsiben vagy túl nagyban nyomtatódhat. Ellenőrizze a felbontást a nyomtató beállításaiban.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "A beállítások nem menthetők. A Tavletta bezárásáig megmaradnak.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

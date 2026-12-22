@@ -74,11 +74,30 @@ def test_a_full_disk_keeps_the_file_saved_before(folder, monkeypatch, caplog):
     settings = Settings()
     settings.set_units("mm")
 
-    def full(self, target):
+    def full(tmp, target):
         raise OSError(errno.ENOSPC, "No space left on device")
 
-    monkeypatch.setattr(Path, "replace", full)
+    monkeypatch.setattr(os, "replace", full)
     settings.set_units("inch")
     assert settings.units == "inch" and "No space left" in caplog.text
     assert json.loads((folder / "settings.json").read_text())["units"] == "mm"
     assert [p.name for p in folder.iterdir()] == ["settings.json"]  # no half file left
+
+
+def test_two_programs_saving_at_once_do_not_take_each_others_file(folder, monkeypatch, caplog):
+    """The window and the command line: the second saves while the first is
+    about to put its file in place."""
+    first, second = Settings({"units": "mm"}), Settings({"units": "inch"})
+    replace = os.replace
+
+    def meanwhile(tmp, target):
+        monkeypatch.setattr(os, "replace", replace)
+        second.save()
+        replace(tmp, target)
+
+    monkeypatch.setattr(os, "replace", meanwhile)
+    monkeypatch.setattr(Path, "replace", lambda self, target: os.replace(self, target))
+    first.save()
+    assert not caplog.text and Settings.load().units == "mm"
+    assert os.listdir(folder) == ["settings.json"]
+    assert (folder / "settings.json").stat().st_mode & 0o777 == 0o600

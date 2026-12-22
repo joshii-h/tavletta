@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Impossibile leggere la richiesta",
     "Different resolution": "Risoluzione diversa",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "La risoluzione è impostata su %(chosen)s, ma la stampante comunica %(reported)s. L’etichetta potrebbe essere stampata troppo piccola o troppo grande. Controllare la risoluzione nelle impostazioni della stampante.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Impossibile salvare le impostazioni. Restano valide fino alla chiusura di Tavletta.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

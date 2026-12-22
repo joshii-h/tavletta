@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "Päringut ei saa lugeda",
     "Different resolution": "Erinev eraldusvõime",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Eraldusvõimeks on määratud %(chosen)s, kuid printer teatab %(reported)s. Silt võidakse printida liiga väikesena või liiga suurena. Kontrollige eraldusvõimet printeri seadetes.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Seadeid ei saa salvestada. Need säilivad, kuni Tavletta sulgete.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

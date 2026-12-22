@@ -1085,6 +1085,7 @@ TRANSLATIONS = {
     "The request cannot be read": "İstek okunamıyor",
     "Different resolution": "Farklı çözünürlük",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Çözünürlük %(chosen)s olarak ayarlı, ancak yazıcı %(reported)s bildiriyor. Etiket çok küçük veya çok büyük yazdırılabilir. Yazıcı ayarlarında çözünürlüğü kontrol edin.",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "Ayarlar kaydedilemiyor. Tavletta’dan çıkana kadar korunurlar.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

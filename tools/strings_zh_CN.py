@@ -1077,6 +1077,7 @@ TRANSLATIONS = {
     "The request cannot be read": "无法读取请求",
     "Different resolution": "分辨率不同",
     "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "分辨率设置为 %(chosen)s，但打印机报告 %(reported)s。标签可能会打印得过小或过大。请检查打印机设置中的分辨率。",
+    "The settings cannot be saved. They are kept until you quit Tavletta.": "无法保存设置。设置会保留到您退出 Tavletta 为止。",
     "list separator\x04, ": "、",
     "list separator\x04; ": "；",
 }

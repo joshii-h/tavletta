@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 18:30+0100\n"
+"PO-Revision-Date: 2026-12-22 19:19+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: ja\n"
 "Language: ja\n"
@@ -14,30 +14,30 @@ msgstr ""
 msgid "Box and frame"
 msgstr "ボックスと枠"
 
-#: tavletta/app.py:224 tavletta/cli.py:182
+#: tavletta/app.py:226 tavletta/cli.py:182
 msgid "Design and print labels"
 msgstr "ラベルをデザインして印刷"
 
-#: tavletta/app.py:227
+#: tavletta/app.py:229
 msgid ""
 "Tavletta is Romansh for a small tablet (from tavla, table/board). Pronounced "
 "tav-LET-ta."
 msgstr "Tavletta はロマンシュ語で「小さな板」の意味です（tavla「板」から）。発音は tav-LET-ta。"
 
 #. translators: replace with your name to be credited in the About dialog
-#: tavletta/app.py:233
+#: tavletta/app.py:235
 msgid "translator-credits"
 msgstr "Tavletta contributors"
 
-#: tavletta/app.py:241
+#: tavletta/app.py:243
 msgid "Ideas for the variables (counter, date, UUID), no code"
 msgstr "変数（カウンター、日付、UUID）のアイデア。コードは含まれていません"
 
-#: tavletta/app.py:244
+#: tavletta/app.py:246
 msgid "Protocol knowledge"
 msgstr "プロトコルの知見"
 
-#: tavletta/app.py:249
+#: tavletta/app.py:251
 #, python-format
 msgid ""
 "From %(projects)s and the manufacturers' manuals, written anew without their "
@@ -329,19 +329,19 @@ msgid ""
 msgstr "トークンを作成する代わりに、自分で選んだトークンを標準入力から読み取る (scrypt で保存)"
 
 #: tavletta/cli.py:514 tavletta/server/config.py:223
-#: tavletta/server/service.py:705
+#: tavletta/server/service.py:709
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "不明なプリンターの機種: %s"
 
 #: tavletta/cli.py:521 tavletta/texts.py:433 tavletta/texts.py:901
 #: tavletta/ui/files.py:72 tavletta/ui/files.py:99
-#: tavletta/server/service.py:1051
+#: tavletta/server/service.py:1055
 #, python-format
 msgid "Cannot open %s"
 msgstr "%s を開けません"
 
-#: tavletta/cli.py:540 tavletta/server/main.py:404
+#: tavletta/cli.py:540 tavletta/server/main.py:409
 #, python-format
 msgid "%s is not a date, expected e.g. 2026-12-31 or 2026-12-31T08:30"
 msgstr "%s は日付ではありません。2026-12-31 や 2026-12-31T08:30 のように指定してください"
@@ -357,7 +357,7 @@ msgid "The label has no element or variable named %s"
 msgstr "ラベルに %s という名前の要素または変数がありません"
 
 #: tavletta/cli.py:623 tavletta/ui/printing.py:104
-#: tavletta/server/service.py:1443
+#: tavletta/server/service.py:1447
 msgid "The label is empty"
 msgstr "ラベルが空です"
 
@@ -371,8 +371,8 @@ msgstr "--output は PNG 画像を書き込みます: .png で終わる名前を
 
 #: tavletta/cli.py:716 tavletta/cli.py:916 tavletta/ui/printing.py:337
 #: tavletta/ui/printing.py:355 tavletta/ui/printing.py:512
-#: tavletta/server/service.py:1289 tavletta/server/service.py:1312
-#: tavletta/server/service.py:1653 tavletta/server/service.py:1957
+#: tavletta/server/service.py:1293 tavletta/server/service.py:1316
+#: tavletta/server/service.py:1657 tavletta/server/service.py:1961
 msgid "The label cannot be prepared for printing."
 msgstr "ラベルを印刷用に準備できません。"
 
@@ -385,20 +385,20 @@ msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "複数のプリンターが見つかりました。--host で 1 台選んでください (tavletta list-printers)"
 
-#: tavletta/cli.py:807 tavletta/texts.py:953 tavletta/server/service.py:1947
+#: tavletta/cli.py:807 tavletta/texts.py:953 tavletta/server/service.py:1951
 #, python-format
 msgid "Cannot save %s"
 msgstr "%s を保存できません"
 
-#: tavletta/cli.py:809 tavletta/server/service.py:1950
+#: tavletta/cli.py:809 tavletta/server/service.py:1954
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "ラベルは印刷されましたが、次のカウンター値は保存されませんでした"
 
-#: tavletta/cli.py:824 tavletta/server/service.py:1472
+#: tavletta/cli.py:824 tavletta/server/service.py:1476
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "何も印刷されていません: 次のカウンター値を保存できないためです"
 
-#: tavletta/cli.py:884 tavletta/cli.py:911 tavletta/cli.py:1252
+#: tavletta/cli.py:884 tavletta/cli.py:911 tavletta/cli.py:1264
 msgid "Interrupted"
 msgstr "中断しました"
 
@@ -412,7 +412,7 @@ msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet と --rows にはデータファイル (--data) が必要です"
 
 #: tavletta/cli.py:1039 tavletta/ui/printing.py:387
-#: tavletta/server/service.py:1159
+#: tavletta/server/service.py:1163
 msgid "No rows to print"
 msgstr "印刷する行がありません"
 
@@ -425,8 +425,8 @@ msgstr "ラベルはフォルダーの外にあるデータファイルを使っ
 msgid "Waiting for another print of %s to finish…"
 msgstr "%s の別の印刷が終わるのを待っています…"
 
-#: tavletta/cli.py:1074 tavletta/server/service.py:906
-#: tavletta/server/service.py:1647
+#: tavletta/cli.py:1074 tavletta/server/service.py:910
+#: tavletta/server/service.py:1651
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s は別の印刷によってまだロックされています – 後でもう一度お試しください"
@@ -439,11 +439,11 @@ msgstr "--output には --dry-run が必要です"
 msgid "The next counter value is not saved: the next print repeats the numbers"
 msgstr "次のカウンター値は保存されません: 次の印刷では同じ番号が繰り返されます"
 
-#: tavletta/cli.py:1195
+#: tavletta/cli.py:1196
 msgid "Waiting for the printer's answer…"
 msgstr "プリンターの応答を待っています…"
 
-#: tavletta/cli.py:1223 tavletta/ui/printer.py:358
+#: tavletta/cli.py:1235 tavletta/ui/printer.py:358
 msgid "No printer found"
 msgstr "プリンターが見つかりません"
 
@@ -631,7 +631,7 @@ msgstr "青"
 msgid "Start"
 msgstr "先頭"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:849
 msgid "Centre"
 msgstr "中央"
 
@@ -753,11 +753,11 @@ msgstr "熱転写（リボン）"
 msgid "Thermal direct"
 msgstr "ダイレクトサーマル"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:848 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "左"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:851
+#: tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Right"
 msgstr "右"
 
@@ -837,15 +837,15 @@ msgstr "範囲全体、中央揃え"
 msgid "Fill the label, edges cut off"
 msgstr "ラベルを埋める (端は切り取り)"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:851 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "上"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:853
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852
 msgid "Middle"
 msgstr "中央"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:854
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Bottom"
 msgstr "下"
 
@@ -949,7 +949,7 @@ msgstr "斜線"
 msgid "Grid"
 msgstr "格子"
 
-#: tavletta/texts.py:316 tavletta/ui/widgets.py:195
+#: tavletta/texts.py:316 tavletta/ui/widgets.py:196
 msgid "Only local files can be used"
 msgstr "使用できるのはローカルファイルのみです"
 
@@ -987,7 +987,7 @@ msgstr "%d%%"
 msgid "%d in/s"
 msgstr "%d インチ/秒"
 
-#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:547
+#: tavletta/texts.py:373 tavletta/ui/elements.py:106 tavletta/ui/window.py:556
 #: tavletta/server/web/ui.js:66
 msgid "Text"
 msgstr "テキスト"
@@ -1686,7 +1686,7 @@ msgstr "このラベルには新しいバージョンの Tavletta が必要で�
 msgid "%s is not a Tavletta label"
 msgstr "%s は Tavletta のラベルではありません"
 
-#: tavletta/texts.py:892 tavletta/texts.py:912 tavletta/server/service.py:1062
+#: tavletta/texts.py:892 tavletta/texts.py:912 tavletta/server/service.py:1066
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "ファイルが壊れています: %s"
@@ -1758,19 +1758,19 @@ msgid ""
 "paler colours."
 msgstr "このカセットは %(year)d年%(month)s 製のようです。古い ZINK 用紙は色が薄く印刷されます。"
 
-#: tavletta/ui/data.py:93
+#: tavletta/ui/data.py:86
 msgid "Tables (CSV, ODS, XLSX)"
 msgstr "表 (CSV、ODS、XLSX)"
 
-#: tavletta/ui/data.py:94
+#: tavletta/ui/data.py:87
 msgid "Choose data file"
 msgstr "データファイルを選択"
 
-#: tavletta/ui/data.py:152
+#: tavletta/ui/data.py:149
 msgid "Tavletta asks again before reading data files outside a label's folder"
 msgstr "Tavletta はラベルのフォルダーの外にあるデータファイルを読み込む前に再び確認します"
 
-#: tavletta/ui/data.py:175
+#: tavletta/ui/data.py:172
 #, python-format
 msgid ""
 "This label uses a data file outside its folder:\n"
@@ -1780,142 +1780,142 @@ msgid ""
 "Read it only if you know where the label comes from."
 msgstr "このラベルはフォルダーの外にあるデータファイルを使っています:\n\n%s\n\nラベルの出所がわかっている場合にだけ読み込んでください。"
 
-#: tavletta/ui/data.py:180
+#: tavletta/ui/data.py:177
 msgid "Not now"
 msgstr "後で"
 
-#: tavletta/ui/data.py:180
+#: tavletta/ui/data.py:177
 msgid "Read data file"
 msgstr "データファイルを読み込む"
 
-#: tavletta/ui/data.py:181
+#: tavletta/ui/data.py:178
 msgid "Read the data file?"
 msgstr "データファイルを読み込みますか?"
 
-#: tavletta/ui/data.py:245
+#: tavletta/ui/data.py:242
 msgid "Reading…"
 msgstr "読み込み中…"
 
-#: tavletta/ui/data.py:247
+#: tavletta/ui/data.py:244
 msgid "Not read: outside the label's folder"
 msgstr "未読み込み: ラベルのフォルダーの外"
 
-#: tavletta/ui/data.py:250
+#: tavletta/ui/data.py:247
 #, python-format
 msgid "Rows: %(rows)d · Columns: %(columns)d"
 msgstr "行: %(rows)d · 列: %(columns)d"
 
-#: tavletta/ui/data.py:261 tavletta/ui/shortcuts.py:90
+#: tavletta/ui/data.py:258 tavletta/ui/shortcuts.py:90
 msgid "Serial labels"
 msgstr "差し込み印刷ラベル"
 
-#: tavletta/ui/data.py:263
+#: tavletta/ui/data.py:260
 msgid ""
 "One label for each row of a table. Insert columns into texts and codes; each "
 "label shows the values of its row."
 msgstr "表の 1 行ごとにラベルを 1 枚作ります。テキストやコードに列を挿入すると、各ラベルにその行の値が入ります。"
 
-#: tavletta/ui/data.py:270
+#: tavletta/ui/data.py:267
 msgid "No data file"
 msgstr "データファイルなし"
 
-#: tavletta/ui/data.py:270
+#: tavletta/ui/data.py:267
 msgid "CSV, ODS or XLSX"
 msgstr "CSV、ODS、XLSX"
 
-#: tavletta/ui/data.py:271 tavletta/ui/elements.py:357
+#: tavletta/ui/data.py:268 tavletta/ui/elements.py:357
 #: tavletta/ui/elements.py:375 tavletta/ui/elements.py:388
 msgid "Choose…"
 msgstr "選択…"
 
-#: tavletta/ui/data.py:284
+#: tavletta/ui/data.py:281
 msgid "Columns"
 msgstr "列"
 
-#: tavletta/ui/data.py:300
+#: tavletta/ui/data.py:297
 msgid "Read again"
 msgstr "再読み込み"
 
-#: tavletta/ui/data.py:304
+#: tavletta/ui/data.py:301
 msgid "Choose another file"
 msgstr "別のファイルを選択"
 
-#: tavletta/ui/data.py:306
+#: tavletta/ui/data.py:303
 msgid "Remove data file"
 msgstr "データファイルを外す"
 
-#: tavletta/ui/data.py:317 tavletta/server/web/batch.js:404
+#: tavletta/ui/data.py:314 tavletta/server/web/batch.js:404
 msgid "Sheet"
 msgstr "シート"
 
-#: tavletta/ui/data.py:334
+#: tavletta/ui/data.py:331
 msgid "Insert column"
 msgstr "列を挿入"
 
-#: tavletta/ui/editor.py:704
+#: tavletta/ui/editor.py:703
 #, python-format
 msgid "Elements removed: %d"
 msgstr "削除した要素: %d"
 
-#: tavletta/ui/editor.py:768
+#: tavletta/ui/editor.py:767
 msgid "Elements can be moved in the free layout"
 msgstr "要素は自由レイアウトで移動できます"
 
-#: tavletta/ui/editor.py:769
+#: tavletta/ui/editor.py:768
 msgid "Use free layout"
 msgstr "自由レイアウトを使う"
 
-#: tavletta/ui/editor.py:779
+#: tavletta/ui/editor.py:778
 msgid "No element selected"
 msgstr "要素が選択されていません"
 
-#: tavletta/ui/editor.py:781
+#: tavletta/ui/editor.py:780
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "選択した要素: %(n)d / %(total)d"
 
-#: tavletta/ui/editor.py:787
+#: tavletta/ui/editor.py:786
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "要素 %(n)d / %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:832
+#: tavletta/ui/editor.py:831
 msgid "Arrange"
 msgstr "配置"
 
-#: tavletta/ui/editor.py:833
+#: tavletta/ui/editor.py:832
 msgid "Align, distribute and snap the selected elements"
 msgstr "選択した要素を整列・均等配置・スナップ"
 
-#: tavletta/ui/editor.py:857
+#: tavletta/ui/editor.py:856
 msgid "Align"
 msgstr "整列"
 
-#: tavletta/ui/editor.py:859
+#: tavletta/ui/editor.py:858
 msgid "Horizontally"
 msgstr "水平方向"
 
-#: tavletta/ui/editor.py:860
+#: tavletta/ui/editor.py:859
 msgid "Vertically"
 msgstr "垂直方向"
 
-#: tavletta/ui/editor.py:861
+#: tavletta/ui/editor.py:860
 msgid "Distribute"
 msgstr "均等配置"
 
-#: tavletta/ui/editor.py:863
+#: tavletta/ui/editor.py:862
 msgid "Snap to guides"
 msgstr "ガイドにスナップ"
 
-#: tavletta/ui/editor.py:864
+#: tavletta/ui/editor.py:863
 msgid "No grid"
 msgstr "グリッドなし"
 
-#: tavletta/ui/editor.py:867
+#: tavletta/ui/editor.py:866
 msgid "Snapping"
 msgstr "スナップ"
 
-#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
+#: tavletta/ui/editor.py:872 tavletta/ui/editor.py:873
 #, python-format
 msgid "Grid of %s"
 msgstr "%s のグリッド"
@@ -1952,7 +1952,7 @@ msgstr "線または図形"
 msgid "Add"
 msgstr "追加"
 
-#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:150
+#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:148
 msgid "Remove"
 msgstr "削除"
 
@@ -1964,8 +1964,8 @@ msgstr "後ろへ移動"
 msgid "Move up"
 msgstr "前へ移動"
 
-#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:406
-#: tavletta/ui/freelayout.py:196
+#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:404
+#: tavletta/ui/freelayout.py:197
 msgid "Size"
 msgstr "サイズ"
 
@@ -1985,7 +1985,7 @@ msgstr "コマンドライン用の名前"
 msgid "Font"
 msgstr "フォント"
 
-#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:220
+#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:221
 msgid "Bold"
 msgstr "太字"
 
@@ -2006,7 +2006,7 @@ msgid "Image file"
 msgstr "画像ファイル"
 
 #: tavletta/ui/elements.py:356 tavletta/ui/elements.py:387
-#: tavletta/ui/label_group.py:138
+#: tavletta/ui/label_group.py:136
 msgid "None"
 msgstr "なし"
 
@@ -2022,31 +2022,31 @@ msgstr "範囲"
 msgid "Scale"
 msgstr "拡大縮小"
 
-#: tavletta/ui/elements.py:411 tavletta/ui/styles.py:512
+#: tavletta/ui/elements.py:409 tavletta/ui/styles.py:512
 #, python-format
 msgid "%(unit)s, 0 = fill tape height"
 msgstr "%(unit)s、0 = テープの高さいっぱい"
 
-#: tavletta/ui/elements.py:416
+#: tavletta/ui/elements.py:414
 msgid ""
 "Black-and-white printers print symbols in black, or in white if the colour "
 "is light"
 msgstr "モノクロプリンターでは記号は黒で、明るい色の場合は白で印刷されます"
 
-#: tavletta/ui/elements.py:423 tavletta/ui/freelayout.py:171
+#: tavletta/ui/elements.py:421 tavletta/ui/freelayout.py:172
 #: tavletta/ui/styles.py:121
 msgid "Rotation"
 msgstr "回転"
 
-#: tavletta/ui/elements.py:436
+#: tavletta/ui/elements.py:434
 msgid "Type"
 msgstr "種類"
 
-#: tavletta/ui/elements.py:440
+#: tavletta/ui/elements.py:438
 msgid "Content (link, text, number)"
 msgstr "内容 (リンク、テキスト、番号)"
 
-#: tavletta/ui/elements.py:450 tavletta/ui/styles.py:550
+#: tavletta/ui/elements.py:448 tavletta/ui/styles.py:550
 msgid "Colour"
 msgstr "色"
 
@@ -2058,7 +2058,7 @@ msgstr "Tavletta ラベル"
 msgid "Images"
 msgstr "画像"
 
-#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:143
+#: tavletta/ui/files.py:59 tavletta/ui/label_group.py:141
 msgid "Choose image"
 msgstr "画像を選択"
 
@@ -2079,54 +2079,54 @@ msgstr "PDF 文書と画像"
 msgid "Open shipping label"
 msgstr "配送ラベルを開く"
 
-#: tavletta/ui/files.py:140
+#: tavletta/ui/files.py:141
 msgid "label"
 msgstr "ラベル"
 
-#: tavletta/ui/files.py:177
+#: tavletta/ui/files.py:178
 msgid "Save label"
 msgstr "ラベルを保存"
 
-#: tavletta/ui/files.py:185 tavletta/ui/window.py:144
+#: tavletta/ui/files.py:186 tavletta/ui/window.py:148
 msgid "Save as template…"
 msgstr "テンプレートとして保存…"
 
-#: tavletta/ui/files.py:194 tavletta/ui/files.py:208
+#: tavletta/ui/files.py:195 tavletta/ui/files.py:209
 #, python-format
 msgid "Saved %s"
 msgstr "%s を保存しました"
 
-#: tavletta/ui/files.py:218
+#: tavletta/ui/files.py:219
 msgid "Export PNG"
 msgstr "PNG にエクスポート"
 
-#: tavletta/ui/files.py:226 tavletta/ui/renderer.py:315
+#: tavletta/ui/files.py:227 tavletta/ui/renderer.py:309
 msgid "The preview cannot be drawn"
 msgstr "プレビューを描画できません"
 
-#: tavletta/ui/files.py:228
+#: tavletta/ui/files.py:229
 msgid "Exported"
 msgstr "エクスポートしました"
 
-#: tavletta/ui/files.py:238
+#: tavletta/ui/files.py:239
 msgid "No templates yet – use “Save as template…”"
 msgstr "テンプレートはまだありません。「テンプレートとして保存…」を使ってください"
 
-#: tavletta/ui/files.py:261 tavletta/ui/label_group.py:74
-#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:56
-#: tavletta/ui/window.py:172
+#: tavletta/ui/files.py:262 tavletta/ui/label_group.py:72
+#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:60
+#: tavletta/ui/window.py:176
 msgid "Label"
 msgstr "ラベル"
 
-#: tavletta/ui/files.py:271
+#: tavletta/ui/files.py:272
 msgid "Discard changes?"
 msgstr "変更を破棄しますか？"
 
-#: tavletta/ui/files.py:272
+#: tavletta/ui/files.py:273
 msgid "The current label has unsaved changes."
 msgstr "現在のラベルには未保存の変更があります。"
 
-#: tavletta/ui/files.py:274
+#: tavletta/ui/files.py:275
 msgid "Discard"
 msgstr "破棄"
 
@@ -2150,87 +2150,87 @@ msgstr "自由"
 msgid "Layout"
 msgstr "レイアウト"
 
-#: tavletta/ui/freelayout.py:112
+#: tavletta/ui/freelayout.py:113
 msgid "Position and size"
 msgstr "位置とサイズ"
 
-#: tavletta/ui/freelayout.py:113
+#: tavletta/ui/freelayout.py:114
 msgid "From the label's top left corner"
 msgstr "ラベルの左上隅から"
 
-#: tavletta/ui/freelayout.py:120
+#: tavletta/ui/freelayout.py:121
 msgid "To the top left corner of the letters' ink"
 msgstr "文字のインクの左上隅まで"
 
-#: tavletta/ui/freelayout.py:121
+#: tavletta/ui/freelayout.py:122
 msgid "To the top left corner of the first module, without the quiet zone"
 msgstr "最初のモジュールの左上隅まで（クワイエットゾーンを除く）"
 
-#: tavletta/ui/freelayout.py:135 tavletta/ui/image_crop.py:72
-#: tavletta/ui/label_group.py:393 tavletta/ui/styles.py:507
+#: tavletta/ui/freelayout.py:136 tavletta/ui/image_crop.py:72
+#: tavletta/ui/label_group.py:385 tavletta/ui/styles.py:507
 msgid "Height"
 msgstr "高さ"
 
-#: tavletta/ui/freelayout.py:148
+#: tavletta/ui/freelayout.py:149
 msgid "Module size"
 msgstr "モジュールサイズ"
 
-#: tavletta/ui/freelayout.py:154
+#: tavletta/ui/freelayout.py:155
 #, python-format
 msgid "%(unit)s, rounded to whole printer dots"
 msgstr "%(unit)s、印刷ドット単位に丸められます"
 
-#: tavletta/ui/freelayout.py:161
+#: tavletta/ui/freelayout.py:162
 msgid "Bar height"
 msgstr "バーの高さ"
 
-#: tavletta/ui/freelayout.py:198
+#: tavletta/ui/freelayout.py:199
 #, python-format
 msgid "%(unit)s, the font's height"
 msgstr "%(unit)s、フォントの高さ（em）"
 
-#: tavletta/ui/freelayout.py:220
+#: tavletta/ui/freelayout.py:221
 msgid "Regular"
 msgstr "標準"
 
-#: tavletta/ui/freelayout.py:229
+#: tavletta/ui/freelayout.py:230
 msgid "Weight"
 msgstr "太さ"
 
-#: tavletta/ui/freelayout.py:241
+#: tavletta/ui/freelayout.py:242
 msgid "As the bold button sets it"
 msgstr "太字ボタンの設定に従う"
 
-#: tavletta/ui/freelayout.py:264
+#: tavletta/ui/freelayout.py:265
 msgid "Standard (medium)"
 msgstr "標準（中）"
 
 #. translators: the share of a QR code that may be damaged and still read
-#: tavletta/ui/freelayout.py:266
+#: tavletta/ui/freelayout.py:267
 #, python-format
 msgid "Low (%d %%)"
 msgstr "低（%d%%）"
 
-#: tavletta/ui/freelayout.py:267
+#: tavletta/ui/freelayout.py:268
 #, python-format
 msgid "Medium (%d %%)"
 msgstr "中（%d%%）"
 
-#: tavletta/ui/freelayout.py:268
+#: tavletta/ui/freelayout.py:269
 #, python-format
 msgid "Quartile (%d %%)"
 msgstr "やや高（%d%%）"
 
-#: tavletta/ui/freelayout.py:269
+#: tavletta/ui/freelayout.py:270
 #, python-format
 msgid "High (%d %%)"
 msgstr "高（%d%%）"
 
-#: tavletta/ui/freelayout.py:272
+#: tavletta/ui/freelayout.py:273
 msgid "Error correction"
 msgstr "誤り訂正"
 
-#: tavletta/ui/freelayout.py:277
+#: tavletta/ui/freelayout.py:278
 msgid "How much of the code may be damaged and still be read"
 msgstr "コードのどれだけが損傷しても読み取れるか"
 
@@ -2256,144 +2256,144 @@ msgstr "ドラッグして残す部分を選択します"
 msgid "Apply"
 msgstr "適用"
 
-#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:384
+#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:376
 msgid "Width"
 msgstr "幅"
 
-#: tavletta/ui/label_group.py:100
+#: tavletta/ui/label_group.py:98
 msgid "Tape width"
 msgstr "テープ幅"
 
-#: tavletta/ui/label_group.py:112
+#: tavletta/ui/label_group.py:110
 msgid "Spacing"
 msgstr "間隔"
 
-#: tavletta/ui/label_group.py:117
+#: tavletta/ui/label_group.py:115
 #, python-format
 msgid "%(unit)s at the ends and between elements"
 msgstr "両端と要素間の間隔 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:122
+#: tavletta/ui/label_group.py:120
 msgid "Edge spacing"
 msgstr "端の余白"
 
-#: tavletta/ui/label_group.py:127
+#: tavletta/ui/label_group.py:125
 #, python-format
 msgid "extra %(unit)s along the tape edges"
 msgstr "テープの縁に沿った追加の余白 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:133
+#: tavletta/ui/label_group.py:131
 msgid "Background colour"
 msgstr "背景色"
 
-#: tavletta/ui/label_group.py:137
+#: tavletta/ui/label_group.py:135
 msgid "Background image"
 msgstr "背景画像"
 
-#: tavletta/ui/label_group.py:167 tavletta/ui/styles.py:451
+#: tavletta/ui/label_group.py:165 tavletta/ui/styles.py:451
 msgid "Border"
 msgstr "枠線"
 
-#: tavletta/ui/label_group.py:172 tavletta/ui/styles.py:310
+#: tavletta/ui/label_group.py:170 tavletta/ui/styles.py:310
 #: tavletta/ui/styles.py:339 tavletta/ui/styles.py:456
 #, python-format
 msgid "%(unit)s, 0 = none"
 msgstr "%(unit)s、0 = なし"
 
-#: tavletta/ui/label_group.py:178
+#: tavletta/ui/label_group.py:176
 msgid "Border style"
 msgstr "枠線のスタイル"
 
-#: tavletta/ui/label_group.py:178 tavletta/ui/label_group.py:214
+#: tavletta/ui/label_group.py:176 tavletta/ui/label_group.py:212
 msgid "Corners, line and distance from the edge"
 msgstr "角、線、端からの距離"
 
-#: tavletta/ui/label_group.py:181 tavletta/ui/styles.py:291
+#: tavletta/ui/label_group.py:179 tavletta/ui/styles.py:291
 #: tavletta/ui/styles.py:442 tavletta/ui/styles.py:525
 msgid "Corner radius"
 msgstr "角の半径"
 
-#: tavletta/ui/label_group.py:190 tavletta/ui/styles.py:515
+#: tavletta/ui/label_group.py:188 tavletta/ui/styles.py:515
 msgid "Line style"
 msgstr "線のスタイル"
 
-#: tavletta/ui/label_group.py:198
+#: tavletta/ui/label_group.py:196
 msgid "Inset"
 msgstr "内側へのずらし"
 
-#: tavletta/ui/label_group.py:203
+#: tavletta/ui/label_group.py:201
 #, python-format
 msgid "extra %(unit)s inside the safety margin"
 msgstr "安全マージンの内側にさらに %(unit)s"
 
-#: tavletta/ui/label_group.py:216
+#: tavletta/ui/label_group.py:214
 msgid "Set a border width first"
 msgstr "先に枠線の幅を設定してください"
 
-#: tavletta/ui/label_group.py:223
+#: tavletta/ui/label_group.py:220
 msgid "Automatic length"
 msgstr "長さを自動調整"
 
-#: tavletta/ui/label_group.py:223
+#: tavletta/ui/label_group.py:220
 msgid "As long as the content"
 msgstr "内容に合わせた長さ"
 
-#: tavletta/ui/label_group.py:232 tavletta/ui/styles.py:499
+#: tavletta/ui/label_group.py:225 tavletta/ui/styles.py:499
 msgid "Length"
 msgstr "長さ"
 
-#: tavletta/ui/label_group.py:240 tavletta/ui/label_group.py:274
+#: tavletta/ui/label_group.py:232 tavletta/ui/label_group.py:266
 msgid "Alignment"
 msgstr "配置"
 
-#: tavletta/ui/label_group.py:267
+#: tavletta/ui/label_group.py:259
 msgid "Print on"
 msgstr "印刷媒体"
 
-#: tavletta/ui/label_group.py:284
+#: tavletta/ui/label_group.py:276
 msgid "Custom size"
 msgstr "カスタムサイズ"
 
-#: tavletta/ui/label_group.py:286 tavletta/ui/shipping.py:294
+#: tavletta/ui/label_group.py:278 tavletta/ui/shipping.py:294
 msgid "Label size"
 msgstr "ラベルサイズ"
 
-#: tavletta/ui/label_group.py:353
+#: tavletta/ui/label_group.py:345
 msgid "Not in the list of sheets of this version"
 msgstr "このバージョンのシート一覧にありません"
 
-#: tavletta/ui/label_group.py:362 tavletta/ui/sheets.py:342
+#: tavletta/ui/label_group.py:354 tavletta/ui/sheets.py:342
 msgid "Positions"
 msgstr "位置"
 
-#: tavletta/ui/label_group.py:371
+#: tavletta/ui/label_group.py:363
 msgid "Turn the content"
 msgstr "内容を回転"
 
-#: tavletta/ui/label_group.py:371
+#: tavletta/ui/label_group.py:363
 msgid "Read the label from its side"
 msgstr "ラベルを横から読む"
 
-#: tavletta/ui/label_group.py:390
+#: tavletta/ui/label_group.py:382
 #, python-format
 msgid "%(unit)s across the roll"
 msgstr "ロールの幅方向 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:399
+#: tavletta/ui/label_group.py:391
 #, python-format
 msgid "%(unit)s along the roll"
 msgstr "ロールの送り方向 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:408
+#: tavletta/ui/label_group.py:400
 msgid "Gap"
 msgstr "間隔"
 
-#: tavletta/ui/label_group.py:413
+#: tavletta/ui/label_group.py:405
 #, python-format
 msgid "%(unit)s between two labels on the roll"
 msgstr "ロール上のラベル同士の間隔 (%(unit)s)"
 
-#: tavletta/ui/label_group.py:418
+#: tavletta/ui/label_group.py:410
 msgid "Content direction"
 msgstr "内容の向き"
 
@@ -2444,13 +2444,13 @@ msgstr "ラベルを印刷"
 
 #: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:388
 #: tavletta/ui/printing.py:177 tavletta/ui/printing.py:466
-#: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:145
-#: tavletta/ui/window.py:472 tavletta/server/web/ui.js:223
+#: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:146
+#: tavletta/ui/window.py:481 tavletta/server/web/ui.js:223
 msgid "Cancel"
 msgstr "キャンセル"
 
 #: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:553
-#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:132
+#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:136
 #: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
 #: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
 #: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
@@ -2856,7 +2856,7 @@ msgstr "%(first)d 行目から %(last)d 行目まで印刷しました"
 msgid "Details"
 msgstr "詳細"
 
-#: tavletta/ui/printing.py:568 tavletta/ui/window.py:500
+#: tavletta/ui/printing.py:568 tavletta/ui/window.py:509
 msgid "Report"
 msgstr "報告"
 
@@ -2864,21 +2864,21 @@ msgstr "報告"
 msgid "Printing failed"
 msgstr "印刷に失敗しました"
 
-#: tavletta/ui/renderer.py:284
+#: tavletta/ui/renderer.py:278
 msgid "content scaled down to fit"
 msgstr "収まるように内容を縮小しました"
 
-#: tavletta/ui/renderer.py:287
+#: tavletta/ui/renderer.py:281
 #, python-format
 msgid "Problem: %s"
 msgstr "問題: %s"
 
-#: tavletta/ui/renderer.py:306
+#: tavletta/ui/renderer.py:300
 #, python-format
 msgid "Too long for this printer: at most %s"
 msgstr "このプリンターには長すぎます: 最大 %s"
 
-#: tavletta/ui/renderer.py:310
+#: tavletta/ui/renderer.py:304
 #, python-format
 msgid "Too wide for this printer: at most %s"
 msgstr "このプリンターには幅が広すぎます (最大 %s)"
@@ -2988,28 +2988,28 @@ msgstr "次の候補"
 msgid "Page"
 msgstr "ページ"
 
-#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:141
+#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:145
 msgid "New label"
 msgstr "新しいラベル"
 
-#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:103
+#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:107
 msgid "Open"
 msgstr "開く"
 
-#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:116
+#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:120
 msgid "Save"
 msgstr "保存"
 
-#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:143
+#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:147
 msgid "Save as…"
 msgstr "名前を付けて保存…"
 
-#: tavletta/ui/shortcuts.py:53 tavletta/ui/window.py:121
-#: tavletta/ui/window.py:494
+#: tavletta/ui/shortcuts.py:53 tavletta/ui/window.py:125
+#: tavletta/ui/window.py:503
 msgid "Undo"
 msgstr "元に戻す"
 
-#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:122
+#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:126
 msgid "Redo"
 msgstr "やり直す"
 
@@ -3094,11 +3094,11 @@ msgstr "ドラッグ: スナップなし"
 msgid "General"
 msgstr "全般"
 
-#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:149
+#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:153
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
 
-#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:150
+#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:154
 msgid "Help"
 msgstr "ヘルプ"
 
@@ -3437,52 +3437,56 @@ msgstr "次の番号"
 msgid "Step"
 msgstr "ステップ"
 
-#: tavletta/ui/window.py:110 tavletta/server/web/app.js:49
+#: tavletta/ui/window.py:58
+msgid "The settings cannot be saved. They are kept until you quit Tavletta."
+msgstr "設定を保存できません。Tavletta を終了するまでは保持されます。"
+
+#: tavletta/ui/window.py:114 tavletta/server/web/app.js:49
 #: tavletta/server/web/app.js:342
 msgid "Templates"
 msgstr "テンプレート"
 
-#: tavletta/ui/window.py:142
+#: tavletta/ui/window.py:146
 msgid "Shipping label…"
 msgstr "配送ラベル…"
 
-#: tavletta/ui/window.py:145
+#: tavletta/ui/window.py:149
 msgid "Data for serial labels…"
 msgstr "差し込み印刷ラベルのデータ…"
 
-#: tavletta/ui/window.py:146
+#: tavletta/ui/window.py:150
 msgid "Forget allowed data files"
 msgstr "許可したデータファイルを忘れる"
 
-#: tavletta/ui/window.py:147
+#: tavletta/ui/window.py:151
 msgid "Export PNG…"
 msgstr "PNG にエクスポート…"
 
-#: tavletta/ui/window.py:151
+#: tavletta/ui/window.py:155
 msgid "Report a problem…"
 msgstr "問題を報告…"
 
-#: tavletta/ui/window.py:152
+#: tavletta/ui/window.py:156
 msgid "About Tavletta"
 msgstr "Tavletta について"
 
-#: tavletta/ui/window.py:285
+#: tavletta/ui/window.py:288
 msgid "Unsaved label"
 msgstr "未保存のラベル"
 
-#: tavletta/ui/window.py:527
+#: tavletta/ui/window.py:536
 msgid "The browser cannot be opened"
 msgstr "ブラウザーを開けません"
 
-#: tavletta/ui/window.py:529
+#: tavletta/ui/window.py:538
 msgid "Copy link"
 msgstr "リンクをコピー"
 
-#: tavletta/ui/window.py:599
+#: tavletta/ui/window.py:610
 msgid "Only local files can be dropped"
 msgstr "ドロップできるのはローカルファイルのみです"
 
-#: tavletta/ui/window.py:644
+#: tavletta/ui/window.py:656
 msgid "Please wait until printing has finished"
 msgstr "印刷が終わるまでお待ちください"
 
@@ -3492,7 +3496,7 @@ msgid "%(file)s: %(key)s: %(problem)s"
 msgstr "%(file)s: %(key)s: %(problem)s"
 
 #: tavletta/server/config.py:90 tavletta/server/config.py:94
-#: tavletta/server/config.py:100 tavletta/server/main.py:486
+#: tavletta/server/config.py:100 tavletta/server/main.py:491
 #, python-format
 msgid "Cannot read %(file)s: %(reason)s"
 msgstr "%(file)s を読み込めません: %(reason)s"
@@ -3578,97 +3582,97 @@ msgstr "トークンハッシュではありません: sha256:… または scry
 msgid "expected a list of printer names"
 msgstr "プリンター名のリストが必要です"
 
-#: tavletta/server/config.py:486 tavletta/server/main.py:512
+#: tavletta/server/config.py:486 tavletta/server/main.py:517
 #: tavletta/server/oidc.py:242 tavletta/server/oidc.py:279
 msgid "printers can only be limited with --printers"
 msgstr "プリンターを制限できるのは --printers 指定時のみです"
 
 #: tavletta/server/config.py:488 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:644
+#: tavletta/server/service.py:648
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "不明なプリンター: %s"
 
-#: tavletta/server/errors.py:29
+#: tavletta/server/errors.py:31
 #, python-format
 msgid "Invalid value for %s"
 msgstr "%s の値が無効です"
 
-#: tavletta/server/http.py:547 tavletta/server/http.py:596
+#: tavletta/server/http.py:553 tavletta/server/http.py:602
 msgid "The request took too long"
 msgstr "リクエストに時間がかかりすぎました"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1871
+#: tavletta/server/http.py:562 tavletta/server/service.py:1875
 msgid "The server is busy – try again later"
 msgstr "サーバーがビジー状態です。しばらくしてからもう一度お試しください"
 
-#: tavletta/server/http.py:599 tavletta/server/jobs.py:307
+#: tavletta/server/http.py:605 tavletta/server/jobs.py:307
 msgid "Internal error"
 msgstr "内部エラー"
 
-#: tavletta/server/http.py:604
+#: tavletta/server/http.py:610
 msgid "This server only answers on its local address"
 msgstr "このサーバーはローカルアドレスでのみ応答します"
 
-#: tavletta/server/http.py:608 tavletta/server/http.py:731
-#: tavletta/server/http.py:735
+#: tavletta/server/http.py:614 tavletta/server/http.py:737
+#: tavletta/server/http.py:741
 msgid "Requests from this web page are not allowed"
 msgstr "この Web ページからのリクエストは許可されていません"
 
-#: tavletta/server/http.py:636 tavletta/server/http.py:646
-#: tavletta/server/http.py:744
+#: tavletta/server/http.py:642 tavletta/server/http.py:652
+#: tavletta/server/http.py:750
 msgid "Access token missing or wrong"
 msgstr "アクセストークンがないか、正しくありません"
 
-#: tavletta/server/http.py:644 tavletta/server/http.py:774
+#: tavletta/server/http.py:650 tavletta/server/http.py:780
 msgid "Too many requests – try again later"
 msgstr "リクエストが多すぎます。しばらくしてからもう一度お試しください"
 
-#: tavletta/server/http.py:724 tavletta/server/http.py:888
+#: tavletta/server/http.py:730 tavletta/server/http.py:894
 #, python-format
 msgid "Send the header %s with this request"
 msgstr "このリクエストでヘッダー %s を送信してください"
 
-#: tavletta/server/http.py:755 tavletta/server/http.py:862
-#: tavletta/server/http.py:872 tavletta/server/http.py:998
+#: tavletta/server/http.py:761 tavletta/server/http.py:868
+#: tavletta/server/http.py:878 tavletta/server/http.py:1004
 msgid "Not found"
 msgstr "見つかりません"
 
-#: tavletta/server/http.py:757 tavletta/server/http.py:871
-#: tavletta/server/http.py:987 tavletta/server/http.py:1096
+#: tavletta/server/http.py:763 tavletta/server/http.py:877
+#: tavletta/server/http.py:993 tavletta/server/http.py:1102
 msgid "Method not allowed"
 msgstr "許可されていないメソッドです"
 
-#: tavletta/server/http.py:799 tavletta/server/http.py:1098
+#: tavletta/server/http.py:805 tavletta/server/http.py:1104
 msgid "The request cannot be read"
 msgstr "リクエストを読み取れません"
 
-#: tavletta/server/http.py:803 tavletta/server/http.py:808
+#: tavletta/server/http.py:809 tavletta/server/http.py:814
 msgid "The request needs a Content-Length"
 msgstr "リクエストには Content-Length が必要です"
 
-#: tavletta/server/http.py:805
+#: tavletta/server/http.py:811
 msgid "The request has more than one Content-Length"
 msgstr "リクエストに Content-Length が複数あります"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:967
+#: tavletta/server/http.py:817 tavletta/server/service.py:971
 msgid "The request is too large"
 msgstr "リクエストが大きすぎます"
 
-#: tavletta/server/http.py:816
+#: tavletta/server/http.py:822
 msgid "The request body is incomplete"
 msgstr "リクエスト本文が不完全です"
 
-#: tavletta/server/http.py:824
+#: tavletta/server/http.py:830
 msgid "Send the request as application/json"
 msgstr "リクエストは application/json として送信してください"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:720
-#: tavletta/server/service.py:1844
+#: tavletta/server/http.py:939 tavletta/server/service.py:724
+#: tavletta/server/service.py:1848
 msgid "This access token may not do this"
 msgstr "このアクセストークンではこの操作はできません"
 
-#: tavletta/server/http.py:1144
+#: tavletta/server/http.py:1150
 msgid "The request is not valid JSON"
 msgstr "リクエストが有効な JSON ではありません"
 
@@ -3682,12 +3686,12 @@ msgstr "ラベルフォルダー %s は存在しません"
 msgid "Cannot read the token file %s"
 msgstr "トークンファイル %s を読み込めません"
 
-#: tavletta/server/main.py:55 tavletta/server/main.py:457
+#: tavletta/server/main.py:55 tavletta/server/main.py:462
 msgid ""
 "The access token may only contain printable ASCII characters without spaces"
 msgstr "アクセストークンには空白を含まない印字可能な ASCII 文字のみ使用できます"
 
-#: tavletta/server/main.py:60 tavletta/server/main.py:462
+#: tavletta/server/main.py:60 tavletta/server/main.py:467
 #, python-format
 msgid "The access token must be at least %d characters long"
 msgstr "アクセストークンは %d 文字以上にしてください"
@@ -3746,39 +3750,39 @@ msgid ""
 "address people open the web page at"
 msgstr "--trusted-proxy と併用する --oidc には、OIDC 設定の public_url (Web ページを開くアドレス) が必要です"
 
-#: tavletta/server/main.py:416
+#: tavletta/server/main.py:421
 msgid "Not a valid name: letters, digits, . _ - (up to 64)"
 msgstr "有効な名前ではありません: 英字、数字、. _ - (64 文字まで)"
 
-#: tavletta/server/main.py:427
+#: tavletta/server/main.py:432
 #, python-format
 msgid "%s is in use by another program – try again later"
 msgstr "%s は別のプログラムが使用中です。しばらくしてからもう一度お試しください"
 
-#: tavletta/server/main.py:434
+#: tavletta/server/main.py:439
 #, python-format
 msgid "The token %(name)s was added to %(file)s."
 msgstr "トークン %(name)s を %(file)s に追加しました。"
 
-#: tavletta/server/main.py:441
+#: tavletta/server/main.py:446
 #, python-format
 msgid "The token is shown only this once; %s keeps only its hash."
 msgstr "トークンが表示されるのはこの一度だけです。%s にはハッシュのみが保存されます。"
 
-#: tavletta/server/main.py:452
+#: tavletta/server/main.py:457
 msgid "Access token: "
 msgstr "アクセストークン: "
 
-#: tavletta/server/main.py:467
+#: tavletta/server/main.py:472
 msgid "A chosen token must not look like a made one (tav_…)"
 msgstr "自分で決めたトークンは、生成されたトークンのような形にはできません (tav_…)"
 
-#: tavletta/server/main.py:517
+#: tavletta/server/main.py:522
 #, python-format
 msgid "A token named %s exists already"
 msgstr "%s という名前のトークンはすでに存在します"
 
-#: tavletta/server/main.py:544
+#: tavletta/server/main.py:549
 #, python-format
 msgid "This token is in the file already, as %s"
 msgstr "このトークンはすでに %s としてファイルにあります"
@@ -3806,13 +3810,13 @@ msgstr "少なくとも 1 つのロールを割り当ててください"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "printers_claim か [oidc.printers] のどちらか一方を使ってください"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:940
-#: tavletta/server/service.py:1362
+#: tavletta/server/paths.py:49 tavletta/server/service.py:944
+#: tavletta/server/service.py:1366
 #, python-format
 msgid "No such label: %s"
 msgstr "そのラベルはありません: %s"
 
-#: tavletta/server/paths.py:69
+#: tavletta/server/paths.py:70
 #, python-format
 msgid "No such data file: %s"
 msgstr "そのデータファイルはありません: %s"
@@ -3844,105 +3848,105 @@ msgstr "データ行が多すぎます: 最大 %d"
 msgid "Too many columns: at most %d"
 msgstr "列が多すぎます: 最大 %d"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:965
+#: tavletta/server/requests.py:240 tavletta/server/service.py:969
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "セルが多すぎます: 最大 %d"
 
-#: tavletta/server/service.py:656
+#: tavletta/server/service.py:660
 msgid "Choose a printer by its name"
 msgstr "プリンターは名前で選択してください"
 
-#: tavletta/server/service.py:778
+#: tavletta/server/service.py:782
 msgid "No printer address: give it as host"
 msgstr "プリンターアドレスがありません: host で指定してください"
 
-#: tavletta/server/service.py:788
+#: tavletta/server/service.py:792
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "このプリンターアドレスは許可されていません: %s"
 
-#: tavletta/server/service.py:871
+#: tavletta/server/service.py:875
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "label_content では文書ページは使えません (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:911
+#: tavletta/server/service.py:915
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "%s の印刷ジョブが待機中または印刷中です – 完了してからもう一度お試しください"
 
-#: tavletta/server/service.py:958
+#: tavletta/server/service.py:962
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "ファイルの読み込みに時間がかかりすぎます – もっと小さいファイルを送ってください"
 
-#: tavletta/server/service.py:1102
+#: tavletta/server/service.py:1106
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s はデータ列です ({%(name)s}) – data_rows で送信してください"
 
-#: tavletta/server/service.py:1167
+#: tavletta/server/service.py:1171
 msgid "A sheet needs a data file"
 msgstr "シートにはデータファイルが必要です"
 
-#: tavletta/server/service.py:1173
+#: tavletta/server/service.py:1177
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "ラベルはラベルフォルダーの外にあるデータファイルを使っています: その行も一緒に送信してください"
 
-#: tavletta/server/service.py:1367
+#: tavletta/server/service.py:1371
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "リクエストの確認中に %s が変更されました – もう一度送信してください"
 
-#: tavletta/server/service.py:1373
+#: tavletta/server/service.py:1377
 msgid "Too many print jobs are waiting – try again later"
 msgstr "待機中の印刷ジョブが多すぎます。しばらくしてからもう一度お試しください"
 
-#: tavletta/server/service.py:1669
+#: tavletta/server/service.py:1673
 #, python-format
 msgid "No such print job: %s"
 msgstr "その印刷ジョブはありません: %s"
 
-#: tavletta/server/service.py:1681
+#: tavletta/server/service.py:1685
 msgid "The print job has already finished"
 msgstr "印刷ジョブはすでに終了しています"
 
-#: tavletta/server/service.py:1753
+#: tavletta/server/service.py:1757
 #, python-format
 msgid "A label named %s exists already"
 msgstr "%s という名前のラベルはすでに存在します"
 
-#: tavletta/server/service.py:1803
+#: tavletta/server/service.py:1807
 msgid "The label could not be deleted from the labels folder"
 msgstr "ラベルをラベルフォルダーから削除できませんでした"
 
-#: tavletta/server/service.py:1814
+#: tavletta/server/service.py:1818
 msgid "The label could not be saved in the labels folder"
 msgstr "ラベルをラベルフォルダーに保存できませんでした"
 
-#: tavletta/server/service.py:1875
+#: tavletta/server/service.py:1879
 msgid "The label is too large to render"
 msgstr "ラベルが大きすぎて描画できません"
 
-#: tavletta/server/service.py:1889
+#: tavletta/server/service.py:1893
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "ラベルが大きすぎます: 画像とコードは最大 %d 個です"
 
-#: tavletta/server/service.py:1907
+#: tavletta/server/service.py:1911
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "ラベルが大きすぎます: 要素は最大 %(elements)d 個、テキスト 1 つあたり最大 %(chars)d 文字です"
 
-#: tavletta/server/service.py:1927
+#: tavletta/server/service.py:1931
 #, python-format
 msgid "At most %d copy on this printer"
 msgid_plural "At most %d copies on this printer"
 msgstr[0] "このプリンターでは最大 %d 部です"
 
-#: tavletta/server/service.py:1933
+#: tavletta/server/service.py:1937
 msgid "Printers are chosen by name: leave out host"
 msgstr "プリンターは名前で選択します: host は指定しないでください"
 

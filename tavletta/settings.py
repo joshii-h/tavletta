@@ -6,6 +6,7 @@ import contextlib
 import json
 import logging
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from gi.repository import GLib
@@ -13,6 +14,7 @@ from gi.repository import GLib
 from tavletta.backends.base import Backend, ColorAdjust, PrinterInfo, PrintOptions
 from tavletta.model import DEFAULT_PRINTER
 from tavletta.render import DEFAULT_SAFE_MM
+from tavletta.storage import create_temporary
 
 log = logging.getLogger(__name__)
 
@@ -63,34 +65,37 @@ class Settings:
         return cls(migrate(data) if isinstance(data, dict) else {})
 
     _unsaved = False  # the last save failed (and was told)
+    on_unsaved: Callable[[], None] | None = None  # the window tells it, too
 
     def save(self) -> None:
         """Write the file. Where that fails (a read-only folder, a full
         disk) the settings go on in memory: what the user does with them,
-        printing for one, must not fail for it. Told once in the log,
-        until saving works again."""
+        printing for one, must not fail for it. Told once, in the log and
+        to on_unsaved, until saving works again."""
         try:
             self._write()
         except OSError as e:
-            if not Settings._unsaved:
-                log.warning("cannot save the settings, they are kept until Tavletta ends: %s", e)
+            if Settings._unsaved:
+                return
             Settings._unsaved = True
+            log.warning("cannot save the settings, they are kept until Tavletta ends: %s", e)
+            if self.on_unsaved:
+                self.on_unsaved()
         else:
             Settings._unsaved = False
 
     def _write(self) -> None:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        tmp = SETTINGS_FILE.with_suffix(".tmp")
-        tmp.unlink(missing_ok=True)  # a leftover could have other permissions
-        # only for this user: it names files and printers of this computer
-        descriptor = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        # a name of its own: the window and the command line may save at the
+        # same time. Only for this user: it names files and printers here
+        descriptor, tmp = create_temporary(SETTINGS_FILE, 0o600)
         try:
             with open(descriptor, "w", encoding="utf-8") as file:
                 file.write(json.dumps(self.data, indent=1))
-            tmp.replace(SETTINGS_FILE)
+            os.replace(tmp, SETTINGS_FILE)
         except OSError:
             with contextlib.suppress(OSError):
-                tmp.unlink()
+                os.unlink(tmp)
             raise
 
     @property
