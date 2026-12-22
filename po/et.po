@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 14:23+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: et\n"
 "Language: et\n"
@@ -631,7 +631,7 @@ msgstr "Sinine"
 msgid "Start"
 msgstr "Algus"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:851
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "Keskel"
 
@@ -753,11 +753,11 @@ msgstr "Termosiire (värvilint)"
 msgid "Thermal direct"
 msgstr "Otsetermo"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:850 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "Vasakul"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:852
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "Paremal"
 
@@ -837,15 +837,15 @@ msgstr "Kogu ala, keskel"
 msgid "Fill the label, edges cut off"
 msgstr "Täida silt, servad lõigatakse ära"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:853 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "Üleval"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:854
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "Keskel"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:855
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "All"
 
@@ -1847,70 +1847,70 @@ msgstr "Leht"
 msgid "Insert column"
 msgstr "Lisa veerg"
 
-#: tavletta/ui/editor.py:705
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "Eemaldatud elemente: %d"
 
-#: tavletta/ui/editor.py:769
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "Elemente saab liigutada vabas paigutuses"
 
-#: tavletta/ui/editor.py:770
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "Kasuta vaba paigutust"
 
-#: tavletta/ui/editor.py:780
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "Ühtegi elementi pole valitud"
 
-#: tavletta/ui/editor.py:782
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "Valitud elemente: %(n)d/%(total)d"
 
-#: tavletta/ui/editor.py:788
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "Element %(n)d/%(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:833
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "Korralda"
 
-#: tavletta/ui/editor.py:834
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "Joonda, jaota ja haaku valitud elemendid"
 
-#: tavletta/ui/editor.py:858
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "Joonda"
 
-#: tavletta/ui/editor.py:860
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "Horisontaalselt"
 
-#: tavletta/ui/editor.py:861
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "Vertikaalselt"
 
-#: tavletta/ui/editor.py:862
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "Jaota"
 
-#: tavletta/ui/editor.py:864
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "Haaku abijoontele"
 
-#: tavletta/ui/editor.py:865
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "Ruudustikuta"
 
-#: tavletta/ui/editor.py:868
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "Haakumine"
 
-#: tavletta/ui/editor.py:874 tavletta/ui/editor.py:875
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "Ruudustik %s"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 14:23+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: ja\n"
 "Language: ja\n"
@@ -631,7 +631,7 @@ msgstr "青"
 msgid "Start"
 msgstr "先頭"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:851
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "中央"
 
@@ -753,11 +753,11 @@ msgstr "熱転写（リボン）"
 msgid "Thermal direct"
 msgstr "ダイレクトサーマル"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:850 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "左"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:852
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "右"
 
@@ -837,15 +837,15 @@ msgstr "範囲全体、中央揃え"
 msgid "Fill the label, edges cut off"
 msgstr "ラベルを埋める (端は切り取り)"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:853 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "上"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:854
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "中央"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:855
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "下"
 
@@ -1844,70 +1844,70 @@ msgstr "シート"
 msgid "Insert column"
 msgstr "列を挿入"
 
-#: tavletta/ui/editor.py:705
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "削除した要素: %d"
 
-#: tavletta/ui/editor.py:769
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "要素は自由レイアウトで移動できます"
 
-#: tavletta/ui/editor.py:770
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "自由レイアウトを使う"
 
-#: tavletta/ui/editor.py:780
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "要素が選択されていません"
 
-#: tavletta/ui/editor.py:782
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "選択した要素: %(n)d / %(total)d"
 
-#: tavletta/ui/editor.py:788
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "要素 %(n)d / %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:833
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "配置"
 
-#: tavletta/ui/editor.py:834
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "選択した要素を整列・均等配置・スナップ"
 
-#: tavletta/ui/editor.py:858
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "整列"
 
-#: tavletta/ui/editor.py:860
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "水平方向"
 
-#: tavletta/ui/editor.py:861
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "垂直方向"
 
-#: tavletta/ui/editor.py:862
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "均等配置"
 
-#: tavletta/ui/editor.py:864
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "ガイドにスナップ"
 
-#: tavletta/ui/editor.py:865
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "グリッドなし"
 
-#: tavletta/ui/editor.py:868
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "スナップ"
 
-#: tavletta/ui/editor.py:874 tavletta/ui/editor.py:875
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "%s のグリッド"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 14:23+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: pl\n"
 "Language: pl\n"
@@ -631,7 +631,7 @@ msgstr "Niebieski"
 msgid "Start"
 msgstr "Początek"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:851
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "Środek"
 
@@ -753,11 +753,11 @@ msgstr "Termotransfer (taśma barwiąca)"
 msgid "Thermal direct"
 msgstr "Termiczny bezpośredni"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:850 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "Do lewej"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:852
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "Do prawej"
 
@@ -837,15 +837,15 @@ msgstr "Cały obszar, wyśrodkowany"
 msgid "Fill the label, edges cut off"
 msgstr "Wypełnij etykietę, krawędzie przycięte"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:853 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "Góra"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:854
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "Środek"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:855
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "Dół"
 
@@ -1850,70 +1850,70 @@ msgstr "Arkusz"
 msgid "Insert column"
 msgstr "Wstaw kolumnę"
 
-#: tavletta/ui/editor.py:705
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "Usunięte elementy: %d"
 
-#: tavletta/ui/editor.py:769
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "Elementy można przesuwać w układzie swobodnym"
 
-#: tavletta/ui/editor.py:770
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "Użyj układu swobodnego"
 
-#: tavletta/ui/editor.py:780
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "Nie zaznaczono elementu"
 
-#: tavletta/ui/editor.py:782
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "Zaznaczone elementy: %(n)d z %(total)d"
 
-#: tavletta/ui/editor.py:788
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "Element %(n)d z %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:833
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "Rozmieść"
 
-#: tavletta/ui/editor.py:834
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "Wyrównaj, rozmieść i przyciągaj zaznaczone elementy"
 
-#: tavletta/ui/editor.py:858
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "Wyrównaj"
 
-#: tavletta/ui/editor.py:860
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "Poziomo"
 
-#: tavletta/ui/editor.py:861
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "Pionowo"
 
-#: tavletta/ui/editor.py:862
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "Rozłóż równomiernie"
 
-#: tavletta/ui/editor.py:864
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "Przyciągaj do linii pomocniczych"
 
-#: tavletta/ui/editor.py:865
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "Bez siatki"
 
-#: tavletta/ui/editor.py:868
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "Przyciąganie"
 
-#: tavletta/ui/editor.py:874 tavletta/ui/editor.py:875
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "Siatka %s"

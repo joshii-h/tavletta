@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 14:23+0100\n"
+"PO-Revision-Date: 2026-12-22 17:01+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: pt\n"
 "Language: pt\n"
@@ -631,7 +631,7 @@ msgstr "Azul"
 msgid "Start"
 msgstr "Início"
 
-#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:851
+#: tavletta/texts.py:107 tavletta/texts.py:174 tavletta/ui/editor.py:850
 msgid "Centre"
 msgstr "Centro"
 
@@ -753,11 +753,11 @@ msgstr "Transferência térmica (fita)"
 msgid "Thermal direct"
 msgstr "Térmica direta"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:850 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:174 tavletta/ui/editor.py:849 tavletta/ui/image_crop.py:72
 msgid "Left"
 msgstr "Esquerda"
 
-#: tavletta/texts.py:174 tavletta/ui/editor.py:852
+#: tavletta/texts.py:174 tavletta/ui/editor.py:851
 msgid "Right"
 msgstr "Direita"
 
@@ -837,15 +837,15 @@ msgstr "Área inteira, centrada"
 msgid "Fill the label, edges cut off"
 msgstr "Preencher a etiqueta, margens cortadas"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:853 tavletta/ui/image_crop.py:72
+#: tavletta/texts.py:244 tavletta/ui/editor.py:852 tavletta/ui/image_crop.py:72
 msgid "Top"
 msgstr "Cima"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:854
+#: tavletta/texts.py:244 tavletta/ui/editor.py:853
 msgid "Middle"
 msgstr "Meio"
 
-#: tavletta/texts.py:244 tavletta/ui/editor.py:855
+#: tavletta/texts.py:244 tavletta/ui/editor.py:854
 msgid "Bottom"
 msgstr "Baixo"
 
@@ -1847,70 +1847,70 @@ msgstr "Folha"
 msgid "Insert column"
 msgstr "Inserir coluna"
 
-#: tavletta/ui/editor.py:705
+#: tavletta/ui/editor.py:704
 #, python-format
 msgid "Elements removed: %d"
 msgstr "Elementos removidos: %d"
 
-#: tavletta/ui/editor.py:769
+#: tavletta/ui/editor.py:768
 msgid "Elements can be moved in the free layout"
 msgstr "Os elementos movem-se na disposição livre"
 
-#: tavletta/ui/editor.py:770
+#: tavletta/ui/editor.py:769
 msgid "Use free layout"
 msgstr "Usar a disposição livre"
 
-#: tavletta/ui/editor.py:780
+#: tavletta/ui/editor.py:779
 msgid "No element selected"
 msgstr "Nenhum elemento selecionado"
 
-#: tavletta/ui/editor.py:782
+#: tavletta/ui/editor.py:781
 #, python-format
 msgid "Elements selected: %(n)d of %(total)d"
 msgstr "Elementos selecionados: %(n)d de %(total)d"
 
-#: tavletta/ui/editor.py:788
+#: tavletta/ui/editor.py:787
 #, python-format
 msgid "Element %(n)d of %(total)d: %(name)s"
 msgstr "Elemento %(n)d de %(total)d: %(name)s"
 
-#: tavletta/ui/editor.py:833
+#: tavletta/ui/editor.py:832
 msgid "Arrange"
 msgstr "Organizar"
 
-#: tavletta/ui/editor.py:834
+#: tavletta/ui/editor.py:833
 msgid "Align, distribute and snap the selected elements"
 msgstr "Alinhar, distribuir e ajustar os elementos selecionados"
 
-#: tavletta/ui/editor.py:858
+#: tavletta/ui/editor.py:857
 msgid "Align"
 msgstr "Alinhar"
 
-#: tavletta/ui/editor.py:860
+#: tavletta/ui/editor.py:859
 msgid "Horizontally"
 msgstr "Horizontalmente"
 
-#: tavletta/ui/editor.py:861
+#: tavletta/ui/editor.py:860
 msgid "Vertically"
 msgstr "Verticalmente"
 
-#: tavletta/ui/editor.py:862
+#: tavletta/ui/editor.py:861
 msgid "Distribute"
 msgstr "Distribuir"
 
-#: tavletta/ui/editor.py:864
+#: tavletta/ui/editor.py:863
 msgid "Snap to guides"
 msgstr "Ajustar às guias"
 
-#: tavletta/ui/editor.py:865
+#: tavletta/ui/editor.py:864
 msgid "No grid"
 msgstr "Sem grelha"
 
-#: tavletta/ui/editor.py:868
+#: tavletta/ui/editor.py:867
 msgid "Snapping"
 msgstr "Ajuste"
 
-#: tavletta/ui/editor.py:874 tavletta/ui/editor.py:875
+#: tavletta/ui/editor.py:873 tavletta/ui/editor.py:874
 #, python-format
 msgid "Grid of %s"
 msgstr "Grelha de %s"
