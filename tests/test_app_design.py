@@ -361,9 +361,9 @@ def test_a_new_label_has_no_history(window):
     assert not enabled(window, "undo")
 
 
-def test_undo_follows_the_printer_and_data_file(window, tmp_path):
-    window.set_backend("cab")
-    assert window.label.printer == "cab"
+def test_undo_follows_the_printer_and_data_file(window, die_cut, tmp_path):
+    window.set_backend("fake-die-cut")
+    assert window.label.printer == "fake-die-cut"
     activate(window, "undo")
     assert window.label.printer == "vc500w"
     rows = tmp_path / "rows.csv"
@@ -739,7 +739,7 @@ def test_focus_on_a_colour_button_stays_on_it(window):
     assert focus is button or focus.is_ancestor(button)
 
 
-def test_counter_and_label_size_spin_into_one_step(window):
+def test_counter_and_label_size_spin_into_one_step(window, die_cut):
     from tavletta.ui.variables import CounterGroup
 
     window.label.elements[0].text = "{=counter}"
@@ -750,7 +750,7 @@ def test_counter_and_label_size_spin_into_one_step(window):
         group.next_row.set_value(value)
     activate(window, "undo")
     assert window.label.counter_next == 1 and not enabled(window, "undo")
-    window.set_backend("cab")
+    window.set_backend("fake-die-cut")
     window.history.reset(window.label)
     width = one(window.label_group, Adw.SpinRow, title="Width")
     for value in (51, 52, 53):

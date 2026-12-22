@@ -1,13 +1,20 @@
-"""A small black-and-white printer for tests: no cutter, one mode, no
-remaining tape, no colour correction. Shows that the interface follows the
-capabilities and that mono output is dithered."""
+"""Small black-and-white printers for tests, one per kind of medium: FakeMono
+(endless tape; no cutter, one mode, no remaining tape, no colour
+correction), FakeDieCut (die-cut labels on a roll) and FakePages (a page
+printer). They show that the interface follows the capabilities; FakeMono's
+mono output is checked to be dithered. None of them turns a die-cut label
+into printer orientation: what a real backend's prepare() does is tested
+with the real ones."""
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 from tavletta.backends.base import (
     Backend,
     Capabilities,
     FoundPrinter,
+    LabelSize,
     PrinterInfo,
     PrintMode,
     PrintOptions,
@@ -51,3 +58,39 @@ class FakeMono(Backend):
             if progress:
                 progress(Progress(n, options.copies))
             self.jobs.append((image.copy(), host, options))
+
+
+class FakeDieCut(FakeMono):
+    """Die-cut labels on a roll: a gap, a direction of the roll, sizes."""
+
+    id = "fake-die-cut"
+    name = "Fake Die-Cut 300"
+    capabilities = replace(
+        FakeMono.capabilities,
+        tape_widths_mm=(),
+        dpi=300,
+        modes=(PrintMode("standard", 300),),
+        continuous=False,
+        label_sizes=(LabelSize(50, 25), LabelSize(100, 50), LabelSize(100, 150)),
+        max_width_mm=105.6,
+        data_formats=("png",),
+    )
+
+    def __init__(self):
+        super().__init__()
+        self.info = PrinterInfo(self.name, None, None, None, "IDLE")
+
+
+class FakePages(FakeDieCut):
+    """A page printer: die-cut labels that are pages, so no roll."""
+
+    id = "fake-pages"
+    name = "Fake Pages 600"
+    capabilities = replace(
+        FakeDieCut.capabilities,
+        dpi=600,
+        modes=(PrintMode("standard", 600),),
+        pages=True,
+        label_sizes=(LabelSize(105, 148), LabelSize(210, 297)),
+        max_width_mm=330,
+    )

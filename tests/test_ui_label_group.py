@@ -144,17 +144,17 @@ def test_no_length_rows_for_die_cut_printers(make_window, mono, monkeypatch):
     assert size.get_model().get_n_items() == 1 and win.label.media_size() == (50, 25)
 
 
-def test_switching_back_restores_the_size(window):
+def test_switching_back_restores_the_size(window, die_cut):
     win = window
     win.label.tape_mm, win.label.auto_length, win.label.length_mm = 19, False, 80.0
-    win.set_backend("cab")
+    win.set_backend("fake-die-cut")
     win.label.set_media_size(76, 51)
     win.set_backend("vc500w")
     assert (win.label.tape_mm, win.label.auto_length, win.label.length_mm) == (19, False, 80.0)
-    win.set_backend("cab")
+    win.set_backend("fake-die-cut")
     assert win.label.media_size() == (76, 51)
     win.set_label(Label(tape_mm=25), None)  # another label: nothing to restore
-    win.set_backend("cab")
+    win.set_backend("fake-die-cut")
     assert win.label.media_size() == (50, 25)
 
 
@@ -165,16 +165,16 @@ def test_too_long_fixed_length_from_a_file_is_clamped_consistently(make_window):
     assert win.label.length_mm == pytest.approx(431, abs=1)
 
 
-def test_switching_to_a_page_printer_turns_the_content_across(window):
-    window.set_backend("cab")
-    window.label.set_orientation("along")  # chosen on the cab: content along the roll
+def test_switching_to_a_page_printer_turns_the_content_across(window, die_cut, page_printer):
+    window.set_backend("fake-die-cut")
+    window.label.set_orientation("along")  # chosen for the roll: content along the roll
     size = window.label.media_size()
-    window.set_backend("system")
+    window.set_backend("fake-pages")
     assert window.label.orientation == "across" and window.label.media_size() == size
 
 
-def test_page_printers_have_no_roll(window):
-    window.set_backend("system")
+def test_page_printers_have_no_roll(window, die_cut, page_printer):
+    window.set_backend("fake-pages")
     assert not find(window.sidebar, Adw.SpinRow, title="Gap")
     assert not find(window.sidebar, Adw.ComboRow, title="Content direction")
     width = one(window.sidebar, Adw.SpinRow, title="Width")
@@ -182,5 +182,5 @@ def test_page_printers_have_no_roll(window):
     assert width.get_adjustment().get_upper() == 330  # A3+
     margin = one(window.sidebar, Adw.SpinRow, title="Safety margin")
     assert margin.get_adjustment().get_upper() == 10  # office printers leave 4 to 5 mm
-    window.set_backend("cab")
+    window.set_backend("fake-die-cut")
     assert one(window.sidebar, Adw.SpinRow, title="Gap")

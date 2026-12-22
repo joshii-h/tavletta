@@ -32,7 +32,7 @@ from unittest import mock
 os.environ["FONTCONFIG_FILE"] = str(Path(__file__).with_name("fonts.conf"))
 
 import pytest
-from fake_backends import FakeMono
+from fake_backends import FakeDieCut, FakeMono, FakePages
 from gi.repository import Gio, GLib
 from gui import (
     ALL_MODES,
@@ -536,6 +536,26 @@ def detailed(make_window, gui_env):
         cassette=CassetteInfo("ABC123456", "180529-0116G", date(2018, 5, 29), 24.1),
     )
     return make_window()
+
+
+@pytest.fixture
+def die_cut(gui_env):
+    """The fake die-cut printer, registered."""
+    yield from _registered(FakeDieCut())
+
+
+@pytest.fixture
+def page_printer(gui_env):
+    """The fake page printer, registered."""
+    yield from _registered(FakePages())
+
+
+def _registered(backend):
+    from tavletta.backends import register, unregister
+
+    register(backend)
+    yield backend
+    unregister(backend.id)
 
 
 @pytest.fixture

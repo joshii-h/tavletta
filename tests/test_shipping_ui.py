@@ -52,8 +52,8 @@ def sample_png(tmp_path):
 
 
 @pytest.fixture
-def cab_window(window):
-    window.set_backend("cab")
+def die_cut_window(window, die_cut):
+    window.set_backend("fake-die-cut")
     pump()
     window.dirty = False
     return window
@@ -135,12 +135,12 @@ def test_page_element_texts():
 
 
 @needs_poppler
-def test_menu_opens_the_dialog(cab_window, file_dialog, sample_pdf):
+def test_menu_opens_the_dialog(die_cut_window, file_dialog, sample_pdf):
     file_dialog.result = sample_pdf
-    cab_window.activate_action("win.shipping", None)
+    die_cut_window.activate_action("win.shipping", None)
     pump()
     assert file_dialog.instances[-1].kwargs["title"] == "Open shipping label"
-    dialog = cab_window.last_dialog
+    dialog = die_cut_window.last_dialog
     assert isinstance(dialog, shipping.ShippingDialog)
     assert dialog.detection.how == "frame"
     dialog.close()
@@ -185,19 +185,19 @@ def test_unusable_files(window, tmp_path, monkeypatch):
 
 
 @needs_poppler
-def test_drop_pdf(cab_window, sample_pdf):
-    assert drop(cab_window, Gio.File.new_for_path(str(sample_pdf))) is True
+def test_drop_pdf(die_cut_window, sample_pdf):
+    assert drop(die_cut_window, Gio.File.new_for_path(str(sample_pdf))) is True
     pump()
-    assert isinstance(cab_window.last_dialog, shipping.ShippingDialog)
-    cab_window.last_dialog.close()
+    assert isinstance(die_cut_window.last_dialog, shipping.ShippingDialog)
+    die_cut_window.last_dialog.close()
 
 
 # --- the dialog -------------------------------------------------------------------------
 
 
 @needs_poppler
-def test_create_label_from_pdf(cab_window, sample_pdf):
-    dialog = open_dialog(cab_window, sample_pdf)
+def test_create_label_from_pdf(die_cut_window, sample_pdf):
+    dialog = open_dialog(die_cut_window, sample_pdf)
     # two pages: a page row; cab: no A4
     one(dialog, Adw.SpinRow, title="Page")
     size_row = one(dialog, Adw.ComboRow, title="Label size")
@@ -207,7 +207,7 @@ def test_create_label_from_pdf(cab_window, sample_pdf):
     assert dialog.result.get_paintable() is not None
     dialog.done_button.emit("clicked")
     pump()
-    label = cab_window.label
+    label = die_cut_window.label
     assert label.media_size() == (101.6, 152.4)
     element = label.elements[0]
     assert isinstance(element, PageElement) and element.name == "parcel.pdf"
@@ -215,13 +215,13 @@ def test_create_label_from_pdf(cab_window, sample_pdf):
     assert source.page_info(element.data).pages == 1 and element.page == 0
     x, y, w, h = element.crop
     assert x <= 30 / A4[0] and x + w >= (30 + LABEL[0]) / A4[0]
-    assert cab_window.dirty and cab_window.path is None
-    render_now(cab_window)
-    assert cab_window.rendered and not cab_window.rendered.warnings
+    assert die_cut_window.dirty and die_cut_window.path is None
+    render_now(die_cut_window)
+    assert die_cut_window.rendered and not die_cut_window.rendered.warnings
 
 
-def test_sideways_image_is_turned_upright(cab_window, sample_png):
-    dialog = open_dialog(cab_window, sample_png)
+def test_sideways_image_is_turned_upright(die_cut_window, sample_png):
+    dialog = open_dialog(die_cut_window, sample_png)
     assert not find(dialog, Adw.SpinRow, title="Page")  # an image has one page
     assert dialog.detection.how == "frame"
     assert dialog.element.rotation == 90
@@ -237,8 +237,8 @@ def test_sideways_image_is_turned_upright(cab_window, sample_png):
     dialog.close()
 
 
-def test_targets_fit_and_suggestions(window, sample_png):
-    window.set_backend("system")
+def test_targets_fit_and_suggestions(window, page_printer, sample_png):
+    window.set_backend("fake-pages")
     pump()
     window.dirty = False
     dialog = open_dialog(window, sample_png)
@@ -297,8 +297,8 @@ def test_tape_printer_takes_the_inserted_tape(make_window, gui_env, sample_png):
 
 
 @needs_poppler
-def test_page_change_finds_again(cab_window, sample_pdf):
-    dialog = open_dialog(cab_window, sample_pdf)
+def test_page_change_finds_again(die_cut_window, sample_pdf):
+    dialog = open_dialog(die_cut_window, sample_pdf)
     dialog.whole_page()
     one(dialog, Adw.SpinRow, title="Page").set_value(2)
     assert dialog.element.page == 1
@@ -310,8 +310,8 @@ def test_page_change_finds_again(cab_window, sample_pdf):
 # --- the crop view ------------------------------------------------------------------------
 
 
-def test_crop_view_drag(cab_window, sample_png):
-    dialog = open_dialog(cab_window, sample_png)
+def test_crop_view_drag(die_cut_window, sample_png):
+    dialog = open_dialog(die_cut_window, sample_png)
     view = sized(dialog.crop_view)
     view.set_crop((0.2, 0.2, 0.4, 0.4))
     px, py, w, h = view.page_box()
@@ -333,8 +333,8 @@ def test_crop_view_drag(cab_window, sample_png):
     dialog.close()
 
 
-def test_crop_view_draws(cab_window, sample_png):
-    dialog = open_dialog(cab_window, sample_png)
+def test_crop_view_draws(die_cut_window, sample_png):
+    dialog = open_dialog(die_cut_window, sample_png)
     view = sized(dialog.crop_view, 300, 400)
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 300, 400)
     view._draw(view, cairo.Context(surface), 300, 400)
@@ -365,40 +365,40 @@ def shipping_label(window, path) -> PageElement:
     return window.label.elements[0]
 
 
-def test_sidebar_rows_and_edit(cab_window, sample_png):
-    element = shipping_label(cab_window, sample_png)
-    cab_window.dirty = False
-    area = one(cab_window.sidebar, Adw.ActionRow, title="Area")
+def test_sidebar_rows_and_edit(die_cut_window, sample_png):
+    element = shipping_label(die_cut_window, sample_png)
+    die_cut_window.dirty = False
+    area = one(die_cut_window.sidebar, Adw.ActionRow, title="Area")
     assert area.get_subtitle() == "parcel.png"
-    one(cab_window.sidebar, Adw.ComboRow, title="Scale").set_selected(1)
-    assert element.fit == "fill" and cab_window.dirty
+    one(die_cut_window.sidebar, Adw.ComboRow, title="Scale").set_selected(1)
+    assert element.fit == "fill" and die_cut_window.dirty
     button = one(area, Gtk.Button)
     button.emit("clicked")
     pump()
-    dialog = cab_window.last_dialog
+    dialog = die_cut_window.last_dialog
     assert isinstance(dialog, shipping.ShippingDialog) and dialog.edit
     assert dialog.done_button.get_label() == "Apply"
     assert not find(dialog, Adw.ComboRow, title="Label size")
     assert dialog.element is not element and dialog.element.crop == element.crop
-    size = cab_window.label.media_size()
+    size = die_cut_window.label.media_size()
     dialog.rotate(90)
     dialog.whole_page()
     assert element.rotation == 90  # unchanged until applied
     dialog.done_button.emit("clicked")
     pump()
     assert element.rotation == 180 and element.crop == [0.0, 0.0, 1.0, 1.0]
-    assert cab_window.label.media_size() == size  # the label keeps its size
-    assert cab_window.label.elements[0] is element
+    assert die_cut_window.label.media_size() == size  # the label keeps its size
+    assert die_cut_window.label.elements[0] is element
 
 
-def test_edit_with_other_elements(cab_window, sample_png):
-    element = shipping_label(cab_window, sample_png)
-    cab_window.label.elements.append(TextElement(text="Fragile"))
-    cab_window.files.edit_area(element)
-    dialog = cab_window.last_dialog
+def test_edit_with_other_elements(die_cut_window, sample_png):
+    element = shipping_label(die_cut_window, sample_png)
+    die_cut_window.label.elements.append(TextElement(text="Fragile"))
+    die_cut_window.files.edit_area(element)
+    dialog = die_cut_window.last_dialog
     label = dialog.make_label(dialog.element, None)
     assert label.elements[0] is dialog.element and label.elements[1].text == "Fragile"
-    assert cab_window.label.elements[0] is element
+    assert die_cut_window.label.elements[0] is element
     dialog.close()
 
 
@@ -416,9 +416,9 @@ def test_cairo_surface_of_an_image():
     assert (surface.get_width(), surface.get_height()) == (3, 2)
 
 
-def test_new_label_size_matches(window, sample_png):
-    window.set_backend("system")
-    window.label = Label.new_for("system")
+def test_new_label_size_matches(window, page_printer, sample_png):
+    window.set_backend("fake-pages")
+    window.label = Label.new_for("fake-pages")
     window.label.set_media_size(105, 148)
     dialog = open_dialog(window, sample_png)
     assert dialog.target.key == "a6"
@@ -426,8 +426,8 @@ def test_new_label_size_matches(window, sample_png):
 
 
 @needs_poppler
-def test_page_that_cannot_be_drawn(cab_window, sample_pdf, monkeypatch):
-    dialog = open_dialog(cab_window, sample_pdf)
+def test_page_that_cannot_be_drawn(die_cut_window, sample_pdf, monkeypatch):
+    dialog = open_dialog(die_cut_window, sample_pdf)
     crop = list(dialog.element.crop)
 
     def too_large(*_args):
@@ -438,7 +438,7 @@ def test_page_that_cannot_be_drawn(cab_window, sample_pdf, monkeypatch):
     row.set_value(2)
     assert dialog.element.page == 0 and dialog.element.crop == crop
     assert row.get_value() == 1  # back on the page shown
-    assert toast_titles(cab_window)[-1] == "Cannot open parcel.pdf"
+    assert toast_titles(die_cut_window)[-1] == "Cannot open parcel.pdf"
     dialog.close()
 
 
@@ -451,13 +451,13 @@ def test_shipping_file_types():
 
 
 @needs_poppler
-def test_edit_keeps_only_the_page(cab_window, tmp_path):
+def test_edit_keeps_only_the_page(die_cut_window, tmp_path):
     path = tmp_path / "parcel.pdf"
     path.write_bytes(a4_pdf("top-left", pages=2))
     element = PageElement.from_file(path)
-    cab_window.label.elements = [element]
-    cab_window.files.edit_area(element)
-    dialog = cab_window.last_dialog
+    die_cut_window.label.elements = [element]
+    die_cut_window.files.edit_area(element)
+    dialog = die_cut_window.last_dialog
     dialog.set_page(1)
     dialog.done_button.emit("clicked")
     stored(dialog)
@@ -465,30 +465,30 @@ def test_edit_keeps_only_the_page(cab_window, tmp_path):
 
 
 @needs_poppler
-def test_note_when_the_whole_document_is_stored(cab_window, sample_pdf, monkeypatch):
-    dialog = open_dialog(cab_window, sample_pdf)
+def test_note_when_the_whole_document_is_stored(die_cut_window, sample_pdf, monkeypatch):
+    dialog = open_dialog(die_cut_window, sample_pdf)
     stored(dialog)
     assert not dialog.store_note.get_visible()  # only the page is stored
     dialog.close()
     monkeypatch.setattr(shipping, "only_page", lambda data, page: (data, page))
-    dialog = open_dialog(cab_window, sample_pdf)
+    dialog = open_dialog(die_cut_window, sample_pdf)
     stored(dialog)
     assert dialog.store_note.get_visible()
     assert "whole document" in dialog.store_note.get_label()
     data = dialog.element.data
     dialog.finish()
     pump()
-    assert cab_window.label.elements[0].data is data  # all pages
+    assert die_cut_window.label.elements[0].data is data  # all pages
 
 
-def test_no_note_for_one_page(cab_window, sample_png):
-    dialog = open_dialog(cab_window, sample_png)
+def test_no_note_for_one_page(die_cut_window, sample_png):
+    dialog = open_dialog(die_cut_window, sample_png)
     assert not dialog.store_note.get_visible()
     dialog.close()
 
 
-def test_closing_the_dialog_frees_the_document(cab_window, sample_png):
-    dialog = open_dialog(cab_window, sample_png)
+def test_closing_the_dialog_frees_the_document(die_cut_window, sample_png):
+    dialog = open_dialog(die_cut_window, sample_png)
     assert len(source._pictures) == 1
     dialog.close()
     pump()
@@ -496,7 +496,7 @@ def test_closing_the_dialog_frees_the_document(cab_window, sample_png):
 
 
 @needs_poppler
-def test_page_copy_runs_in_the_background(cab_window, sample_pdf, monkeypatch):
+def test_page_copy_runs_in_the_background(die_cut_window, sample_pdf, monkeypatch):
     """The dialog does not wait for the copy of a page; Create label does."""
     import threading
 
@@ -509,23 +509,23 @@ def test_page_copy_runs_in_the_background(cab_window, sample_pdf, monkeypatch):
         return real(data, page)
 
     monkeypatch.setattr(shipping, "only_page", slow)
-    dialog = open_dialog(cab_window, sample_pdf)
+    dialog = open_dialog(die_cut_window, sample_pdf)
     assert started.wait(5)  # running, and the dialog is open already
     assert not dialog.store_note.get_visible()
     dialog.finish()  # the button waits, the main loop does not
     assert dialog.busy.get_visible() and not dialog.done_button.get_sensitive()
-    assert not isinstance(cab_window.label.elements[0], PageElement)
+    assert not isinstance(die_cut_window.label.elements[0], PageElement)
     # the same page again: no second copy while the first is running
     threads = dict(dialog._storage_threads)
     dialog._check_storage()
     assert dialog._storage_threads == threads
     release.set()
     stored(dialog)  # done: the label is made
-    assert source.page_info(cab_window.label.elements[0].data).pages == 1
+    assert source.page_info(die_cut_window.label.elements[0].data).pages == 1
     # a page seen before is not copied again
     calls = []
     monkeypatch.setattr(shipping, "only_page", lambda d, p: calls.append(p) or (d, p))
-    dialog = open_dialog(cab_window, sample_pdf)
+    dialog = open_dialog(die_cut_window, sample_pdf)
     stored(dialog)
     dialog.set_page(1)
     stored(dialog)
@@ -535,7 +535,7 @@ def test_page_copy_runs_in_the_background(cab_window, sample_pdf, monkeypatch):
 
 
 @needs_poppler
-def test_create_label_does_not_wait_forever(cab_window, sample_pdf, monkeypatch):
+def test_create_label_does_not_wait_forever(die_cut_window, sample_pdf, monkeypatch):
     """A copy that takes too long: the label keeps the whole document, and
     a message says so."""
     import threading
@@ -548,27 +548,27 @@ def test_create_label_does_not_wait_forever(cab_window, sample_pdf, monkeypatch)
 
     monkeypatch.setattr(shipping, "only_page", stuck)
     monkeypatch.setattr(shipping, "STORE_TIMEOUT", 0)
-    dialog = open_dialog(cab_window, sample_pdf)
+    dialog = open_dialog(die_cut_window, sample_pdf)
     data = dialog.element.data
     dialog.finish()
     for _ in range(20):
         pump()
-        if isinstance(cab_window.label.elements[0], PageElement):
+        if isinstance(die_cut_window.label.elements[0], PageElement):
             break
-    assert cab_window.label.elements[0].data is data  # all pages
-    assert toast_titles(cab_window)[-1] == dialog.store_note.get_label()
+    assert die_cut_window.label.elements[0].data is data  # all pages
+    assert toast_titles(die_cut_window)[-1] == dialog.store_note.get_label()
     release.set()
     stored(dialog)  # the late copy changes nothing
-    assert cab_window.label.elements[0].data is data
+    assert die_cut_window.label.elements[0].data is data
 
 
 @needs_poppler
-def test_failed_copy_keeps_the_whole_document(cab_window, sample_pdf, monkeypatch):
+def test_failed_copy_keeps_the_whole_document(die_cut_window, sample_pdf, monkeypatch):
     def broken(_data, _page):
         raise RuntimeError("no copy today")
 
     monkeypatch.setattr(shipping, "only_page", broken)
-    dialog = open_dialog(cab_window, sample_pdf)
+    dialog = open_dialog(die_cut_window, sample_pdf)
     stored(dialog)
     assert dialog.store_note.get_visible()
     dialog.close()

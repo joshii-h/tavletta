@@ -69,11 +69,11 @@ def _ink(image):
 
 
 @pytest.mark.parametrize("text", ["Shelf", "Example Clinic Maintenance 2027 und 2028"])
-def test_switching_a_die_cut_label(window, text):
+def test_switching_a_die_cut_label(window, die_cut, text):
     """A label of fixed length on a black-and-white printer: a text that
     fits (drawn only once its size is known) and one reduced to fit are
     taken over as the preview showed them."""
-    window.set_backend("cab")
+    window.set_backend("fake-die-cut")
     assert not window.label.auto_length
     element = window.label.elements[0]
     element.text = text
