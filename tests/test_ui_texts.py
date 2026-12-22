@@ -27,6 +27,7 @@ gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
+from tavletta import i18n, texts  # noqa: E402
 from tavletta.backends.base import (  # noqa: E402
     BadCassette,
     CoverOpen,
@@ -44,7 +45,7 @@ from tavletta.backends.base import (  # noqa: E402
     UsbNotFound,
 )
 from tavletta.model import CodeElement, ImageElement, ShapeElement, TextElement  # noqa: E402
-from tavletta.ui import i18n, texts, widgets  # noqa: E402
+from tavletta.ui import widgets  # noqa: E402
 from tavletta.units import INCHES, MILLIMETRES  # noqa: E402
 
 # --- small helpers of the interface ------------------------------------------------------
@@ -442,7 +443,7 @@ def test_nothing_is_translated_when_a_module_is_imported():
                 yield child.lineno
             yield from calls(child)
 
-    package = Path(texts.__file__).parent.parent
+    package = Path(texts.__file__).parent
     found = [
         "%s:%d" % (path.relative_to(package), line)
         for path in sorted(package.rglob("*.py"))

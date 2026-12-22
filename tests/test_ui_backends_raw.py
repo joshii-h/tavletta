@@ -31,12 +31,12 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw  # noqa: E402
 
+from tavletta import texts  # noqa: E402
 from tavletta.backends.base import (  # noqa: E402
     PrinterInfo,
     Progress,
 )
-from tavletta.ui import texts  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 
 # --- raw label printers: their own settings --------------------------------------------------
 

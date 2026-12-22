@@ -24,7 +24,7 @@ from tavletta.server import service as service_module
 from tavletta.server.mcp import LEGACY, Mcp
 from tavletta.server.openapi import spec
 from tavletta.server.service import Service, host_name, queue_key, redacted
-from tavletta.ui.settings import Settings
+from tavletta.settings import Settings
 
 # --- 1: labels that would render too large ------------------------------------------
 

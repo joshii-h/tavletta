@@ -17,6 +17,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gtk, Pango, PangoCairo  # noqa: E402
 
 from tavletta import codes, freelayout  # noqa: E402
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
     LIMITS,
     CodeElement,
@@ -24,9 +25,8 @@ from tavletta.model import (  # noqa: E402
     Placed,
     TextElement,
 )
+from tavletta.texts import ROTATIONS  # noqa: E402
 from tavletta.ui import styles  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
-from tavletta.ui.texts import ROTATIONS  # noqa: E402
 from tavletta.ui.widgets import combo_row, length_row, spin_row  # noqa: E402
 from tavletta.variables import expand_label  # noqa: E402
 

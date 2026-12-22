@@ -30,7 +30,7 @@ from tavletta.backends.base import (
 from tavletta.backends.dymo import Dymo
 from tavletta.backends.epl import Epl
 from tavletta.backends.escpos import EscPos
-from tavletta.ui.settings import PrinterSettings, Settings
+from tavletta.settings import PrinterSettings, Settings
 
 REAL_CONNECT = raw._connect  # before conftest's guard replaces it
 
@@ -443,7 +443,7 @@ def test_unknown_resolution_falls_back(monkeypatch):
 
 
 def test_printer_settings_hand_the_backend_settings_on(tmp_path, monkeypatch):
-    from tavletta.ui import settings as config
+    from tavletta import settings as config
 
     monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(config, "SETTINGS_FILE", tmp_path / "settings.json")

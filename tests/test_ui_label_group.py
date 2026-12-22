@@ -25,8 +25,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from tavletta.model import Label  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 from tavletta.ui import widgets  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
 from tavletta.units import INCHES, MILLIMETRES  # noqa: E402
 
 

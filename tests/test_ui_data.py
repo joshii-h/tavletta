@@ -33,17 +33,17 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
+from tavletta import settings as config  # noqa: E402
+from tavletta import texts  # noqa: E402
 from tavletta.backends.base import (  # noqa: E402
     PaperJam,
     PrintOptions,
     PrintResult,
     Progress,
 )
+from tavletta.i18n import plain  # noqa: E402
 from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
 from tavletta.serial import SeriesProgress  # noqa: E402
-from tavletta.ui import settings as config  # noqa: E402
-from tavletta.ui import texts  # noqa: E402
-from tavletta.ui.i18n import plain  # noqa: E402
 
 # --- serial labels ----------------------------------------------------------------
 

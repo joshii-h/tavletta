@@ -383,7 +383,7 @@ def test_a_label_another_program_prints_is_locked(base, server_env, monkeypatch)
 
 
 def _service(server_env):
-    from tavletta.ui.settings import Settings
+    from tavletta.settings import Settings
 
     settings = {"printers": {"fake-mono": {"host": "mono.local"}}}
     return service_module.Service(server_env.labels, settings=lambda: Settings(dict(settings)))

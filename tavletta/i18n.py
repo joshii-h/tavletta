@@ -14,13 +14,13 @@ from pathlib import Path
 def _locale_dir() -> Path:
     """Translations: <prefix>/share/locale (pip, install.sh, Flatpak) or a checkout's tavletta/locale."""
     for candidate in (
-        Path(__file__).parent.parent / "locale",
+        Path(__file__).parent / "locale",
         Path(sys.prefix) / "share" / "locale",
         Path("/app/share/locale"),
     ):
         if any(candidate.glob("*/LC_MESSAGES/tavletta.mo")):
             return candidate
-    return Path(__file__).parent.parent / "locale"
+    return Path(__file__).parent / "locale"
 
 
 LOCALE_DIR = _locale_dir()

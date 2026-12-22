@@ -410,7 +410,7 @@ def gui_env(request, monkeypatch, tmp_path):
     print_label, to run them against a fake of their protocol."""
     if not gtk_available():
         pytest.skip("no display for GTK")
-    from tavletta.ui import settings as config
+    from tavletta import settings as config
 
     backend = get_backend("vc500w")
     env = SimpleNamespace(
@@ -474,8 +474,8 @@ def gui_env(request, monkeypatch, tmp_path):
 @pytest.fixture
 def make_window(gtk_app, gui_env):
     """Factory for windows with recorded toasts; settings can be preset."""
+    from tavletta.settings import Settings
     from tavletta.ui import window as ui_window
-    from tavletta.ui.settings import Settings
 
     windows = []
 
@@ -625,8 +625,8 @@ class ServerPrinter(FakeMono):
 def server_env(monkeypatch, tmp_path):
     """A fake printer registered, the real ones unable to reach anything,
     settings and labels folder in tmp_path, a label "box" in it."""
+    from tavletta import settings as config
     from tavletta.backends import backends, register, unregister
-    from tavletta.ui import settings as config
 
     def refuse(*_args, **_kwargs):
         raise AssertionError("a real printer was contacted in a test")
@@ -656,7 +656,7 @@ def make_server(server_env):
     returns (server, base URL). Stopped after the test."""
     from tavletta.server.http import Config, Server
     from tavletta.server.service import Service
-    from tavletta.ui.settings import Settings
+    from tavletta.settings import Settings
 
     servers = []
 

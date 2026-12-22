@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from tavletta import i18n
 from tavletta.backends.base import PrinterError
-from tavletta.ui import i18n
-from tavletta.ui.texts import (
+from tavletta.texts import (
     printer_error_text,
     too_many_labels_text,
     unknown_columns_text,

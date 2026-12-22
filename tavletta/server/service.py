@@ -53,6 +53,7 @@ from tavletta.cli import (
     ask_printer,
 )
 from tavletta.editing import Geometry
+from tavletta.i18n import _, ngettext
 from tavletta.job import Job, PrepareFailed, labels_reported, other_labels, preview_image
 from tavletta.merge import MergeError, limits, read_book_data, without_header
 from tavletta.model import (
@@ -91,11 +92,9 @@ from tavletta.server.requests import (
     PreviewRequest,
     PrintRequest,
 )
+from tavletta.settings import PrinterSettings, Settings
 from tavletta.sheets.layout import MAX_LABELS, SheetJob
-from tavletta.typeset import font_installed
-from tavletta.ui.i18n import _, ngettext
-from tavletta.ui.settings import PrinterSettings, Settings
-from tavletta.ui.texts import (
+from tavletta.texts import (
     OTHER_LABELS,
     backend_name,
     code_text,
@@ -110,6 +109,7 @@ from tavletta.ui.texts import (
     unknown_columns_text,
     warning_text,
 )
+from tavletta.typeset import font_installed
 from tavletta.units import unit_for
 from tavletta.variables import BUILTIN, Values, label_names, uses_counter
 

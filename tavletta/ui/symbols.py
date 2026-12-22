@@ -15,8 +15,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 
 from tavletta import symbols  # noqa: E402
+from tavletta.i18n import _  # noqa: E402
 from tavletta.symbols import Symbol  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.widgets import fill_dialog  # noqa: E402
 
 if TYPE_CHECKING:

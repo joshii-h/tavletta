@@ -57,6 +57,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
+from tavletta.i18n import _
 from tavletta.server.config import (
     ROLES,
     Caller,
@@ -66,7 +67,6 @@ from tavletta.server.config import (
     _Table,
     read_toml,
 )
-from tavletta.ui.i18n import _
 
 log = logging.getLogger(__name__)
 

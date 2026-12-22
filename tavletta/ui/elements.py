@@ -13,6 +13,7 @@ gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from tavletta.history import typing_key  # noqa: E402
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
     LIMITS,
     ImageElement,
@@ -22,11 +23,7 @@ from tavletta.model import (  # noqa: E402
     TextElement,
     element_id,
 )
-from tavletta.ui import freelayout, styles  # noqa: E402
-from tavletta.ui.data import column_button  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
-from tavletta.ui.symbols import SymbolChooser, SymbolIcon  # noqa: E402
-from tavletta.ui.texts import (  # noqa: E402
+from tavletta.texts import (  # noqa: E402
     ROTATIONS,
     element_icon,
     element_title,
@@ -35,6 +32,9 @@ from tavletta.ui.texts import (  # noqa: E402
     symbology_help,
     text_align_items,
 )
+from tavletta.ui import freelayout, styles  # noqa: E402
+from tavletta.ui.data import column_button  # noqa: E402
+from tavletta.ui.symbols import SymbolChooser, SymbolIcon  # noqa: E402
 from tavletta.ui.variables import (  # noqa: E402
     insert_into_entry,
     insert_into_text_view,

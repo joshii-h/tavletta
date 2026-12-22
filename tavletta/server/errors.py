@@ -7,7 +7,7 @@ stays the same in every language, for programs.
 
 from __future__ import annotations
 
-from tavletta.ui.i18n import _
+from tavletta.i18n import _
 
 
 class ApiError(Exception):

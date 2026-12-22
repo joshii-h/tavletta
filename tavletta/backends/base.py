@@ -204,7 +204,7 @@ class LabelSize:
 class Choice:
     """A printer setting chosen from a list of protocol values, e.g. the
     label sensor ("gap", "mark", "continuous"); the first is the default.
-    The interface names the key and the values (ui/texts.py)."""
+    The interface names the key and the values (texts.py)."""
 
     key: str  # in settings.json (printers.<id>) and PrintOptions.settings
     choices: tuple[str, ...]

@@ -22,7 +22,7 @@ from tavletta.backends import get_backend, ipp, pwg  # noqa: E402
 from tavletta.backends.base import PrintOptions  # noqa: E402
 from tavletta.model import Label, TextElement  # noqa: E402
 from tavletta.render import mm_to_px  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 
 
 def _print(win):

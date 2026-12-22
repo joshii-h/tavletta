@@ -1931,7 +1931,7 @@ def _job(text, copies):
 
 def test_a_job_counts_the_copies_the_printer_finished(fake):
     """One job with copies: the printer says how many came out."""
-    from tavletta.ui.texts import printer_error_text
+    from tavletta.texts import printer_error_text
     from tavletta.units import unit_for
 
     fake.copies_supported = (1, 1)
@@ -1948,7 +1948,7 @@ def test_a_job_counts_the_copies_the_printer_finished(fake):
 
 def test_a_counter_job_counts_the_labels_sent_before_the_failure(fake):
     """A job per label (the counter): the error tells the whole job."""
-    from tavletta.ui.texts import printer_error_text
+    from tavletta.texts import printer_error_text
     from tavletta.units import unit_for
 
     fake.job_states = [5, 9, 8]  # the first label printed, the second aborted
@@ -1966,7 +1966,7 @@ def test_a_page_too_large_for_the_only_resolution_is_refused():
     """A printer that takes Apple Raster at 1200 dpi only: an A4 page would
     need 140 megapixels; refused before it is rendered, a label is fine."""
     from tavletta.backends.base import PageTooLarge
-    from tavletta.ui.texts import code_text
+    from tavletta.texts import code_text
     from tavletta.units import MILLIMETRES
 
     assert system._resolution([1200]) == 1200

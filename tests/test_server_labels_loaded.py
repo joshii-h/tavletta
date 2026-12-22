@@ -11,13 +11,13 @@ import pytest
 from conftest import Clock
 from server_helpers import ASK, call, wait_for, write
 
+from tavletta import i18n
 from tavletta.backends import backends, get_backend
 from tavletta.backends.base import PrinterBusy, PrinterInfo
 from tavletta.model import Label, TextElement
 from tavletta.server import service as service_module
 from tavletta.server.config import load_printers
 from tavletta.server.service import Service
-from tavletta.ui import i18n
 
 CODE = "other_labels_loaded"
 CALIBRATE = (

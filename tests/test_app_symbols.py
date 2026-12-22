@@ -18,11 +18,10 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from tavletta import symbols  # noqa: E402
+from tavletta import symbols, texts  # noqa: E402
 from tavletta.model import SymbolElement  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 from tavletta.ui import symbols as ui_symbols  # noqa: E402
-from tavletta.ui import texts  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
 
 
 def _chooser(win) -> ui_symbols.SymbolChooser:

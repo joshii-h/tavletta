@@ -521,7 +521,7 @@ def test_labels_reported_tells_whether_an_answer_is_of_the_loaded_labels():
 def test_the_text_of_other_labels_needs_a_difference():
     from tavletta.job import OtherLabels
     from tavletta.render import RenderWarning
-    from tavletta.ui.texts import OTHER_LABELS, other_labels_text, warning_text
+    from tavletta.texts import OTHER_LABELS, other_labels_text, warning_text
     from tavletta.units import unit_for
 
     with pytest.raises(ValueError, match="neither a size nor a distance"):

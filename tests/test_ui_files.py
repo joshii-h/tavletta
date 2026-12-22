@@ -27,12 +27,12 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+from tavletta import settings as config  # noqa: E402
 from tavletta.backends.base import (  # noqa: E402
     PrinterInfo,
 )
 from tavletta.model import Label, TextElement  # noqa: E402
-from tavletta.ui import settings as config  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 
 
 def test_settings_roundtrip(gui_env):

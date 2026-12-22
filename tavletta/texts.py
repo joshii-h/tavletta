@@ -12,6 +12,7 @@ from PIL import Image
 
 from tavletta import imageformats
 from tavletta.backends.base import PrinterError, PrinterInfo, PrintOptions, PrintResult
+from tavletta.i18n import _, isolate, list_text, month_name, ngettext, pgettext
 from tavletta.job import OtherLabels
 from tavletta.merge import MergeError
 from tavletta.model import (
@@ -27,7 +28,6 @@ from tavletta.render import RenderWarning
 from tavletta.shipping.detect import Detection
 from tavletta.shipping.source import SourceError
 from tavletta.shipping.targets import Target
-from tavletta.ui.i18n import _, isolate, list_text, month_name, ngettext, pgettext
 from tavletta.units import Unit, unit_for
 
 # cassettes older than this get a hint: old ZINK paper prints paler

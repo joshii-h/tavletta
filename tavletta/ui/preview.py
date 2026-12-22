@@ -10,8 +10,8 @@ gi.require_version("Gdk", "4.0")
 
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
+from tavletta.i18n import _  # noqa: E402
 from tavletta.ui.canvas import Canvas, Raster  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.widgets import flat_button  # noqa: E402
 
 # Preview: screen pixels per mm at zoom 1

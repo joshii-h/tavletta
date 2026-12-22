@@ -24,7 +24,7 @@ from server_helpers import (
     write,
 )
 
-from tavletta import cli
+from tavletta import cli, i18n
 from tavletta.backends.base import PaperJam
 from tavletta.server import config as cfg
 from tavletta.server import http as server_http
@@ -33,7 +33,6 @@ from tavletta.server import main as server_main
 from tavletta.server import service as service_module
 from tavletta.server.config import TokenStore, load_printers
 from tavletta.server.service import host_allowed, with_address
-from tavletta.ui import i18n
 
 
 def raw(port: int, data: bytes) -> bytes:

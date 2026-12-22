@@ -39,7 +39,7 @@ from tavletta.backends.base import (  # noqa: E402
     PrinterTimeout,
 )
 from tavletta.model import Label  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 
 # --- units and printer settings ------------------------------------------------------
 

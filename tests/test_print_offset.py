@@ -126,7 +126,7 @@ def test_a_label_moved_into_place_sends_the_old_job_with_the_offset():
 
 
 def test_the_offset_in_settings_json(tmp_path, monkeypatch):
-    from tavletta.ui import settings as config
+    from tavletta import settings as config
 
     monkeypatch.setattr(config, "SETTINGS_FILE", tmp_path / "settings.json")
     settings = config.Settings({"printers": {"cab": {"offset_mm": 1.25, "host": "c"}}})
@@ -240,7 +240,7 @@ def test_the_command_lines_output_shows_the_label(server_env, tmp_path, monkeypa
     """tavletta print --dry-run --output: the label as laid out, as the
     API's preview, whatever the offset."""
     from tavletta import cli
-    from tavletta.ui import settings as config
+    from tavletta import settings as config
 
     path = tmp_path / "tag.tavletta"
     tag().save(path)

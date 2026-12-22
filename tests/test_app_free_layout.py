@@ -16,11 +16,10 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from tavletta import freelayout  # noqa: E402
+from tavletta import freelayout, texts  # noqa: E402
 from tavletta.model import CodeElement, ImageElement, TextElement  # noqa: E402
 from tavletta.render import RenderWarning  # noqa: E402
 from tavletta.ui import freelayout as ui_free  # noqa: E402
-from tavletta.ui import texts  # noqa: E402
 
 QR = "QR code: \u2068100001\u2069"
 BARS = "Code 128: \u206812345\u2069"

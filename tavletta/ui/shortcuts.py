@@ -18,7 +18,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from tavletta.ui.i18n import _  # noqa: E402
+from tavletta.i18n import _  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window

@@ -23,7 +23,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from tavletta.ui.i18n import _
+from tavletta.i18n import _
 
 log = logging.getLogger(__name__)
 

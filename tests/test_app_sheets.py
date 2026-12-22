@@ -33,12 +33,12 @@ from gi.repository import Adw, Gtk  # noqa: E402
 
 from tavletta.backends import get_backend  # noqa: E402
 from tavletta.backends.base import Margins, PrinterInfo, PrintOptions, Progress  # noqa: E402
+from tavletta.i18n import plain  # noqa: E402
 from tavletta.model import Label, ShapeElement, SheetChoice, TextElement  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 from tavletta.sheets import find as find_sheet  # noqa: E402
 from tavletta.sheets import search  # noqa: E402
 from tavletta.ui import sheets as ui_sheets  # noqa: E402
-from tavletta.ui.i18n import plain  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
 A4_MARGINS = Margins(6.35, 3.4, 6.35, 3.4, (210, 297))
@@ -597,7 +597,7 @@ def test_serial_labels_over_what_a_job_of_sheets_takes(office, system_env, tmp_p
 
 
 def test_where_a_series_on_sheets_goes_on():
-    from tavletta.ui.texts import series_stop_text
+    from tavletta.texts import series_stop_text
 
     assert series_stop_text(3, 1, (4, 2)) == (
         "Printing stopped at row 3. To continue, print again from row 3. "

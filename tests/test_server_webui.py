@@ -300,7 +300,7 @@ def test_the_texts_are_translated(monkeypatch, tmp_path):
     subprocess.run(
         ["msgfmt", "-o", str(out / "tavletta.mo"), str(root / "po" / "de.po")], check=True
     )
-    from tavletta.ui import i18n
+    from tavletta import i18n
 
     monkeypatch.setattr(webui, "LOCALE_DIR", tmp_path)
     monkeypatch.setattr(i18n, "LOCALE_DIR", tmp_path)

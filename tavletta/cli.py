@@ -43,6 +43,7 @@ from tavletta import __version__
 from tavletta.backends import backends, get_backend
 from tavletta.backends.base import Backend, PrinterError, PrinterInfo, PrintOptions
 from tavletta.backends.cab import METHODS  # the choices of the printer setting "method"
+from tavletta.i18n import _, list_text, plain
 from tavletta.job import Job, PrepareFailed, other_labels
 from tavletta.merge import MergeError
 from tavletta.model import (
@@ -66,11 +67,10 @@ from tavletta.serial import (
     unprintable_rows,
     used_columns,
 )
+from tavletta.settings import PrinterSettings, Settings
 from tavletta.sheets import find as find_sheet
 from tavletta.sheets.layout import MAX_LABELS, SheetJob
-from tavletta.ui.i18n import _, list_text, plain
-from tavletta.ui.settings import PrinterSettings, Settings
-from tavletta.ui.texts import (
+from tavletta.texts import (
     data_error_text,
     label_error_text,
     other_labels_text,

@@ -1179,7 +1179,7 @@ def test_a_series_job_that_fails_tells_the_rows_printed(printer, monkeypatch):
     assert error.row == 28 and error.printed == list(range(1, 28))
     assert error.outcome.labels == 27 and isinstance(error.error, OutOfLabels)
     # counted for the series, not for its job of 20: as the row it stopped at
-    from tavletta.ui.texts import printer_error_text
+    from tavletta.texts import printer_error_text
     from tavletta.units import unit_for
 
     assert error.error.params == {"printed": 27, "copies": 45, "printed_max": 28}
@@ -1226,7 +1226,7 @@ def test_a_series_job_out_of_memory_says_to_lower_labels_per_job(printer, monkey
     the message names the setting. Printed again from row 4, rows 4 to 7
     come out, each once."""
     from tavletta.serial import SeriesError, print_series
-    from tavletta.ui.texts import printer_error_text
+    from tavletta.texts import printer_error_text
     from tavletta.units import unit_for
 
     real = FakeCab.status
@@ -1435,7 +1435,7 @@ def test_an_error_in_a_series_job_without_the_counter_is_uncertain(printer, monk
     printed for certain may print rows twice, and says so; none is
     left out."""
     from tavletta.serial import SeriesError, print_series
-    from tavletta.ui.texts import printer_error_text, series_stop_text
+    from tavletta.texts import printer_error_text, series_stop_text
     from tavletta.units import unit_for
 
     printer.device.per_block = True
@@ -1516,7 +1516,7 @@ def test_a_connection_lost_in_a_job_of_copies(backend, printer, monkeypatch):
     """One label and its copies (ESC s counts them, the manual): the copies
     counted are printed; up to all of them may be."""
     from tavletta.job import Job
-    from tavletta.ui.texts import printer_error_text
+    from tavletta.texts import printer_error_text
     from tavletta.units import unit_for
 
     _lose_after(monkeypatch, printer.device, 3)

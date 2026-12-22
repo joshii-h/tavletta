@@ -16,7 +16,7 @@ from tavletta.server import config as cfg
 from tavletta.server.config import TokenStore
 from tavletta.server.mcp import Mcp
 from tavletta.server.service import Service, pattern_problem
-from tavletta.ui.settings import Settings
+from tavletta.settings import Settings
 
 # --- N2: MCP tools run without the slot of the body ---------------------------------------
 

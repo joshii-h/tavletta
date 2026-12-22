@@ -20,6 +20,7 @@ from tavletta.backends.base import (
     PrintResult,
     Progress,
 )
+from tavletta.i18n import _, isolate
 from tavletta.job import Job, LoadedFit, OtherLabels, PrepareFailed, fit_loaded
 from tavletta.merge import MergeError
 from tavletta.serial import (
@@ -32,9 +33,7 @@ from tavletta.serial import (
     row_span,
 )
 from tavletta.sheets.layout import MAX_LABELS, SheetJob, first_positions
-from tavletta.ui.i18n import _, isolate
-from tavletta.ui.sheets import numbers_text
-from tavletta.ui.texts import (
+from tavletta.texts import (
     color_adjust_items,
     cut_items,
     data_error_text,
@@ -52,6 +51,7 @@ from tavletta.ui.texts import (
     unprintable_rows_text,
     warning_text,
 )
+from tavletta.ui.sheets import numbers_text
 from tavletta.ui.widgets import boxed_list, combo_row, length_row, spin_row
 from tavletta.variables import Values
 

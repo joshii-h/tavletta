@@ -13,7 +13,7 @@ gi.require_version("Gdk", "4.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from tavletta.ui.i18n import _  # noqa: E402
+from tavletta.i18n import _  # noqa: E402
 
 
 def rgba_to_hex(rgba: Gdk.RGBA) -> str:

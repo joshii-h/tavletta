@@ -36,7 +36,7 @@ from tavletta.backends.base import (  # noqa: E402
     Progress,
 )
 from tavletta.model import CodeElement, TextElement  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
 # --- Brother P-touch: tape widths, extra print settings, tape type ---------------------------
@@ -146,7 +146,7 @@ def test_ptouch_feed_setting_is_checked(make_window, ptouch_env):
 
 
 def test_ptouch_texts():
-    from tavletta.ui.texts import code_text, media_name
+    from tavletta.texts import code_text, media_name
 
     assert all(map(media_name, ("laminated", "heat_shrink_2", "heat_shrink_3")))
     for code in ("battery", "overheat", "unsupported_model", "editor_lite"):

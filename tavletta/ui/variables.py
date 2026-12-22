@@ -11,8 +11,8 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from tavletta.i18n import _, docs_url, isolate  # noqa: E402
 from tavletta.model import MAX_COUNTER, MAX_COUNTER_STEP, Label  # noqa: E402
-from tavletta.ui.i18n import _, docs_url, isolate  # noqa: E402
 from tavletta.ui.widgets import spin_row  # noqa: E402
 from tavletta.variables import uses_counter  # noqa: E402
 

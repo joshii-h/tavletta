@@ -20,6 +20,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from tavletta import texts  # noqa: E402
 from tavletta.model import (  # noqa: E402
     MAX_SIZE_MM,
     CodeElement,
@@ -30,7 +31,7 @@ from tavletta.model import (  # noqa: E402
     TextElement,
 )
 from tavletta.render import RenderWarning  # noqa: E402
-from tavletta.ui import shortcuts, texts  # noqa: E402
+from tavletta.ui import shortcuts  # noqa: E402
 from tavletta.ui.image_crop import CropDialog, crop_text  # noqa: E402
 
 

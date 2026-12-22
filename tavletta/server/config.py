@@ -59,7 +59,7 @@ from typing import Any
 
 from tavletta.backends import get_backend
 from tavletta.backends.base import Backend, Choice, ColorAdjust, Count, Distance, Level, Toggle
-from tavletta.ui.i18n import _, list_text, plain
+from tavletta.i18n import _, list_text, plain
 
 log = logging.getLogger(__name__)
 

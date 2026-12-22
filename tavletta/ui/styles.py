@@ -17,6 +17,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
     EFFECTIVE,
     LIMITS,
@@ -26,8 +27,7 @@ from tavletta.model import (  # noqa: E402
     ShapeElement,
     TextElement,
 )
-from tavletta.ui.i18n import _  # noqa: E402
-from tavletta.ui.texts import (  # noqa: E402
+from tavletta.texts import (  # noqa: E402
     ROTATIONS,
     arrow_items,
     direction_items,

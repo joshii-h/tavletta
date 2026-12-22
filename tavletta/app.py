@@ -16,7 +16,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from tavletta import __version__  # noqa: E402
 from tavletta.backends.base import PrinterInfo  # noqa: E402
-from tavletta.ui.i18n import _, list_text, translation_is_rtl  # noqa: E402
+from tavletta.i18n import _, list_text, translation_is_rtl  # noqa: E402
 from tavletta.ui.window import Window  # noqa: E402
 
 APP_ID = "xyz.joshuahirsig.Tavletta"

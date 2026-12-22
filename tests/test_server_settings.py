@@ -164,7 +164,7 @@ def test_a_label_sheet_is_printed_as_in_the_app(server_env, tmp_path):
     from tavletta.model import SheetChoice
     from tavletta.server.requests import LabelRequest
     from tavletta.server.service import Service
-    from tavletta.ui.settings import Settings
+    from tavletta.settings import Settings
 
     text = (
         '[printers.office]\nbackend = "system"\nhost = "ipp://office.local/ipp/print"\n'
@@ -190,8 +190,8 @@ def test_a_label_sheet_job_takes_at_most_the_labels_a_job_of_sheets_takes(server
     from tavletta.server.errors import ApiError
     from tavletta.server.requests import PrintRequest
     from tavletta.server.service import Service
+    from tavletta.settings import Settings
     from tavletta.sheets.layout import MAX_LABELS
-    from tavletta.ui.settings import Settings
 
     text = '[printers.office]\nbackend = "system"\nhost = "ipp://office.local/ipp/print"\n'
     printers = load_printers(write(tmp_path / "printers.toml", text))

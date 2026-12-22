@@ -12,7 +12,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from tavletta.cli import EXIT_FILE, EXIT_OK, EXIT_USAGE, CliError
-from tavletta.ui.i18n import _
+from tavletta.i18n import _
 
 TOKEN_VARIABLE = "TAVLETTA_TOKEN"
 MIN_TOKEN = 16  # characters; `openssl rand -hex 32` gives 64

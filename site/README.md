@@ -53,6 +53,6 @@ them the build uses the English README screenshots.
 - New language: `msginit -i site/po/tavletta-docs.pot -o site/po/<lang>.po -l <lang>`.
   The build, the language selector and the screenshots pick up every
   `po/*.po`; the app's help links need the language in `DOCS_LANGUAGES`
-  (`tavletta/ui/i18n.py`, a test checks). Use the same code as the app
+  (`tavletta/i18n.py`, a test checks). Use the same code as the app
   (`pt_BR`, `zh_TW`, …).
 - `python3 site/check_translations.py` lists what is left to do.

@@ -19,6 +19,7 @@ from fake_backends import FakeMono
 from PIL import Image
 
 from tavletta import __version__, cli
+from tavletta import settings as config
 from tavletta.backends import register, unregister
 from tavletta.backends.base import (
     FoundPrinter,
@@ -29,8 +30,7 @@ from tavletta.backends.base import (
     PrintResult,
 )
 from tavletta.model import CodeElement, Label, TextElement
-from tavletta.ui import settings as config
-from tavletta.ui.settings import Settings
+from tavletta.settings import Settings
 
 NOW = datetime(2026, 3, 1, 9, 30)
 
@@ -469,7 +469,7 @@ def test_files_that_cannot_be_printed(mono, tmp_path, capsys, content, message):
 
 
 def test_messages_are_translated(mono, tmp_path, monkeypatch, capsys):
-    from tavletta.ui import i18n
+    from tavletta import i18n
 
     german = {"Cannot open %s": "%s lässt sich nicht öffnen"}
     monkeypatch.setattr(cli, "_", lambda text: german.get(text, text))
@@ -1093,7 +1093,7 @@ def test_the_check_runs_for_the_printer_that_answered(mono, label_file, monkeypa
 
 def test_printer_defaults_instead_of_the_apps_choices(tmp_path, monkeypatch):
     from tavletta.backends import get_backend
-    from tavletta.ui.settings import Settings
+    from tavletta.settings import Settings
 
     ptouch = get_backend("ptouch")
     settings = Settings({"printers": {"ptouch": {"cut": "half", "chain": True}}})
@@ -1109,7 +1109,7 @@ def test_label_sheets_on_the_command_line(tmp_path, monkeypatch):
     (or copy of a row) a position from the chosen ones on."""
     from tavletta.backends import get_backend
     from tavletta.model import SheetChoice
-    from tavletta.ui.settings import Settings
+    from tavletta.settings import Settings
 
     monkeypatch.setattr(config, "SETTINGS_FILE", tmp_path / "settings.json")
     system = get_backend("system")
@@ -1129,7 +1129,7 @@ def test_the_command_line_prints_with_the_extras_last_chosen(tmp_path, monkeypat
     """Chain printing, high resolution and tape feed as chosen in the app's
     print dialog (one helper for both: PrinterSettings.options)."""
     from tavletta.backends import get_backend
-    from tavletta.ui.settings import Settings
+    from tavletta.settings import Settings
 
     monkeypatch.setattr(config, "SETTINGS_FILE", tmp_path / "settings.json")
     ptouch = get_backend("ptouch")

@@ -44,7 +44,7 @@ from tavletta.backends.base import (  # noqa: E402
 )
 from tavletta.model import Label  # noqa: E402
 from tavletta.render import mm_to_px  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 
 # --- cab: die-cut labels ---------------------------------------------------------------------
 

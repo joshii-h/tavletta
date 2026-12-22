@@ -35,6 +35,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from tavletta import editing, freelayout  # noqa: E402
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
     CodeElement,
     ImageElement,
@@ -45,11 +46,10 @@ from tavletta.model import (  # noqa: E402
     element_id,
 )
 from tavletta.render import MmBox  # noqa: E402
+from tavletta.texts import element_title  # noqa: E402
 from tavletta.ui import canvas  # noqa: E402
 from tavletta.ui import freelayout as free_rows  # noqa: E402
 from tavletta.ui.canvas import Scene, View  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
-from tavletta.ui.texts import element_title  # noqa: E402
 
 if TYPE_CHECKING:
     from tavletta.ui.window import Window

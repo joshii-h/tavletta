@@ -43,6 +43,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+from tavletta.i18n import _, language
 from tavletta.server import requests, webui
 from tavletta.server.config import LOCAL, Caller, TokenStore
 from tavletta.server.errors import ApiError, bad_request
@@ -52,7 +53,6 @@ from tavletta.server.openapi import spec
 from tavletta.server.service import Service
 from tavletta.server.weblogin import PREFIX as LOGIN_PREFIX
 from tavletta.server.weblogin import Answer, WebLogin, cookies
-from tavletta.ui.i18n import _, language
 
 log = logging.getLogger(__name__)
 

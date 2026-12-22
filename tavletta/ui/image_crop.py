@@ -12,9 +12,9 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import ImageElement  # noqa: E402
 from tavletta.render import _decoded  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.shipping import CropView  # noqa: E402
 from tavletta.ui.widgets import fill_dialog, spin_row  # noqa: E402
 

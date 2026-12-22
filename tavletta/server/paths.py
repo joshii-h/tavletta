@@ -17,9 +17,9 @@ import stat
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
+from tavletta.i18n import _
 from tavletta.model import TABLE_SUFFIXES
 from tavletta.server.errors import ApiError, invalid_field, not_found
-from tavletta.ui.i18n import _
 
 LABEL_SUFFIX = ".tavletta"
 MAX_NAME = 1024  # characters of a name in a request

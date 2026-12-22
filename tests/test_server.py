@@ -15,7 +15,7 @@ import pytest
 from PIL import Image
 from server_helpers import ASK, TOKEN, call, label_file, wait_for
 
-from tavletta import cli
+from tavletta import cli, i18n
 from tavletta.backends.base import PaperJam, PrinterInfo, PrinterNotFound, Progress
 from tavletta.model import CodeElement, Label, TextElement
 from tavletta.server import http as server_http
@@ -23,7 +23,6 @@ from tavletta.server import jobs as jobs_module
 from tavletta.server import main as server_main
 from tavletta.server.http import _host_name, _matches, binds_loopback, is_loopback
 from tavletta.server.openapi import spec
-from tavletta.ui import i18n
 
 # --- health, OpenAPI, routes --------------------------------------------------------
 

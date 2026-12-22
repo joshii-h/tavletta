@@ -12,6 +12,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, GLib, GObject, Gtk  # noqa: E402
 
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
     LIMITS,
     MAX_SIZE_MM,
@@ -20,9 +21,8 @@ from tavletta.model import (  # noqa: E402
     Label,
 )
 from tavletta.sheets import find  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
+from tavletta.texts import align_items, border_style_items, orientation_items, print_on_items  # noqa: E402
 from tavletta.ui.sheets import positions_text, sheet_summary  # noqa: E402
-from tavletta.ui.texts import align_items, border_style_items, orientation_items, print_on_items  # noqa: E402
 from tavletta.ui.widgets import (  # noqa: E402
     color_button,
     combo_row,

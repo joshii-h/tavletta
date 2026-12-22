@@ -29,7 +29,7 @@ from functools import cache
 from html import escape, unescape
 from pathlib import Path
 
-from tavletta.ui.i18n import LOCALE_DIR, N_, RTL_LANGUAGES, _, accepted_languages, language
+from tavletta.i18n import LOCALE_DIR, N_, RTL_LANGUAGES, _, accepted_languages, language
 
 WEB_DIR = Path(__file__).parent / "web"
 # a checkout's catalogs (not in an installed package: there they are compiled)

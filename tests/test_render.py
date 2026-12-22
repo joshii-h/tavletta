@@ -657,7 +657,7 @@ def test_other_element_errors(make_label, monkeypatch):
 def test_a_line_too_long_for_cairo_says_so(make_label):
     """5000 characters in one line are wider than the 32767 pixels cairo
     draws: a clear warning, not element_failed; in lines it is drawn."""
-    from tavletta.ui import texts
+    from tavletta import texts
 
     rendered = render(make_label(elements=[TextElement(text="x" * 5000)]))
     assert rendered.warnings == [RenderWarning("text_too_long", {"n": 1})]
@@ -669,7 +669,7 @@ def test_a_line_too_long_for_cairo_says_so(make_label):
 def test_text_too_tall_for_cairo_says_so(make_label):
     """99 lines at 200 pt are higher than the 32767 pixels cairo draws: a
     warning of its own (fewer lines or a smaller size), not text_too_long."""
-    from tavletta.ui import texts
+    from tavletta import texts
 
     text = TextElement(text="\n".join(["x"] * 99), size_pt=200)
     rendered = render(make_label(elements=[text]))
@@ -974,7 +974,7 @@ def test_code128_has_a_length_limit(make_label):
     rendered = render(make_label(elements=[long_code]))
     warning = rendered.warnings[0]
     assert warning.key == "code128_long" and warning.params["max"] == render_module.CODE128_MAX
-    from tavletta.ui.texts import warning_text
+    from tavletta.texts import warning_text
 
     assert str(render_module.CODE128_MAX) in warning_text(warning)
 
@@ -1022,7 +1022,7 @@ def test_thin_bars_are_judged_by_their_width_on_paper(dpi, module, key):
 
 
 def test_the_thin_bars_warning_fits_die_cut_labels_too():
-    from tavletta.ui.texts import warning_text
+    from tavletta.texts import warning_text
 
     text = warning_text(render_module.RenderWarning("barcode_narrow", {"n": 1}))
     assert "longer or larger label" in text

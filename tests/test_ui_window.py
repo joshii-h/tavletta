@@ -31,14 +31,14 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk, Pango  # noqa: E402
 
-from tavletta import app, imageformats  # noqa: E402
+from tavletta import app, i18n, imageformats, texts  # noqa: E402
 from tavletta.model import CodeElement, ImageElement, Label, TextElement  # noqa: E402
-from tavletta.ui import i18n, preview, texts, widgets  # noqa: E402
+from tavletta.ui import preview, widgets  # noqa: E402
 from tavletta.ui import window as ui_window  # noqa: E402
 
 
 def test_locale_dir(tmp_path, monkeypatch):
-    monkeypatch.setattr(i18n, "__file__", str(tmp_path / "pkg" / "ui" / "i18n.py"))
+    monkeypatch.setattr(i18n, "__file__", str(tmp_path / "pkg" / "i18n.py"))
     monkeypatch.setattr(i18n.sys, "prefix", str(tmp_path / "prefix"))
     assert i18n._locale_dir() == tmp_path / "pkg" / "locale"  # nothing found: package dir
     mo = tmp_path / "prefix" / "share" / "locale" / "de" / "LC_MESSAGES" / "tavletta.mo"

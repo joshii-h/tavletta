@@ -33,7 +33,7 @@ from tavletta.server.mcp import (
     serve_stdio,
 )
 from tavletta.server.service import Service
-from tavletta.ui.settings import Settings
+from tavletta.settings import Settings
 
 ROOT = Path(__file__).resolve().parent.parent
 

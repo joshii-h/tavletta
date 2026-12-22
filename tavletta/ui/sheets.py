@@ -15,8 +15,8 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from tavletta.i18n import _, list_text  # noqa: E402
 from tavletta.sheets import COMMON_PAPERS, Sheet, search  # noqa: E402
-from tavletta.ui.i18n import _, list_text  # noqa: E402
 from tavletta.ui.widgets import boxed_list, fill_dialog, spin_row  # noqa: E402
 from tavletta.units import Unit  # noqa: E402
 

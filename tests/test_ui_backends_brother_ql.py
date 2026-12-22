@@ -38,7 +38,7 @@ from tavletta.backends.base import (  # noqa: E402
     PrintResult,
     Progress,
 )
-from tavletta.ui.settings import Settings  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 
 # --- Brother QL: continuous rolls and die-cut labels ------------------------------------
 

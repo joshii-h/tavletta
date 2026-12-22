@@ -26,13 +26,16 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from tavletta import model  # noqa: E402
+from tavletta import (  # noqa: E402
+    i18n,
+    model,  # noqa: E402
+    texts,
+)
 from tavletta.backends.base import (  # noqa: E402
     PaperJam,
     PrintOptions,
 )
 from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
-from tavletta.ui import i18n, texts  # noqa: E402
 
 # --- variables -------------------------------------------------------------------------
 

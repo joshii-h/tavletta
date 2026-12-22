@@ -15,10 +15,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from tavletta.cli import ALL_ROWS, Assignment, _rows
+from tavletta.i18n import _
 from tavletta.merge import limits
 from tavletta.model import MAX_COUNTER
 from tavletta.server.errors import ApiError, bad_request, invalid_field
-from tavletta.ui.i18n import _
 
 MAX_COPIES = 9999
 MAX_ASSIGNMENTS = 1000

@@ -24,9 +24,9 @@ from tavletta.backends.base import (  # noqa: E402
     Setting,
     Toggle,
 )
+from tavletta.i18n import _, isolate, month_year  # noqa: E402
 from tavletta.job import OtherLabels, other_labels  # noqa: E402
-from tavletta.ui.i18n import _, isolate, month_year  # noqa: E402
-from tavletta.ui.texts import (  # noqa: E402
+from tavletta.texts import (  # noqa: E402
     CONNECTION_ERRORS,
     backend_name,
     cassette_age_hint,

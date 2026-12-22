@@ -172,7 +172,7 @@ extension of the interface first; please open an issue before you start.
      `LabelTooWide`, `OutOfLabels`, `HeadOpen`, `LabelNotFound`,
      `RibbonError`, `PrinterPaused`)
      with the original error text as `details`. Do not write messages for
-     users in a backend: `ui/texts.py` turns the error code into a translated text.
+     users in a backend: `tavletta/texts.py` turns the error code into a translated text.
    - `print_label` gets the image from `prepare()`: the label rendered in
      label space (x along the tape) at `raster()`'s resolution, already
      dithered for mono printers. Rotate and encode it the way the printer
@@ -215,7 +215,7 @@ extension of the interface first; please open an issue before you start.
      interface shows a row for each in the printer group, keeps the values
      in `settings.json` and hands them over in `PrintOptions.settings`; read
      them with `Backend.setting()`. Name new keys and values in
-     `ui/texts.py` (`setting_title()`, `choice_name()`).
+     `tavletta/texts.py` (`setting_title()`, `choice_name()`).
    - A printer that takes the label as a bitmap in a command language
      (like ZPL, TSPL, ESC/POS) can subclass `raw.RawBackend`: it finds the
      printers on USB and by mDNS by their IEEE 1284 command set, connects
@@ -338,11 +338,11 @@ standard asks for (`codes.SPECS`) inside the element. QR codes (segno),
 Code 128 and EAN-13 (python-barcode) keep their encoders so labels made
 before print the same modules; Zint would choose other QR masks and Code 128
 code sets. A new symbology needs an entry in `codes.SPECS`, in
-`model.BARCODES`, in `ui/texts.symbology_groups()` and `symbology_help()`, a
+`model.BARCODES`, in `texts.symbology_groups()` and `symbology_help()`, a
 sample in `tests/test_codes.py` (decoded with zxing-cpp) and its input
 checks: content Zint would change silently (lower case in Code 39, a wrong
 check digit) is refused before it is encoded, with a warning key and its
-text in `ui/texts.warning_text()`. Data Matrix, PDF417 and Aztec carry text beyond
+text in `texts.warning_text()`. Data Matrix, PDF417 and Aztec carry text beyond
 ASCII as UTF-8 with ECI 26: without an ECI scanners guess at the bytes (and
 read Latin-1 "37°" as katakana). GS1 data in square brackets
 (`[01]…[21]A(B)`) is passed to Zint without its parentheses mode, so values

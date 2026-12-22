@@ -10,19 +10,19 @@ from typing import TYPE_CHECKING
 from gi.repository import Gio, Gtk
 
 from tavletta import imageformats
+from tavletta import settings as config
+from tavletta.i18n import _
 from tavletta.model import Label, LabelError, PageElement, TextElement
 from tavletta.shipping.source import SourceError, page_info
 from tavletta.shipping.targets import Target, make_label
-from tavletta.ui import settings as config
-from tavletta.ui.i18n import _
-from tavletta.ui.shipping import ShippingDialog
-from tavletta.ui.texts import (
+from tavletta.texts import (
     error_details,
     image_from_path,
     label_error_text,
     save_error_text,
     source_error_text,
 )
+from tavletta.ui.shipping import ShippingDialog
 from tavletta.ui.widgets import file_filters, menu_item, pick_local_file
 
 if TYPE_CHECKING:

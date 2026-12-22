@@ -17,13 +17,14 @@ if not gtk_available():
 import cairo  # noqa: E402
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
+from tavletta import texts  # noqa: E402
 from tavletta.model import Label, PageElement, TextElement  # noqa: E402
 from tavletta.shipping import detect, source  # noqa: E402
 from tavletta.shipping.detect import Detection  # noqa: E402
 from tavletta.shipping.source import SourceError  # noqa: E402
 from tavletta.shipping.targets import TARGETS, Target  # noqa: E402
-from tavletta.ui import shipping, texts  # noqa: E402
-from tavletta.ui.texts import detection_hint, target_name  # noqa: E402
+from tavletta.texts import detection_hint, target_name  # noqa: E402
+from tavletta.ui import shipping  # noqa: E402
 from tavletta.units import INCHES, MILLIMETRES  # noqa: E402
 
 

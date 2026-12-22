@@ -19,6 +19,7 @@ import cairo  # noqa: E402
 from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from tavletta.i18n import _  # noqa: E402
 from tavletta.model import Label, PageElement  # noqa: E402
 from tavletta.render import render  # noqa: E402
 from tavletta.shipping import crop as cropping  # noqa: E402
@@ -31,8 +32,7 @@ from tavletta.shipping.source import (  # noqa: E402
     preview,
 )
 from tavletta.shipping.targets import Target, matching, targets_for, upright  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
-from tavletta.ui.texts import (  # noqa: E402
+from tavletta.texts import (  # noqa: E402
     detection_hint,
     fit_items,
     source_error_text,

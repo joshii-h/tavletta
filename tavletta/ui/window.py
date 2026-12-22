@@ -25,6 +25,7 @@ from tavletta import imageformats, report  # noqa: E402
 from tavletta.backends import get_backend  # noqa: E402
 from tavletta.backends.base import Backend, PrintOptions, margins_for  # noqa: E402
 from tavletta.history import History, typing_key  # noqa: E402
+from tavletta.i18n import _, docs_url  # noqa: E402
 from tavletta.job import (  # noqa: E402
     PREVIEW_MAX_DPI,
     PREVIEW_MAX_PIXELS,
@@ -44,6 +45,7 @@ from tavletta.model import (  # noqa: E402
 )
 from tavletta.render import Rendered  # noqa: E402
 from tavletta.serial import unknown_columns  # noqa: E402
+from tavletta.settings import PrinterSettings, Settings  # noqa: E402
 from tavletta.sheets import Sheet, find  # noqa: E402
 from tavletta.sheets.layout import first_positions, in_margins  # noqa: E402
 from tavletta.shipping.source import (  # noqa: E402
@@ -51,25 +53,23 @@ from tavletta.shipping.source import (  # noqa: E402
     drop_stale_documents,
     drop_thread_documents,
 )
-from tavletta.ui import editor, shortcuts  # noqa: E402
-from tavletta.ui.data import DATA_SUFFIXES, STEPS, DataGroup, DataSource  # noqa: E402
-from tavletta.ui.elements import ElementsGroup  # noqa: E402
-from tavletta.ui.files import Files  # noqa: E402
-from tavletta.ui.i18n import _, docs_url  # noqa: E402
-from tavletta.ui.label_group import LabelGroup  # noqa: E402
-from tavletta.ui.preview import Preview  # noqa: E402
-from tavletta.ui.printer import Printer  # noqa: E402
-from tavletta.ui.printing import PrintFlow  # noqa: E402
-from tavletta.ui.settings import PrinterSettings, Settings  # noqa: E402
-from tavletta.ui.sheets import PositionsDialog, SheetChooser, margins_note  # noqa: E402
-from tavletta.ui.symbols import SymbolChooser  # noqa: E402
-from tavletta.ui.texts import (  # noqa: E402
+from tavletta.texts import (  # noqa: E402
     error_details,
     image_from_path,
     unknown_columns_text,
     unknown_file_text,
     warnings_text,
 )
+from tavletta.ui import editor, shortcuts  # noqa: E402
+from tavletta.ui.data import DATA_SUFFIXES, STEPS, DataGroup, DataSource  # noqa: E402
+from tavletta.ui.elements import ElementsGroup  # noqa: E402
+from tavletta.ui.files import Files  # noqa: E402
+from tavletta.ui.label_group import LabelGroup  # noqa: E402
+from tavletta.ui.preview import Preview  # noqa: E402
+from tavletta.ui.printer import Printer  # noqa: E402
+from tavletta.ui.printing import PrintFlow  # noqa: E402
+from tavletta.ui.sheets import PositionsDialog, SheetChooser, margins_note  # noqa: E402
+from tavletta.ui.symbols import SymbolChooser  # noqa: E402
 from tavletta.ui.variables import CounterGroup  # noqa: E402
 from tavletta.units import Unit, unit_for  # noqa: E402
 from tavletta.variables import Values, expand_label  # noqa: E402

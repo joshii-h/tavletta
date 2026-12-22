@@ -10,8 +10,8 @@ gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 
 from tavletta import editing  # noqa: E402
+from tavletta.settings import Settings  # noqa: E402
 from tavletta.ui import canvas  # noqa: E402
-from tavletta.ui.settings import Settings  # noqa: E402
 
 VIEW = canvas.View(20.0, 30.0, 10.0)  # 10 px per mm, the label at 20, 30
 BOX = (2.0, 3.0, 12.0, 8.0)  # 100 x 50 px at 40, 60

@@ -24,8 +24,8 @@ from tavletta.server import service as service_module
 from tavletta.server.config import TokenStore, load_printers
 from tavletta.server.requests import LabelRequest
 from tavletta.server.service import Service
+from tavletta.settings import Settings
 from tavletta.shipping import source
-from tavletta.ui.settings import Settings
 
 
 def _png(color, size=(40, 10)) -> str:
