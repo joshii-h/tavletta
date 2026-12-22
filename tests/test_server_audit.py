@@ -265,6 +265,32 @@ def test_a_row_without_data_rows_is_refused(api):
     assert (status, answer["error"]["code"]) == (400, "invalid_field")
 
 
+# --- B42: the thread that ends slow connections ---------------------------------------------------
+
+
+def test_the_reaper_ends_with_the_server(make_server):
+    server, base = make_server()
+    assert call(base, "GET", "/api/v1/health")[0] == 200
+    thread = server.reaper._thread
+    assert thread is not None and thread.is_alive()
+    server.shutdown()
+    server.server_close()
+    thread.join(3)
+    assert not thread.is_alive()
+
+
+def test_a_closed_reaper_still_ends_the_connections_it_watches():
+    reaper = server_http.Reaper(interval=0.02)
+    ours, theirs = socket.socketpair()
+    with ours, theirs:
+        reaper.watch(ours, 0.2)
+        reaper.close()
+        ours.settimeout(3)
+        assert ours.recv(1) == b""  # cut off at its deadline
+        assert reaper.expired(ours)
+    wait_for(lambda: reaper._thread is None)
+
+
 # --- B43: folders linked within the labels folder ---------------------------------------------------
 
 

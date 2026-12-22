@@ -319,6 +319,10 @@ class Server(ThreadingHTTPServer):
             else:
                 self._slots.release()
 
+    def server_close(self) -> None:
+        super().server_close()
+        self.reaper.close()
+
     def process_request(self, request, client_address) -> None:
         client = client_address[0]
         if not self._admit(request, client):  # too many at once: hang up
@@ -354,6 +358,7 @@ class Reaper:
         self._lock = threading.Lock()
         self._interval = interval
         self._thread: threading.Thread | None = None
+        self._closed = threading.Event()
 
     def watch(self, connection: socket.socket, seconds: float) -> None:
         with self._lock:
@@ -377,11 +382,19 @@ class Reaper:
         with self._lock:
             return connection in self._expired
 
+    def close(self) -> None:
+        """The server takes no more connections: the thread ends once those
+        it still watches are done, each by its deadline at the latest."""
+        self._closed.set()
+
     def _run(self) -> None:
         while True:
             time.sleep(self._interval)
             now = time.monotonic()
             with self._lock:
+                if self._closed.is_set() and not self._deadlines:
+                    self._thread = None  # a late connection starts another
+                    return
                 late = [c for c, deadline in self._deadlines.items() if deadline <= now]
                 for connection in late:
                     del self._deadlines[connection]
