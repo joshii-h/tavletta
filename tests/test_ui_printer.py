@@ -329,8 +329,3 @@ def test_tape_printer_reporting_a_problem(make_window, gui_env):
 def test_choosing_the_same_model_changes_nothing(window, mono):
     window.set_backend("vc500w")
     assert not window.document.dirty
-
-
-def test_late_search_results_for_a_printer_model_that_is_gone(window):
-    window.label.printer = "gone"  # e.g. a model a finished test registered
-    assert window.printer.discovered([]) is False

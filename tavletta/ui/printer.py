@@ -234,11 +234,7 @@ class Printer:
         newer = {b for b, when in self._model_searched.items() if when > started}
         if newer:
             kept = [(b, p) for b, p in self.found_all if b.id in newer]
-            found = [(b, p) for b, p in found if b.id not in newer] + kept
-            order = [b.id for b in backends()]
-            found.sort(
-                key=lambda item: order.index(item[0].id) if item[0].id in order else len(order)
-            )
+            found = _in_model_order([(b, p) for b, p in found if b.id not in newer] + kept)
         if [(b.id, p) for b, p in found] != [(b.id, p) for b, p in self.found_all]:
             self.found_all = found
             self._fill_models()
@@ -352,7 +348,7 @@ class Printer:
         threading.Thread(target=work, name="tavletta-discover", daemon=True).start()
 
     def discovered(self, found, generation: int | None = None) -> bool:
-        if self._outdated(generation) or not self._known_printer():
+        if self._outdated(generation):
             return False
         self._found_for(self.window.backend, found)
         if not found:
@@ -393,7 +389,6 @@ class Printer:
         dialog.connect("closed", self.chooser_closed)
         for row, printer in zip(rows, found, strict=True):
             row.connect("activated", self._on_chosen, dialog, printer.host)
-        self.window.present_dialog(dialog)
 
     def _on_chosen(self, _row, dialog, host: str) -> None:
         dialog.close()
@@ -446,11 +441,6 @@ class Printer:
     def _next_generation(self) -> int:
         self.generation += 1  # a pending status answer or search is outdated now
         return self.generation
-
-    def _known_printer(self) -> bool:
-        """False for a window whose printer model is gone (a late answer to
-        a window of a test that registered a model of its own)."""
-        return self.window.label.printer in {backend.id for backend in backends()}
 
     def _outdated(self, generation: int | None) -> bool:
         return generation is not None and generation != self.generation

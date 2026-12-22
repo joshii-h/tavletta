@@ -323,8 +323,8 @@ class LabelGroup(Adw.PreferencesGroup):
                 window.rebuild_sidebar()  # "Print on" back to a single label
 
         chooser = SheetChooser(window, then, find(current.id) if current else None)
-        chooser.dialog.connect("closed", closed)
-        chooser.present()
+        chooser.connect("closed", closed)
+        window.present_dialog(chooser)
         return False
 
     def choose_positions(self) -> None:

@@ -28,7 +28,7 @@ def _chooser(win) -> ui_symbols.SymbolChooser:
     assert pump(lambda: isinstance(win.last_dialog, Adw.Dialog))
     dialog = win.last_dialog
     assert dialog.get_title() == "Symbols"
-    return dialog.chooser
+    return dialog
 
 
 def _search(chooser, text):

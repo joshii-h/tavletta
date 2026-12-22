@@ -28,6 +28,7 @@ from tavletta.model import (  # noqa: E402
     element_id,
 )
 from tavletta.settings import PrinterSettings, Settings  # noqa: E402
+from tavletta.symbols import Symbol  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     image_from_path,
     unknown_file_text,
@@ -56,7 +57,6 @@ class Window(Adw.ApplicationWindow):
         self.document.on_change.append(self._on_change)  # first: the sidebar's rows
         self.document.on_state.append(self._show_state)
         self.expand_index = -1
-        self.last_dialog = None
         # a toast that undoes the last step (offer_undo()), while it is the last
         self._undo_toast: Adw.Toast | None = None
         self._groups: list[Gtk.Widget] = []
@@ -353,10 +353,11 @@ class Window(Adw.ApplicationWindow):
 
     def choose_symbol(self) -> None:
         """Pick a symbol from the library and add it."""
-        SymbolChooser(
-            self,
-            lambda symbol: self.add_element(SymbolElement(name=symbol.name, path=symbol.path)),
-        ).present()
+
+        def chosen(symbol: Symbol) -> None:
+            self.add_element(SymbolElement(name=symbol.name, path=symbol.path))
+
+        self.present_dialog(SymbolChooser(self, chosen))
 
     def move_element(self, index: int, target: int) -> None:
         self.expand_index = target
@@ -435,7 +436,6 @@ class Window(Adw.ApplicationWindow):
     # --- dialogs, toasts, links ----------------------------------------------------
 
     def present_dialog(self, dialog) -> None:
-        self.last_dialog = dialog
         dialog.present(self)
 
     def alert(

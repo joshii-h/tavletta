@@ -395,7 +395,9 @@ class ElementsGroup(Adw.PreferencesGroup):
 
         choose.connect(
             "clicked",
-            lambda _b: SymbolChooser(self.window, picked, element.name).present(),
+            lambda _b: self.window.present_dialog(
+                SymbolChooser(self.window, picked, element.name)
+            ),
         )
         symbol_row.add_suffix(choose)
         row.add_row(symbol_row)

@@ -65,7 +65,7 @@ def open_dialog(window, path) -> shipping.ShippingDialog:
         window.files.shipping_from(path)
         pump()
     finally:
-        del window.present_dialog
+        window.present_dialog = present
     dialogs = [d for d in shown if isinstance(d, shipping.ShippingDialog)]
     assert len(dialogs) == 1
     window.last_dialog = dialogs[0]
