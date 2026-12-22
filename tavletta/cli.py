@@ -1184,6 +1184,7 @@ def ask_printer(
     # a copy of the backend: what it stores when it answers late cannot
     # change the resolution between the check and the images
     asking = backend if finish > 0 else _isolated(backend)
+    before = _known(asking, host)
 
     def query() -> None:
         with contextlib.suppress(Exception):
@@ -1196,7 +1197,7 @@ def ask_printer(
         _say(_("Waiting for the printer's answer…"))
         thread.join(finish)
     if asking is not backend and not thread.is_alive():
-        _keep_learned(backend, asking, host)
+        _keep_learned(backend, before, _known(asking, host), host)
     return answer[0] if answer else None  # also one that came in the extra time
 
 
@@ -1210,13 +1211,27 @@ def _isolated(backend: Backend) -> Backend:
     return twin
 
 
-def _keep_learned(backend: Backend, twin: Backend, host: str) -> None:
+_UNKNOWN = object()
+
+
+def _known(backend: Backend, host: str) -> dict[str, object]:
+    """What each of the backend's memories holds about the printer."""
+    memories = {k: v for k, v in vars(backend).items() if isinstance(v, HostMemory)}
+    return {name: memory.get(host, _UNKNOWN) for name, memory in memories.items()}
+
+
+def _keep_learned(
+    backend: Backend, before: dict[str, object], after: dict[str, object], host: str
+) -> None:
     """What the copy learned about the printer it asked (also that it
     leaves a question unanswered) is the backend's: the server's next job
-    asks through a new copy."""
-    for name, memory in vars(backend).items():
-        if isinstance(memory, HostMemory):
-            memory.take(host, vars(twin)[name])
+    asks through a new copy. Only what its question changed: the backend
+    may have learned the rest anew meanwhile."""
+    for name, value in after.items():
+        if value is _UNKNOWN and before[name] is not _UNKNOWN:
+            vars(backend)[name].pop(host, None)
+        elif value != before[name]:
+            vars(backend)[name][host] = value
 
 
 # --- list-printers ----------------------------------------------------------

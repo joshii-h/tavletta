@@ -1220,6 +1220,37 @@ def test_a_dry_runs_late_answer_changes_nothing(monkeypatch):
     assert zpl.reported == {"zebra.local": 300.0} and zpl.unanswered == {"other.local": 1.0}
 
 
+def test_questions_at_the_same_time_keep_what_each_learned(monkeypatch):
+    """Two jobs ask one printer, the second ends first; the status query
+    asks through the backend itself: the first's answer adds to theirs."""
+    import threading
+
+    from tavletta.backends import get_backend
+
+    zpl = get_backend("zpl")
+    zpl.unanswered["zebra.local"] = 1.0
+    first_asks, second_done = threading.Event(), threading.Event()
+
+    def query(self, host):
+        if threading.current_thread().name == "tavletta-query" and not first_asks.is_set():
+            first_asks.set()
+            assert second_done.wait(5)
+            self.reported[host] = 300.0
+        else:
+            self.unanswered[host] = 2.0
+
+    monkeypatch.setattr(type(zpl), "query", query)
+    first = threading.Thread(target=cli.ask_printer, args=(zpl, "zebra.local", 5.0, 0.0))
+    first.start()
+    assert first_asks.wait(5)
+    cli.ask_printer(zpl, "zebra.local", wait=5.0, finish=0.0)
+    zpl.truncated["zebra.local"] = learned = (3.0, None)
+    second_done.set()
+    first.join(5)
+    assert zpl.reported == {"zebra.local": 300.0} and zpl.unanswered == {"zebra.local": 2.0}
+    assert zpl.truncated == {"zebra.local": learned}
+
+
 def _answers(backend, host) -> None:
     backend.reported[host] = 300.0
     backend.unanswered.pop(host)
