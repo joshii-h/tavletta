@@ -210,7 +210,9 @@ class App(Adw.Application):
         window = self.get_active_window() or Window(self)
         if files and files[0].get_path():
             path = Path(files[0].get_path())
-            window.files.confirm_discard(lambda: window.files.open_file(path))
+            window.after_dialogs(
+                lambda: window.files.confirm_discard(lambda: window.files.open_file(path))
+            )
         window.present()
         self._maybe_screenshot(window)
 

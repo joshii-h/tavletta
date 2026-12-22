@@ -14,8 +14,10 @@ from gui import (
     drop,
     find,
     gtk_available,
+    idle_for,
     one,
     png_file,
+    printed,
     pump,
     respond,
     subtitle,
@@ -29,7 +31,7 @@ if not gtk_available():
 gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from tavletta import app, i18n, imageformats, texts  # noqa: E402
 from tavletta.model import CodeElement, ImageElement, Label, TextElement  # noqa: E402
@@ -368,7 +370,9 @@ def test_settings_are_robust(window):
     assert window.printer_settings.safe_mm == 1.5
 
 
-def test_no_action_reaches_the_window_behind_a_dialog(ready, saved, file_dialog, launched):
+def test_no_action_reaches_the_window_behind_a_dialog(
+    ready, saved, file_dialog, launched, tmp_path
+):
     """The shortcuts reach the window while a dialog is open: Ctrl+P showed
     a second print dialog over the first, Ctrl+N another label behind it."""
     file_dialog.result = saved
@@ -383,9 +387,37 @@ def test_no_action_reaches_the_window_behind_a_dialog(ready, saved, file_dialog,
     assert ready.label is label and not file_dialog.instances and not launched
     ready.activate_action("win.help", None)
     assert len(launched) == 1
+    # nor a template, nor a file dropped on the window
+    template = GLib.Variant("s", str(saved))
+    ready.activate_action("win.open-template", template)
+    elements = list(label.elements)
+    for path in (saved, png_file(tmp_path / "d.png"), tmp_path / "t.csv"):
+        assert drop(ready, Gio.File.new_for_path(str(path))) is False
+    assert ready.label is label and label.elements == elements and not label.data_file
     respond(dialog, "cancel")
     ready.activate_action("win.open", None)  # and again without one
     assert ready.document.path == saved
+    ready.activate_action("win.open-template", template)
+    assert ready.document.path is None and ready.label is not label
+
+
+def test_a_file_opened_from_outside_waits_for_the_dialog(
+    application, make_window, gui_env, saved, monkeypatch
+):
+    """Opened from the file manager with the print dialog open: the label
+    the dialog is for is printed, then the file opens."""
+    gui_env.configured = "VC.local"
+    win = make_window()
+    label = win.label
+    win.print_flow.on_print()
+    monkeypatch.setattr(application, "get_active_window", lambda: win)
+    application.do_open([Gio.File.new_for_path(str(saved))], 1, "")
+    idle_for(0.2)
+    assert win.label is label and win.get_visible_dialog() is win.last_dialog
+    respond(win.last_dialog, "print")
+    assert printed(win) and pump(lambda: win.document.path == saved)
+    ((image, _host, options),) = gui_env.prints
+    assert image.size == win.backend.prepare(label, options).size  # 25 mm, not 19
 
 
 def test_help_action_opens_the_documentation(make_window, monkeypatch):

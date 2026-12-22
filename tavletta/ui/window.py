@@ -343,6 +343,15 @@ class Window(Adw.ApplicationWindow):
         if self.get_visible_dialog() is None:
             callback(*args)
 
+    def after_dialogs(self, callback: Callable[[], object]) -> None:
+        """callback() now, or once the open dialog and what follows it are
+        closed (a file opened from outside): never behind one."""
+        dialog = self.get_visible_dialog()
+        if dialog is None:
+            callback()
+        else:  # idle: what the dialog's answer does comes first
+            dialog.connect("closed", lambda _d: GLib.idle_add(self.after_dialogs, callback))
+
     def show_shortcuts(self, *_args) -> None:
         self.present_dialog(shortcuts.dialog())
 
@@ -572,7 +581,7 @@ class Window(Adw.ApplicationWindow):
         editor.install_actions(self, self.editor)
         shortcuts.install(self)
         template = Gio.SimpleAction.new("open-template", GLib.VariantType.new("s"))
-        template.connect("activate", self.files.open_template)
+        template.connect("activate", partial(self._unless_dialog, self.files.open_template))
         self.add_action(template)
 
         app = self.get_application()
@@ -595,6 +604,8 @@ class Window(Adw.ApplicationWindow):
         self.add_controller(target)
 
     def _on_drop(self, _target, file, _x, _y) -> bool:
+        if self.get_visible_dialog() is not None:  # as _unless_dialog()
+            return False
         if not file.get_path():
             self.toast(_("Only local files can be dropped"))
             return False
