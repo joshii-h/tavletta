@@ -541,7 +541,7 @@ def _check_finite(*values: float) -> None:
 
 
 class Editor:
-    """The label being edited and its undo: the window's History (copies
+    """The label being edited and its undo: the document's History (copies
     of the label after each step), shared, so undo goes back over the
     sidebar's changes and the mouse's alike. An edit is a step of its own
     (apply()); a drag shows labels without a step (show()) until it ends

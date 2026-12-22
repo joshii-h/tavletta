@@ -156,7 +156,7 @@ _generation = [0]  # counts clear_caches(): what was decoded before is not kept
 # drawn areas, bounded by their memory
 _drawings = Kept(16, CACHE_BYTES, image_bytes)
 # Poppler documents are not safe to use from two threads: the preview's
-# thread (window.PreviewWorker, which keeps its documents from render to
+# thread (ui/renderer.PreviewWorker, which keeps its documents from render to
 # render) and a print in the background each open their own document
 _threads = threading.local()
 
@@ -184,7 +184,7 @@ def clear_caches() -> None:
 
 def drop_stale_documents() -> None:
     """This thread's documents go if they were opened before the last
-    clear_caches() (window.PreviewWorker calls it before each render)."""
+    clear_caches() (ui/renderer.PreviewWorker calls it before each render)."""
     if getattr(_threads, "generation", None) != _generation[0]:
         drop_thread_documents()
 

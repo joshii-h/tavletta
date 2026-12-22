@@ -114,7 +114,7 @@ def test_zoom_buttons(window):
 
 
 def test_the_preview_renders_in_its_thread_and_ends_with_the_latest(window):
-    """render_preview() returns at once and the preview's one thread renders;
+    """renderer.render() returns at once and the preview's one thread renders;
     after an edit while it renders the preview ends with the label as it
     is now (see test_a_render_overtaken_by_typing_is_still_shown); the
     thread is kept."""

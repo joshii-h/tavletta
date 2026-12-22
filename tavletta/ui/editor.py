@@ -6,7 +6,7 @@ tavletta.editing (docs/editing.md).
 Moving needs the free layout; in the flowing layout the elements can be
 selected and highlighted, and a drag or an arrow key says how to switch.
 
-Each edit is one step of the window's undo (editing.Editor on the window's
+Each edit is one step of the document's undo (editing.Editor on its
 History, shared with the sidebar's changes): a whole drag, a run of arrow
 keys (joined as typing is). While dragging nothing is rendered: the canvas
 draws the dragged elements' pixels at their new place (ui/canvas.py); the

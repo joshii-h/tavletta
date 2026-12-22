@@ -15,7 +15,7 @@ exit code tells scripts what went wrong (EXIT_*).
 Two prints of the same label file run one after the other: the file is
 locked (flock) from reading it until the next counter value is saved. The
 window does not lock; it reads the saved counter again before printing and
-saving and goes on from the larger value (see Window.sync_counter), so a
+saving and goes on from the larger value (see Document.sync_counter), so a
 print from the command line is not repeated by the window. Printing from
 both at the very same moment can still give a number twice.
 """
