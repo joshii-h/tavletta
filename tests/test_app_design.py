@@ -8,7 +8,7 @@ import base64
 import io
 
 import pytest
-from conftest import gtk_available, pump, render_now
+from gui import element_row, find, gtk_available, one, open_page, pump, render_now
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -19,7 +19,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 from PIL import Image  # noqa: E402
-from test_app import find, one  # noqa: E402
 
 from tavletta.model import (  # noqa: E402
     CodeElement,
@@ -37,19 +36,6 @@ def png(size=(40, 20), color="red") -> str:
     buf = io.BytesIO()
     Image.new("RGB", size, color).save(buf, format="PNG")
     return base64.b64encode(buf.getvalue()).decode()
-
-
-def element_row(win, title: str) -> Adw.ExpanderRow:
-    return one(win.elements_group, Adw.ExpanderRow, title=title)
-
-
-def open_page(win, element_title: str, page: str) -> Adw.NavigationPage:
-    """Open a page of further options of an element; the page shown."""
-    one(element_row(win, element_title), Adw.ActionRow, title=page).emit("activated")
-    pump()
-    shown = win.sidebar_nav.get_visible_page()
-    assert shown.get_title() == page
-    return shown
 
 
 def activate(win, name: str) -> None:

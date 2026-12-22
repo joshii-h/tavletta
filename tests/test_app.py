@@ -22,7 +22,26 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from conftest import gtk_available, printed, pump, read_only, render_now, toast_titles
+from conftest import read_only
+from gui import (
+    as_shown,
+    cancelled,
+    combo_items,
+    combo_selected,
+    drop,
+    find,
+    gtk_available,
+    one,
+    plain,
+    png_file,
+    printed,
+    pump,
+    render_now,
+    respond,
+    shown_subtitle,
+    subtitle,
+    toast_titles,
+)
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -67,154 +86,6 @@ from tavletta.ui.settings import Settings  # noqa: E402
 from tavletta.units import INCHES, MILLIMETRES  # noqa: E402
 
 # --- helpers -------------------------------------------------------------------
-
-
-def walk(widget):
-    child = widget.get_first_child()
-    while child:
-        yield child
-        yield from walk(child)
-        child = child.get_next_sibling()
-
-
-def find(root, cls, **props):
-    found = []
-    for widget in walk(root):
-        if not isinstance(widget, cls):
-            continue
-        if "title" in props and widget.get_title() != props["title"]:
-            continue
-        if "tooltip" in props and widget.get_tooltip_text() != props["tooltip"]:
-            continue
-        found.append(widget)
-    return found
-
-
-def one(root, cls, **props):
-    found = find(root, cls, **props)
-    assert len(found) == 1, (cls, props, found)
-    return found[0]
-
-
-def subtitle(win):
-    return win.window_title.get_subtitle()
-
-
-def as_shown(markup: str) -> str:
-    """The text a label shows for this markup, which must be plain text
-    (escaped, not bold, no link): what is on the screen, whichever way the
-    text was escaped."""
-    _ok, attributes, text, _accel = Pango.parse_markup(markup, -1, "\0")
-    assert attributes.get_attributes() == [], markup
-    return text
-
-
-def shown_subtitle(row: Adw.ActionRow) -> str:
-    """The subtitle as the row shows it. Not get_subtitle(): libadwaita 1.7
-    returns it without its markup, 1.8 as set."""
-    (label,) = [w for w in walk(row) if isinstance(w, Gtk.Label) and w.has_css_class("subtitle")]
-    assert label.get_use_markup()
-    return as_shown(label.get_label())
-
-
-def respond(dialog, response):
-    """Answer an Adw.AlertDialog like a click on one of its buttons."""
-    dialog.force_close()
-    dialog.emit("response", response)
-    pump()
-
-
-class FakeFileDialog:
-    """Stands in for Gtk.FileDialog; answers immediately with `result`."""
-
-    result = None  # path, GLib.Error or exception for *_finish
-    instances: list = []
-
-    def __init__(self, **kwargs):
-        self.kwargs = kwargs
-        self.initial_name = None
-        self.initial_folder = None
-        self.method = None
-        type(self).instances.append(self)
-
-    def set_filters(self, filters):
-        self.kwargs["filters"] = filters
-
-    def set_initial_name(self, name):
-        self.initial_name = name
-
-    def set_initial_folder(self, folder):
-        self.initial_folder = folder.get_path()
-
-    def open(self, parent, cancellable, callback):
-        self.method = "open"
-        callback(self, "result")
-
-    def save(self, parent, cancellable, callback):
-        self.method = "save"
-        callback(self, "result")
-
-    def _finish(self, result):
-        assert result == "result"
-        value = type(self).result
-        if isinstance(value, list):  # one answer per dialog
-            value = value.pop(0)
-        if isinstance(value, BaseException):
-            raise value
-        if str(value).startswith("https:"):  # a file that is not local
-            return Gio.File.new_for_uri(str(value))
-        return Gio.File.new_for_path(str(value))
-
-    open_finish = save_finish = _finish
-
-
-@pytest.fixture
-def file_dialog(monkeypatch):
-    class Dialog(FakeFileDialog):
-        instances = []
-
-    monkeypatch.setattr(Gtk, "FileDialog", Dialog)
-    return Dialog
-
-
-@pytest.fixture
-def launched(monkeypatch):
-    urls = []
-
-    class Launcher:
-        @staticmethod
-        def new(url):
-            launcher = Launcher()
-            launcher.url = url
-            return launcher
-
-        def launch(self, parent, cancellable, callback):
-            urls.append(self.url)
-            callback(self, "result")
-
-        def launch_finish(self, result):
-            assert result == "result"
-            if urls.fail:
-                raise GLib.Error("no browser")
-            return True
-
-    class Urls(list):
-        fail = False
-
-    urls = Urls()
-    monkeypatch.setattr(Gtk, "UriLauncher", Launcher)
-    return urls
-
-
-def cancelled():
-    return GLib.Error("Dismissed by user")
-
-
-def png_file(path, size=(40, 20), color="red"):
-    from PIL import Image
-
-    Image.new("RGB", size, color).save(path)
-    return path
 
 
 # --- small helpers of the interface ------------------------------------------------------
@@ -1239,19 +1110,6 @@ def test_new_label(window):
 # --- drag and drop ------------------------------------------------------------------
 
 
-def drop(window, file):
-    controllers = window.observe_controllers()
-    targets = [
-        controllers.get_item(i)
-        for i in range(controllers.get_n_items())
-        if isinstance(controllers.get_item(i), Gtk.DropTarget)
-    ]
-    assert len(targets) == 1
-    from gi.repository import GObject
-
-    return targets[0].emit("drop", GObject.Value(Gio.File, file), 0.0, 0.0)
-
-
 def test_drop_image_and_label(window, tmp_path, saved):
     assert drop(window, Gio.File.new_for_path(str(png_file(tmp_path / "d.png")))) is True
     assert window.label.elements[-1].name == "d.png"
@@ -1873,7 +1731,7 @@ def test_mono_printer(make_window, mono, gui_env):
 
     win = make_window()
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    names = _items(model)
+    names = combo_items(model)
     assert names[0] == "Brother VC-500W" and "Fake Mono 200" in names
     model.set_selected(names.index("Fake Mono 200"))
     assert win.label.printer == "fake-mono" and win.backend is mono
@@ -1975,20 +1833,10 @@ def cab_env(gui_env, monkeypatch):
 def cab_window(make_window, cab_env):
     win = make_window()
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    model.set_selected(_items(model).index("cab EOS2, EOS5, SQUIX 4, MACH 4S"))
+    model.set_selected(combo_items(model).index("cab EOS2, EOS5, SQUIX 4, MACH 4S"))
     assert pump(lambda: win.printer.info is cab_env.info)
     render_now(win)
     return win
-
-
-def _items(row):
-    """The texts of a combo row's items, also of one in groups."""
-    model = row.get_model()
-    return [model.get_item(i).get_string() for i in range(model.get_n_items())]
-
-
-def _selected(row):
-    return _items(row)[row.get_selected()]
 
 
 def test_the_print_checks_codes_at_the_resolution_this_printer_reported(
@@ -2020,7 +1868,7 @@ def test_cab_printer(cab_window, cab_env):
     assert win.printer.row.get_title() == "cab EOS2/300"
     assert win.printer.row.get_subtitle() == "Ready · a label every 28.0 mm"
     size = one(win.sidebar, Adw.ComboRow, title="Label size")
-    assert _items(size) == [
+    assert combo_items(size) == [
         "50 × 25 mm",
         "38 × 25 mm",
         "57 × 32 mm",
@@ -2030,7 +1878,7 @@ def test_cab_printer(cab_window, cab_env):
         "100 × 150 mm",
         "Custom size",
     ]
-    assert _selected(size) == "50 × 25 mm"
+    assert combo_selected(size) == "50 × 25 mm"
     for title in ("Tape width", "Automatic length"):
         assert not find(win.sidebar, Adw.ComboRow, title=title)
         assert not find(win.sidebar, Adw.SwitchRow, title=title)
@@ -2049,9 +1897,9 @@ def test_cab_label_sizes(cab_window):
     assert win.label.media_size() == (100, 50)
     assert (width.get_value(), height.get_value()) == (100, 50)
     height.set_value(40)
-    assert win.label.media_size() == (100, 40) and _selected(size) == "Custom size"
+    assert win.label.media_size() == (100, 40) and combo_selected(size) == "Custom size"
     height.set_value(50)
-    assert _selected(size) == "100 × 50 mm"  # a known size again
+    assert combo_selected(size) == "100 × 50 mm"  # a known size again
     size.set_selected(7)  # "Custom size" alone changes nothing
     assert win.label.media_size() == (100, 50)
     one(win.sidebar, Adw.SpinRow, title="Gap").set_value(2)
@@ -2062,7 +1910,7 @@ def test_cab_sizes_in_inches(cab_window):
     win = cab_window
     win.set_units("in")
     size = one(win.sidebar, Adw.ComboRow, title="Label size")
-    assert _items(size)[0] == "1.97 × 0.98″"
+    assert combo_items(size)[0] == "1.97 × 0.98″"
     one(win.sidebar, Adw.ComboRow, title="Label size").set_selected(4)
     assert win.label.media_size() == (100, 50)  # not rounded through the inch rows
 
@@ -2070,7 +1918,7 @@ def test_cab_sizes_in_inches(cab_window):
 def test_cab_orientation(cab_window):
     win = cab_window
     direction = one(win.sidebar, Adw.ComboRow, title="Content direction")
-    assert _items(direction) == ["Across the roll", "Along the roll"]
+    assert combo_items(direction) == ["Across the roll", "Along the roll"]
     direction.set_selected(1)
     assert win.label.orientation == "along" and win.label.media_size() == (50, 25)
     render_now(win)
@@ -2114,7 +1962,7 @@ def test_the_print_width_set_is_only_shown(cab_window, cab_env):
     is a setting, not the loaded labels: shown in the details, no warning."""
     win = cab_window
     cab_env.info.width_mm = 75.0
-    details = [(title, _plain(value)) for title, value in win.printer.details()]
+    details = [(title, plain(value)) for title, value in win.printer.details()]
     assert ("Print width set on the printer", "75.0 mm") in details
     win.print_flow.on_print()
     assert win.get_visible_dialog().get_heading() == "Print label"
@@ -2294,12 +2142,12 @@ def test_cab_print_method(cab_window, cab_env):
     sent with the print; the printer's own setting in the details."""
     win = cab_window
     method = one(win.sidebar, Adw.ComboRow, title="Print method")
-    assert _items(method) == [
+    assert combo_items(method) == [
         "As set on the printer",
         "Thermal transfer (ribbon)",
         "Thermal direct",
     ]
-    assert _selected(method) == "As set on the printer"
+    assert combo_selected(method) == "As set on the printer"
     method.set_selected(1)
     assert Settings.load().data["printers"]["cab"]["method"] == "transfer"
     win.print_flow.on_print()
@@ -2341,7 +2189,7 @@ def test_cab_back_to_tape_after_a_preset(cab_window):
     one(win.sidebar, Adw.ComboRow, title="Label size").set_selected(4)  # 100 × 50 mm
     win.set_backend("vc500w")
     assert win.label.tape_mm == 50 and isinstance(win.label.tape_mm, int)
-    assert _selected(one(win.sidebar, Adw.ComboRow, title="Tape width")) == "50 mm"
+    assert combo_selected(one(win.sidebar, Adw.ComboRow, title="Tape width")) == "50 mm"
 
 
 def test_opening_a_label_for_the_other_printer(cab_window, cab_env, gui_env):
@@ -3560,20 +3408,25 @@ def _raw_window(make_window, backend_id):
 def test_raw_printer_settings_rows(make_window, raw_env):
     win = _raw_window(make_window, "zpl")
     resolution = one(win.sidebar, Adw.ComboRow, title="Resolution")
-    assert _items(resolution) == ["As reported by the printer", "203 dpi", "300 dpi", "600 dpi"]
+    assert combo_items(resolution) == [
+        "As reported by the printer",
+        "203 dpi",
+        "300 dpi",
+        "600 dpi",
+    ]
     sensor = one(win.sidebar, Adw.ComboRow, title="Label sensor")
-    assert _items(sensor) == [
+    assert combo_items(sensor) == [
         "As set on the printer",
         "Gap between labels",
         "Black mark",
         "Continuous media",
     ]
     finish = one(win.sidebar, Adw.ComboRow, title="After printing")
-    assert _items(finish) == ["As set on the printer", "Tear off", "Peel off", "Cut off"]
+    assert combo_items(finish) == ["As set on the printer", "Tear off", "Peel off", "Cut off"]
     darkness = one(win.sidebar, Adw.ComboRow, title="Darkness")
-    assert _items(darkness)[:3] == ["As set on the printer", "0 %", "10 %"]
+    assert combo_items(darkness)[:3] == ["As set on the printer", "0 %", "10 %"]
     speed = one(win.sidebar, Adw.ComboRow, title="Speed")
-    assert _items(speed)[1] == "1 in/s" and len(_items(speed)) == 13
+    assert combo_items(speed)[1] == "1 in/s" and len(combo_items(speed)) == 13
     sensor.set_selected(2)
     darkness.set_selected(6)  # 50 %
     stored = Settings.load().data["printers"]["zpl"]
@@ -3649,12 +3502,12 @@ def test_raw_printer_settings_are_shown_as_stored(make_window, raw_env):
         }
     )
     win.set_backend("zpl")
-    assert _selected(one(win.sidebar, Adw.ComboRow, title="Resolution")) == "300 dpi"
-    assert _selected(one(win.sidebar, Adw.ComboRow, title="Speed")) == "4 in/s"
+    assert combo_selected(one(win.sidebar, Adw.ComboRow, title="Resolution")) == "300 dpi"
+    assert combo_selected(one(win.sidebar, Adw.ComboRow, title="Speed")) == "4 in/s"
     darkness = one(win.sidebar, Adw.ComboRow, title="Darkness")
-    assert _selected(darkness) == "55 %" and "60 %" in _items(darkness)
+    assert combo_selected(darkness) == "55 %" and "60 %" in combo_items(darkness)
     assert one(win.sidebar, Adw.SwitchRow, title="Print upside down").get_active()
-    assert _selected(one(win.sidebar, Adw.ComboRow, title="Label sensor")) == (
+    assert combo_selected(one(win.sidebar, Adw.ComboRow, title="Label sensor")) == (
         "As set on the printer"
     )
     win.set_backend("vc500w")
@@ -3672,10 +3525,10 @@ def test_receipt_printers_have_paper_not_cassettes(make_window, raw_env):
     raw_env.info = PrinterInfo("", None, None, None, "IDLE")
     win = _raw_window(make_window, "escpos")
     assert win.printer.row.get_subtitle() == "Ready"
-    assert _items(one(win.sidebar, Adw.ComboRow, title="Tape width")) == ["58 mm", "80 mm"]
+    assert combo_items(one(win.sidebar, Adw.ComboRow, title="Tape width")) == ["58 mm", "80 mm"]
     assert win.printer.description() == "ESC/POS, 58 mm paper, IDLE"
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    assert "Receipt printer (ESC/POS)" in _items(model)
+    assert "Receipt printer (ESC/POS)" in combo_items(model)
     win.print_flow.on_print()
     box = win.last_dialog.get_extra_child()
     assert box.get_row_at_index(1).get_title() == "Cut"
@@ -3764,12 +3617,12 @@ def ql_env(gui_env, monkeypatch):
 def ql_window(make_window, ql_env):
     win = make_window()
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    names = _items(model)
+    names = combo_items(model)
     assert "Brother QL, continuous rolls" in names and "Brother QL, die-cut labels" in names
     model.set_selected(names.index("Brother QL, continuous rolls"))
     assert pump(lambda: win.printer.info is ql_env.info)
     tape = win.label_group.tape_row
-    tape.set_selected(_items(tape).index("62 mm"))  # the loaded roll: no warning
+    tape.set_selected(combo_items(tape).index("62 mm"))  # the loaded roll: no warning
     render_now(win)
     return win
 
@@ -3777,7 +3630,7 @@ def ql_window(make_window, ql_env):
 def test_ql_print_dialog_offers_cut_colours_and_quality(ql_window, ql_env):
     win = ql_window
     assert win.label.printer == "brother_ql" and win.label.tape_mm == 62
-    assert _items(win.label_group.tape_row) == [
+    assert combo_items(win.label_group.tape_row) == [
         "12 mm",
         "18 mm",
         "29 mm",
@@ -3794,10 +3647,10 @@ def test_ql_print_dialog_offers_cut_colours_and_quality(ql_window, ql_env):
     box = win.last_dialog.get_extra_child()
     copies, cut, colours, quality = (box.get_row_at_index(i) for i in range(4))
     assert box.get_row_at_index(4) is None  # no colour adjustment
-    assert _items(cut) == ["Full cut", "Cut after the last label", "No cut"]
-    assert colours.get_title() == "Colours" and _items(colours) == ["Black", "Red and black"]
+    assert combo_items(cut) == ["Full cut", "Cut after the last label", "No cut"]
+    assert colours.get_title() == "Colours" and combo_items(colours) == ["Black", "Red and black"]
     assert quality.get_title() == "Quality"
-    assert _items(quality) == ["Standard", "High resolution (600 dpi)"]
+    assert combo_items(quality) == ["Standard", "High resolution (600 dpi)"]
     cut.set_selected(1)
     colours.set_selected(1)
     quality.set_selected(1)
@@ -3848,24 +3701,19 @@ def test_ql_with_the_wrong_kind_of_roll(ql_window, ql_env):
 def test_ql_die_cut_labels(ql_window, ql_env):
     win = ql_window
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    model.set_selected(_items(model).index("Brother QL, die-cut labels"))
+    model.set_selected(combo_items(model).index("Brother QL, die-cut labels"))
     assert win.label.printer == "brother_ql_diecut"
     assert win.label.media_size() == (62, 29)
     size = one(win.sidebar, Adw.ComboRow, title="Label size")
-    assert _items(size)[:3] == ["62 × 29 mm", "29 × 90 mm", "62 × 100 mm"]
+    assert combo_items(size)[:3] == ["62 × 29 mm", "29 × 90 mm", "62 × 100 mm"]
     # one printer, one setup: the host found for continuous rolls is used
     assert win.printer_settings.host == "QL820.local"
 
 
-def _plain(text: str) -> str:
-    """Without the marks that isolate names and numbers in a sentence."""
-    return text.replace("\u2068", "").replace("\u2069", "")
-
-
 def test_ql_roll_texts(ql_window, ql_env):
     win = ql_window
-    assert _plain(win.printer.row.get_subtitle()) == "62 mm roll"
-    assert ("Roll", "62 mm") in [(t, _plain(v)) for t, v in win.printer.details()]
+    assert plain(win.printer.row.get_subtitle()) == "62 mm roll"
+    assert ("Roll", "62 mm") in [(t, plain(v)) for t, v in win.printer.details()]
     ql_env.info = PrinterInfo("QL-820NWB", None, None, None, "IDLE")
     win.printer.refresh()
     assert pump(lambda: win.printer.info is ql_env.info)
@@ -3876,7 +3724,7 @@ def test_ql_roll_texts(ql_window, ql_env):
     win.print_flow.on_print()
     dialog = win.last_dialog
     assert dialog.get_heading() == "Wrong roll"
-    assert _plain(dialog.get_body()) == (
+    assert plain(dialog.get_body()) == (
         "The label is designed for a 62 mm roll, but a 29 mm roll is loaded. "
         "The label would be scaled to the roll."
     )
@@ -3889,11 +3737,11 @@ def test_ql_die_cut_labels_of_another_size(ql_window, ql_env):
     )
     win.set_backend("brother_ql_diecut")
     assert pump(lambda: win.printer.info is ql_env.info)
-    assert ("Roll", "29 × 90 mm") in [(t, _plain(v)) for t, v in win.printer.details()]
+    assert ("Roll", "29 × 90 mm") in [(t, plain(v)) for t, v in win.printer.details()]
     win.print_flow.on_print()
     dialog = win.last_dialog
     assert dialog.get_heading() == "Different labels loaded"
-    assert _plain(dialog.get_body()) == (
+    assert plain(dialog.get_body()) == (
         "The label is 62 × 29 mm, but labels of 29 × 90 mm are loaded. Check the "
         "label size, or load the matching roll."
     )
@@ -4007,11 +3855,11 @@ def ptouch_env(gui_env, monkeypatch):
 def test_ptouch_printer(make_window, ptouch_env):
     win = make_window()
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    model.set_selected(_items(model).index("Brother P-touch"))
+    model.set_selected(combo_items(model).index("Brother P-touch"))
     assert pump(lambda: win.printer.info is ptouch_env.info)
     assert win.label.printer == "ptouch"
     tape = win.label_group.tape_row
-    assert _items(tape) == ["3.5 mm", "6 mm", "9 mm", "12 mm", "18 mm", "24 mm", "36 mm"]
+    assert combo_items(tape) == ["3.5 mm", "6 mm", "9 mm", "12 mm", "18 mm", "24 mm", "36 mm"]
     tape.set_selected(0)
     assert win.label.tape_mm == 3.5
     tape.set_selected(3)
@@ -4033,7 +3881,7 @@ def test_ptouch_printer(make_window, ptouch_env):
         "Tape feed",
     ]
     assert box.get_row_at_index(5) is None  # a single mode, no colour correction
-    assert _items(rows[1]) == ["Full cut", "No cut"]  # no half cut on this model
+    assert combo_items(rows[1]) == ["Full cut", "No cut"]  # no half cut on this model
     assert rows[4].get_adjustment().get_lower() == 2  # Brother: 2 mm on 128-pin models
     rows[2].set_active(True)
     rows[4].set_value(5)
@@ -4117,9 +3965,9 @@ def test_niimbot_density_and_label_type_are_printer_settings(niimbot_window, nii
     win = niimbot_window
     assert win.printer.row.get_title() == "NIIMBOT D110"
     sensor = one(win.sidebar, Adw.ComboRow, title="Label sensor")
-    assert _items(sensor) == ["Gap between labels", "Transparent labels"]
+    assert combo_items(sensor) == ["Gap between labels", "Transparent labels"]
     density = one(win.sidebar, Adw.ComboRow, title="Print density")
-    assert _items(density) == ["Default", "1", "2", "3"]  # the model's default
+    assert combo_items(density) == ["Default", "1", "2", "3"]  # the model's default
     sensor.set_selected(1)
     density.set_selected(3)
     saved = Settings.load().data["printers"]["niimbot"]
@@ -4135,8 +3983,8 @@ def test_niimbot_density_and_label_type_are_printer_settings(niimbot_window, nii
     niimbot_env.info = PrinterInfo("B1", None, None, None, "IDLE")
     win.printer.found(niimbot_env.info)  # another model: its rows
     sensor = one(win.sidebar, Adw.ComboRow, title="Label sensor")
-    assert _items(sensor) == ["Gap between labels", "Black mark", "Transparent labels"]
-    assert _items(one(win.sidebar, Adw.ComboRow, title="Print density"))[-1] == "5"
+    assert combo_items(sensor) == ["Gap between labels", "Black mark", "Transparent labels"]
+    assert combo_items(one(win.sidebar, Adw.ComboRow, title="Print density"))[-1] == "5"
 
 
 def test_niimbot_settings_of_an_earlier_version_are_migrated(make_window, niimbot_env):
@@ -4240,7 +4088,7 @@ def test_the_report_names_a_ql_roll_as_a_roll(ql_window, ql_env):
 def ptouch_window_12mm(make_window, ptouch_env):
     win = make_window()
     model = one(win.sidebar, Adw.ComboRow, title="Printer model")
-    model.set_selected(_items(model).index("Brother P-touch"))
+    model.set_selected(combo_items(model).index("Brother P-touch"))
     assert pump(lambda: win.printer.info is ptouch_env.info)
     win.label_group.tape_row.set_selected(3)  # 12 mm
     assert win.label.tape_mm == 12

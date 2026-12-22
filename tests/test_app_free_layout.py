@@ -5,7 +5,7 @@ a QR code's error correction."""
 from __future__ import annotations
 
 import pytest
-from conftest import gtk_available, pump, render_now
+from gui import element_row, find, gtk_available, one, open_page, pump, render_now
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -15,8 +15,6 @@ gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
-from test_app import find, one  # noqa: E402
-from test_app_design import element_row, open_page  # noqa: E402
 
 from tavletta import freelayout  # noqa: E402
 from tavletta.model import CodeElement, ImageElement, TextElement  # noqa: E402

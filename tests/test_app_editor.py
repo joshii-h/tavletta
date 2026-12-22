@@ -10,7 +10,18 @@ make pointer events in a test."""
 from __future__ import annotations
 
 import pytest
-from conftest import gtk_available, pump, render_now, toast_titles
+from gui import (
+    at,
+    drag,
+    element_row,
+    gtk_available,
+    open_page,
+    positions,
+    pump,
+    px,
+    render_now,
+    toast_titles,
+)
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -21,7 +32,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
-from test_app_design import element_row  # noqa: E402
 
 from tavletta import freelayout  # noqa: E402
 from tavletta.model import Label, ShapeElement, TextElement, element_id  # noqa: E402
@@ -54,36 +64,13 @@ def free(*elements, **kwargs) -> Label:
     return Label(layout="free", auto_length=False, length_mm=60, elements=list(elements), **kwargs)
 
 
-def at(win, x_mm, y_mm) -> tuple[float, float]:
-    """A point of the label in the canvas's pixels."""
-    return win.preview.canvas.view().to_px(x_mm, y_mm)
-
-
-def px(win, mm: float) -> float:
-    return mm * win.preview.canvas.view().scale
-
-
 def click(win, x_mm, y_mm, state=editor.NO_MODIFIERS) -> None:
     win.editor.press(*at(win, x_mm, y_mm), state)
     win.editor.release()
 
 
-def drag(win, x_mm, y_mm, dx_mm, dy_mm, state=editor.NO_MODIFIERS, touch=False) -> None:
-    """Press at a point, move by dx, dy mm (in two steps, as the pointer
-    does), release."""
-    ed = win.editor
-    ed.press(*at(win, x_mm, y_mm), state, touch)
-    ed.drag(px(win, dx_mm) / 2, px(win, dy_mm) / 2, state)
-    ed.drag(px(win, dx_mm), px(win, dy_mm), state)
-    ed.release()
-
-
 def key(win, keyval, state=editor.NO_MODIFIERS) -> bool:
     return win.editor._on_key(None, keyval, 0, state)
-
-
-def positions(win) -> list[tuple[float, float]]:
-    return [(e.x_mm, e.y_mm) for e in win.label.elements]
 
 
 # --- the view: millimetres and pixels -------------------------------------------------
@@ -611,7 +598,6 @@ def test_identity_of_the_selection(window):
 
 
 def test_an_open_page_shows_the_new_position(window):
-    from test_app_design import open_page
 
     show(window, free(box(5, 5)))
     window.settings.set_snap(False)

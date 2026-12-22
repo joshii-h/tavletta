@@ -8,7 +8,7 @@ import threading
 import time
 
 import pytest
-from conftest import gtk_available, pump
+from gui import combo_items, gtk_available, one, pump
 
 from tavletta import backends as registry
 from tavletta.backends import find_all, get_backend
@@ -69,14 +69,8 @@ def _model_row(win):
     gi = pytest.importorskip("gi")
     gi.require_version("Adw", "1")
     from gi.repository import Adw
-    from test_app import one
 
     return one(win.sidebar, Adw.ComboRow, title="Printer model")
-
-
-def _items(row) -> list[str]:
-    model = row.get_model()
-    return [model.get_item(i).get_string() for i in range(model.get_n_items())]
 
 
 @pytestmark_gui
@@ -85,7 +79,7 @@ def test_without_printers_found_the_list_is_the_models(make_window, gui_env):
     win = make_window()
     row = _model_row(win)
     names = [registry.backends()[i].name for i in range(len(registry.backends()))]
-    assert len(_items(row)) == len(names)
+    assert len(combo_items(row)) == len(names)
     assert row.get_header_factory() is None  # a plain list, no headings
     assert gui_env.finds == 1  # searched once, when the window opened
 
@@ -97,8 +91,8 @@ def test_printers_found_come_first_under_found(make_window, gui_env):
     gui_env.found_all = [(cab, CAB), (zpl, ZEBRA)]
     win = make_window()
     row = _model_row(win)
-    assert pump(lambda: len(_items(row)) == len(registry.backends()) + 2)
-    items = _items(row)
+    assert pump(lambda: len(combo_items(row)) == len(registry.backends()) + 2)
+    items = combo_items(row)
     assert items[:2] == [
         "cab EOS2/300 (00:11:22) · cab EOS2, EOS5, SQUIX 4, MACH 4S",
         "Zebra Technologies ZTC GX420d (USB) · Zebra ZPL",
@@ -117,16 +111,16 @@ def test_choosing_a_printer_found_takes_its_model_and_address(make_window, gui_e
     gui_env.found_all = [(get_backend("zpl"), ZEBRA)]
     win = make_window()
     row = _model_row(win)
-    assert pump(lambda: _items(row)[0].startswith("Zebra"))
+    assert pump(lambda: combo_items(row)[0].startswith("Zebra"))
     row.set_selected(0)
     assert win.label.printer == "zpl"
     assert win.printer_settings.host == ZEBRA.host
     assert pump(lambda: ZEBRA.host in gui_env.queries)
     # the rebuilt list shows the printer as the one chosen
     row = _model_row(win)
-    assert _items(row)[row.get_selected()].startswith("Zebra Technologies ZTC GX420d")
+    assert combo_items(row)[row.get_selected()].startswith("Zebra Technologies ZTC GX420d")
     # and a model of "All models": that model, its own address
-    row.set_selected(_items(row).index("cab EOS2, EOS5, SQUIX 4, MACH 4S"))
+    row.set_selected(combo_items(row).index("cab EOS2, EOS5, SQUIX 4, MACH 4S"))
     assert win.label.printer == "cab"
 
 
@@ -136,7 +130,6 @@ def test_the_search_button_searches_every_model_again(make_window, gui_env):
     gi = pytest.importorskip("gi")
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gtk
-    from test_app import one
 
     win = make_window()
     assert gui_env.finds == 1
@@ -145,7 +138,7 @@ def test_the_search_button_searches_every_model_again(make_window, gui_env):
     one(win.sidebar, Gtk.Button, tooltip="Search for printers").emit("clicked")
     assert pump(lambda: gui_env.finds == 2 and gui_env.discovers == discovers + 1)
     row = _model_row(win)
-    assert pump(lambda: _items(row)[0].startswith("Zebra"))
+    assert pump(lambda: combo_items(row)[0].startswith("Zebra"))
 
 
 @pytestmark_gui
@@ -156,7 +149,7 @@ def test_a_new_window_takes_the_last_minutes_search(make_window, gui_env):
     assert pump(lambda: first.printer.found_all)
     second = make_window()
     assert gui_env.finds == 1
-    assert _items(_model_row(second))[0].startswith("Zebra")
+    assert combo_items(_model_row(second))[0].startswith("Zebra")
 
 
 @pytestmark_gui
@@ -166,7 +159,7 @@ def test_a_search_of_the_model_adds_to_found(make_window, gui_env):
     gui_env.found = [FoundPrinter("Brother VC-500W (Office)", "VC.local", "192.0.2.9")]
     win = make_window()  # no address: the window searches the model
     office = "Brother VC-500W (Office) · Brother VC-500W"
-    assert pump(lambda: _items(_model_row(win))[0] == office)
+    assert pump(lambda: combo_items(_model_row(win))[0] == office)
     row = _model_row(win)  # the chosen printer: its address taken
     assert win.printer_settings.host == "VC.local"
-    assert _items(row)[row.get_selected()] == office
+    assert combo_items(row)[row.get_selected()] == office

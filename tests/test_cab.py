@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 from backend_contract import BackendContract
+from gui import gtk_available, one
 from PIL import Image
 
 from tavletta.backends import cab, mdns, net, usb, zpl
@@ -1513,9 +1514,7 @@ def test_a_packed_series_is_scaled_for_a_printer_of_twice_the_resolution(printer
 def test_the_window_offers_labels_per_job_in_the_printer_group(make_window):
     gi = pytest.importorskip("gi")
     gi.require_version("Adw", "1")
-    from conftest import gtk_available
     from gi.repository import Adw
-    from test_app import one
 
     if not gtk_available():
         pytest.skip("no display for GTK")

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import cairo
 import pytest
-from conftest import gtk_available, pump, render_now
+from gui import gtk_available, one, pump, render_now, walk
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -17,7 +17,6 @@ gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
-from test_app import one, walk  # noqa: E402
 
 from tavletta import symbols  # noqa: E402
 from tavletta.model import SymbolElement  # noqa: E402

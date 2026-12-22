@@ -7,7 +7,19 @@ from types import SimpleNamespace
 
 import cairo
 import pytest
-from conftest import gtk_available, printed, pump, render_now, toast_titles
+from gui import (
+    drag,
+    find,
+    gtk_available,
+    one,
+    positions,
+    printed,
+    pump,
+    render_now,
+    respond,
+    toast_titles,
+    walk,
+)
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -17,7 +29,6 @@ gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
-from test_app import find, one, respond, walk  # noqa: E402
 
 from tavletta.backends import get_backend  # noqa: E402
 from tavletta.backends.base import Margins, PrinterInfo, PrintOptions, Progress  # noqa: E402
@@ -701,7 +712,6 @@ def test_print_reuses_the_preview_for_its_code_check(office, system_env, monkeyp
 def test_moving_an_element_on_a_sheet_label(office, rotated):
     """The preview's editor on a label of a sheet (turned on it or not):
     the label as designed, its millimetres as on a single label."""
-    from test_app_editor import drag, positions
 
     win = office
     sheet = next(s for s in search("", "A4") if s.shape != "round")

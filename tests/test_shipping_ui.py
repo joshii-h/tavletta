@@ -6,7 +6,7 @@ from __future__ import annotations
 import base64
 
 import pytest
-from conftest import gtk_available, pump, render_now, toast_titles
+from gui import drop, find, gtk_available, one, pump, render_now, respond, toast_titles
 from shipping_samples import A4, LABEL, a4_pdf, encode, page_image
 
 pytestmark = pytest.mark.gui
@@ -15,7 +15,6 @@ if not gtk_available():
 
 import cairo  # noqa: E402
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
-from test_app import FakeFileDialog, drop, find, one, respond  # noqa: E402
 
 from tavletta.model import Label, PageElement, TextElement  # noqa: E402
 from tavletta.shipping import detect, source  # noqa: E402
@@ -36,15 +35,6 @@ def has_poppler() -> bool:
 
 
 needs_poppler = pytest.mark.skipif(not has_poppler(), reason="Poppler (poppler-glib) missing")
-
-
-@pytest.fixture
-def file_dialog(monkeypatch):
-    class Dialog(FakeFileDialog):
-        instances = []
-
-    monkeypatch.setattr(Gtk, "FileDialog", Dialog)
-    return Dialog
 
 
 @pytest.fixture

@@ -12,7 +12,8 @@ import io
 import json
 
 import pytest
-from conftest import gtk_available, ink_bbox, render_now
+from conftest import ink_bbox
+from gui import gtk_available, one, render_now
 from PIL import Image
 
 from tavletta.backends import cab, get_backend
@@ -307,7 +308,6 @@ def test_the_window_offers_the_offset_in_the_printer_group(make_window):
     gi = pytest.importorskip("gi")
     gi.require_version("Adw", "1")
     from gi.repository import Adw
-    from test_app import one
 
     win = make_window({"printers": {"cab": {"host": "cab.local", "offset_mm": 1.25}}})
     win.set_label(filled(tag()), None)

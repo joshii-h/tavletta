@@ -20,7 +20,6 @@ import io
 import os
 import re
 import threading
-import time
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -34,6 +33,14 @@ os.environ["FONTCONFIG_FILE"] = str(Path(__file__).with_name("fonts.conf"))
 import pytest
 from fake_backends import FakeMono
 from gi.repository import Gio, GLib
+from gui import (
+    FakeFileDialog,
+    gtk_available,
+    pump,
+    render_now,
+    searching,
+    stop_window_threads,
+)
 from PIL import Image, ImageChops
 
 from tavletta.backends import (
@@ -345,44 +352,6 @@ def read_only(path: Path) -> Iterator[None]:
 
 # --- GTK -------------------------------------------------------------------
 
-_gtk_state: dict = {}
-
-
-def gtk_available() -> bool:
-    if "ok" not in _gtk_state:
-        try:
-            import gi
-
-            gi.require_version("Gtk", "4.0")
-            gi.require_version("Adw", "1")
-            from gi.overrides import Gtk as GtkOverride
-            from gi.repository import Adw, Gtk
-
-            # PyGObject's own init_check() at import time is what counts:
-            # without a display widgets refuse to be created (or crash)
-            ok = bool(getattr(GtkOverride, "initialized", True)) and Gtk.init_check()
-            if ok:
-                Adw.init()
-            _gtk_state["ok"] = bool(ok)
-        except (ImportError, ValueError):
-            _gtk_state["ok"] = False
-    return _gtk_state["ok"]
-
-
-def pump(condition=None, timeout=3.0) -> bool:
-    """Run the GLib main loop until condition() is true (or once if None)."""
-
-    context = GLib.MainContext.default()
-    deadline = time.monotonic() + timeout
-    while True:
-        while context.iteration(False):
-            pass
-        if condition is None or condition():
-            return True
-        if time.monotonic() > deadline:
-            return False
-        time.sleep(0.005)
-
 
 @pytest.fixture(scope="session")
 def gtk_app():
@@ -478,28 +447,12 @@ def make_window(gtk_app, gui_env):
         win.toasts.add_toast = win.toast_log.append
         windows.append(win)
         if settle:  # let the startup printer search/query finish
-            pump(lambda: not _busy(win))
+            pump(lambda: not searching(win))
             render_now(win)
         return win
 
     yield factory
-    for win in windows:
-        win.printer._next_generation()  # answers still on their way are outdated
-    for thread in threading.enumerate():  # the searches and queries end with the test
-        if thread.name in ("tavletta-discover", "tavletta-query"):
-            thread.join(timeout=5)
-    for win in windows:  # and the preview's thread, after its render
-        win.preview_worker.stop()
-    for win in windows:
-        win.dirty = False
-        win.print_flow.busy = False
-        if win._render_source:
-            from gi.repository import GLib
-
-            GLib.source_remove(win._render_source)
-            win._render_source = 0
-        win.destroy()
-    pump()
+    stop_window_threads(windows)
 
 
 @pytest.fixture
@@ -507,43 +460,47 @@ def window(make_window):
     return make_window()
 
 
-def _busy(win) -> bool:
-    title = win.printer.row.get_title()
-    return title in ("Searching…", "Connecting…", "Searching for printers…")
+@pytest.fixture
+def file_dialog(monkeypatch):
+    """Gtk.FileDialog replaced by gui.FakeFileDialog; set its `result`."""
+    from gi.repository import Gtk
+
+    class Dialog(FakeFileDialog):
+        instances = []
+
+    monkeypatch.setattr(Gtk, "FileDialog", Dialog)
+    return Dialog
 
 
-def printed(win, timeout: float = 120.0) -> bool:
-    """Wait until the window's print job has ended: its thread first, as
-    long as it takes (rendering a label at 600 dpi in two colours takes
-    seconds on a loaded test machine, with coverage, beside the other
-    xdist workers), then the main loop for its outcome; a job that starts
-    another thread (the rest of a series) is waited for too. Only this
-    window's threads, all within one `timeout`. pump()'s few seconds would
-    measure the machine's load instead."""
-    flow = win.print_flow
-    deadline = time.monotonic() + timeout
-    while True:
-        thread = flow.thread
-        if thread is not None:
-            thread.join(max(0.0, deadline - time.monotonic()))
-        pump(lambda thread=thread: not flow.busy or flow.thread is not thread)
-        if not flow.busy:
+@pytest.fixture
+def launched(monkeypatch):
+    """Gtk.UriLauncher replaced; the list of URLs it was asked to open
+    (set `fail` to make launching fail)."""
+    from gi.repository import Gtk
+
+    class Launcher:
+        @staticmethod
+        def new(url):
+            launcher = Launcher()
+            launcher.url = url
+            return launcher
+
+        def launch(self, parent, cancellable, callback):
+            urls.append(self.url)
+            callback(self, "result")
+
+        def launch_finish(self, result):
+            assert result == "result"
+            if urls.fail:
+                raise GLib.Error("no browser")
             return True
-        if flow.thread is thread or time.monotonic() > deadline:
-            return False  # still busy, and no new thread to wait for
 
+    class Urls(list):
+        fail = False
 
-def render_now(win) -> None:
-    """Run the debounced preview render immediately."""
-
-    if win._render_source:
-        GLib.source_remove(win._render_source)
-        win._render_source = 0
-    win.render_preview(wait=True)
-
-
-def toast_titles(win) -> list[str]:
-    return [t.get_title() for t in win.toast_log]
+    urls = Urls()
+    monkeypatch.setattr(Gtk, "UriLauncher", Launcher)
+    return urls
 
 
 # --- the print server ----------------------------------------------------------
