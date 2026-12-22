@@ -726,6 +726,7 @@ def test_zpl_render_record_check_and_job_agree_on_the_resolution(monkeypatch, ch
     label.set_media_size(100, 50)
     assert backend.label_dpi(label, options) == dpi  # the preview's and the export's too
     prepared = PreparedLabel.of(backend.prepare(label, options))
+    assert prepared.size_mm == label.media_size()
     assert (prepared.dpi, prepared.size) == (dpi, (dots, dots // 2))
     backend.print_label(prepared, "zebra.invalid", options)
     assert b"^PW%d\n" % dots in printer.jobs[-1] and b"^LL%d\n" % (dots // 2) in printer.jobs[-1]

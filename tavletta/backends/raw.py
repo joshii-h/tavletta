@@ -374,7 +374,9 @@ class RawBackend(Backend):
             return None
         choice = str(self.setting(PrintOptions(settings=dict(chosen), info=info), "dpi"))
         dpi = info.dpi
-        if choice == "auto" or math.isclose(DPI[choice], dpi, abs_tol=0.5):
+        # None: "auto", or one of a backend from outside that DPI does not name
+        value = DPI.get(choice)
+        if value is None or math.isclose(value, dpi, abs_tol=0.5):
             return None
         names = (name for name, value in DPI.items() if math.isclose(value, dpi, abs_tol=0.5))
         return choice, next(names, "%.0f" % dpi)
@@ -395,10 +397,10 @@ class RawBackend(Backend):
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
     ) -> LabelImage:
         """Die-cut labels in their fixed size, at the resolution of dpi():
-        a plain image that notes it in its info (PreparedLabel.of() reads
-        it), as subclasses written for Tavletta 1.2 take it from here."""
+        a plain image that notes it and the size in its info
+        (PreparedLabel.of() reads them), as subclasses written for Tavletta 1.2 take it from here."""
         prepared = self.prepare_die_cut(label, options, safe_mm)
-        prepared.image.info[DPI_INFO] = prepared.dpi
+        prepared.image.info.update({DPI_INFO: prepared.dpi, "size_mm": prepared.size_mm})
         return prepared.image
 
     # --- status and printing

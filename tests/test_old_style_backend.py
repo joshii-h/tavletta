@@ -264,6 +264,18 @@ def test_a_raw_backend_on_the_command_line(old_raw, tmp_path, monkeypatch, capsy
     assert capsys.readouterr().out.endswith("%s\told.local\t%s\n" % (backend.id, backend.name))
 
 
+def test_a_raw_backend_with_a_resolution_of_its_own(old_raw):
+    """One raw.DPI does not name: nothing to compare with what the printer
+    reports."""
+    backend, _printer = old_raw
+    backend.capabilities = replace(
+        backend.capabilities, settings=(Choice("dpi", ("auto", "203", "360")),)
+    )
+    info = backend.query("h")
+    assert backend.other_resolution({"dpi": "360"}, info) is None
+    assert backend.other_resolution({"dpi": "203"}, info) == ("203", "300")
+
+
 @pytest.mark.gui
 def test_a_raw_backend_in_the_window(gui_env, old_raw, make_window):
     """Preview, print dialog and print, for the printer as it answered."""
