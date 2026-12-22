@@ -1113,7 +1113,14 @@ class BrotherQLDieCut(_BrotherQL):
         return replace(raster, across=scale, along_step=scale)
 
     along_turn = 90
-    prepare = Backend.prepare_die_cut  # the unprintable rim is cut off when printing
+
+    def prepare(
+        self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
+    ) -> PreparedLabel:
+        """The unprintable rim is cut off when printing. At raster()'s
+        resolution, which _scale() tells the quality by."""
+        dpi = self.raster(label.tape_mm, options).dpi
+        return self.prepare_die_cut(label, options, safe_mm, dpi)
 
     def check_size(self, label: PreparedLabel) -> None:
         check_width(label.width / (DPI * _scale(label)) * 25.4, self.capabilities)

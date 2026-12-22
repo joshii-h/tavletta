@@ -1343,6 +1343,8 @@ def test_a_packed_series_is_scaled_for_a_printer_of_twice_the_resolution(printer
 
     image = Cab().prepare(_label(40, 18.6), PrintOptions())
     packed = PackedImage.of(image)
+    assert (packed.dpi, packed.size_mm, packed.tape_mm) == (image.dpi, image.size_mm, None)
+    assert PackedImage.of(replace(image, tape_mm=12.0)).tape_mm == 12.0
     backend = Cab()
     printer.device.version = "5.40 (EOS2/600)"  # no such model: 23.6 dots/mm
     backend.reported["h"] = 12.0

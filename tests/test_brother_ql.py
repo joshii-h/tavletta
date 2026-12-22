@@ -36,6 +36,7 @@ from tavletta.backends.base import (
     PreparedLabel,
     PrinterBusy,
     PrinterError,
+    PrinterInfo,
     PrinterNotFound,
     PrinterTimeout,
     PrintOptions,
@@ -1165,6 +1166,16 @@ def test_no_compression_on_the_ql650td_and_invalidate_lengths():
     assert not ql.MODELS["QL-650TD"].compression
     job = _job(ql.MODELS["QL-1100"], ql.continuous_media(102), rows=[bytes(162)])
     assert job.startswith(ESC + b"ia\x01" + b"\x00" * 350 + ESC + b"@")
+
+
+def test_die_cut_quality_decides_the_resolution_not_an_answer():
+    """_scale() tells the quality by it: 600 dpi, whatever resolution the
+    printer's answer would name."""
+    backend = BrotherQLDieCut()
+    info = PrinterInfo("QL", None, None, None, "IDLE", dpi=300)
+    label = Label(printer=backend.id, tape_mm=62, length_mm=29, elements=[TextElement(text="A")])
+    prepared = backend.prepare(label, PrintOptions(quality="high", info=info))
+    assert prepared.dpi == 600 and ql._scale(prepared) == 2
 
 
 def test_quality_first_not_with_two_colours():

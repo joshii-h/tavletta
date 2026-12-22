@@ -790,14 +790,15 @@ class PackedImage:
     labels of a series' job wait for it together (Backend.print_batch()).
     As an image each would take four bytes a dot (RGB), a 100 × 150 mm
     label at 300 dpi 8.6 MB; as PNG a few KB. Size and info are the
-    image's, dpi and size_mm the PreparedLabel's; open() makes the image
-    again."""
+    image's, the rest the PreparedLabel's, without render_at (it would keep
+    the label and its pictures); open() makes the image again."""
 
     png: bytes
     size: tuple[int, int]
     info: dict
     dpi: float | None = None
     size_mm: tuple[float, float] | None = None
+    tape_mm: float | None = None
 
     @classmethod
     def of(cls, label: LabelImage | PackedImage) -> PackedImage:
@@ -808,7 +809,14 @@ class PackedImage:
         label = PreparedLabel.of(label)
         image, buffer = label.image, io.BytesIO()
         image.convert("1", dither=Image.Dither.NONE).save(buffer, format="PNG", optimize=True)
-        return cls(buffer.getvalue(), image.size, dict(image.info), label.dpi, label.size_mm)
+        return cls(
+            buffer.getvalue(),
+            image.size,
+            dict(image.info),
+            label.dpi,
+            label.size_mm,
+            label.tape_mm,
+        )
 
     @property
     def width(self) -> int:
