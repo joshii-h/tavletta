@@ -1,5 +1,5 @@
 """The fifth review of the print server: a test for each finding (the
-renderer's are in test_render.py, the window's in test_app.py)."""
+renderer's are in test_render.py, the window's in test_ui_*.py)."""
 
 from __future__ import annotations
 

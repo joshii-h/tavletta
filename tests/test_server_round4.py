@@ -1,6 +1,6 @@
 """The fourth security review of the print server: a test for each finding
 (the renderer's are in test_render.py, the window's and the command
-line's Code 128 refusal in test_app.py and test_cli.py)."""
+line's Code 128 refusal in test_ui_*.py and test_cli.py)."""
 
 from __future__ import annotations
 

@@ -15,12 +15,17 @@ from typing import TYPE_CHECKING
 
 from gi.repository import Gio, GLib
 
+from tavletta.backends.base import CassetteInfo, PrinterInfo, PrintMode
+
 if TYPE_CHECKING:
     from gi.repository import Adw
 
 # --- GTK and its main loop --------------------------------------------------------
 
 _gtk_state: dict = {}
+
+# every mode of the VC-500W, as the printer reports them
+ALL_MODES = (PrintMode("vivid", 317, 0), PrintMode("color", 264, 1), PrintMode("bw", 400, 2))
 
 
 def gtk_available() -> bool:
@@ -312,3 +317,17 @@ def drop(window, file):
     ]
     assert len(targets) == 1
     return targets[0].emit("drop", GObject.Value(Gio.File, file), 0.0, 0.0)
+
+
+def with_cassette(made):
+    """A printer with a 25 mm cassette made on that day."""
+    return PrinterInfo("Wedge", 25, None, None, "IDLE", cassette=CassetteInfo(made=made))
+
+
+def use_loaded(win):
+    """Print, answer "Different labels loaded" with "Use loaded labels"."""
+    win.print_flow.on_print()
+    dialog = win.get_visible_dialog()
+    assert dialog.get_heading() == "Different labels loaded"
+    assert dialog.get_response_label("adapt") == "Use loaded labels"
+    respond(dialog, "adapt")

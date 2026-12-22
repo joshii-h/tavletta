@@ -21,6 +21,7 @@ import os
 import re
 import threading
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -34,6 +35,7 @@ import pytest
 from fake_backends import FakeMono
 from gi.repository import Gio, GLib
 from gui import (
+    ALL_MODES,
     FakeFileDialog,
     gtk_available,
     pump,
@@ -57,8 +59,8 @@ from tavletta.backends import (
     vc500w,
     zpl,
 )
-from tavletta.backends.base import PrinterInfo, Progress
-from tavletta.model import Label, TextElement
+from tavletta.backends.base import CassetteInfo, PrinterInfo, Progress
+from tavletta.model import CodeElement, Label, TextElement
 
 # The fake OIDC provider listens on loopback: a proxy of the environment must
 # not carry the requests to it (urllib takes it from http_proxy). Debian's
@@ -501,6 +503,51 @@ def launched(monkeypatch):
     urls = Urls()
     monkeypatch.setattr(Gtk, "UriLauncher", Launcher)
     return urls
+
+
+@pytest.fixture
+def ready(make_window, gui_env):
+    """A window connected to a (fake) printer with a 25 mm cassette."""
+    gui_env.configured = "VC.local"
+    win = make_window()
+    assert win.label.tape_mm == 25
+    return win
+
+
+@pytest.fixture
+def saved(tmp_path):
+    path = tmp_path / "saved.tavletta"
+    Label(tape_mm=19, elements=[CodeElement(data="42")]).save(path)
+    return path
+
+
+@pytest.fixture
+def detailed(make_window, gui_env):
+    """Connected to a printer that reports modes, firmware and an old cassette."""
+    gui_env.configured = "VC.local"
+    gui_env.query_result = PrinterInfo(
+        "Wedge",
+        25,
+        4000,
+        5000,
+        "IDLE",
+        modes=ALL_MODES,
+        firmware="2026031504",
+        cassette=CassetteInfo("ABC123456", "180529-0116G", date(2018, 5, 29), 24.1),
+    )
+    return make_window()
+
+
+@pytest.fixture
+def mono(gui_env):
+    from fake_backends import FakeMono
+
+    import tavletta.backends as registry
+
+    backend = FakeMono()
+    registry.register(backend)
+    yield backend
+    registry.unregister(backend.id)
 
 
 # --- the print server ----------------------------------------------------------

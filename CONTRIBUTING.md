@@ -98,6 +98,8 @@ new strings, say so in the pull request and a maintainer helps. In detail:
   that nothing crashed.
 - Tests never print on a real printer and never contact the network: use
   the fake printers in `tests/conftest.py` and `tests/fake_backends.py`.
+- Window tests go into `tests/test_ui_<area>.py` (or `test_app_<dialog>.py`);
+  their helpers are in `tests/gui.py`, shared fixtures in `conftest.py`.
 - Changes to rendering keep the label geometry intact: the background is
   printed edge to edge, content and border stay inside the safety margin.
 
