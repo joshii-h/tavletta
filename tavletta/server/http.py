@@ -32,6 +32,7 @@ import ipaddress
 import json
 import logging
 import re
+import select
 import socket
 import threading
 import time
@@ -57,7 +58,7 @@ log = logging.getLogger(__name__)
 
 PREFIX = "/api/v1"
 WEB_PREFIX = "/ui/"  # the files of the web page; the page itself is /
-# a label with images, or many data rows; JSON takes up to about 30 times
+# a label with images, or many data rows; JSON takes up to about 26 times
 # its size once parsed, so large bodies are parsed two at a time
 MAX_BODY = 4 * 1024 * 1024
 LARGE_BODY = 512 * 1024
@@ -70,10 +71,16 @@ RESERVED = 4  # connections beyond MAX_CONNECTIONS, for /health only
 # sends one line at once, a slow client cannot hold one long
 RESERVED_SECONDS = 1.0
 REQUEST_SECONDS = 30.0  # to send the whole request: line, headers and body
+# a request answered before its body was read (401, 413 …): what the client
+# still sends is read and dropped this long, and this much of it. Closed at
+# once, it would get a reset while it sends and never see the answer
+LINGER_SECONDS = 10.0
+LINGER_BYTES = 64 * 1024 * 1024
 # without a token a web page could make the server ask printers with an
 # <img src=...>: requests that contact printers need this header then,
 # which a page cannot send to another site without CORS permission
 CLIENT_HEADER = "X-Tavletta-Request"
+MAX_QUERY = 20  # fields of a query: no request has as many
 CORS_HEADERS = (
     "Authorization, Content-Type, Accept, Accept-Language, Mcp-Session-Id, "
     "MCP-Protocol-Version, Mcp-Method, Mcp-Name, " + CLIENT_HEADER
@@ -313,6 +320,10 @@ class Server(ThreadingHTTPServer):
             else:
                 self._slots.release()
 
+    def server_close(self) -> None:
+        super().server_close()
+        self.reaper.close()
+
     def process_request(self, request, client_address) -> None:
         client = client_address[0]
         if not self._admit(request, client):  # too many at once: hang up
@@ -348,6 +359,7 @@ class Reaper:
         self._lock = threading.Lock()
         self._interval = interval
         self._thread: threading.Thread | None = None
+        self._closed = threading.Event()
 
     def watch(self, connection: socket.socket, seconds: float) -> None:
         with self._lock:
@@ -371,11 +383,19 @@ class Reaper:
         with self._lock:
             return connection in self._expired
 
+    def close(self) -> None:
+        """The server takes no more connections: the thread ends once those
+        it still watches are done, each by its deadline at the latest."""
+        self._closed.set()
+
     def _run(self) -> None:
         while True:
             time.sleep(self._interval)
             now = time.monotonic()
             with self._lock:
+                if self._closed.is_set() and not self._deadlines:
+                    self._thread = None  # a late connection starts another
+                    return
                 late = [c for c, deadline in self._deadlines.items() if deadline <= now]
                 for connection in late:
                     del self._deadlines[connection]
@@ -428,11 +448,37 @@ class Handler(BaseHTTPRequestHandler):
         self.rfile = _Deadline(self.rfile, self.connection, seconds)  # type: ignore[assignment]
         self.server.reaper.watch(self.connection, seconds)
         self.who = "-"
+        self.body_read = False
 
     def finish(self) -> None:
+        unread = self._body_unread()
         self.server.reaper.finished(self.connection)
         with contextlib.suppress(OSError):  # the client went away
-            super().finish()
+            super().finish()  # the answer is sent
+            if unread:
+                self._linger()
+
+    def _body_unread(self) -> bool:
+        """Whether the client may still be sending a body nobody read."""
+        headers = getattr(self, "headers", None)
+        if headers is None or self.body_read or self.server.reaper.expired(self.connection):
+            return False
+        length = headers.get("Content-Length", "0").strip()
+        return length != "0" or "Transfer-Encoding" in headers
+
+    def _linger(self) -> None:
+        """Tell the client that the answer is complete, then take what it
+        still sends until it ends, within the limits."""
+        reserved = self.connection in self.server.reserved
+        end = time.monotonic() + (RESERVED_SECONDS if reserved else LINGER_SECONDS)
+        self.connection.shutdown(socket.SHUT_WR)
+        left = LINGER_BYTES
+        while left > 0 and (seconds := end - time.monotonic()) > 0:
+            self.connection.settimeout(seconds)
+            data = self.connection.recv(64 * 1024)
+            if not data:
+                return
+            left -= len(data)
 
     def _request_in(self) -> None:
         """The whole request is read: no deadline for it any more, and time
@@ -440,6 +486,15 @@ class Handler(BaseHTTPRequestHandler):
         self.server.reaper.done(self.connection)
         with contextlib.suppress(OSError):
             self.connection.settimeout(ANSWER_SECONDS)
+
+    def _gone(self) -> bool:
+        """Whether the client closed the connection while it is answered."""
+        readable = select.poll()  # recv alone would wait for the socket's timeout
+        readable.register(self.connection, select.POLLIN)
+        try:
+            return bool(readable.poll(0)) and self.connection.recv(1, socket.MSG_PEEK) == b""
+        except OSError:  # a reset
+            return True
 
     def client(self) -> str:
         """The client's address; behind a trusted proxy the last address in
@@ -732,10 +787,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def _path(self) -> str:
         # also for a request line that could not be read (no path then)
-        return urlsplit(getattr(self, "path", "") or "").path
+        try:
+            return urlsplit(getattr(self, "path", "") or "").path
+        except ValueError:  # "http://[x/": no address, so no path of ours
+            return ""
 
     def _query(self) -> dict[str, list[str]]:
-        return parse_qs(urlsplit(self.path).query, max_num_fields=20)
+        try:
+            return parse_qs(urlsplit(self.path).query, max_num_fields=MAX_QUERY)
+        except ValueError:  # more fields than any request has
+            raise bad_request(_("The request cannot be read")) from None
 
     def _body(self) -> bytes:
         if self.headers.get("Transfer-Encoding"):
@@ -753,6 +814,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.reaper.expired(self.connection):  # cut off at the deadline
                 raise TimeoutError("request body incomplete")
             raise bad_request(_("The request body is incomplete"))  # the client stopped
+        self.body_read = True
         self._request_in()
         return body
 
@@ -953,7 +1015,7 @@ class Handler(BaseHTTPRequestHandler):
             large = len(body) > LARGE_BODY
             slot = self.server.service.render_slot() if large else self._parsing(body)
             with slot:
-                reply = transport.post(headers, body, self.caller)
+                reply = transport.post(headers, body, self.caller, self._gone)
         elif method == "DELETE":
             reply = transport.delete(headers, self.caller)
         else:
@@ -1020,12 +1082,21 @@ class Handler(BaseHTTPRequestHandler):
         self, code: int, message: str | None = None, explain: str | None = None
     ) -> None:
         """http.server's own answers (a request line or header it cannot
-        read, a method it does not know) with a status line on every Python:
-        before 3.14 a request line it cannot read is answered as HTTP/0.9,
-        the body alone. (Ours: _error.)"""
+        read, a method it does not know) as the API's errors, with a status
+        line on every Python: before 3.14 a request line it cannot read is
+        answered as HTTP/0.9, the body alone. `message` and `explain` are
+        English and go to the log."""
         if getattr(self, "request_version", "") == "HTTP/0.9":
             self.request_version = ""
-        super().send_error(code, message, explain)
+        self.close_connection = True
+        self.log_error("%d %s", code, message or "")
+        headers = getattr(self, "headers", None)
+        with language(headers.get("Accept-Language") if headers is not None else None):
+            if code == HTTPStatus.NOT_IMPLEMENTED:
+                error = ApiError(501, "method_not_allowed", _("Method not allowed"))
+            else:
+                error = ApiError(int(code), "bad_request", _("The request cannot be read"))
+            self._error(error)
 
     def version_string(self) -> str:
         return self.server_version
@@ -1035,15 +1106,23 @@ class Handler(BaseHTTPRequestHandler):
         log.info(
             "%s %s %s %s %s",
             self.client() if hasattr(self, "headers") else _peer(self.client_address[0]),
-            getattr(self, "who", "-"),
-            getattr(self, "command", None) or "-",
-            self._path() or "-",
+            _printable(getattr(self, "who", "-")),
+            _printable(getattr(self, "command", None) or "-"),
+            _printable(self._path() or "-"),
             status,
         )
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - http.server's name
         client = self.client() if hasattr(self, "headers") else _peer(self.client_address[0])
-        log.debug("%s " + format, client, *args)
+        log.debug("%s %s", client, _printable(format % args))
+
+
+def _printable(text: str) -> str:
+    """Text of a request for the log: control characters (a terminal would
+    obey them, a line break would fake a line) and backslashes escaped."""
+    return "".join(
+        c if c.isprintable() and c != "\\" else c.encode("unicode_escape").decode() for c in text
+    )
 
 
 def _last(lines: list[str] | None) -> str:

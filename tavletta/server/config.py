@@ -5,7 +5,8 @@ chooses a printer by name and nothing else can be printed on:
 
     [printers.lager-cab]
     backend = "cab"                 # printer model (tavletta list-printers)
-    host = "cab-lager.example.com"  # address or printer URI
+    host = "cab-lager.example.com"  # address (IPv6 without brackets), printer URI
+                                    # or serial port (/dev/serial/by-id/…)
     description = "Shipping labels"
     location = "Warehouse, gate 2"
     media = "100 x 50 mm"           # what is loaded, for people
@@ -200,10 +201,12 @@ class NamedPrinter:
 
 
 def load_printers(path: Path) -> dict[str, NamedPrinter]:
-    from tavletta.server.service import host_ok
+    from tavletta.server.service import printer_address
 
     entries = _tables(path, read_toml(path), "printers")
-    printers = {name: _printer(path, name, data, host_ok) for name, data in entries.items()}
+    printers = {
+        name: _printer(path, name, data, printer_address) for name, data in entries.items()
+    }
     defaults = [p.name for p in printers.values() if p.default]
     if len(defaults) > 1:
         raise _problem(
@@ -212,15 +215,15 @@ def load_printers(path: Path) -> dict[str, NamedPrinter]:
     return printers
 
 
-def _printer(path: Path, name: str, data: object, host_ok) -> NamedPrinter:
+def _printer(path: Path, name: str, data: object, printer_address) -> NamedPrinter:
     table = _Table(path, "printers." + name, data)
     backend_id = table.text("backend", required=True)
     try:
         backend = get_backend(backend_id)
     except KeyError:
         raise table.fail("backend", _("Unknown printer model: %s") % backend_id) from None
-    host = table.text("host", required=True)
-    if not host_ok(host):
+    host = printer_address(table.text("host", required=True))
+    if host is None:
         raise table.fail("host", _("not a valid printer address"))
     settings = _settings(table, backend.capabilities, host)
     if "settings" in table.data:

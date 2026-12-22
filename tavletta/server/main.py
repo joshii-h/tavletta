@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import signal
@@ -240,8 +241,54 @@ def _check_proxy(args, public_url: str | None) -> None:
         )
 
 
+# what a body takes once parsed, at most: 24 bytes for each of its own were
+# measured (many empty objects), and the body itself; and the server besides
+PARSED = 26
+BASE_MEMORY = 200 * 1024 * 1024
+
+
+def memory_limit(
+    own: Path = Path("/proc/self/cgroup"), root: Path = Path("/sys/fs/cgroup")
+) -> int | None:
+    """The memory this process may use (MemoryMax= of a unit, mem_limit of
+    a container): the least of its control group (version 2) and those
+    above it; None without a limit or where it cannot be read."""
+    try:
+        lines = own.read_text(encoding="utf-8").splitlines()
+        group = next(line[3:] for line in lines if line.startswith("0::"))
+    except (OSError, ValueError, StopIteration):
+        return None
+    limits = []
+    folder = root / group.strip("/")
+    for path in (folder, *folder.parents):
+        if not path.is_relative_to(root):
+            break
+        with contextlib.suppress(OSError, ValueError):  # none at the top; "max": no limit
+            limits.append(int((path / "memory.max").read_text(encoding="utf-8")))
+    return min(limits, default=None)
+
+
+def _warn_memory(max_body: int) -> None:
+    """--max-body raised, but not the memory limit: a few large requests
+    would have the kernel end the server, and the jobs with it."""
+    from tavletta.server.http import PARSES
+
+    needed = max_body * PARSED * PARSES + BASE_MEMORY
+    limit = memory_limit()
+    if limit is not None and needed > limit:
+        log.warning(
+            "--max-body %d may take %d MB of memory (JSON takes many times its size once "
+            "parsed, two requests at once), but the server is limited to %d MB: raise "
+            "MemoryMax= of the unit or mem_limit of the container, or lower --max-body",
+            max_body // 2**20,
+            needed // 2**20,
+            limit // 2**20,
+        )
+
+
 def _warn(args, printers, tokens) -> None:
     """Settings that work, but likely not as meant."""
+    _warn_memory(args.max_body * 1024 * 1024)
     for network in getattr(args, "trusted_proxy", []):
         if network.prefixlen == 0:
             log.warning(

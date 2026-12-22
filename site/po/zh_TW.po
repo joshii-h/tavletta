@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1026,6 +1026,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| 條碼 | 含義 |\n"
 "|---|---|\n"
@@ -1033,6 +1034,7 @@ msgstr ""
 "| `counter_not_saved` | 已列印，但無法儲存下一個計數器值。 |\n"
 "| `label_locked` | 另一個列印佔用標籤檔案的時間過長。 |\n"
 "| `prepare_failed` | 無法為印表機準備標籤。 |\n"
+"| `internal` | 伺服器錯誤；已記入日誌。 |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1880,7 +1882,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1901,7 +1903,7 @@ msgstr ""
 "| `total` | integer | 要列印的標籤：份數 x 列數。 |\n"
 "| `rows_printed` | integer | 已完整列印的資料列：失敗後，請把 rows 設為下一列再次列印（rows_printed + 第一列）。 |\n"
 "| `cancel_requested` | boolean | 已傳送 DELETE。 |\n"
-"| `error` | null or Warning | 失敗的原因：`printer_<code>`、counter_not_saved、label_locked 或 prepare_failed。 |\n"
+"| `error` | null or Warning | 失敗的原因：`printer_<code>`、counter_not_saved、label_locked、prepare_failed 或 internal。 |\n"
 "| `remark` | string or null | 印表機的提示，面向使用者。 |\n"
 "| `warnings` | array of Warning | 檢查時發現的問題；任務仍然列印了。other_labels_loaded：印表機報告裝入的標籤與該標籤不同（其尺寸，或其測得的標籤間距）；對於 `printers.toml` 中的印表機，在任務排隊時與預覽相同，在任務列印時則被印表機報告的情況取代（如果它屆時說明了所裝入的標籤）。 |\n"
 "| `created` | string | UTC. |\n"
@@ -4493,6 +4495,14 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"[USB 印表機](#usb)的 `host` 是其 `usb://` 位址，NIIMBOT 印表機則是其序列埠。"
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4710,6 +4720,25 @@ msgstr ""
 "這樣容器就與主機共享網路，並監聽主機的\n"
 "`127.0.0.1:8790`。主機的 CUPS 佇列在 `printers.toml` 中為\n"
 "`ipp://localhost:631/printers/<queue>`。\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"USB 印表機屬於主機的 `lp` 和 `dialout` 群組。群組編號因系統而異：如果此命令顯"
+"示的不是 7 和 20，請在 `compose.yaml` 旁的檔案 `.env` 中設定 "
+"`TAVLETTA_LP_GID` 和 `TAVLETTA_DIALOUT_GID`。對於 NIIMBOT 印表機，還要刪除 "
+"`compose.host.yaml` 中對應行前面的 `#`。"
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -4992,6 +5021,41 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "USB 印表機 { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"該服務無權存取裝置。要使用 USB 印表機和 NIIMBOT 印表機，請透過 `sudo "
+"systemctl edit tavletta-server` 授予權限（在 Arch Linux 上，群組是 `uucp` 而"
+"不是 `dialout`），然後在印表機已插入的情況下重啟服務："
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr "`tavletta list-printers` 會顯示 `printers.toml` 中 `host` 所需的位址。"
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "更新 { #native-update }"
 
@@ -5091,10 +5155,10 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "重新載入、重啟和日誌的用法與[方案 B](#native-service) 相同。該服務向網路印表"
-"機列印；它無權存取裝置。"
+"機列印；[USB 印表機](#usb)需要另行授權。"
 
 #. type: Title ###
 #: docs/server-install.md

@@ -1069,4 +1069,6 @@ TRANSLATIONS = {
     "%s was changed while the request was checked – send it again": "檢查要求期間 %s 已被變更，請重新傳送",
     "Tavletta's web page needs JavaScript. The REST API is at /api/v1.": "Tavletta 的網頁需要 JavaScript。REST API 位於 /api/v1。",
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "網頁檔案已損毀或遺失（%s）：請重新安裝 Tavletta，或使用 --no-web-ui 啟動",
+    "expected a web origin such as https://app.example: %s": "應為網頁來源，例如 https://app.example：%s",
+    "The request cannot be read": "無法讀取要求",
 }

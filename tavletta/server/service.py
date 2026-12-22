@@ -32,7 +32,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import EllipsisType
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import SplitResult, urlsplit, urlunsplit
 
 from tavletta import __version__
 from tavletta.backends import backends, get_backend
@@ -60,6 +60,7 @@ from tavletta.model import (
     ImageElement,
     Label,
     LabelError,
+    LockStopped,
     LockTimeout,
     PageElement,
     TextElement,
@@ -134,6 +135,7 @@ MAX_LINES = 100
 MAX_PIXELS = 40_000_000
 # an upload or delete waits this long for a print of the label to end
 LABEL_FREE_SECONDS = 5.0
+STOP_SECONDS = 0.1  # a job waiting for its label file looks this often whether it is canceled
 # an upload left in the labels folder by a server that was killed while it
 # checked it (_upload()) is removed at the next start once this old
 STALE_UPLOAD_SECONDS = 3600.0
@@ -230,28 +232,65 @@ def _cli_error(error: CliError) -> ApiError:
     return ApiError(status, code, str(error))
 
 
+# a printer on a USB serial port (serialport.device_path()): its device file
+# or a stable name udev made for one, no other file
+_SERIAL_PORT = re.compile(r"/dev/(?:tty(?:ACM|USB)\d+|serial/by-(?:id|path)/(?!\.\.?\Z)[^/]+)\Z")
+_BARE_PORT = re.compile(r"tty(?:ACM|USB)\d+\Z")  # "ttyACM0", the same without /dev
+
+
+def _ipv6(text: str) -> ipaddress.IPv6Address | None:
+    try:
+        return ipaddress.IPv6Address(text)
+    except ValueError:
+        return None
+
+
+def _split(host: str) -> SplitResult:
+    """The parts of a printer address, a URI or not; an IPv6 address as
+    people write it ("2001:db8::5", also with a path) gets the brackets it
+    needs in a URI. ValueError for one that cannot be read."""
+    if "://" in host:
+        return urlsplit(host)
+    name, slash, path = host.partition("/")
+    if _ipv6(name):
+        name = "[%s]" % name
+    return urlsplit("//" + name + slash + path)
+
+
+def plain_address(host: str) -> str:
+    """An IPv6 address in brackets without them: only a URI or a port needs
+    them, and looked up as a name "[2001:db8::5]" is none."""
+    inner = host[1:-1] if host.startswith("[") and host.endswith("]") else ""
+    return inner if _ipv6(inner) else host
+
+
 def host_name(host: str) -> str | None:
     """The host a printer address names, lower case: of "ipp://Cab.local:631/
     ipp/print" "cab.local", of "192.0.2.5" itself, of a CUPS queue name the
-    name. None for no address: not printable ASCII, spaces, a user name or
-    password ("user@host", which would also hide the real host from a
-    pattern), or no host at all."""
+    name; an IPv6 address in its short form; of a USB serial port its path
+    as it is ("/dev/ttyACM0"). None for no address: not printable ASCII,
+    spaces, a user name or password ("user@host", which would also hide the
+    real host from a pattern), or no host at all."""
     if not 0 < len(host) <= MAX_HOST or not all(33 <= ord(c) < 127 for c in host):
         return None
     if "@" in host or "\\" in host:
         return None
+    if _SERIAL_PORT.match(host):
+        return host
     try:
-        parts = urlsplit(host if "://" in host else "//" + host)
+        parts = _split(host)
         parts.port  # noqa: B018 - raises for a port that is no number
     except ValueError:
         return None
-    return parts.hostname or None
+    name = parts.hostname or ""
+    return str(_ipv6(name) or name) or None
 
 
-def host_ok(host: str) -> bool:
-    """An address as a printer has one: host name, IP address, printer URI
-    or CUPS queue name."""
-    return host_name(host) is not None
+def printer_address(host: str) -> str | None:
+    """An address as a printer has one (host name, IP address, printer URI,
+    CUPS queue name or USB serial port), as the backends take it; None for
+    anything else."""
+    return plain_address(host) if host_name(host) is not None else None
 
 
 def _ip_pattern(pattern: str) -> bool:
@@ -277,6 +316,8 @@ def pattern_problem(pattern: str) -> bool:
     parts, or fewer than four without a * ("1.2.3", "10")."""
     if not pattern:
         return True
+    if pattern.startswith("/"):  # serial ports, the only files that are addresses
+        return not pattern.startswith(("/dev/tty", "/dev/serial/", "/dev/*"))
     if "/" in pattern or ":" in pattern:
         return not _network_ok(pattern)
     if not re.fullmatch(r"[0-9.*]+", pattern):
@@ -305,7 +346,7 @@ def _ip_matches(address: str, pattern: str) -> bool:
         ip = ipaddress.ip_address(address)
     except ValueError:
         return False
-    if "/" in pattern:
+    if "/" in pattern or ":" in pattern:
         try:
             return ip in ipaddress.ip_network(pattern, strict=False)
         except ValueError:
@@ -334,6 +375,9 @@ def host_allowed(name: str, patterns: tuple[str, ...]) -> str | None:
     could point elsewhere by then (DNS rebinding)."""
     if "*" in patterns:
         return name
+    if name.startswith("/"):  # a serial port: only by a pattern for its path
+        paths = [p for p in patterns if p.startswith("/")]
+        return name if any(fnmatch.fnmatchcase(name, p) for p in paths) else None
     is_ip = bool(_ip_matches(name, "*"))
     names = [p for p in patterns if not _ip_pattern(p)]
     if not is_ip and any(fnmatch.fnmatchcase(name, p.lower()) for p in names):
@@ -354,8 +398,10 @@ def _address_allowed(name: str, is_ip: bool, patterns: list[str]) -> str | None:
 def with_address(host: str, address: str) -> str:
     """The printer address with its host replaced by an IP address."""
     scheme = "://" in host
-    parts = urlsplit(host if scheme else "//" + host)
-    netloc = "[%s]" % address if ":" in address else address
+    parts = _split(host)
+    # brackets where they are needed: the backends look a plain one up as it is
+    bracketed = ":" in address and (scheme or parts.port)
+    netloc = "[%s]" % address if bracketed else address
     if parts.port:
         netloc += ":%d" % parts.port
     text = urlunsplit(parts._replace(netloc=netloc))
@@ -367,9 +413,14 @@ DEFAULT_PORTS = {"ipp": 631, "ipps": 631, "http": 80, "https": 443}
 
 def queue_key(host: str) -> str:
     """The same printer however its address is written: the case of the
-    name, a dot at its end, the default port given or not."""
-    parts = urlsplit(host if "://" in host else "//" + host)
+    name, a dot at its end, the default port given or not, an IPv6 address
+    with brackets or without, a serial port by its device or udev's name."""
+    path = "/dev/" + host if _BARE_PORT.match(host) else host
+    if _SERIAL_PORT.match(path):
+        return os.path.realpath(path)
+    parts = _split(host)
     name = (parts.hostname or "").rstrip(".")
+    name = str(_ipv6(name) or name)
     port = parts.port or DEFAULT_PORTS.get(parts.scheme.lower()) or ""
     return "%s:%s%s" % (name, port, parts.path)
 
@@ -719,6 +770,7 @@ class Service:
         name = host_name(host)
         if name is None:
             raise invalid_field("host")
+        host = plain_address(host)
         if not self.allowed_hosts:
             return host
         checked = host_allowed(name, self.allowed_hosts)
@@ -1091,7 +1143,8 @@ class Service:
             if data is None:
                 return [], []
             own = bool(label.data_file) and Path(label.data_file).resolve() == data.resolve()
-            table = self._read(data, request.sheet or (label.data_sheet if own else ""))
+            sheet = request.sheet or (label.data_sheet if own else "")
+            table = self._read(data, sheet, bool(request.sheet))
         first, last = span or (1, len(table))
         indexes = list(row_span(first, last, len(table)))
         if not indexes:
@@ -1113,15 +1166,13 @@ class Service:
             )
         return Path(label.data_file)
 
-    def _read(self, path: Path, sheet: str) -> list[dict[str, str]]:
-        name = path.name
+    def _read(self, path: Path, sheet: str, asked: bool) -> list[dict[str, str]]:
+        """The rows of the sheet; `asked`: the sheet was given in the request."""
         try:
             book = read_book(path, sheet)
+            book.check_sheet(sheet, asked)
         except (OSError, MergeError) as e:
-            raise ApiError(422, "data_problem", data_error_text(e, name)) from None
-        if sheet and book.sheet != sheet:
-            error = MergeError("no_sheet", sheet)
-            raise ApiError(422, "data_problem", data_error_text(error, name))
+            raise ApiError(422, "data_problem", data_error_text(e, path.name)) from None
         return book.table.rows
 
     # --- preview --------------------------------------------------------------
@@ -1129,7 +1180,7 @@ class Service:
     def preview(self, request: PreviewRequest, caller: Caller = LOCAL) -> Preview:
         prepared = self.prepare(request, caller=caller)
         index = request.row - 1
-        if prepared.rows and index >= len(prepared.rows):
+        if index >= max(1, len(prepared.rows)):  # without data the label itself is row 1
             raise invalid_field("row")
         job = prepared.job(index=index if prepared.rows else None)
         geometry = None
@@ -1427,15 +1478,25 @@ class Service:
             )
 
     @contextlib.contextmanager
-    def _exclusive(self, path: Path | None) -> Iterator[None]:
+    def _exclusive(self, path: Path | None, stop: threading.Event) -> Iterator[None]:
         """The label file for one job at a time, from reading its counter
         until the next one is saved: other jobs of this server wait here,
-        other programs (the command line) through the file lock."""
+        other programs (the command line) through the file lock. LockStopped
+        if the job is canceled while it waits. For a job of this server it
+        waits without a limit, as in the queue of a printer: that job ends,
+        however long its series is, and can be canceled too."""
         if path is None:
             yield
             return
-        with self._label_lock(path) as lock, lock, locked(path):
-            yield
+        with self._label_lock(path) as lock:
+            while not lock.acquire(timeout=STOP_SECONDS):
+                if stop.is_set():
+                    raise LockStopped
+            try:
+                with locked(path, stopped=stop.is_set):
+                    yield
+            finally:
+                lock.release()
 
     def _print(self, job: PrintJob, prepared: Prepared, save: bool):
         caps = prepared.backend.capabilities
@@ -1445,17 +1506,20 @@ class Service:
         # every render of the job takes a render slot (waits for it): print
         # jobs share the two with previews, the memory stays bounded
         slot = functools.partial(self.render_slot, None)
-        with (
-            limited(MAX_PIXELS, caps.max_length_mm, slot),
-            self._exclusive(prepared.path if save else None),
-        ):
-            job.state = PRINTING
-            if job.stop.is_set():  # canceled while it waited for the file
-                return None
-            values = self._fresh_values(prepared, save)
-            if prepared.rows:
-                return self._print_series(job, prepared, values, save)
-            return self._print_one(job, prepared, values, save)
+        try:
+            with (
+                limited(MAX_PIXELS, caps.max_length_mm, slot),
+                self._exclusive(prepared.path if save else None, job.stop),
+            ):
+                job.state = PRINTING
+                if job.stop.is_set():  # canceled just as the file was free
+                    return None
+                values = self._fresh_values(prepared, save)
+                if prepared.rows:
+                    return self._print_series(job, prepared, values, save)
+                return self._print_one(job, prepared, values, save)
+        except LockStopped:  # canceled while it waited for the file
+            return None
 
     def _for_the_printer(self, job: PrintJob, prepared: Prepared) -> Prepared:
         """The job's options for this printer and what it reports, as the

@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1063,6 +1063,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| 코드 | 의미 |\n"
 "|---|---|\n"
@@ -1070,6 +1071,7 @@ msgstr ""
 "| `counter_not_saved` | 인쇄되었지만 다음 카운터 값을 저장할 수 없었습니다. |\n"
 "| `label_locked` | 다른 인쇄가 라벨 파일을 너무 오래 점유했습니다. |\n"
 "| `prepare_failed` | 라벨을 프린터용으로 준비할 수 없었습니다. |\n"
+"| `internal` | 서버의 오류입니다. 로그에 기록됩니다. |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1921,7 +1923,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1942,7 +1944,7 @@ msgstr ""
 "| `total` | integer | 인쇄할 라벨: 사본 수 x 행 수. |\n"
 "| `rows_printed` | integer | 완전히 인쇄된 데이터 행: 실패 후에는 rows를 다음 행(rows_printed + 첫 번째 행)으로 지정하여 다시 인쇄합니다. |\n"
 "| `cancel_requested` | boolean | DELETE가 전송되었습니다. |\n"
-"| `error` | null or Warning | 실패한 이유: `printer_<code>`, counter_not_saved, label_locked 또는 prepare_failed. |\n"
+"| `error` | null or Warning | 실패한 이유: `printer_<code>`, counter_not_saved, label_locked, prepare_failed 또는 internal. |\n"
 "| `remark` | string or null | 프린터의, 사람을 위한 메모. |\n"
 "| `warnings` | array of Warning | 확인할 때 발견되었으며, 그래도 인쇄되었습니다. other_labels_loaded: 프린터에 라벨과 다른 라벨이 들어 있다고 보고합니다(그 크기, 또는 측정된 라벨 간격). `printers.toml`의 프린터에서는 작업이 대기열에 들어갈 때 미리 보기와 같고, 작업이 인쇄될 때 프린터가 넣은 라벨에 대해 알려 주면 프린터가 보고하는 내용으로 대체됩니다. |\n"
 "| `created` | string | UTC. |\n"
@@ -4642,6 +4644,15 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"[USB 프린터](#usb)의 `host`는 `usb://` 주소이고, NIIMBOT 프린터의 경우 직렬 "
+"포트입니다."
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4863,6 +4874,25 @@ msgid ""
 "`127.0.0.1:8790` of the host. CUPS queues of the host are\n"
 "`ipp://localhost:631/printers/<queue>` in `printers.toml`.\n"
 msgstr "그러면 컨테이너는 호스트의 네트워크를 공유하며 호스트의 `127.0.0.1:8790`에서 수신합니다. 호스트의 CUPS 대기열은 `printers.toml`에서 `ipp://localhost:631/printers/<queue>`입니다.\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"USB 프린터는 호스트의 `lp` 및 `dialout` 그룹에 속합니다. 번호는 시스템마다 다"
+"릅니다. 이 명령이 7과 20이 아닌 번호를 표시하면 `compose.yaml` 옆의 `.env` 파"
+"일에 `TAVLETTA_LP_GID`와 `TAVLETTA_DIALOUT_GID`를 설정하십시오. NIIMBOT 프린"
+"터의 경우 `compose.host.yaml`에서 해당 줄 앞의 `#`도 제거하십시오."
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -5150,6 +5180,43 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "USB 프린터 { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"서비스에는 장치에 대한 접근 권한이 없습니다. USB 프린터와 NIIMBOT 프린터를 사"
+"용하려면 `sudo systemctl edit tavletta-server`로 허용한 다음(Arch Linux에서"
+"는 그룹이 `dialout` 대신 `uucp`임) 프린터를 연결한 상태에서 서비스를 재시작하"
+"십시오."
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr ""
+"`tavletta list-printers`는 `printers.toml`의 `host`에 넣을 주소를 표시합니다."
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "업데이트 { #native-update }"
 
@@ -5253,10 +5320,10 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "다시 불러오기, 재시작, 로그는 [옵션 B](#native-service)와 같이 작동합니다. 서"
-"비스는 네트워크 프린터로 인쇄하며, 장치에 대한 접근 권한은 없습니다."
+"비스는 네트워크 프린터로 인쇄하며, [USB 프린터](#usb)는 허용해야 합니다."
 
 #. type: Title ###
 #: docs/server-install.md

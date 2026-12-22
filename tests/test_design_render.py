@@ -1433,8 +1433,42 @@ def test_a_wrapped_text_keeps_its_lines_when_reduced():
     assert mono_w > 0.85 * colour_w
     from tavletta import typeset
 
-    lines = typeset.wrapped_lines(TextElement(text="aa bb cc"), 40, True, 80)
+    lines = typeset.broken_text(TextElement(text="aa bb cc"), 40, True, 80).split("\u2028")
     assert len(lines) > 1 and " ".join(lines) == "aa bb cc"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "שלום עולם ABC def ghi jkl mno",  # right to left, with lines all in Latin
+        "ABC def שלום עולם שלום עולם ghi",  # left to right, with lines all in Hebrew
+        "שלום עולם ABC def ghi\n\nABC def שלום עולם שלום",  # each paragraph its own
+        "plain words in some lines\nand more of them",
+    ],
+)
+def test_a_wrapped_text_keeps_its_direction_when_laid_out_again(text):
+    from tavletta import typeset
+
+    element = TextElement(text=text, size_pt=20, max_width_mm=20, font="DejaVu Sans")
+
+    def directions(element, size, wrap=None):
+        lines = typeset.layout(element, size, False, wrap).get_lines_readonly()
+        return [line.get_resolved_direction() for line in lines]
+
+    redraw = render_text(element, 10000, 300, mono=True).info["redraw"]
+    wrapped = directions(element, redraw.size, mm_to_px(20, 300))
+    assert len(wrapped) > 2
+    assert directions(redraw.element, redraw.size) == wrapped
+
+
+@pytest.mark.parametrize("align", ["left", "right"])
+def test_a_wrapped_text_from_right_to_left_looks_the_same_laid_out_again(align):
+    text = "שלום עולם ABC def ghi jkl mno"
+    element = TextElement(text=text, size_pt=20, max_width_mm=20, align=align, font="DejaVu Sans")
+    block = render_text(element, 10000, 300, mono=True)
+    again = block.info["redraw"](*block.size)  # at the same size
+    before, after = (img.crop(img.getbbox()).getchannel("A") for img in (block, again))
+    assert before.size == after.size and before.tobytes() == after.tobytes()
 
 
 def test_a_redraw_far_below_the_size_still_comes_close():

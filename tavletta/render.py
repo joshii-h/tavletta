@@ -449,8 +449,8 @@ def render_text(
     block.info["size_px"] = size  # the size it got (freelayout.adopt)
     if inks.mono:  # reduced to a fixed length: laid out again (see _resize)
         if wrap:  # with the lines it has now: smaller, it would wrap otherwise
-            lines = typeset.wrapped_lines(element, size, False, wrap)
-            element = replace(element, text="\n".join(lines), max_width_mm=0.0)
+            text = typeset.broken_text(element, size, False, wrap)
+            element = replace(element, text=text, max_width_mm=0.0)
         block.info["redraw"] = _TextRedraw(element, size, dpi, block.height)
     return block
 

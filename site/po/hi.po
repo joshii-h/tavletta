@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1048,6 +1048,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| कोड | अर्थ |\n"
 "|---|---|\n"
@@ -1055,6 +1056,7 @@ msgstr ""
 "| `counter_not_saved` | प्रिंट हुआ, पर अगला काउंटर मान सहेजा नहीं जा सका। |\n"
 "| `label_locked` | किसी दूसरे प्रिंट ने लेबल फ़ाइल बहुत देर तक रोके रखी। |\n"
 "| `prepare_failed` | लेबल प्रिंटर के लिए तैयार नहीं किया जा सका। |\n"
+"| `internal` | सर्वर की त्रुटि; वह लॉग होती है। |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1905,7 +1907,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1926,7 +1928,7 @@ msgstr ""
 "| `total` | integer | प्रिंट करने के लेबल: प्रतियाँ x पंक्तियाँ। |\n"
 "| `rows_printed` | integer | पूरी तरह प्रिंट हुई डेटा पंक्तियाँ: विफलता के बाद rows को अगली पंक्ति पर रखकर दोबारा प्रिंट करें (rows_printed + पहली पंक्ति)। |\n"
 "| `cancel_requested` | boolean | DELETE भेजा गया था। |\n"
-"| `error` | null or Warning | यह क्यों विफल हुआ: `printer_<code>`, counter_not_saved, label_locked या prepare_failed। |\n"
+"| `error` | null or Warning | यह क्यों विफल हुआ: `printer_<code>`, counter_not_saved, label_locked, prepare_failed या internal। |\n"
 "| `remark` | string or null | प्रिंटर का नोट, लोगों के लिए। |\n"
 "| `warnings` | array of Warning | जाँच के समय मिला; फिर भी प्रिंट हुआ। other_labels_loaded: प्रिंटर बताता है कि उसमें लेबल से अलग लेबल लगे हैं (उनका आकार, या उसकी मापी हुई लेबल दूरी); `printers.toml` के प्रिंटर के लिए जॉब कतार में डालते समय पूर्वावलोकन की तरह, और जॉब प्रिंट होते समय प्रिंटर जो बताता है उससे बदल दिया जाता है, यदि वह तब लगे हुए लेबल बताता है। |\n"
 "| `created` | string | UTC. |\n"
@@ -4570,6 +4572,15 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"[USB प्रिंटर](#usb) का `host` उसका `usb://` पता है, NIIMBOT प्रिंटर का उसका "
+"सीरियल पोर्ट।"
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4792,6 +4803,25 @@ msgstr ""
 "तब कंटेनर होस्ट का नेटवर्क साझा करता है और होस्ट के\n"
 "`127.0.0.1:8790` पर सुनता है। होस्ट की CUPS कतारें\n"
 "`printers.toml` में `ipp://localhost:631/printers/<queue>` हैं।\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"USB प्रिंटर होस्ट के समूहों `lp` और `dialout` के होते हैं। उनके नंबर अलग-अलग होते हैं: यदि "
+"यह कमांड 7 और 20 के अलावा कुछ दिखाए, तो `compose.yaml` के पास की फ़ाइल `.env` में "
+"`TAVLETTA_LP_GID` और `TAVLETTA_DIALOUT_GID` सेट करें। NIIMBOT प्रिंटर के लिए "
+"`compose.host.yaml` में उसकी पंक्ति के आगे का `#` भी हटाएँ।"
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -5075,6 +5105,41 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "USB प्रिंटर { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"सेवा को डिवाइसों तक पहुँच नहीं है। USB प्रिंटरों और NIIMBOT प्रिंटरों के लिए इसे `sudo "
+"systemctl edit tavletta-server` से अनुमति दें (Arch Linux पर समूह `dialout` के "
+"बजाय `uucp` है), फिर प्रिंटर को जोड़कर सेवा रीस्टार्ट करें:"
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr "`tavletta list-printers` `printers.toml` में `host` के लिए पता दिखाता है।"
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "अपडेट करना { #native-update }"
 
@@ -5176,10 +5241,10 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "रीलोड, रीस्टार्ट और लॉग [विकल्प B](#native-service) की तरह काम करते हैं। सेवा नेटवर्क "
-"प्रिंटरों पर प्रिंट करती है; उसे डिवाइसों तक पहुँच नहीं है।"
+"प्रिंटरों पर प्रिंट करती है; [USB प्रिंटरों](#usb) को अनुमति देनी होती है।"
 
 #. type: Title ###
 #: docs/server-install.md

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -11,6 +13,8 @@ from gi.repository import GLib
 from tavletta.backends.base import Backend, ColorAdjust, PrinterInfo, PrintOptions
 from tavletta.model import DEFAULT_PRINTER
 from tavletta.render import DEFAULT_SAFE_MM
+
+log = logging.getLogger(__name__)
 
 CONFIG_DIR = Path(GLib.get_user_config_dir()) / "tavletta"
 TEMPLATE_DIR = Path(GLib.get_user_data_dir()) / "tavletta" / "templates"
@@ -58,15 +62,36 @@ class Settings:
             return cls()
         return cls(migrate(data) if isinstance(data, dict) else {})
 
+    _unsaved = False  # the last save failed (and was told)
+
     def save(self) -> None:
+        """Write the file. Where that fails (a read-only folder, a full
+        disk) the settings go on in memory: what the user does with them,
+        printing for one, must not fail for it. Told once in the log,
+        until saving works again."""
+        try:
+            self._write()
+        except OSError as e:
+            if not Settings._unsaved:
+                log.warning("cannot save the settings, they are kept until Tavletta ends: %s", e)
+            Settings._unsaved = True
+        else:
+            Settings._unsaved = False
+
+    def _write(self) -> None:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         tmp = SETTINGS_FILE.with_suffix(".tmp")
         tmp.unlink(missing_ok=True)  # a leftover could have other permissions
         # only for this user: it names files and printers of this computer
         descriptor = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with open(descriptor, "w", encoding="utf-8") as file:
-            file.write(json.dumps(self.data, indent=1))
-        tmp.replace(SETTINGS_FILE)
+        try:
+            with open(descriptor, "w", encoding="utf-8") as file:
+                file.write(json.dumps(self.data, indent=1))
+            tmp.replace(SETTINGS_FILE)
+        except OSError:
+            with contextlib.suppress(OSError):
+                tmp.unlink()
+            raise
 
     @property
     def units(self) -> str | None:

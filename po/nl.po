@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-11-25 15:26+0100\n"
+"PO-Revision-Date: 2026-12-22 11:56+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: nl\n"
 "Language: nl\n"
@@ -181,288 +181,293 @@ msgstr "alleen dit printermodel: %s"
 msgid "expected an address or network such as 172.16.0.0/12: %s"
 msgstr "adres of netwerk verwacht zoals 172.16.0.0/12: %s"
 
-#: tavletta/cli.py:321
+#: tavletta/cli.py:335
+#, python-format
+msgid "expected a web origin such as https://app.example: %s"
+msgstr "web-origin verwacht zoals https://app.example: %s"
+
+#: tavletta/cli.py:345
 msgid "the folder with the label files the server may use"
 msgstr "de map met de etiketbestanden die de server mag gebruiken"
 
-#: tavletta/cli.py:328
+#: tavletta/cli.py:352
 msgid "only print on this printer address (* matches anything); repeatable"
 msgstr "alleen afdrukken op dit printeradres (* komt overeen met alles); herhaalbaar"
 
-#: tavletta/cli.py:334
+#: tavletta/cli.py:358
 msgid "printers.toml: the printers clients may use, by name"
 msgstr "printers.toml: de printers die clients mogen gebruiken, op naam"
 
-#: tavletta/cli.py:341
+#: tavletta/cli.py:365
 msgid "most labels in one print job, copies times rows (default 10000)"
 msgstr "maximaal aantal etiketten in één afdruktaak, exemplaren maal rijen (standaard 10000)"
 
-#: tavletta/cli.py:346
+#: tavletta/cli.py:370
 msgid "search the network for printers (off by default)"
 msgstr "het netwerk naar printers doorzoeken (standaard uit)"
 
-#: tavletta/cli.py:352
+#: tavletta/cli.py:376
 msgid ""
 "allow document pages (PDF, images) in labels sent with the request; PDFs are "
 "then drawn in a separate process with limits (off by default)"
 msgstr "documentpagina's (PDF, afbeeldingen) toestaan in labels die met het verzoek worden meegestuurd; PDF's worden dan in een apart proces met limieten getekend (standaard uit)"
 
-#: tavletta/cli.py:361
+#: tavletta/cli.py:385
 msgid "run a print server with a REST API"
 msgstr "een afdrukserver met een REST API starten"
 
-#: tavletta/cli.py:362
+#: tavletta/cli.py:386
 msgid "Run a print server: a REST API and, with --mcp, MCP for AI clients."
 msgstr "Een afdrukserver starten: een REST API en, met --mcp, MCP voor AI-clients."
 
-#: tavletta/cli.py:365
+#: tavletta/cli.py:389
 msgid "address to listen on (default 127.0.0.1)"
 msgstr "adres om op te luisteren (standaard 127.0.0.1)"
 
-#: tavletta/cli.py:371
+#: tavletta/cli.py:395
 #, python-format
 msgid "port to listen on (default %d)"
 msgstr "poort om op te luisteren (standaard %d)"
 
-#: tavletta/cli.py:377
+#: tavletta/cli.py:401
 msgid ""
 "file with the access token; else the environment variable TAVLETTA_TOKEN"
 msgstr "bestand met het toegangstoken; anders de omgevingsvariabele TAVLETTA_TOKEN"
 
-#: tavletta/cli.py:383
+#: tavletta/cli.py:407
 msgid "tokens.toml: named access tokens with roles"
 msgstr "tokens.toml: toegangstokens met naam en rol"
 
-#: tavletta/cli.py:389
+#: tavletta/cli.py:413
 msgid "oidc.toml: people sign in to the web page with OpenID Connect"
 msgstr "oidc.toml: aanmelden op de webpagina met OpenID Connect"
 
-#: tavletta/cli.py:391
+#: tavletta/cli.py:415
 msgid "also serve MCP at /mcp"
 msgstr "ook MCP aanbieden op /mcp"
 
-#: tavletta/cli.py:395
+#: tavletta/cli.py:419
 msgid "do not serve the web page at /: only the REST API (and MCP)"
 msgstr "de webpagina niet aanbieden op /: alleen de REST API (en MCP)"
 
-#: tavletta/cli.py:402
+#: tavletta/cli.py:426
 msgid "largest request body in MB (default 4)"
 msgstr "grootste verzoekinhoud in MB (standaard 4)"
 
-#: tavletta/cli.py:411
+#: tavletta/cli.py:435
 msgid ""
 "a reverse proxy whose X-Forwarded-For header names the client, e.g. "
 "172.16.0.0/12; repeatable"
 msgstr "een reverse proxy waarvan de header X-Forwarded-For de client noemt, bijv. 172.16.0.0/12; herhaalbaar"
 
-#: tavletta/cli.py:420
+#: tavletta/cli.py:445
 msgid "allow requests from web pages of this origin; repeatable"
 msgstr "verzoeken van webpagina’s met deze oorsprong toestaan; herhaalbaar"
 
-#: tavletta/cli.py:425
+#: tavletta/cli.py:450
 msgid "serve MCP on standard input and output"
 msgstr "MCP aanbieden via standaardinvoer en -uitvoer"
 
-#: tavletta/cli.py:427
+#: tavletta/cli.py:452
 msgid ""
 "Serve MCP on standard input and output, for AI clients such as Claude "
 "Desktop."
 msgstr "MCP aanbieden via standaardinvoer en -uitvoer, voor AI-clients zoals Claude Desktop."
 
-#: tavletta/cli.py:437
+#: tavletta/cli.py:462
 msgid "manage the access tokens of the print server"
 msgstr "de toegangstokens van de afdrukserver beheren"
 
-#: tavletta/cli.py:438
+#: tavletta/cli.py:463
 msgid "Manage the access tokens of the print server."
 msgstr "De toegangstokens van de afdrukserver beheren."
 
-#: tavletta/cli.py:443
+#: tavletta/cli.py:468
 msgid "make a token and add its hash to tokens.toml"
 msgstr "een token maken en de hash ervan aan tokens.toml toevoegen"
 
-#: tavletta/cli.py:444
+#: tavletta/cli.py:469
 msgid "Make a token, add its hash to tokens.toml and show the token once."
 msgstr "Een token maken, de hash ervan aan tokens.toml toevoegen en het token eenmalig tonen."
 
-#: tavletta/cli.py:446
+#: tavletta/cli.py:471
 msgid "name of the token, e.g. the device"
 msgstr "naam van het token, bijv. het apparaat"
 
-#: tavletta/cli.py:451
+#: tavletta/cli.py:476
 msgid "preview: look only; print: also print; admin: also all jobs"
 msgstr "preview: alleen bekijken; print: ook afdrukken; admin: ook alle afdruktaken"
 
-#: tavletta/cli.py:453
+#: tavletta/cli.py:478
 msgid "tokens.toml to add it to"
 msgstr "tokens.toml om het aan toe te voegen"
 
-#: tavletta/cli.py:459
+#: tavletta/cli.py:484
 msgid "only this printer of printers.toml; repeatable"
 msgstr "alleen deze printer uit printers.toml; herhaalbaar"
 
-#: tavletta/cli.py:462
+#: tavletta/cli.py:487
 msgid "printers.toml, to check --printer"
 msgstr "printers.toml, om --printer te controleren"
 
-#: tavletta/cli.py:464
+#: tavletta/cli.py:489
 msgid "valid until, e.g. 2027-12-31"
 msgstr "geldig tot, bijv. 2027-12-31"
 
-#: tavletta/cli.py:465
+#: tavletta/cli.py:490
 msgid "a note for people"
 msgstr "een notitie voor mensen"
 
-#: tavletta/cli.py:467
+#: tavletta/cli.py:492
 msgid "store the hash with scrypt instead of SHA-256"
 msgstr "de hash met scrypt opslaan in plaats van SHA-256"
 
-#: tavletta/cli.py:473
+#: tavletta/cli.py:498
 msgid ""
 "take a token you chose from standard input (stored with scrypt) instead of "
 "making one"
 msgstr "een zelfgekozen token van de standaardinvoer nemen (opgeslagen met scrypt) in plaats van er een te maken"
 
-#: tavletta/cli.py:493 tavletta/server/config.py:221
-#: tavletta/server/service.py:645
+#: tavletta/cli.py:518 tavletta/server/config.py:224
+#: tavletta/server/service.py:696
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "Onbekend printermodel: %s"
 
-#: tavletta/cli.py:500 tavletta/ui/files.py:84 tavletta/ui/files.py:137
+#: tavletta/cli.py:525 tavletta/ui/files.py:84 tavletta/ui/files.py:137
 #: tavletta/ui/texts.py:351 tavletta/ui/texts.py:754
-#: tavletta/server/service.py:987
+#: tavletta/server/service.py:1039
 #, python-format
 msgid "Cannot open %s"
 msgstr "Kan %s niet openen"
 
-#: tavletta/cli.py:522 tavletta/server/main.py:357
+#: tavletta/cli.py:547 tavletta/server/main.py:404
 #, python-format
 msgid "%s is not a date, expected e.g. 2026-12-31 or 2026-12-31T08:30"
 msgstr "%s is geen datum, verwacht bijv. 2026-12-31 of 2026-12-31T08:30"
 
-#: tavletta/cli.py:570
+#: tavletta/cli.py:595
 #, python-format
 msgid "{=%s} is filled in when printing and cannot be set"
 msgstr "{=%s} wordt bij het afdrukken ingevuld en kan niet worden ingesteld"
 
-#: tavletta/cli.py:576
+#: tavletta/cli.py:601
 #, python-format
 msgid "The label has no element or variable named %s"
 msgstr "Het etiket heeft geen element of variabele met de naam %s"
 
-#: tavletta/cli.py:605 tavletta/ui/printing.py:123
-#: tavletta/server/service.py:1397
+#: tavletta/cli.py:630 tavletta/ui/printing.py:123
+#: tavletta/server/service.py:1448
 msgid "The label is empty"
 msgstr "Het etiket is leeg"
 
-#: tavletta/cli.py:642
+#: tavletta/cli.py:667
 msgid "Cannot write the output"
 msgstr "Kan de uitvoer niet schrijven"
 
-#: tavletta/cli.py:673
+#: tavletta/cli.py:698
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output schrijft PNG-afbeeldingen: geef een naam die eindigt op .png"
 
-#: tavletta/cli.py:698 tavletta/cli.py:907 tavletta/ui/printing.py:582
-#: tavletta/ui/printing.py:749 tavletta/server/service.py:1240
-#: tavletta/server/service.py:1263 tavletta/server/service.py:1587
-#: tavletta/server/service.py:1891
+#: tavletta/cli.py:723 tavletta/cli.py:932 tavletta/ui/printing.py:582
+#: tavletta/ui/printing.py:749 tavletta/server/service.py:1291
+#: tavletta/server/service.py:1314 tavletta/server/service.py:1651
+#: tavletta/server/service.py:1955
 msgid "The label cannot be prepared for printing."
 msgstr "Het etiket kan niet worden voorbereid voor afdrukken."
 
-#: tavletta/cli.py:785
+#: tavletta/cli.py:810
 msgid "No printer found – give its address with --host"
 msgstr "Geen printer gevonden – geef het adres op met --host"
 
-#: tavletta/cli.py:787
+#: tavletta/cli.py:812
 msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "Meerdere printers gevonden – kies er een met --host (tavletta list-printers)"
 
-#: tavletta/cli.py:798 tavletta/ui/texts.py:806 tavletta/server/service.py:1881
+#: tavletta/cli.py:823 tavletta/ui/texts.py:806 tavletta/server/service.py:1945
 #, python-format
 msgid "Cannot save %s"
 msgstr "Kan %s niet opslaan"
 
-#: tavletta/cli.py:800 tavletta/server/service.py:1884
+#: tavletta/cli.py:825 tavletta/server/service.py:1948
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "de etiketten zijn afgedrukt, maar de volgende tellerwaarde is niet opgeslagen"
 
-#: tavletta/cli.py:815 tavletta/server/service.py:1426
+#: tavletta/cli.py:840 tavletta/server/service.py:1477
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "er is niets afgedrukt: de volgende tellerwaarde zou niet kunnen worden opgeslagen"
 
-#: tavletta/cli.py:875 tavletta/cli.py:902 tavletta/cli.py:1266
+#: tavletta/cli.py:900 tavletta/cli.py:927 tavletta/cli.py:1288
 msgid "Interrupted"
 msgstr "Onderbroken"
 
-#: tavletta/cli.py:958 tavletta/ui/printing.py:488
-#: tavletta/server/service.py:1286
+#: tavletta/cli.py:983 tavletta/ui/printing.py:488
+#: tavletta/server/service.py:1337
 #, python-format
 msgid "At most %d labels in one print job"
 msgstr "Maximaal %d etiketten in één afdruktaak"
 
-#: tavletta/cli.py:977
+#: tavletta/cli.py:1002
 #, python-format
 msgid "--print-method: this printer model has no print method setting: %s"
 msgstr "--print-method: dit printermodel heeft geen instelling voor de printmethode: %s"
 
-#: tavletta/cli.py:1019
+#: tavletta/cli.py:1044
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet en --rows vereisen een gegevensbestand (--data)"
 
-#: tavletta/cli.py:1028 tavletta/ui/printing.py:616
-#: tavletta/server/service.py:1098
+#: tavletta/cli.py:1053 tavletta/ui/printing.py:616
+#: tavletta/server/service.py:1151
 msgid "No rows to print"
 msgstr "Geen rijen om af te drukken"
 
-#: tavletta/cli.py:1038
+#: tavletta/cli.py:1063
 msgid "The label uses a data file outside its folder: give it with --data"
 msgstr "Het etiket gebruikt een gegevensbestand buiten zijn map: geef het op met --data"
 
-#: tavletta/cli.py:1065 tavletta/ui/window.py:922
-#: tavletta/server/service.py:1157
+#: tavletta/cli.py:1087 tavletta/ui/window.py:922
+#: tavletta/server/service.py:1208
 #, python-format
 msgid "No such column: %s"
 msgstr "Onbekende kolom: %s"
 
-#: tavletta/cli.py:1070 tavletta/ui/printing.py:698
+#: tavletta/cli.py:1092 tavletta/ui/printing.py:698
 msgid ""
 "The barcode or QR code of these rows cannot be made from their values, for "
 "example an EAN-13 with letters or an empty cell. Correct the data file and "
 "read it again, or print without these rows."
 msgstr "De streepjescode of QR-code van deze rijen kan niet uit hun waarden worden gemaakt, bijvoorbeeld een EAN-13 met letters of een lege cel. Corrigeer het gegevensbestand en lees het opnieuw, of druk af zonder deze rijen."
 
-#: tavletta/cli.py:1075 tavletta/ui/printing.py:703
+#: tavletta/cli.py:1097 tavletta/ui/printing.py:703
 #, python-format
 msgid "Rows: %s"
 msgstr "Rijen: %s"
 
-#: tavletta/cli.py:1083
+#: tavletta/cli.py:1105
 #, python-format
 msgid "Waiting for another print of %s to finish…"
 msgstr "Wachten tot een andere afdruk van %s klaar is…"
 
-#: tavletta/cli.py:1090 tavletta/server/service.py:842
-#: tavletta/server/service.py:1581
+#: tavletta/cli.py:1112 tavletta/server/service.py:894
+#: tavletta/server/service.py:1645
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s is nog vergrendeld door een andere afdruk – probeer het later opnieuw"
 
-#: tavletta/cli.py:1096
+#: tavletta/cli.py:1118
 msgid "--output needs --dry-run"
 msgstr "--output vereist --dry-run"
 
-#: tavletta/cli.py:1113
+#: tavletta/cli.py:1135
 msgid "The next counter value is not saved: the next print repeats the numbers"
 msgstr "De volgende tellerwaarde wordt niet opgeslagen: de volgende afdruk herhaalt de nummers"
 
-#: tavletta/cli.py:1209
+#: tavletta/cli.py:1231
 msgid "Waiting for the printer's answer…"
 msgstr "Wachten op het antwoord van de printer…"
 
-#: tavletta/cli.py:1237 tavletta/ui/printer.py:356
+#: tavletta/cli.py:1259 tavletta/ui/printer.py:356
 msgid "No printer found"
 msgstr "Geen printer gevonden"
 
@@ -3258,7 +3263,7 @@ msgid "%s is not a Tavletta label"
 msgstr "%s is geen Tavletta-etiket"
 
 #: tavletta/ui/texts.py:745 tavletta/ui/texts.py:765
-#: tavletta/server/service.py:998
+#: tavletta/server/service.py:1050
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "Het bestand is beschadigd: %s"
@@ -3457,105 +3462,105 @@ msgstr "Alleen lokale bestanden kunnen worden neergezet"
 msgid "Please wait until printing has finished"
 msgstr "Wacht tot het afdrukken klaar is"
 
-#: tavletta/server/config.py:80
+#: tavletta/server/config.py:81
 #, python-format
 msgid "%(file)s: %(key)s: %(problem)s"
 msgstr "%(file)s: %(key)s: %(problem)s"
 
-#: tavletta/server/config.py:90 tavletta/server/config.py:94
-#: tavletta/server/config.py:100 tavletta/server/main.py:439
+#: tavletta/server/config.py:91 tavletta/server/config.py:95
+#: tavletta/server/config.py:101 tavletta/server/main.py:486
 #, python-format
 msgid "Cannot read %(file)s: %(reason)s"
 msgstr "Kan %(file)s niet lezen: %(reason)s"
 
-#: tavletta/server/config.py:110
+#: tavletta/server/config.py:111
 msgid "expected a table"
 msgstr "tabel verwacht"
 
-#: tavletta/server/config.py:120 tavletta/server/config.py:457
+#: tavletta/server/config.py:121 tavletta/server/config.py:460
 #: tavletta/server/oidc.py:226 tavletta/server/oidc.py:318
 msgid "missing"
 msgstr "ontbreekt"
 
-#: tavletta/server/config.py:123
+#: tavletta/server/config.py:124
 msgid "expected text"
 msgstr "tekst verwacht"
 
-#: tavletta/server/config.py:125
+#: tavletta/server/config.py:126
 msgid "control characters are not allowed"
 msgstr "stuurtekens zijn niet toegestaan"
 
-#: tavletta/server/config.py:131
+#: tavletta/server/config.py:132
 msgid "expected true or false"
 msgstr "true of false verwacht"
 
-#: tavletta/server/config.py:142
+#: tavletta/server/config.py:143
 #, python-format
 msgid "expected a number from %(min)s to %(max)s"
 msgstr "getal van %(min)s tot %(max)s verwacht"
 
-#: tavletta/server/config.py:149
+#: tavletta/server/config.py:150
 #, python-format
 msgid "expected one of: %s"
 msgstr "een van de volgende verwacht: %s"
 
-#: tavletta/server/config.py:154 tavletta/server/config.py:160
+#: tavletta/server/config.py:155 tavletta/server/config.py:161
 #: tavletta/server/oidc.py:287
 msgid "unknown key"
 msgstr "onbekende sleutel"
 
-#: tavletta/server/config.py:163
+#: tavletta/server/config.py:164
 msgid "nothing defined"
 msgstr "niets gedefinieerd"
 
-#: tavletta/server/config.py:169
+#: tavletta/server/config.py:170
 msgid "not a valid name: letters, digits, . _ - (up to 64)"
 msgstr "geen geldige naam: letters, cijfers, . _ - (maximaal 64)"
 
-#: tavletta/server/config.py:210
+#: tavletta/server/config.py:213
 msgid "only one printer can be the default"
 msgstr "slechts één printer kan de standaardprinter zijn"
 
-#: tavletta/server/config.py:224
+#: tavletta/server/config.py:227
 msgid "not a valid printer address"
 msgstr "geen geldig printeradres"
 
-#: tavletta/server/config.py:246
+#: tavletta/server/config.py:249
 msgid "this printer model does not cut"
 msgstr "dit printermodel snijdt niet"
 
-#: tavletta/server/config.py:248
+#: tavletta/server/config.py:251
 msgid "this printer model has no colour settings"
 msgstr "dit printermodel heeft geen kleurinstellingen"
 
-#: tavletta/server/config.py:412
+#: tavletta/server/config.py:415
 msgid "expected a date such as 2027-12-31"
 msgstr "datum verwacht zoals 2027-12-31"
 
-#: tavletta/server/config.py:431
+#: tavletta/server/config.py:434
 msgid "the same token twice"
 msgstr "hetzelfde token twee keer"
 
-#: tavletta/server/config.py:444
+#: tavletta/server/config.py:447
 #, python-format
 msgid "%s can be changed by every user of this computer: chmod 600 it"
 msgstr "%s kan door elke gebruiker van deze computer worden gewijzigd: pas er chmod 600 op toe"
 
-#: tavletta/server/config.py:454
+#: tavletta/server/config.py:457
 msgid "not a token hash: expected sha256:… or scrypt:…"
 msgstr "geen token-hash: sha256:… of scrypt:… verwacht"
 
-#: tavletta/server/config.py:480
+#: tavletta/server/config.py:483
 msgid "expected a list of printer names"
 msgstr "lijst met printernamen verwacht"
 
-#: tavletta/server/config.py:484 tavletta/server/main.py:465
+#: tavletta/server/config.py:487 tavletta/server/main.py:512
 #: tavletta/server/oidc.py:242 tavletta/server/oidc.py:279
 msgid "printers can only be limited with --printers"
 msgstr "printers kunnen alleen met --printers worden beperkt"
 
-#: tavletta/server/config.py:486 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:584
+#: tavletta/server/config.py:489 tavletta/server/oidc.py:251
+#: tavletta/server/service.py:635
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "Onbekende printer: %s"
@@ -3565,187 +3570,191 @@ msgstr "Onbekende printer: %s"
 msgid "Invalid value for %s"
 msgstr "Ongeldige waarde voor %s"
 
-#: tavletta/server/http.py:492 tavletta/server/http.py:541
+#: tavletta/server/http.py:547 tavletta/server/http.py:596
 msgid "The request took too long"
 msgstr "Het verzoek duurde te lang"
 
-#: tavletta/server/http.py:501 tavletta/server/service.py:1802
+#: tavletta/server/http.py:556 tavletta/server/service.py:1866
 msgid "The server is busy – try again later"
 msgstr "De server is bezet – probeer het later opnieuw"
 
-#: tavletta/server/http.py:544
+#: tavletta/server/http.py:599 tavletta/server/jobs.py:307
 msgid "Internal error"
 msgstr "Interne fout"
 
-#: tavletta/server/http.py:549
+#: tavletta/server/http.py:604
 msgid "This server only answers on its local address"
 msgstr "Deze server antwoordt alleen op zijn lokale adres"
 
-#: tavletta/server/http.py:553 tavletta/server/http.py:676
-#: tavletta/server/http.py:680
+#: tavletta/server/http.py:608 tavletta/server/http.py:731
+#: tavletta/server/http.py:735
 msgid "Requests from this web page are not allowed"
 msgstr "Verzoeken van deze webpagina zijn niet toegestaan"
 
-#: tavletta/server/http.py:581 tavletta/server/http.py:591
-#: tavletta/server/http.py:689
+#: tavletta/server/http.py:636 tavletta/server/http.py:646
+#: tavletta/server/http.py:744
 msgid "Access token missing or wrong"
 msgstr "Toegangstoken ontbreekt of is onjuist"
 
-#: tavletta/server/http.py:589 tavletta/server/http.py:719
+#: tavletta/server/http.py:644 tavletta/server/http.py:774
 msgid "Too many requests – try again later"
 msgstr "Te veel verzoeken – probeer het later opnieuw"
 
-#: tavletta/server/http.py:669 tavletta/server/http.py:826
+#: tavletta/server/http.py:724 tavletta/server/http.py:888
 #, python-format
 msgid "Send the header %s with this request"
 msgstr "Stuur de header %s mee met dit verzoek"
 
-#: tavletta/server/http.py:700 tavletta/server/http.py:800
-#: tavletta/server/http.py:810 tavletta/server/http.py:936
+#: tavletta/server/http.py:755 tavletta/server/http.py:862
+#: tavletta/server/http.py:872 tavletta/server/http.py:998
 msgid "Not found"
 msgstr "Niet gevonden"
 
-#: tavletta/server/http.py:702 tavletta/server/http.py:809
-#: tavletta/server/http.py:925
+#: tavletta/server/http.py:757 tavletta/server/http.py:871
+#: tavletta/server/http.py:987 tavletta/server/http.py:1096
 msgid "Method not allowed"
 msgstr "Methode niet toegestaan"
 
-#: tavletta/server/http.py:742 tavletta/server/http.py:747
+#: tavletta/server/http.py:799 tavletta/server/http.py:1098
+msgid "The request cannot be read"
+msgstr "De aanvraag kan niet worden gelezen"
+
+#: tavletta/server/http.py:803 tavletta/server/http.py:808
 msgid "The request needs a Content-Length"
 msgstr "Het verzoek heeft een Content-Length nodig"
 
-#: tavletta/server/http.py:744
+#: tavletta/server/http.py:805
 msgid "The request has more than one Content-Length"
 msgstr "Het verzoek heeft meer dan één Content-Length"
 
-#: tavletta/server/http.py:750 tavletta/server/service.py:903
+#: tavletta/server/http.py:811 tavletta/server/service.py:955
 msgid "The request is too large"
 msgstr "Het verzoek is te groot"
 
-#: tavletta/server/http.py:755
+#: tavletta/server/http.py:816
 msgid "The request body is incomplete"
 msgstr "De verzoekinhoud is onvolledig"
 
-#: tavletta/server/http.py:762
+#: tavletta/server/http.py:824
 msgid "Send the request as application/json"
 msgstr "Verstuur het verzoek als application/json"
 
-#: tavletta/server/http.py:871 tavletta/server/service.py:660
-#: tavletta/server/service.py:1775
+#: tavletta/server/http.py:933 tavletta/server/service.py:711
+#: tavletta/server/service.py:1839
 msgid "This access token may not do this"
 msgstr "Dit toegangstoken mag dit niet"
 
-#: tavletta/server/http.py:1065
+#: tavletta/server/http.py:1144
 msgid "The request is not valid JSON"
 msgstr "Het verzoek is geen geldige JSON"
 
-#: tavletta/server/main.py:35
+#: tavletta/server/main.py:36
 #, python-format
 msgid "The labels folder %s does not exist"
 msgstr "De etikettenmap %s bestaat niet"
 
-#: tavletta/server/main.py:48
+#: tavletta/server/main.py:49
 #, python-format
 msgid "Cannot read the token file %s"
 msgstr "Kan het tokenbestand %s niet lezen"
 
-#: tavletta/server/main.py:54 tavletta/server/main.py:410
+#: tavletta/server/main.py:55 tavletta/server/main.py:457
 msgid ""
 "The access token may only contain printable ASCII characters without spaces"
 msgstr "Het toegangstoken mag alleen afdrukbare ASCII-tekens zonder spaties bevatten"
 
-#: tavletta/server/main.py:59 tavletta/server/main.py:415
+#: tavletta/server/main.py:60 tavletta/server/main.py:462
 #, python-format
 msgid "The access token must be at least %d characters long"
 msgstr "Het toegangstoken moet minstens %d tekens lang zijn"
 
-#: tavletta/server/main.py:75
+#: tavletta/server/main.py:76
 msgid "Use either --printers or --allow-printer"
 msgstr "Gebruik --printers of --allow-printer, niet beide"
 
-#: tavletta/server/main.py:77
+#: tavletta/server/main.py:78
 msgid "Use either --tokens or --token-file"
 msgstr "Gebruik --tokens of --token-file, niet beide"
 
-#: tavletta/server/main.py:91
+#: tavletta/server/main.py:92
 #, python-format
 msgid "Not a valid printer address pattern: %s"
 msgstr "Geen geldig printeradrespatroon: %s"
 
-#: tavletta/server/main.py:118
+#: tavletta/server/main.py:119
 #, python-format
 msgid ""
 "Refusing to listen on %s without an access token: set TAVLETTA_TOKEN or use "
 "--token-file"
 msgstr "Luisteren op %s zonder toegangstoken wordt geweigerd: stel TAVLETTA_TOKEN in of gebruik --token-file"
 
-#: tavletta/server/main.py:145
+#: tavletta/server/main.py:146
 #, python-format
 msgid "Cannot listen on %(address)s: %(reason)s"
 msgstr "Kan niet luisteren op %(address)s: %(reason)s"
 
-#: tavletta/server/main.py:162
+#: tavletta/server/main.py:163
 #, python-format
 msgid ""
 "The web page's files are damaged or missing (%s): reinstall Tavletta, or "
 "start with --no-web-ui"
 msgstr "De bestanden van de webpagina zijn beschadigd of ontbreken (%s): installeer Tavletta opnieuw of start met --no-web-ui"
 
-#: tavletta/server/main.py:180
+#: tavletta/server/main.py:181
 msgid "--oidc signs in to the web page: not with --no-web-ui"
 msgstr "--oidc meldt aan op de webpagina: niet met --no-web-ui"
 
-#: tavletta/server/main.py:187
+#: tavletta/server/main.py:188
 msgid ""
 "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm "
 "package, the container image or with pip for it"
 msgstr "--oidc is niet beschikbaar in de Flatpak: installeer Tavletta daarvoor via het deb- of rpm-pakket, de containerimage of met pip"
 
-#: tavletta/server/main.py:193
+#: tavletta/server/main.py:194
 msgid ""
 "--oidc needs PyJWT with cryptography (python3-jwt, pip install "
 "tavletta[oidc])"
 msgstr "--oidc heeft PyJWT met cryptography nodig (python3-jwt, pip install tavletta[oidc])"
 
-#: tavletta/server/main.py:230
+#: tavletta/server/main.py:231
 msgid ""
 "--oidc with --trusted-proxy needs public_url in the OIDC settings: the "
 "address people open the web page at"
 msgstr "--oidc met --trusted-proxy heeft public_url nodig in de OIDC-instellingen: het adres waarop de webpagina wordt geopend"
 
-#: tavletta/server/main.py:369
+#: tavletta/server/main.py:416
 msgid "Not a valid name: letters, digits, . _ - (up to 64)"
 msgstr "Geen geldige naam: letters, cijfers, . _ - (maximaal 64)"
 
-#: tavletta/server/main.py:380
+#: tavletta/server/main.py:427
 #, python-format
 msgid "%s is in use by another program – try again later"
 msgstr "%s wordt door een ander programma gebruikt – probeer het later opnieuw"
 
-#: tavletta/server/main.py:387
+#: tavletta/server/main.py:434
 #, python-format
 msgid "The token %(name)s was added to %(file)s."
 msgstr "Het token %(name)s is toegevoegd aan %(file)s."
 
-#: tavletta/server/main.py:394
+#: tavletta/server/main.py:441
 #, python-format
 msgid "The token is shown only this once; %s keeps only its hash."
 msgstr "Het token wordt alleen deze ene keer getoond; %s bewaart alleen de hash ervan."
 
-#: tavletta/server/main.py:405
+#: tavletta/server/main.py:452
 msgid "Access token: "
 msgstr "Toegangstoken: "
 
-#: tavletta/server/main.py:420
+#: tavletta/server/main.py:467
 msgid "A chosen token must not look like a made one (tav_…)"
 msgstr "Een gekozen token mag niet op een aangemaakt token lijken (tav_…)"
 
-#: tavletta/server/main.py:470
+#: tavletta/server/main.py:517
 #, python-format
 msgid "A token named %s exists already"
 msgstr "Er bestaat al een token met de naam %s"
 
-#: tavletta/server/main.py:497
+#: tavletta/server/main.py:544
 #, python-format
 msgid "This token is in the file already, as %s"
 msgstr "Dit token staat al in het bestand, als %s"
@@ -3773,142 +3782,142 @@ msgstr "koppel ten minste één rol"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "gebruik printers_claim of [oidc.printers], niet beide"
 
-#: tavletta/server/paths.py:46 tavletta/server/service.py:876
-#: tavletta/server/service.py:1317
+#: tavletta/server/paths.py:48 tavletta/server/service.py:928
+#: tavletta/server/service.py:1368
 #, python-format
 msgid "No such label: %s"
 msgstr "Onbekend etiket: %s"
 
-#: tavletta/server/paths.py:67
+#: tavletta/server/paths.py:69
 #, python-format
 msgid "No such data file: %s"
 msgstr "Onbekend gegevensbestand: %s"
 
-#: tavletta/server/requests.py:127
+#: tavletta/server/requests.py:128
 msgid "The request must be a JSON object"
 msgstr "Het verzoek moet een JSON-object zijn"
 
-#: tavletta/server/requests.py:129
+#: tavletta/server/requests.py:130
 #, python-format
 msgid "Unknown field: %s"
 msgstr "Onbekend veld: %s"
 
-#: tavletta/server/requests.py:136
+#: tavletta/server/requests.py:137
 msgid "Give the label either by name or as content"
 msgstr "Geef het etiket op met een naam of als inhoud"
 
-#: tavletta/server/requests.py:141
+#: tavletta/server/requests.py:142
 msgid "Give data rows or a data file, not both"
 msgstr "Geef gegevensrijen of een gegevensbestand op, niet beide"
 
-#: tavletta/server/requests.py:228
+#: tavletta/server/requests.py:229
 #, python-format
 msgid "Too many data rows: at most %d"
 msgstr "Te veel gegevensrijen: maximaal %d"
 
-#: tavletta/server/requests.py:236
+#: tavletta/server/requests.py:237
 #, python-format
 msgid "Too many columns: at most %d"
 msgstr "Te veel kolommen: maximaal %d"
 
-#: tavletta/server/requests.py:239 tavletta/server/service.py:901
+#: tavletta/server/requests.py:240 tavletta/server/service.py:953
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "Te veel cellen: maximaal %d"
 
-#: tavletta/server/service.py:596
+#: tavletta/server/service.py:647
 msgid "Choose a printer by its name"
 msgstr "Kies een printer op naam"
 
-#: tavletta/server/service.py:718
+#: tavletta/server/service.py:769
 msgid "No printer address: give it as host"
 msgstr "Geen printeradres: geef het op als host"
 
-#: tavletta/server/service.py:727
+#: tavletta/server/service.py:779
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "Dit printeradres is niet toegestaan: %s"
 
-#: tavletta/server/service.py:811 tavletta/server/service.py:1006
+#: tavletta/server/service.py:863 tavletta/server/service.py:1058
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "Documentpagina's zijn niet toegestaan in label_content (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:847
+#: tavletta/server/service.py:899
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "Voor %s wachten afdruktaken of worden ze afgedrukt – probeer het opnieuw als ze klaar zijn"
 
-#: tavletta/server/service.py:894
+#: tavletta/server/service.py:946
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "Het lezen van het bestand duurt te lang – stuur een kleiner bestand"
 
-#: tavletta/server/service.py:1043
+#: tavletta/server/service.py:1095
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s is een gegevenskolom ({%(name)s}) – stuur hem mee in data_rows"
 
-#: tavletta/server/service.py:1106
+#: tavletta/server/service.py:1159
 msgid "A sheet needs a data file"
 msgstr "Een werkblad vereist een gegevensbestand"
 
-#: tavletta/server/service.py:1112
+#: tavletta/server/service.py:1165
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "Het etiket gebruikt een gegevensbestand buiten de etikettenmap: stuur de rijen mee"
 
-#: tavletta/server/service.py:1322
+#: tavletta/server/service.py:1373
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "%s is gewijzigd terwijl het verzoek werd gecontroleerd – stuur het opnieuw"
 
-#: tavletta/server/service.py:1328
+#: tavletta/server/service.py:1379
 msgid "Too many print jobs are waiting – try again later"
 msgstr "Er wachten te veel afdruktaken – probeer het later opnieuw"
 
-#: tavletta/server/service.py:1603
+#: tavletta/server/service.py:1667
 #, python-format
 msgid "No such print job: %s"
 msgstr "Onbekende afdruktaak: %s"
 
-#: tavletta/server/service.py:1615
+#: tavletta/server/service.py:1679
 msgid "The print job has already finished"
 msgstr "De afdruktaak is al voltooid"
 
-#: tavletta/server/service.py:1687
+#: tavletta/server/service.py:1751
 #, python-format
 msgid "A label named %s exists already"
 msgstr "Er bestaat al een etiket met de naam %s"
 
-#: tavletta/server/service.py:1737
+#: tavletta/server/service.py:1801
 msgid "The label could not be deleted from the labels folder"
 msgstr "Het etiket kon niet uit de etikettenmap worden verwijderd"
 
-#: tavletta/server/service.py:1748
+#: tavletta/server/service.py:1812
 msgid "The label could not be saved in the labels folder"
 msgstr "Het etiket kon niet in de etikettenmap worden opgeslagen"
 
-#: tavletta/server/service.py:1806
+#: tavletta/server/service.py:1870
 msgid "The label is too large to render"
 msgstr "Het etiket is te groot om te renderen"
 
-#: tavletta/server/service.py:1820
+#: tavletta/server/service.py:1884
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "Het etiket is te groot: maximaal %d afbeeldingen en codes"
 
-#: tavletta/server/service.py:1843
+#: tavletta/server/service.py:1907
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "Het etiket is te groot: maximaal %(elements)d elementen en %(chars)d tekens per tekst"
 
-#: tavletta/server/service.py:1862
+#: tavletta/server/service.py:1926
 #, python-format
 msgid "At most %d copies on this printer"
 msgstr "Maximaal %d exemplaren op deze printer"
 
-#: tavletta/server/service.py:1867
+#: tavletta/server/service.py:1931
 msgid "Printers are chosen by name: leave out host"
 msgstr "Printers worden op naam gekozen: laat host weg"
 

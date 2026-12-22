@@ -1069,4 +1069,6 @@ TRANSLATIONS = {
     "%s was changed while the request was checked – send it again": "リクエストの確認中に %s が変更されました – もう一度送信してください",
     "Tavletta's web page needs JavaScript. The REST API is at /api/v1.": "Tavletta の Web ページには JavaScript が必要です。REST API は /api/v1 にあります。",
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Web ページのファイルが壊れているか見つかりません（%s）。Tavletta を再インストールするか、--no-web-ui を付けて起動してください",
+    "expected a web origin such as https://app.example: %s": "https://app.example のような Web オリジンが必要です: %s",
+    "The request cannot be read": "リクエストを読み取れません",
 }

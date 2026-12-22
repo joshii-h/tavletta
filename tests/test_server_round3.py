@@ -172,7 +172,7 @@ def test_the_checked_address_is_printed_on(make_server, server_env, monkeypatch)
     status, _r, job = call(base, "POST", "/api/v1/print", body=body)
     assert status == 200
     assert server_env.printer.jobs[-1][1] == "ipp://192.0.2.9:631/ipp/print"
-    assert with_address("printer.lan", "2001:db8::1") == "[2001:db8::1]"
+    assert with_address("printer.lan", "2001:db8::1") == "2001:db8::1"
     assert with_address("printer.lan:9100", "192.0.2.1") == "192.0.2.1:9100"
 
 
@@ -328,9 +328,9 @@ def test_large_mcp_bodies_are_parsed_in_a_render_slot(make_server, monkeypatch):
 
     real = mcp_module.HttpTransport.post
 
-    def post(self, headers, body, caller):
+    def post(self, headers, body, caller, gone):
         held.append(getattr(server.service._held, "count", 0))
-        return real(self, headers, body, caller)
+        return real(self, headers, body, caller, gone)
 
     monkeypatch.setattr(mcp_module.HttpTransport, "post", post)
     call(base, "POST", "/mcp", body=request("initialize", {}), headers=ACCEPT)

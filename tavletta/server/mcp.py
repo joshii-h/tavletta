@@ -38,7 +38,7 @@ from typing import IO, Any
 from tavletta import __version__
 from tavletta.server import requests
 from tavletta.server.config import LOCAL, Caller
-from tavletta.server.errors import ApiError
+from tavletta.server.errors import ApiError, invalid_field
 from tavletta.server.service import Service
 
 log = logging.getLogger(__name__)
@@ -71,9 +71,9 @@ SESSION_SECONDS = 3600.0  # an HTTP session unused this long ends
 DEFAULT_WAIT = 10.0  # seconds print_label waits for its job, unless told
 
 
-# set while a tools/call runs: notifications/cancelled for it sets the event,
-# and print_label and job_status stop waiting (the job itself goes on)
-_CANCEL: ContextVar[threading.Event | None] = ContextVar("mcp_cancel", default=None)
+# set while a tools/call runs: whether its client canceled it. print_label and
+# job_status stop waiting then (the job itself goes on)
+_CANCELED: ContextVar[Callable[[], bool]] = ContextVar("mcp_canceled", default=lambda: False)
 
 
 class RpcError(Exception):
@@ -271,13 +271,42 @@ TOOLS = [
         False,
     ),
 ]
-TOOL_NAMES = frozenset(tool["name"] for tool in TOOLS)
+SCHEMAS: dict[str, dict] = {tool["name"]: tool["inputSchema"] for tool in TOOLS}
+TOOL_NAMES = frozenset(SCHEMAS)
 PRINTING = frozenset({"print_label", "job_status", "cancel_job"})  # need the role print
 
 
 def tools_for(caller: Caller) -> list[dict]:
     """The tools a token may use: a preview token sees no printing tools."""
     return [t for t in TOOLS if caller.may("print") or t["name"] not in PRINTING]
+
+
+_KINDS: dict[str, type | tuple[type, ...]] = {
+    "string": str,
+    "boolean": bool,
+    "number": (int, float),
+    "integer": int,
+    "object": dict,
+}
+
+
+def _arguments(name: str, arguments: dict) -> dict:
+    """The arguments of a tool held to its schema, as a REST request is to
+    its fields: no unknown ones, none missing, each of its kind. null is
+    taken as left out. ApiError for the rest; ranges are checked by the
+    tool."""
+    schema = SCHEMAS[name]
+    given = requests.known_fields(arguments, frozenset(schema["properties"]))
+    given = {key: value for key, value in given.items() if value is not None}
+    for key in schema.get("required", ()):
+        if key not in given:
+            raise invalid_field(key)
+    for key, value in given.items():
+        kind = schema["properties"][key]["type"]
+        number = isinstance(value, bool) and kind != "boolean"  # True is an int in Python
+        if kind in _KINDS and (number or not isinstance(value, _KINDS[kind])):
+            raise invalid_field(key)
+    return given
 
 
 def _json_text(data: object) -> dict:
@@ -313,21 +342,26 @@ class Mcp:
                 {"labels": self.service.list_labels()}
             ),
             "describe_label": lambda args, _caller: _structured(
-                self.service.describe(args.get("label"))
+                self.service.describe(args["label"])
             ),
             "preview_label": self._preview,
             "print_label": self._print,
             "job_status": self._job_status,
             "cancel_job": lambda args, caller: _structured(
-                self.service.job_dict(self.service.cancel(args.get("job_id"), caller))
+                self.service.job_dict(self.service.cancel(args["job_id"], caller))
             ),
         }
 
     def handle(
-        self, message: object, session: Session | None = None, caller: Caller = LOCAL
+        self,
+        message: object,
+        session: Session | None = None,
+        caller: Caller = LOCAL,
+        gone: Callable[[], bool] = lambda: False,
     ) -> dict | None:
         """The answer to one JSON-RPC message; None for a notification or
-        a response (the server sends no requests, so they are ignored)."""
+        a response (the server sends no requests, so they are ignored).
+        A request is canceled by notifications/cancelled, or once gone()."""
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
             return _error(None, RpcError(INVALID_REQUEST, "Invalid Request"))
         if "method" not in message:
@@ -342,14 +376,14 @@ class Mcp:
         cancel = threading.Event()
         with self._calls_lock:
             self._calls[(scope, ident)] = cancel
-        token = _CANCEL.set(cancel)
+        token = _CANCELED.set(lambda: cancel.is_set() or gone())
         try:
             result = self.result(message, session, caller)
             return {"jsonrpc": "2.0", "id": ident, "result": result}
         except RpcError as e:
             return _error(ident, e)
         finally:
-            _CANCEL.reset(token)
+            _CANCELED.reset(token)
             with self._calls_lock:
                 self._calls.pop((scope, ident), None)
 
@@ -424,7 +458,7 @@ class Mcp:
             # now, before a tool asks printers or waits for a job; a tool that
             # renders (preview, the check of print) takes one anew
             with self.service.slot_released():
-                return self._tools[name](arguments, caller)
+                return self._tools[name](_arguments(name, arguments), caller)
         except ApiError as e:
             return {
                 "content": [{"type": "text", "text": "%s (%s)" % (e.message, e.code)}],
@@ -435,12 +469,11 @@ class Mcp:
     # --- the tools ------------------------------------------------------------
 
     def _list_printers(self, args: dict, caller: Caller) -> dict:
-        discover, status = (args.get(key, True) is not False for key in ("discover", "status"))
+        discover, status = args.get("discover", True), args.get("status", True)
         return _structured({"printers": self.service.printers(discover, status, caller)})
 
     def _printer_status(self, args: dict, caller: Caller) -> dict:
-        host = args.get("host")
-        return _structured(self.service.status(args.get("printer"), host, caller))
+        return _structured(self.service.status(args["printer"], args.get("host"), caller))
 
     def _preview(self, args: dict, caller: Caller) -> dict:
         request = requests.preview_request(args)
@@ -463,7 +496,7 @@ class Mcp:
         return _structured(self.service.job_dict(job))
 
     def _job_status(self, args: dict, caller: Caller) -> dict:
-        job = self.service.job(args.get("job_id"), caller)
+        job = self.service.job(args["job_id"], caller)
         _wait(job, requests._number(args, "wait", 0.0, requests.MAX_WAIT))
         return _structured(self.service.job_dict(job))
 
@@ -471,9 +504,9 @@ class Mcp:
 def _wait(job, seconds: float) -> None:
     """Wait for a job to finish, at most `seconds`, or until the client
     cancels the request."""
-    cancel = _CANCEL.get()
+    canceled = _CANCELED.get()
     deadline = time.monotonic() + seconds
-    while not job.done.is_set() and not (cancel and cancel.is_set()):
+    while not job.done.is_set() and not canceled():
         left = deadline - time.monotonic()
         if left <= 0:
             return
@@ -588,7 +621,14 @@ class HttpTransport:
         self._sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
 
-    def post(self, headers: Mapping[str, str], body: bytes, caller: Caller = LOCAL) -> Reply:
+    def post(
+        self,
+        headers: Mapping[str, str],
+        body: bytes,
+        caller: Caller = LOCAL,
+        gone: Callable[[], bool] = lambda: False,
+    ) -> Reply:
+        """gone(): whether the client closed its connection."""
         if not _accepts_json(headers.get("accept")):
             return Reply(406, _error(None, RpcError(INVALID_REQUEST, "Accept application/json")))
         try:
@@ -600,19 +640,28 @@ class HttpTransport:
         params = message.get("params")
         meta = params.get("_meta") if isinstance(params, dict) else None
         if isinstance(meta, dict) and VERSION_KEY in meta:
-            return self._modern(headers, message, meta, caller)
+            return self._modern(headers, message, meta, caller, gone)
         return self._legacy(headers, message, caller)
 
     def _modern(
-        self, headers: Mapping[str, str], message: dict, meta: dict, caller: Caller
+        self,
+        headers: Mapping[str, str],
+        message: dict,
+        meta: dict,
+        caller: Caller,
+        gone: Callable[[], bool],
     ) -> Reply:
+        """Stateless: a client cancels a request by closing its connection.
+        notifications/cancelled is accepted and does nothing, as the
+        specification has it: without a session, the id in it could be
+        that of another client with the same token."""
         if "id" not in message:
             return Reply(202)
         mismatch = _header_mismatch(headers, message, meta)
         if mismatch:
             error = RpcError(HEADER_MISMATCH, "Header mismatch: " + mismatch)
             return Reply(400, _error(message.get("id"), error))
-        answer = self.mcp.handle(message, caller=caller)
+        answer = self.mcp.handle(message, caller=caller, gone=gone)
         return Reply(_status(answer), answer)
 
     def _legacy(self, headers: Mapping[str, str], message: dict, caller: Caller) -> Reply:

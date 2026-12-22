@@ -120,6 +120,7 @@ A job that fails tells why in its `error`, with these codes:
 | `counter_not_saved` | Printed, but the next counter value could not be saved. |
 | `label_locked` | Another print held the label file too long. |
 | `prepare_failed` | The label could not be prepared for the printer. |
+| `internal` | An error of the server; it is logged. |
 
 ## Limits { #limits }
 
@@ -511,7 +512,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 | `total` | integer | Labels to print: copies x rows. |
 | `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |
 | `cancel_requested` | boolean | DELETE was sent. |
-| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |
+| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |
 | `remark` | string or null | A note of the printer, for people. |
 | `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |
 | `created` | string | UTC. |

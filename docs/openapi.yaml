@@ -185,6 +185,8 @@ x-tavletta-job-error-codes:
   meaning: Another print held the label file too long.
 - code: prepare_failed
   meaning: The label could not be prepared for the printer.
+- code: internal
+  meaning: An error of the server; it is logged.
 x-tavletta-printer-codes:
 - generic
 - not_found
@@ -2726,7 +2728,8 @@ components:
           oneOf:
           - type: 'null'
           - $ref: '#/components/schemas/Warning'
-          description: 'Why it failed: printer_<code>, counter_not_saved, label_locked or prepare_failed.'
+          description: 'Why it failed: printer_<code>, counter_not_saved, label_locked, prepare_failed
+            or internal.'
         remark:
           type:
           - string

@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1069,6 +1069,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| Код | Значення |\n"
 "|---|---|\n"
@@ -1076,6 +1077,7 @@ msgstr ""
 "| `counter_not_saved` | Надруковано, але наступне значення лічильника зберегти не вдалося. |\n"
 "| `label_locked` | Інший друк надто довго утримував файл етикетки. |\n"
 "| `prepare_failed` | Етикетку не вдалося підготувати для принтера. |\n"
+"| `internal` | Помилка сервера; її записано в журнал. |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1931,7 +1933,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1952,7 +1954,7 @@ msgstr ""
 "| `total` | integer | Етикеток для друку: копії x рядки. |\n"
 "| `rows_printed` | integer | Повністю надруковані рядки даних: після збою надрукуйте знову, указавши в rows наступний (rows_printed + перший рядок). |\n"
 "| `cancel_requested` | boolean | DELETE надіслано. |\n"
-"| `error` | null or Warning | Чому не вдалося: `printer_<code>`, counter_not_saved, label_locked або prepare_failed. |\n"
+"| `error` | null or Warning | Чому не вдалося: `printer_<code>`, counter_not_saved, label_locked, prepare_failed або internal. |\n"
 "| `remark` | string or null | Примітка принтера для людей. |\n"
 "| `warnings` | array of Warning | Виявлено під час перевірки; усе одно надруковано. other_labels_loaded: принтер повідомляє, що завантажено не ті етикетки, що в етикетки (їхній розмір або виміряна ним відстань між етикетками); для принтера з `printers.toml` - як у попередньому перегляді під час постановки завдання в чергу, і замінюється тим, що повідомляє принтер під час друку завдання, якщо він тоді повідомляє про завантажені етикетки. |\n"
 "| `created` | string | UTC. |\n"
@@ -4689,6 +4691,15 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"`host` [USB-принтера](#usb) — це його адреса `usb://`, принтера NIIMBOT — "
+"його послідовний порт."
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4911,6 +4922,25 @@ msgid ""
 "`127.0.0.1:8790` of the host. CUPS queues of the host are\n"
 "`ipp://localhost:631/printers/<queue>` in `printers.toml`.\n"
 msgstr "Тоді контейнер використовує мережу хоста й слухає `127.0.0.1:8790` хоста. Черги CUPS хоста в `printers.toml` мають вигляд `ipp://localhost:631/printers/<queue>`.\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"USB-принтери належать групам `lp` і `dialout` хоста. Їхні номери різняться: "
+"якщо ця команда показує не 7 і 20, задайте `TAVLETTA_LP_GID` і "
+"`TAVLETTA_DIALOUT_GID` у файлі `.env` поруч із `compose.yaml`. Для принтера "
+"NIIMBOT також приберіть `#` перед його рядком у `compose.host.yaml`."
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -5198,6 +5228,42 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "USB-принтери { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"Служба не має доступу до пристроїв. Для USB-принтерів і принтерів NIIMBOT "
+"дозвольте його командою `sudo systemctl edit tavletta-server` (в Arch Linux "
+"група називається `uucp`, а не `dialout`), а потім перезапустіть службу з "
+"підключеним принтером:"
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr "`tavletta list-printers` показує адресу для `host` у `printers.toml`."
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "Оновлення { #native-update }"
 
@@ -5302,11 +5368,11 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "Перезавантаження, перезапуск і журнали працюють як у [варіанті B](#native-"
-"service). Служба друкує на мережевих принтерах; доступу до пристроїв у неї "
-"немає."
+"service). Служба друкує на мережевих принтерах; [USB-принтери](#usb) "
+"потрібно дозволити."
 
 #. type: Title ###
 #: docs/server-install.md

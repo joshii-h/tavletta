@@ -1069,4 +1069,6 @@ TRANSLATIONS = {
     "%s was changed while the request was checked – send it again": "%s is gewijzigd terwijl het verzoek werd gecontroleerd – stuur het opnieuw",
     "Tavletta's web page needs JavaScript. The REST API is at /api/v1.": "De webpagina van Tavletta heeft JavaScript nodig. De REST-API staat op /api/v1.",
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "De bestanden van de webpagina zijn beschadigd of ontbreken (%s): installeer Tavletta opnieuw of start met --no-web-ui",
+    "expected a web origin such as https://app.example: %s": "web-origin verwacht zoals https://app.example: %s",
+    "The request cannot be read": "De aanvraag kan niet worden gelezen",
 }

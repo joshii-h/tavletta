@@ -75,9 +75,9 @@ tavletta token new NAME [--role preview|print|admin] [--tokens FILE]
 | `--mcp` | MCP (Streamable HTTP) at `/mcp` as well |
 | `--oidc` | `oidc.toml`: people sign in to the web page with an OpenID Connect provider ([below](#signing-in-with-openid-connect-oidctoml)); tokens keep working for programs. Not with `--no-web-ui`; needs PyJWT with cryptography (not in the Flatpak); with `--trusted-proxy` it needs `public_url` |
 | `--no-web-ui` | no web page at `/` (and `/ui/`): those paths answer 404, as before there was one; for servers that only serve programs |
-| `--allow-origin` | web origin whose pages may call the server (`https://app.example`): CORS preflights are answered and the answers carry `Access-Control-Allow-Origin`; repeatable |
-| `--allow-printer` | without a printer list: only these printers, compared with the host of the address (never the whole address). A pattern of only digits, dots and `*` is an address pattern: four IPv4 parts, `*` standing for whole parts (`192.168.1.*`, `10.*`, `*.5`, `*.*`); a network as Python's ipaddress reads it (`192.168.1.0/24`, `2001:db8::/32`) is one too. Address patterns match IP addresses only, a host name if every address it resolves to matches one of them (so `192.168.1.evil.example` is not in `192.168.1.*`, and `*.*` matches `printer.local` only by the addresses it resolves to, not by its name). Any other pattern is a name pattern (`*.local`, `cups.example.com`) and matches host names. The server then prints on the first address the resolver gives (only that one; there is no trying the others), not on the name (a name looked up again could point elsewhere; an `ipps` printer must then accept its IP address). `*` alone allows everything without a lookup. A pattern that can never match is refused at startup: a network that is none (`10.0.0.0/33`), an address pattern with a part over 255 or a leading zero (`010.1.1.1`), a `*` within a part (`10*`), more than four parts, or fewer than four without a `*` (`1.2.3`, `10`); repeatable |
-| `--max-body` | largest request body in MB, 4 by default (parsed JSON takes many times its size); also the largest label file to upload and data file to read (base64: three quarters of it) |
+| `--allow-origin` | web origin whose pages may call the server (`https://app.example`): CORS preflights are answered and the answers carry `Access-Control-Allow-Origin`. Scheme, host and port only, compared as browsers send it (case and the scheme's own port do not matter); a path or a `*` would never match and stops the start; repeatable |
+| `--allow-printer` | without a printer list: only these printers, compared with the host of the address (never the whole address). A pattern of only digits, dots and `*` is an address pattern: four IPv4 parts, `*` standing for whole parts (`192.168.1.*`, `10.*`, `*.5`, `*.*`); a network as Python's ipaddress reads it (`192.168.1.0/24`, `2001:db8::/32`) is one too. Address patterns match IP addresses only, a host name if every address it resolves to matches one of them (so `192.168.1.evil.example` is not in `192.168.1.*`, and `*.*` matches `printer.local` only by the addresses it resolves to, not by its name). Any other pattern is a name pattern (`*.local`, `cups.example.com`) and matches host names. The server then prints on the first address the resolver gives (only that one; there is no trying the others), not on the name (a name looked up again could point elsewhere; an `ipps` printer must then accept its IP address). `*` alone allows everything without a lookup. A USB serial port is allowed only by a pattern for its path (`/dev/ttyACM*`, `/dev/serial/by-id/usb-NIIMBOT*`). A pattern that can never match is refused at startup: a network that is none (`10.0.0.0/33`), an address pattern with a part over 255 or a leading zero (`010.1.1.1`), a `*` within a part (`10*`), more than four parts, or fewer than four without a `*` (`1.2.3`, `10`); repeatable |
+| `--max-body` | largest request body in MB, 4 by default, at most 64. Parsed JSON takes up to about 26 times its size and two large bodies are parsed at once, so each MB more needs up to 52 MB of memory: raise `MemoryMax=` of the unit or `mem_limit` of the container (1 GB) with it for more than 15 (warned about at startup); also the largest label file to upload and data file to read (base64: three quarters of it) |
 | `--max-labels` | most labels in one print job, copies times rows; 10 000 by default, on label sheets at most 999 (413 `too_many_labels`) |
 | `--trusted-proxy` | a reverse proxy, best its own address (`172.30.0.10/32`), whose `X-Forwarded-For` names the client: the rate limit, the 8 requests per client and the log use that address (all header lines together, ports taken off; anything that is no address stops the search at the proxy), the proxy itself is not held to 8 connections. `0.0.0.0/0` or `::/0` (everyone) is warned about. With a proxy, publish the server's port nowhere else; repeatable |
 
@@ -90,7 +90,7 @@ and a request may name any address (limited by `--allow-printer`).
 ```toml
 [printers.shipping]
 backend = "cab"                      # printer model: vc500w, cab, system, plugins
-host = "cab-shipping.example.com"    # address or printer URI
+host = "cab-shipping.example.com"    # address, printer URI or serial port
 description = "Shipping labels"
 location = "Warehouse, gate 2"
 media = "100 x 50 mm"                # what is loaded, for people
@@ -119,7 +119,10 @@ labels_per_job = 250                 # labels of a series sent as one job (cab)
 ```
 
 - Names: letters, digits, `.`, `_`, `-`, up to 64 characters. `backend` and
-  `host` are required; `cut`, `mode` and `data_format` must be ones the
+  `host` are required; `host` is a host name, an IPv4 or IPv6 address
+  (`2001:db8::5`, brackets only in a URI or before a port), a printer URI
+  (`ipp://…`, `usb://…`), a CUPS queue name or a USB serial port (NIIMBOT:
+  `/dev/serial/by-id/usb-…` stays the same when it is plugged in again); `cut`, `mode` and `data_format` must be ones the
   model has, `safe_mm` 0–10, colour steps −3 to 3. At most one default.
 - Read strictly at startup: an unknown key, a wrong type, an unknown model
   or address, `cut` on a model that does not cut, `color` on a model
@@ -429,7 +432,7 @@ take no `HEAD` (405).
 | `GET /printers?status=false` | with `printers.toml`: its printers the token may use, with `name`, `printer` (model), `host`, `description`, `location`, `media`, `default`, `max_copies` and `status` |
 | `GET /printers?discover=false` | without it: printer models: id, name, kind (`tape`, `labels`, `pages`), resolution, tape widths or label sizes, the address set in the app (`configured_host`) and, with `--discover`, the printers found on the network (`found`; remembered for 30 s) |
 | `GET /printers/{name}/status` | the printer's state: `state`, `error` (code and message), `dpi`, `modes`, `media` (tape, remaining, label pitch, the size of the labels loaded (`label_mm`, if the printer tells it), print width, print method and media type set on the printer, cassette; from the server's settings for the printer: `job_print_method` and `job_media_type`, what the server's jobs print with and how they find the labels, which the printer's `method` and `media` settings may choose for each job, else as set on the printer). Without a printer list `{id}` is a model and `?host=` the address (default: set in the app). 502 if the printer cannot be reached |
-| `GET /labels` | label files in the labels folder and below: `name`, `bytes`, `modified` |
+| `GET /labels` | label files in the labels folder and below, also in folders linked within it: `name`, `bytes`, `modified` |
 | `GET /labels/{name}` | elements with their names (what `set` fills in), `variables`, `builtin_variables`, `columns` of the placeholders, `data_file` (if usable), size, counter, features, `on_sheet` (printed on label sheets: at most 999 labels in one job) |
 | `PUT /labels/{name}` | admin: upload a label file (the body is the `.tavletta` file, `Content-Type: application/json`); 201, or 200 with `?replace=true` for an existing one; 409 `label_exists`. See [Uploading labels](#uploading-labels) |
 | `DELETE /labels/{name}` | admin: delete a label file (its data file stays); 204 |
@@ -437,7 +440,7 @@ take no `HEAD` (405).
 | `POST /preview` | PNG of the label filled in; `"format": "json"` gives width, height, warnings, the PNG in base64 and `geometry`: where the elements are (boxes in mm, `tavletta/editing.py`) and the image's resolution (`null` for `"view": "printer"`); `"view": "printer"` the image as the printer gets it. Warning codes also in `X-Tavletta-Warnings` |
 | `POST /print` | 202 and the job (`Location: /api/v1/jobs/{id}`); 200 if it finished within `wait` seconds |
 | `GET /jobs/{id}` | `state` (`queued`, `waiting` for the label file, `printing`, `done`, `failed`, `canceled`), `printed` of `total` labels, `rows_printed`, `printer_name`, `owner`, `error` (code, message), `remark`, `warnings`, times |
-| `DELETE /jobs/{id}` | cancel: a waiting job at once, a printing one after the label being printed (cab: after the job of up to `labels_per_job` labels being printed). 409 if it has finished |
+| `DELETE /jobs/{id}` | cancel: a job waiting for its printer or its label file at once, a printing one after the label being printed (cab: after the job of up to `labels_per_job` labels being printed). 409 if it has finished |
 
 Fields of `POST /preview` and `POST /print` (unknown fields are refused):
 
@@ -450,10 +453,12 @@ Fields of `POST /preview` and `POST /print` (unknown fields are refused):
 | `counter_start` | counter of the first label |
 | `data_rows` | serial labels: `[{"Column": "value"}, …]`; numbers and `null` are taken as text and an empty cell |
 | `data_file`, `sheet` | or a CSV, ODS or XLSX file in the labels folder. Without both, the label's own data file is used if it lies beside the label in the labels folder |
-| `row` | preview only: the data row shown, from 1 |
+| `row` | preview only: the data row shown, from 1; more than there are is 400 `invalid_field` (without data rows only 1) |
 | `host`, `copies`, `rows`, `no_save_counter`, `wait` | print only: address, only without `printers.toml` (default: set in the app, else with `--discover` the only printer found), copies of each label (1–9999, or the printer's `max_copies`), data rows (`3-10`, `5`, `7-`, `-4`), do not save the counter, seconds to wait for the job (0–300) |
 
-Errors are `{"error": {"code": "…", "message": "…"}}`. The code is stable
+Errors are `{"error": {"code": "…", "message": "…"}}`, also for a request
+line or header that cannot be read (400, 414, 431: `bad_request`) and a
+method the server does not know (501 `method_not_allowed`). The code is stable
 (`label_not_found`, `invalid_field`, `label_unprintable`, `printer_jam`, …);
 the message is translated into the language of `Accept-Language` (the
 first one there is a catalog for; English ends the list). A failed job
@@ -548,7 +553,12 @@ restored backup cannot hand out a number twice.
   from reading the counter when the job starts until the next value is
   saved, also after a printer error. The date of `{=date}` is the moment
   the job starts, unless `date` is set. A file whose counter could not be
-  saved is refused before printing (409), as on the command line.
+  saved is refused before printing (409), as on the command line. A job
+  whose label another job of the server prints (on another printer) is
+  `waiting` until that one has ended, without a time limit (a program
+  outside the server is waited for 60 s, then the job fails with
+  `label_locked`); the next jobs of its printer wait behind it. Canceled,
+  it ends at once.
 - Cancel is looked at between two labels: between copies rendered one by
   one and between data rows. Copies the printer makes of one image cannot
   be stopped. A cab printer gets a series as jobs of up to
@@ -728,7 +738,9 @@ The same abilities as tools for AI clients (Model Context Protocol):
 | `job_status` | `GET /jobs/{id}`, optionally waiting (`wait`) |
 | `cancel_job` | `DELETE /jobs/{id}` |
 
-Arguments are the fields of the REST API. Results carry the JSON as text
+Arguments are the fields of the REST API, held to each tool's schema: an
+unknown one, a required one missing or one of another kind is an error
+(`unknown_field`, `invalid_field`), `null` counts as left out. Results carry the JSON as text
 and as `structuredContent`; API errors are tool results with `isError` and
 the translated message (stdio: the system language). Over HTTP the tools
 act with the request's token: `tools/list` leaves out `print_label`,
@@ -746,9 +758,12 @@ Protocol (`tavletta/server/mcp.py`, no dependency):
   version if supported, else `2025-11-25`). `2025-03-26` is not offered:
   it needs JSON-RPC batches.
 - `ping`, `tools/list`, `tools/call`; `notifications/initialized` is
-  accepted, `notifications/cancelled` ends the wait of `print_label` or
-  `job_status` (the job goes on; `cancel_job` stops it). No resources,
-  prompts or sampling.
+  accepted. A request canceled ends the wait of `print_label` or
+  `job_status` (the job goes on; `cancel_job` stops it): by
+  `notifications/cancelled` over stdio and in a session of the handshake
+  versions, over HTTP with `2026-07-28` by closing the connection, as
+  that version has it (a notification names no session, so it is accepted
+  and does nothing there). No resources, prompts or sampling.
 - **stdio** (`tavletta mcp`): one JSON message per line; logs on stderr,
   stdout carries nothing else. Tool calls run in up to four threads.
 - **Streamable HTTP** (`tavletta serve --mcp`, `/mcp`): POST answers with
@@ -831,7 +846,9 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   of other hosts in its network). Use `printers.toml` (or at least
   `--allow-printer`) for anything but a single-user setup. Addresses with
   a user name or password (`user@host`) are refused, and answers never
-  show them (an address set in the app is shown without them).
+  show them (an address set in the app is shown without them). Of files
+  only USB serial ports are addresses (`/dev/ttyACM0`, `/dev/ttyUSB0` and
+  udev's names for them in `/dev/serial/by-id/` and `by-path/`).
 - **Files**: names are relative to the labels folder; absolute paths,
   `..`, hidden files and folders, backslashes and NUL are refused, and the
   real path (links followed) must lie inside the folder, so a link to a
@@ -916,8 +933,9 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   is logged and kept with each job.
 - **Printers**: with `printers.toml` clients choose by name and cannot
   make the server connect anywhere else; per token the printers can be
-  limited. Without it an address is printable ASCII without spaces, at
-  most 512 characters, and `--allow-printer` limits the addresses a client
+  limited. Without it an address (a host name, an IPv4 or IPv6 address, a
+  printer URI, a CUPS queue name or a USB serial port) is printable ASCII
+  without spaces, at most 512 characters, and `--allow-printer` limits the addresses a client
   may make the server connect to (the backends talk to whatever address
   they are given, as in the app). The network is searched only with
   `--discover`.
@@ -932,7 +950,10 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   however the client trickles (inside a line, a header or the body), and
   what was read then is not taken as a request (408 or the connection
   closed); a body the client stops sending is 400, two `Content-Length`
-  headers are 400; the answer then has 60 s of its own. Jobs: 100
+  headers are 400; the answer then has 60 s of its own. A request refused
+  before its body was read (401, 404, 413, 415) is answered at once; what
+  the client still sends is read and dropped for up to 10 s and 64 MB, so
+  it gets the answer and not a connection reset. Jobs: 100
   waiting or printing, 20 of them for one named token (of tokens.toml;
   one shared token or none is everyone, only the 100 apply), about 256
   MB of requests held by waiting jobs, 10 000 labels per job; a worker
@@ -950,7 +971,7 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
 - **Logs** (stderr, the journal): client address, token name (`-` before
   a token was accepted; `oidc:<user>` for someone signed in to the page),
   method, path without the query (`-` for both if
-  the request line could not be read), status; for each job its id, token name, label,
+  the request line could not be read; control characters escaped: `\x1b`), status; for each job its id, token name, label,
   printer and outcome; sign ins and outs, and why a sign in failed. Never
   headers, tokens, cookies, codes or label content.
 - No shell is run and no path from a request is used outside the labels
@@ -1015,7 +1036,9 @@ two), so the option is off by default.
   (`-f compose.yaml -f compose.host.yaml`): the host's network
   (`network_mode: host`, listening on 127.0.0.1), `--discover` with the
   host's D-Bus socket for mDNS through Avahi, `/dev/usb` for backends that
-  talk USB themselves, with the groups `lp` and `dialout`. CUPS queues of the host (USB printers set up there
+  talk USB themselves, with the host's groups `lp` and `dialout` by number
+  (`TAVLETTA_LP_GID`, `TAVLETTA_DIALOUT_GID`; 7 and 20 by default, as on
+  Debian), and a commented line for a serial port (NIIMBOT). CUPS queues of the host (USB printers set up there
   too) are at `ipp://localhost:631/printers/<queue>`; name them in
   `printers.toml`.
 - `packaging/docker/compose.build.yaml`, an override

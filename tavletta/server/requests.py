@@ -85,7 +85,7 @@ class DataRequest:
 
 
 def preview_request(body: object) -> PreviewRequest:
-    data = _object(body, PREVIEW)
+    data = known_fields(body, PREVIEW)
     request = PreviewRequest(**_common(data))
     request.row = _integer(data, "row", 1, limits.MAX_ROWS, 1)
     request.format = _choice(data, "format", ("png", "json"))
@@ -94,7 +94,7 @@ def preview_request(body: object) -> PreviewRequest:
 
 
 def print_request(body: object) -> PrintRequest:
-    data = _object(body, PRINT)
+    data = known_fields(body, PRINT)
     request = PrintRequest(**_common(data))
     request.host = _text(data, "host")
     request.copies = _integer(data, "copies", 1, MAX_COPIES, 1)
@@ -105,7 +105,7 @@ def print_request(body: object) -> PrintRequest:
 
 
 def data_request(body: object) -> DataRequest:
-    data = _object(body, DATA)
+    data = known_fields(body, DATA)
     content = data.get("content")
     if not isinstance(content, str):
         raise invalid_field("content")
@@ -122,7 +122,8 @@ def data_request(body: object) -> DataRequest:
     return DataRequest(raw, name, _text(data, "sheet") or "", header)
 
 
-def _object(body: object, allowed: frozenset[str]) -> dict:
+def known_fields(body: object, allowed: frozenset[str]) -> dict:
+    """The JSON object of a request, if it has no field but the allowed ones."""
     if not isinstance(body, dict):
         raise bad_request(_("The request must be a JSON object"))
     if unknown := sorted(set(body) - allowed):

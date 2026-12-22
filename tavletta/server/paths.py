@@ -10,6 +10,7 @@ in .tavletta, data files are tables (model.TABLE_SUFFIXES).
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import stat
@@ -24,6 +25,7 @@ LABEL_SUFFIX = ".tavletta"
 MAX_NAME = 1024  # characters of a name in a request
 MAX_DEPTH = 8  # folders below the labels folder that are listed
 MAX_LISTED = 10_000  # files listed at most
+MAX_FOLDERS = 10_000  # folders looked into for them at most
 # the name of a label uploaded (PUT /labels/{name}): one file in the folder
 # itself, letters (of any script), digits, spaces and . _ - ( ) + , ; not
 # starting with a dot or a space, not ending with one
@@ -76,8 +78,14 @@ class LabelsDir:
         return not any(part.startswith(".") for part in real.relative_to(self.root).parts)
 
     def name_of(self, path: str | Path) -> str:
-        """The name of a file in the folder, as the API shows it."""
-        return Path(path).absolute().relative_to(self.root).as_posix()
+        """The name of a file in the folder, as the API shows it. A link in
+        the folder keeps its own name; only a path written another way (a
+        label's data file, through a link to the folder or with "..") is
+        followed to the file."""
+        path = Path(path).absolute()
+        if ".." in path.parts or not path.is_relative_to(self.root):
+            path = Path(os.path.realpath(path))
+        return path.relative_to(self.root).as_posix()
 
     def _inside(self, name: object, field: str, suffixes: tuple[str, ...]) -> Path | None:
         relative = _relative(name, field)
@@ -94,19 +102,40 @@ class LabelsDir:
 
     def labels(self) -> Iterator[Path]:
         """The label files in the folder and its subfolders, sorted by name;
-        hidden ones and links that lead out of the folder are left out."""
+        hidden ones and links that lead out of the folder are left out.
+        Folders linked within the folder are looked into, as label() finds
+        their files too, but no folder again below itself."""
         found: list[Path] = []
-        for folder, dirs, files in os.walk(self.root):
-            depth = len(Path(folder).relative_to(self.root).parts)
-            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and depth < MAX_DEPTH)
-            found += (Path(folder) / f for f in files if self._listed(Path(folder) / f))
+        for folder in self._folders():
+            with contextlib.suppress(OSError):  # gone, or not for this user
+                found += (path for path in sorted(folder.iterdir()) if self._listed(path))
             if len(found) >= MAX_LISTED:
                 break
         yield from sorted(found[:MAX_LISTED], key=self.name_of)
 
+    def _folders(self) -> Iterator[Path]:
+        """The folder and those below it, a folder before its subfolders."""
+        # each with the real folders on the way to it, itself the last
+        waiting: list[tuple[Path, tuple[str, ...]]] = [(self.root, (str(self.root),))]
+        for _n in range(MAX_FOLDERS):
+            if not waiting:
+                return
+            folder, way = waiting.pop()
+            yield folder
+            if len(way) > MAX_DEPTH:
+                continue
+            with contextlib.suppress(OSError):
+                below = sorted((p for p in folder.iterdir() if self._enters(p)), reverse=True)
+                real = ((path, os.path.realpath(path)) for path in below)
+                waiting += ((path, (*way, to)) for path, to in real if to not in way)
+
+    def _enters(self, path: Path) -> bool:
+        return not path.name.startswith(".") and path.is_dir() and self.contains(path)
+
     def _listed(self, path: Path) -> bool:
         name = path.name
-        return name.endswith(LABEL_SUFFIX) and not name.startswith(".") and self.contains(path)
+        labels = name.endswith(LABEL_SUFFIX) and not name.startswith(".")
+        return labels and self.contains(path) and not path.is_dir()
 
 
 def _relative(name: object, field: str) -> PurePosixPath:

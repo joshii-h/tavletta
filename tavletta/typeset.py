@@ -423,16 +423,23 @@ def spaced_runs(text: str) -> list[tuple[int, int]]:
     return runs
 
 
-def wrapped_lines(
-    element: TextElement, size_px: float, antialias: bool, wrap_px: int | None
-) -> list[str]:
-    """The lines of the text as it is wrapped at this size."""
+LINE_SEPARATOR = "\u2028"  # a new line within a paragraph
+
+
+def broken_text(element: TextElement, size_px: float, antialias: bool, wrap_px: int | None) -> str:
+    """The text with the line breaks it gets when wrapped at this size. A
+    line that is wrapped ends with LINE_SEPARATOR, not a line feed: Pango
+    takes the direction (and so the side and the order of the words) from
+    the first letter of a paragraph, and the lines of one keep together."""
     text = layout(element, size_px, antialias, wrap_px)
     raw = _shown(element).encode()
-    return [
-        raw[line.start_index : line.start_index + line.length].decode().rstrip()
-        for line in text.get_lines_readonly()
-    ]
+    starts = [line.start_index for line in text.get_lines_readonly()]
+    lines = []
+    for start, end in zip(starts, starts[1:], strict=False):
+        line = raw[start:end].decode()
+        ends = "\n" if line.endswith(("\n", "\r", "\u2029")) else LINE_SEPARATOR
+        lines.append(line.rstrip() + ends)
+    return "".join(lines) + raw[starts[-1] :].decode().rstrip()
 
 
 def size_of(element: TextElement, size_px: float, dpi: float, antialias: bool, wrap_px) -> tuple:

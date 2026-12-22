@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta-docs VERSION\n"
-"POT-Creation-Date: 2026-11-25 15:32+0100\n"
+"POT-Creation-Date: 2026-12-22 11:56+0100\n"
 "PO-Revision-Date: 2026-11-24 13:42+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1073,6 +1073,7 @@ msgid ""
 "| `counter_not_saved` | Printed, but the next counter value could not be saved. |\n"
 "| `label_locked` | Another print held the label file too long. |\n"
 "| `prepare_failed` | The label could not be prepared for the printer. |\n"
+"| `internal` | An error of the server; it is logged. |\n"
 msgstr ""
 "| Kod | Anlamı |\n"
 "|---|---|\n"
@@ -1080,6 +1081,7 @@ msgstr ""
 "| `counter_not_saved` | Yazdırıldı, ancak sonraki sayaç değeri kaydedilemedi. |\n"
 "| `label_locked` | Başka bir yazdırma etiket dosyasını çok uzun süre tuttu. |\n"
 "| `prepare_failed` | Etiket yazıcı için hazırlanamadı. |\n"
+"| `internal` | Sunucunun bir hatası; günlüğe kaydedilir. |\n"
 
 #. type: Title ##
 #: docs/api.md
@@ -1936,7 +1938,7 @@ msgid ""
 "| `total` | integer | Labels to print: copies x rows. |\n"
 "| `rows_printed` | integer | Data rows printed in full: after a failure, print again with rows set to the next one (rows_printed + first row). |\n"
 "| `cancel_requested` | boolean | DELETE was sent. |\n"
-"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked or prepare_failed. |\n"
+"| `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |\n"
 "| `remark` | string or null | A note of the printer, for people. |\n"
 "| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |\n"
 "| `created` | string | UTC. |\n"
@@ -1957,7 +1959,7 @@ msgstr ""
 "| `total` | integer | Yazdırılacak etiketler: kopyalar x satırlar. |\n"
 "| `rows_printed` | integer | Tam olarak yazdırılan veri satırları: bir hatadan sonra rows değerini bir sonrakine ayarlayarak yeniden yazdırın (rows_printed + ilk satır). |\n"
 "| `cancel_requested` | boolean | DELETE gönderildi. |\n"
-"| `error` | null or Warning | Neden başarısız oldu: `printer_<code>`, counter_not_saved, label_locked ya da prepare_failed. |\n"
+"| `error` | null or Warning | Neden başarısız oldu: `printer_<code>`, counter_not_saved, label_locked, prepare_failed ya da internal. |\n"
 "| `remark` | string or null | Yazıcının insanlar için bir notu. |\n"
 "| `warnings` | array of Warning | Denetlenirken bulundu; yine de yazdırıldı. other_labels_loaded: yazıcı, etiketinkinden farklı etiketlerin takılı olduğunu bildiriyor (boyutları ya da ölçtüğü etiket aralığı); `printers.toml` içindeki bir yazıcı için, iş kuyruğa alındığında önizlemedeki gibi, yazıcı o sırada takılı etiketleri bildiriyorsa iş yazdırılırken yazıcının bildirdiğiyle değiştirilir. |\n"
 "| `created` | string | UTC. |\n"
@@ -4697,6 +4699,15 @@ msgstr ""
 #. type: Bullet: '- '
 #: docs/server-install.md
 msgid ""
+"`host` of a [USB printer](#usb) is its `usb://` address, of a NIIMBOT "
+"printer its serial port."
+msgstr ""
+"Bir [USB yazıcının](#usb) `host` değeri `usb://` adresidir, bir NIIMBOT "
+"yazıcınınki seri bağlantı noktasıdır."
+
+#. type: Bullet: '- '
+#: docs/server-install.md
+msgid ""
 "The settings of a model are those of the app's printer settings; the full "
 "list is in [docs/server.md](https://git.joshuahirsig.xyz/joshii/tavletta/src/"
 "branch/main/docs/server.md)."
@@ -4923,6 +4934,26 @@ msgid ""
 "`127.0.0.1:8790` of the host. CUPS queues of the host are\n"
 "`ipp://localhost:631/printers/<queue>` in `printers.toml`.\n"
 msgstr "Kapsayıcı bu durumda ana makinenin ağını paylaşır ve ana makinenin `127.0.0.1:8790` adresinde dinler. Ana makinenin CUPS kuyrukları `printers.toml` içinde `ipp://localhost:631/printers/<queue>` olur.\n"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"USB printers belong to the groups `lp` and `dialout` of the host. Their "
+"numbers differ: if this shows others than 7 and 20, set `TAVLETTA_LP_GID` "
+"and `TAVLETTA_DIALOUT_GID` in the file `.env` next to `compose.yaml`. For a "
+"NIIMBOT printer, also remove the `#` before its line in `compose.host.yaml`."
+msgstr ""
+"USB yazıcılar ana makinenin `lp` ve `dialout` gruplarına aittir. Numaraları "
+"farklı olabilir: bu komut 7 ve 20 dışında numaralar gösterirse "
+"`compose.yaml` yanındaki `.env` dosyasında `TAVLETTA_LP_GID` ve "
+"`TAVLETTA_DIALOUT_GID` değerlerini ayarlayın. NIIMBOT yazıcı için "
+"`compose.host.yaml` içindeki satırının başındaki `#` işaretini de kaldırın."
+
+#. type: Fenced code block (sh)
+#: docs/server-install.md
+#, no-wrap
+msgid "getent group lp dialout\n"
+msgstr ""
 
 #. type: Title ###
 #: docs/server-install.md
@@ -5211,6 +5242,44 @@ msgstr ""
 #. type: Title ###
 #: docs/server-install.md
 #, no-wrap
+msgid "USB printers { #usb }"
+msgstr "USB yazıcılar { #usb }"
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"The service has no access to devices. For USB printers and NIIMBOT printers, "
+"allow them with `sudo systemctl edit tavletta-server` (the group is `uucp` "
+"instead of `dialout` on Arch Linux), then restart the service with the "
+"printer plugged in:"
+msgstr ""
+"Hizmetin cihazlara erişimi yoktur. USB yazıcılar ve NIIMBOT yazıcılar için "
+"`sudo systemctl edit tavletta-server` ile izin verin (Arch Linux’ta grup "
+"`dialout` yerine `uucp`), ardından hizmeti yazıcı takılıyken yeniden "
+"başlatın:"
+
+#. type: Fenced code block (ini)
+#: docs/server-install.md
+#, no-wrap
+msgid ""
+"[Service]\n"
+"PrivateDevices=no\n"
+"DeviceAllow=char-usb rw\n"
+"DeviceAllow=char-ttyACM rw\n"
+"SupplementaryGroups=lp dialout\n"
+msgstr ""
+
+#. type: Plain text
+#: docs/server-install.md
+msgid ""
+"`tavletta list-printers` shows the address for `host` in `printers.toml`."
+msgstr ""
+"`tavletta list-printers`, `printers.toml` içindeki `host` için adresi "
+"gösterir."
+
+#. type: Title ###
+#: docs/server-install.md
+#, no-wrap
 msgid "Updating { #native-update }"
 msgstr "Güncelleme { #native-update }"
 
@@ -5315,11 +5384,11 @@ msgstr ""
 #: docs/server-install.md
 msgid ""
 "Reload, restart and logs work as in [option B](#native-service). The service "
-"prints to network printers; it has no access to devices."
+"prints to network printers; [USB printers](#usb) have to be allowed."
 msgstr ""
 "Yeniden yükleme, yeniden başlatma ve günlükler [B seçeneğindeki](#native-"
-"service) gibi çalışır. Hizmet ağ yazıcılarına yazdırır; cihazlara erişimi "
-"yoktur."
+"service) gibi çalışır. Hizmet ağ yazıcılarına yazdırır; [USB yazıcılara]"
+"(#usb) izin verilmesi gerekir."
 
 #. type: Title ###
 #: docs/server-install.md

@@ -312,6 +312,30 @@ def _network(text: str):
         ) from None
 
 
+def _origin(text: str) -> str:
+    """A web origin as browsers send it (oidc.origin_of()); one with a path
+    or a * would never match and only seem to allow a page."""
+    from urllib.parse import urlsplit
+
+    from tavletta.server.oidc import origin_of
+
+    given = text.strip()
+    if given == "null":  # what a sandboxed page or a local file sends
+        return given
+    try:
+        parts = urlsplit(given)
+        host = parts.hostname or ""
+        named = re.fullmatch(r"[a-z0-9._-]+|[0-9a-f:.]*:[0-9a-f:.]*", host)
+        rest = parts.path not in ("", "/") or parts.query or parts.fragment or "@" in given
+        if parts.scheme and named and not rest:
+            return origin_of(given)
+    except ValueError:  # a port that is none, brackets that do not match
+        pass
+    raise argparse.ArgumentTypeError(
+        _("expected a web origin such as https://app.example: %s") % text
+    )
+
+
 def _server_options(command: argparse.ArgumentParser) -> None:
     """What `serve` and `mcp` share: where the labels are, which printers."""
     command.add_argument(
@@ -415,6 +439,7 @@ def _server_parsers(commands) -> None:
     serve.add_argument(
         "--allow-origin",
         metavar="URL",
+        type=_origin,
         action="append",
         default=[],
         help=_("allow requests from web pages of this origin; repeatable"),
@@ -707,17 +732,17 @@ def _dry_run(job: Job, output: str | None, unit) -> int:
     one PNG."""
     try:
         if output == "-":
-            _copy, label = next(job.labels())
+            _number, label = next(job.labels())
             job.image(label)
             _write_png(*job.export(label), "-")
             return EXIT_OK
         targets = _output_paths(output, job.renders) if output else None
-        for copy, label in job.labels():
-            if copy == 1:
+        for number, label in job.labels():
+            if number == 1:
                 job.image(label)
             if targets:
                 _write_png(*job.export(label), next(targets))
-            _out("\t".join([str(copy)] + [_one_line(t) for t in _contents(label)]))
+            _out("\t".join([str(number)] + [_one_line(t) for t in _contents(label)]))
     except PrepareFailed as e:
         raise _prepare_failed(e, unit) from None
     return EXIT_OK
@@ -747,12 +772,12 @@ def _dry_run_series(series: Series, output: str | None, unit) -> int:
         targets = _output_paths(output, renders) if output else None
         for position, index in enumerate(series.indexes):
             row_job = job(position, index)
-            for copy, label in row_job.labels():
-                if copy == 1 and position == 0:
+            for number, label in row_job.labels():
+                if number == 1 and position == 0:
                     row_job.image(label)
                 if targets:
                     _write_png(*row_job.export(label), next(targets))
-                fields = [str(index + 1), str(copy)] + [_one_line(t) for t in _contents(label)]
+                fields = [str(index + 1), str(number)] + [_one_line(t) for t in _contents(label)]
                 _out("\t".join(fields))
     except PrepareFailed as e:
         raise _prepare_failed(e, unit) from None
@@ -1047,13 +1072,10 @@ def _read_rows(path: Path, sheet: str, asked: bool) -> list[dict[str, str]]:
         book = read_book(path, sheet)
     except (OSError, MergeError) as e:
         raise CliError(data_error_text(e, _name(path)), EXIT_FILE) from None
-    # never another sheet than the one asked for; a CSV file has no sheets:
-    # a sheet saved with the label (the file was a spreadsheet once) is
-    # ignored, one given with --sheet is refused
-    if sheet and not book.sheets and not asked:
-        sheet = ""
-    if sheet and book.sheet != sheet:
-        raise CliError(data_error_text(MergeError("no_sheet", sheet), _name(path)), EXIT_USAGE)
+    try:
+        book.check_sheet(sheet, asked)
+    except MergeError as e:
+        raise CliError(data_error_text(e, _name(path)), EXIT_USAGE) from None
     return book.table.rows
 
 
