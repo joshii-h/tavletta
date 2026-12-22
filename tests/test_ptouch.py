@@ -12,6 +12,7 @@ import socket
 import threading
 import time
 import tty
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -25,6 +26,7 @@ from tavletta.backends import net, ptouch, usb
 from tavletta.backends.base import (
     CassetteInfo,
     FoundPrinter,
+    PreparedLabel,
     PrinterError,
     PrinterInfo,
     PrinterTimeout,
@@ -864,7 +866,7 @@ def test_query_unknown_network_model(fake):
 def test_print(fake):
     backend = PTouch()
     image = backend.prepare(label(12), PrintOptions())
-    assert image.height == 70 and image.info["lpi"] == 180
+    assert image.height == 70 and image.dpi == 180
     events = []
     assert (
         backend.print_label(image, "ptouch.local", PrintOptions(copies=2), events.append) is None
@@ -885,7 +887,7 @@ def test_print_high_res_and_chain(fake):
     backend = PTouch()
     options = PrintOptions(high_res=True, chain=True, cut="half", feed_mm=3)
     image = backend.prepare(label(12), options)
-    assert image.height == 70 and image.info["lpi"] == 360
+    assert image.height == 70 and image.dpi == 360
     normal = backend.prepare(label(12), PrintOptions())
     # twice the columns for the same length
     assert abs(image.width / 360 - normal.width / 180) * 25.4 < 0.5
@@ -935,8 +937,7 @@ def test_print_errors(fake):
     with pytest.raises(PrinterError) as raised:
         backend.print_label(image, "ptouch.local", PrintOptions())
     assert raised.value.code == "bad_cassette"
-    too_long = Image.new("RGB", (8000, 70), "white")
-    too_long.info["lpi"] = 180
+    too_long = PreparedLabel(Image.new("RGB", (8000, 70), "white"), 180)
     with pytest.raises(PrinterError) as raised:
         backend.print_label(too_long, "ptouch.local", PrintOptions())
     assert raised.value.code == "too_long"
@@ -1051,8 +1052,7 @@ def test_network_printer_without_status_is_named_by_its_host(fake, monkeypatch):
     """No status, so no model byte: the model reported before, the host
     name or its DNS-SD name choose the head, not the tape width."""
     fake.printer.status = lambda kind=0: b""
-    image = Image.new("RGB", (100, 70), "white")
-    image.info.update(lpi=180, tape_mm=12)
+    image = PreparedLabel(Image.new("RGB", (100, 70), "white"), 180, tape_mm=12)
     backend = PTouch()
     backend.print_label(image, "ptouch.local", PrintOptions())  # nothing known: 128 pins
     assert len(fake.printer.pages[-1]["lines"][0]) == 16
@@ -1111,12 +1111,11 @@ def test_feed_range_per_model():
 def test_tube_is_at_most_500_mm(fake):
     fake.printer.width, fake.printer.media = 12, 0x11
     backend = PTouch()
-    image = Image.new("RGB", (round(600 / 25.4 * 180), 66), "white")
-    image.info["lpi"] = 180
+    image = PreparedLabel(Image.new("RGB", (round(600 / 25.4 * 180), 66), "white"), 180)
     with pytest.raises(PrinterError) as raised:
         backend.print_label(image, "ptouch.local", PrintOptions())
     assert raised.value.code == "too_long" and raised.value.params["max_mm"] == 500
-    image = image.crop((0, 0, round(400 / 25.4 * 180), 66))
+    image = replace(image, image=image.image.crop((0, 0, round(400 / 25.4 * 180), 66)))
     backend.print_label(image, "ptouch.local", PrintOptions())
     assert fake.printer.pages[0]["z"][:2] == b"\x86\x11"
 
@@ -1343,7 +1342,7 @@ def test_tcp_query_and_print(tcp_printer):
     assert (info.model, info.tape_mm) == ("PT-P900W", 12)
     assert info.cassette.printable_mm == 10.6  # 150 pins at 360 dpi
     image = backend.prepare(label(12), PrintOptions(info=info))
-    assert image.height == 150 and image.info["lpi"] == 360
+    assert image.height == 150 and image.dpi == 360
     backend.print_label(image, "127.0.0.1", PrintOptions(copies=2, cut="none"))
     pages = tcp_printer.printer.pages
     assert len(pages) == 2 and pages[0]["compression"] == 0 and pages[0]["M"] == b"\x00"
@@ -1395,8 +1394,8 @@ def test_tcp_printer_that_reads_slowly(monkeypatch):
     # the page timeout short, the job's rate cap as for a real printer
     monkeypatch.setattr(ptouch, "min_rate", lambda model, high_res: 1000.0)
     monkeypatch.setattr(net, "CHUNK", 4096)
-    image = Image.new("RGB", (1200, 150), "black")  # 70 bytes a line, uncompressed
-    image.info["lpi"] = 360
+    # 70 bytes a line, uncompressed
+    image = PreparedLabel(Image.new("RGB", (1200, 150), "black"), 360)
     begin = time.monotonic()
     PTouch(port=server.getsockname()[1]).print_label(
         image, "127.0.0.1", PrintOptions(copies=2, cut="none")
@@ -1540,6 +1539,6 @@ def test_high_resolution_keeps_2d_code_modules_whole(monkeypatch, symbology):
         elements=[CodeElement(data="https://example.org/" + symbology, symbology=symbology)],
     )
     image = backend.prepare(code, PrintOptions(high_res=True))
-    assert image.info["lpi"] == 360
-    histogram = image.convert("L").histogram()
+    assert image.dpi == 360
+    histogram = image.image.convert("L").histogram()
     assert sum(histogram[1:255]) == 0  # no row averaged with another

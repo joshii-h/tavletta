@@ -1,5 +1,5 @@
 """A PDF of image pages: each page one image filling it, the page exactly
-the size in mm the image carries (info["size_mm"]), else its pixels at the
+the size in mm it carries (PreparedLabel.size_mm), else its pixels at the
 given resolution.
 
 The images are embedded without loss (Flate): 1 bit per pixel when a page
@@ -16,6 +16,8 @@ import zlib
 from collections.abc import Iterable
 
 from PIL import Image, ImageChops
+
+from tavletta.backends.base import LabelImage, PreparedLabel
 
 POINTS_PER_MM = 72 / 25.4
 LEVEL = 6  # zlib: good enough, and quick on a full A4 page
@@ -46,11 +48,10 @@ def pixels(image: Image.Image) -> tuple[str, int, bytes]:
     return "DeviceGray", 1, image.tobytes()
 
 
-def _size_pt(image: Image.Image, dpi: float) -> tuple[float, float]:
-    size_mm = image.info.get("size_mm")
-    if size_mm:
-        return size_mm[0] * POINTS_PER_MM, size_mm[1] * POINTS_PER_MM
-    return image.width * 72 / dpi, image.height * 72 / dpi
+def _size_pt(page: PreparedLabel, dpi: float) -> tuple[float, float]:
+    if page.size_mm:
+        return page.size_mm[0] * POINTS_PER_MM, page.size_mm[1] * POINTS_PER_MM
+    return page.width * 72 / dpi, page.height * 72 / dpi
 
 
 def _placement(
@@ -93,7 +94,7 @@ def _compressed(image: Image.Image) -> tuple[str, int, bytes, bytes]:
     return space, bits, b"FlateDecode", data
 
 
-def encode(pages: Iterable[Image.Image], dpi: float, limit: int = 0) -> bytes:
+def encode(pages: Iterable[LabelImage], dpi: float, limit: int = 0) -> bytes:
     """The pages as one PDF document. With a limit (bytes), no further
     page is taken from pages once another one as large as the last would
     take the document over it (the first page always goes in): the caller
@@ -102,8 +103,9 @@ def encode(pages: Iterable[Image.Image], dpi: float, limit: int = 0) -> bytes:
     objects: list[list[bytes]] = [[], []]  # 1: catalog, 2: page tree, filled in at the end
     kids = []
     size = 0
-    for image in pages:
-        width, height = _size_pt(image, dpi)
+    for page in map(PreparedLabel.of, pages):
+        width, height = _size_pt(page, dpi)
+        image = page.image
         space, bits, method, data = _compressed(image)
         size += len(data)
         number = len(objects) + 1  # the page; its content and image follow

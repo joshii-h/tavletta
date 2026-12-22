@@ -81,10 +81,10 @@ def test_the_cab_offers_the_offset():
 def test_shift_along_moves_whole_rows(mode):
     image = Image.new(mode, (4, 20), "white")
     image.putpixel((1, 5), 0)
-    image.info["dots_per_mm"] = 12.0
+    image.info["kept"] = True
     down = shift_along(image, 0.25, DOTS)  # 3 rows
     assert ink_bbox(down.convert("L"), 255) == (1, 8, 2, 9)
-    assert down.info["dots_per_mm"] == 12.0 and down.mode == mode
+    assert down.info["kept"] and down.mode == mode
     assert ink_bbox(shift_along(image, -0.5, DOTS).convert("L"), 255) is None  # cut off
     assert shift_along(image, 0.04, DOTS) is image  # less than half a dot
 
@@ -96,9 +96,9 @@ def test_the_offset_moves_only_what_is_sent():
     backend = get_backend("cab")
     plain = backend.prepare(filled(tag()), options())
     moved = backend.prepare(filled(tag()), options(1.25))
-    assert moved.size == plain.size and moved.info == plain.info
-    left, top, right, bottom = ink_bbox(plain, "white")
-    assert ink_bbox(moved, "white") == (left, top + 15, right, bottom + 15)
+    assert moved.size == plain.size and (moved.dpi, moved.size_mm) == (plain.dpi, plain.size_mm)
+    left, top, right, bottom = ink_bbox(plain.image, "white")
+    assert ink_bbox(moved.image, "white") == (left, top + 15, right, bottom + 15)
 
 
 def test_the_offset_moves_along_the_feed_for_labels_along_the_roll():
@@ -107,8 +107,8 @@ def test_the_offset_moves_along_the_feed_for_labels_along_the_roll():
     label.orientation = "along"
     plain = backend.prepare(label, options())
     moved = backend.prepare(label, options(-0.5))
-    left, top, right, bottom = ink_bbox(plain, "white")
-    assert ink_bbox(moved, "white") == (left, top - 6, right, bottom - 6)
+    left, top, right, bottom = ink_bbox(plain.image, "white")
+    assert ink_bbox(moved.image, "white") == (left, top - 6, right, bottom - 6)
 
 
 def test_a_label_moved_into_place_sends_the_old_job_with_the_offset():
@@ -118,9 +118,9 @@ def test_a_label_moved_into_place_sends_the_old_job_with_the_offset():
     backend = get_backend("cab")
     old = backend.prepare(filled(tag(1.25)), options())
     new = backend.prepare(filled(tag()), options(1.25))
-    assert old.tobytes() == new.tobytes()
+    assert old.image.tobytes() == new.image.tobytes()
     jobs = [
-        cab.build_job(i, DOTS, 1.4, 1, "transfer", 50, True, i.info["size_mm"]) for i in (old, new)
+        cab.build_job(i.image, DOTS, 1.4, 1, "transfer", 50, True, i.size_mm) for i in (old, new)
     ]
     assert jobs[0] == jobs[1]
     assert b"S l1;0,0,18.6,20,40\r\nO R\r\nI:Label;0,0,0;TAVLETTA\r\n" in jobs[0]

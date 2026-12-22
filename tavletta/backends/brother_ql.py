@@ -30,11 +30,13 @@ from tavletta.backends.base import (
     CoverOpen,
     FoundPrinter,
     HostMemory,
+    LabelImage,
     LabelSize,
     LabelTooLong,
     OutOfLabels,
     OutOfPaper,
     PaperJam,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterInfo,
@@ -676,9 +678,9 @@ def _finished(s: _Session) -> bool:
 # --- geometry ---------------------------------------------------------------------
 
 
-def _scale(image: Image.Image) -> int:
-    """2 for an image rendered for 600 dpi (high resolution), else 1."""
-    return 2 if image.info.get("quality") == "high" else 1
+def _scale(label: PreparedLabel) -> int:
+    """2 for a label rendered at 600 dpi (high quality), else 1."""
+    return 2 if label.dpi == 2 * DPI else 1
 
 
 def _fit(image: Image.Image, width: int, height: int) -> Image.Image:
@@ -862,19 +864,24 @@ class _BrotherQL(Backend):
     # --- printing ------------------------------------------------------------
 
     @abstractmethod
-    def label_media(self, image: Image.Image) -> Media:
-        """The roll the image was made for."""
+    def check_size(self, label: PreparedLabel) -> None:
+        """Refuse a label too long or too wide, before connecting."""
 
     @abstractmethod
-    def fit(self, image: Image.Image, made_for: Media, media: Media) -> Image.Image:
-        """The image (printer orientation) on the loaded roll's printable area."""
+    def label_media(self, label: PreparedLabel) -> Media:
+        """The roll the label was made for."""
+
+    @abstractmethod
+    def fit(self, image: Image.Image, media: Media, scale: int) -> Image.Image:
+        """The image (printer orientation, rendered `scale` times as fine as
+        the head) on the loaded roll's printable area."""
 
     def to_printer(self, image: Image.Image) -> Image.Image:
         return image
 
     def plan(
         self,
-        image: Image.Image,
+        label: PreparedLabel,
         options: PrintOptions,
         host: str,
         status,
@@ -882,13 +889,13 @@ class _BrotherQL(Backend):
     ) -> _Plan:
         """`two_color`: the kind of job to send, else the roll decides (as
         far as known), else the choice in the dialog."""
-        made_for = self.label_media(image)
+        made_for = self.label_media(label)
         media = _roll(made_for, status)
         model = self.model_for(host, status) or (WIDE if media.wide else NARROW)
         two_color = _two_color_job(model, media, two_color, _two_color_rolls.get(host), options)
         high_res = options.quality == "high" and model.high_res and not two_color
-        scale = _scale(image)
-        printed = self.fit(self.to_printer(image), made_for, media)
+        scale = _scale(label)
+        printed = self.fit(self.to_printer(label.image), media, scale)
         printed = _resolution(printed, scale, high_res)
         if not media.die_cut:
             printed = _length_checked(printed, model, high_res)
@@ -912,17 +919,19 @@ class _BrotherQL(Backend):
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
+        label = PreparedLabel.of(image)
+        self.check_size(label)
         copies = max(1, options.copies)
         with session(host, self.port, usb.PRINT_WAIT) as s:
             status = s.ask()
             if status is not None:
                 status = _wait_idle(s, _checked(status))
-            plan = self.plan(image, options, host, status)
+            plan = self.plan(label, options, host, status)
             report_progress(progress, 1, copies)
             try:
                 done = self._send(s, plan, options, progress)
@@ -932,7 +941,7 @@ class _BrotherQL(Backend):
                 # the 62 mm roll is the other one (red and black or plain):
                 # the printer refused the job before printing, send it the
                 # other way [assumed: refused before anything is printed]
-                plan = self.plan(image, options, host, status, not plan.two_color)
+                plan = self.plan(label, options, host, status, not plan.two_color)
                 s.drop()  # the rest of the refused job's notices
                 try:
                     done = self._send(s, plan, options, progress, retry=True)
@@ -1072,14 +1081,17 @@ class BrotherQL(_BrotherQL):
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        image = super().prepare(label, options, safe_mm)
-        image.info.update(tape_mm=label.tape_mm, quality=options.quality)
-        return image
+    ) -> PreparedLabel:
+        image = self.print_image(label, options, safe_mm)
+        dpi = self.raster(label.tape_mm, options).dpi
+        return PreparedLabel(image, dpi, tape_mm=label.tape_mm)
 
-    def label_media(self, image: Image.Image) -> Media:
-        media = continuous_media(image.info.get("tape_mm", 0))
-        across = image.height // _scale(image)  # dots of the head, also in high quality
+    def check_size(self, label: PreparedLabel) -> None:
+        check_length(label.width / (DPI * _scale(label)) * 25.4, self.capabilities)
+
+    def label_media(self, label: PreparedLabel) -> Media:
+        media = continuous_media(label.tape_mm or 0)
+        across = label.height // _scale(label)  # dots of the head, also in high quality
         if media is None:  # not made by prepare(): by its height
             media = next((m for m in CONTINUOUS if m.dots[0] == across), None)
         if media is None:
@@ -1090,25 +1102,13 @@ class BrotherQL(_BrotherQL):
         """Label space (x along the roll) to raster lines across the head."""
         return image.rotate(90, expand=True)
 
-    def fit(self, image: Image.Image, made_for: Media, media: Media) -> Image.Image:
+    def fit(self, image: Image.Image, media: Media, scale: int) -> Image.Image:
         """Another width loaded ("print anyway"): scaled to it, like the VC-500W."""
-        scale = _scale(image)
         across = media.dots[0] * scale
         if image.width == across:
             return image
         length = max(1, round(image.height * across / image.width))
         return image.convert("RGB").resize((across, length), Image.Resampling.LANCZOS)
-
-    def print_label(
-        self,
-        image: Image.Image,
-        host: str,
-        options: PrintOptions,
-        progress: ProgressCallback | None = None,
-    ) -> PrintResult | None:
-        dpi = DPI * _scale(image)
-        check_length(image.width / dpi * 25.4, self.capabilities)
-        return super().print_label(image, host, options, progress)
 
 
 class BrotherQLDieCut(_BrotherQL):
@@ -1142,42 +1142,25 @@ class BrotherQLDieCut(_BrotherQL):
         scale = 2 if options.quality == "high" else 1
         return replace(raster, across=scale, along_step=scale)
 
-    def prepare(
-        self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        """In printer orientation (x across the head), the whole label; the
-        unprintable rim is cut off when printing."""
-        image = super().prepare(replace(label, auto_length=False), options, safe_mm)
-        if label.orientation == "along":
-            image = image.rotate(90, expand=True)
-        image.info.update(size_mm=label.media_size(), quality=options.quality)
-        return image
+    along_turn = 90
+    prepare = Backend.prepare_die_cut  # the unprintable rim is cut off when printing
 
-    def label_media(self, image: Image.Image) -> Media:
-        size = image.info.get("size_mm")
+    def check_size(self, label: PreparedLabel) -> None:
+        check_width(label.width / (DPI * _scale(label)) * 25.4, self.capabilities)
+
+    def label_media(self, label: PreparedLabel) -> Media:
+        size = label.size_mm
         if size is None:  # not made by prepare(): by its size in dots
-            dpi = DPI * _scale(image)
-            size = (image.width / dpi * 25.4, image.height / dpi * 25.4)
+            dpi = DPI * _scale(label)
+            size = (label.width / dpi * 25.4, label.height / dpi * 25.4)
         media = die_cut_media(*size)
         if media is None:
             raise UnsupportedSize("no die-cut label is %.1f × %.1f mm" % size)
         return media
 
-    def fit(self, image: Image.Image, made_for: Media, media: Media) -> Image.Image:
+    def fit(self, image: Image.Image, media: Media, scale: int) -> Image.Image:
         """The label at the loaded size (scaled if other labels are loaded:
         "print anyway"), then its printable area."""
-        scale = _scale(image)
         dpi = DPI * scale
         image = _fit(image, mm_to_px(media.width_mm, dpi), mm_to_px(media.length_mm, dpi))
         return _crop_centre(image, media.dots[0] * scale, media.dots[1] * scale, scale)
-
-    def print_label(
-        self,
-        image: Image.Image,
-        host: str,
-        options: PrintOptions,
-        progress: ProgressCallback | None = None,
-    ) -> PrintResult | None:
-        dpi = DPI * _scale(image)
-        check_width(image.width / dpi * 25.4, self.capabilities)
-        return super().print_label(image, host, options, progress)

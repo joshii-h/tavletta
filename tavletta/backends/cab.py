@@ -44,10 +44,12 @@ from tavletta.backends.base import (
     FoundPrinter,
     HeadOpen,
     HostMemory,
+    LabelImage,
     LabelNotFound,
     LabelSize,
     OutOfLabels,
     PackedImage,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterInfo,
@@ -187,6 +189,10 @@ def dpi_for(dots_per_mm: float) -> float:
     """Exact, not rounded: 12 dots/mm is 304.8 dpi, and a 100 mm label must
     come out as 1200 dots, not 1201."""
     return dots_per_mm * 25.4
+
+
+def _dots_per_mm(dpi: float) -> float:
+    return round(dpi / 25.4, 6)
 
 
 # --- answers ----------------------------------------------------------------------
@@ -441,7 +447,7 @@ def _mm(value: float) -> str:
     return ("%.2f" % value).rstrip("0").rstrip(".")
 
 
-def encode_png(image: Image.Image | PackedImage) -> bytes:
+def encode_png(image: LabelImage | PackedImage) -> bytes:
     """Black and white (a packed image is already)."""
     return PackedImage.of(image).png
 
@@ -715,31 +721,23 @@ class Cab(Backend):
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        """In printer orientation: x across the print head, y along the feed.
-        The resolution it was made for travels with the image (info)."""
-        # what it is rendered at (12 dots/mm, not 11.999… from 304.8 dpi)
-        dots = round(self.raster(label.tape_mm, options).dpi / 25.4, 6)
-        image = super().prepare(replace(label, auto_length=False), options, safe_mm)
-        if label.orientation == "along":
-            image = image.rotate(-90, expand=True)
+    ) -> PreparedLabel:
+        prepared = self.prepare_die_cut(label, options, safe_mm)
         # where this printer puts the print along the feed, made up for:
         # the label prints where the preview shows it
         offset = self.setting(options, "offset_mm")  # a Distance: always a float
-        image = shift_along(image, offset if isinstance(offset, float) else 0.0, dots)
-        image.info["dots_per_mm"] = dots
-        # in printer orientation too: x across the print head (build_job)
-        image.info["size_mm"] = label.media_size()
-        return image
+        mm = offset if isinstance(offset, float) else 0.0
+        assert prepared.dpi is not None
+        return replace(prepared, image=shift_along(prepared.image, mm, _dots_per_mm(prepared.dpi)))
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
-        return self._print([image], host, options, progress)
+        return self._print([PreparedLabel.of(image)], host, options, progress)
 
     def series_batch(self, options: PrintOptions) -> int:
         """A series as jobs of "labels_per_job" labels (1: label by label)."""
@@ -753,11 +751,11 @@ class Cab(Backend):
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
-        return self._print(list(images), host, options, progress)
+        return self._print(images, host, options, progress)
 
     def _print(
         self,
-        images: list[Image.Image | PackedImage],
+        prepared: Sequence[PreparedLabel | PackedImage],
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None,
@@ -766,11 +764,11 @@ class Cab(Backend):
         options.copies of each. A problem once the job was sent carries
         the labels printed for certain (params "printed", of "copies")
         and, if more may have printed, "printed_max" (_Tally)."""
-        first = images[0]
-        rendered = float(first.info.get("dots_per_mm", self._dots(host)))
+        first = prepared[0]
+        rendered = _dots_per_mm(first.dpi) if first.dpi else self._dots(host)
         check_width(first.width / rendered, self.capabilities)
         copies = max(1, options.copies)
-        total = copies * len(images)
+        total = copies * len(prepared)
         method = str(self.setting(options, "method"))
         # H needs a speed: the printer's own, if its web interface tells it
         speed = (web_setup(host).speed if method in METHOD_CODES else None) or DEFAULT_SPEED
@@ -792,9 +790,9 @@ class Cab(Backend):
             dots = rendered  # a printer that does not tell: as rendered, nothing learned
             if version.model:
                 dots = self.reported[host] = version.dots_per_mm
-            size_mm = first.info.get("size_mm")
+            size_mm = first.size_mm
             # else rendered again (RenderAgain)
-            images = [_for_resolution(image, rendered, dots) for image in images]
+            images = [_for_resolution(label, rendered, dots) for label in prepared]
             upside_down = self.setting(options, "upside_down") is True
             if len(images) == 1:
                 job = build_job(
@@ -858,12 +856,12 @@ class Cab(Backend):
 
 
 def _for_resolution(
-    image: Image.Image | PackedImage, rendered: float, dots: float
+    image: PreparedLabel | PackedImage, rendered: float, dots: float
 ) -> Image.Image | PackedImage:
     """for_resolution(); a packed image unpacked for it only if it is to
     be scaled, and packed again."""
     if not isinstance(image, PackedImage):
-        return for_resolution(image, rendered, dots)
+        return for_resolution(image.image, rendered, dots)
     if math.isclose(rendered, dots):
         return image
     return PackedImage.of(for_resolution(image.open(), rendered, dots))

@@ -6,6 +6,7 @@ including garbage, and the backend contract against a fake printer."""
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -33,6 +34,7 @@ from tavletta.backends.base import (
     OutOfPaper,
     PaperJam,
     PortClosed,
+    PreparedLabel,
     PrinterError,
     PrinterInfo,
     PrinterPaused,
@@ -460,7 +462,7 @@ def test_escpos_rotates_the_label_into_rows(monkeypatch):
     backend = escpos.EscPos()
     label = Label(printer="escpos", tape_mm=58, elements=[], background="#000000")
     image = backend.prepare(label, PrintOptions())
-    assert image.height == 384 and image.info[raw.DPI_INFO] == raw.DPI["203"]
+    assert image.height == 384 and image.dpi == raw.DPI["203"]
     # one black dot at the start of the label, at its top edge
     image = Image.new("RGB", (40, 384), "white")
     image.putpixel((0, 0), (0, 0, 0))
@@ -670,8 +672,7 @@ def test_zpl_auto_resolution_per_printer(monkeypatch):
     backend.query("a.invalid")  # 300 dpi
     assert backend.reported == {"a.invalid": raw.DPI["300"]}
     # rendered at 150 dpi: twice as large, every dot a block of dots
-    image = Image.new("RGB", (8, 4), "white")
-    image.info[raw.DPI_INFO] = raw.DPI["300"] / 2
+    image = PreparedLabel(Image.new("RGB", (8, 4), "white"), raw.DPI["300"] / 2)
     backend.print_label(image, "a.invalid", PrintOptions())
     assert b"^PW16\n" in printer.jobs[-1]
     # no answer now: what it reported before
@@ -679,11 +680,11 @@ def test_zpl_auto_resolution_per_printer(monkeypatch):
     backend.print_label(image, "a.invalid", PrintOptions())
     assert b"^PW16\n" in printer.jobs[-1]
     # rendered at 600 dpi: halving would drop thin lines, render anew
-    image.info[raw.DPI_INFO] = raw.DPI["600"]
+    image = replace(image, dpi=raw.DPI["600"])
     with pytest.raises(RenderAgain):
         backend.print_label(image, "a.invalid", PrintOptions())
     # rendered at 203 dpi: 1.5 times would spoil lines, render anew
-    image.info[raw.DPI_INFO] = raw.DPI["203"]
+    image = replace(image, dpi=raw.DPI["203"])
     with pytest.raises(RenderAgain):
         backend.print_label(image, "a.invalid", PrintOptions())
     assert backend.dpi(PrintOptions(host="a.invalid")) == raw.DPI["300"]
@@ -811,11 +812,11 @@ def test_print_renders_at_the_chosen_resolution(monkeypatch):
     label = _sample_label(backend)
     image = backend.prepare(label, options)
     assert image.size == (1200, 600)  # 100 × 50 mm at 12 dots per mm
-    assert image.info[raw.DPI_INFO] == raw.DPI["300"]
+    assert image.dpi == raw.DPI["300"]
     backend.print_label(image, "epl.invalid", options)
     assert b"\nq1200\nQ600,24\n" in printer.jobs[0]  # the gap: 2 mm = 24 dots
-    # an image without the resolution (not from prepare) uses the setting
-    image.info.clear()
+    # a plain image (not from prepare) uses the setting
+    image = image.image
     backend.print_label(image, "epl.invalid", options)
     assert b"\nq1200\nQ600,24\n" in printer.jobs[1]
     # at 203 dpi the same image would be 150 mm wide: refused, not sent
@@ -966,12 +967,12 @@ def test_prepare_reads_the_resolution_once(backend_id, monkeypatch):
         label = Label(printer="zpl", auto_length=False, orientation="across")
         label.set_media_size(50, 25)
         image = backend.prepare(label, options)
-        assert image.info[raw.DPI_INFO] == 8 * 25.4
+        assert image.dpi == 8 * 25.4
         assert image.width == round(50 / 25.4 * 8 * 25.4)  # 400 dots: 203 dpi
     else:
         label = Label(printer="escpos", tape_mm=80)
         image = backend.prepare(label, options)
-        assert image.info[raw.DPI_INFO] == 8 * 25.4
+        assert image.dpi == 8 * 25.4
         assert image.height == escpos.head_dots(80, 8 * 25.4)
 
 

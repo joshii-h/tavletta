@@ -28,6 +28,8 @@ from tavletta.backends.base import (
     Capabilities,
     FoundPrinter,
     HostMemory,
+    LabelImage,
+    PreparedLabel,
     PrinterError,
     PrinterInfo,
     PrinterPaused,
@@ -60,10 +62,6 @@ ANSWER_TIMEOUT = 1.0  # a status answer: silence after this means "unknown"
 # for its end again and again)
 ANSWER_MAX = 64 * 1024
 SERVICE = "_pdl-datastream._tcp"  # raw printing on port 9100, announced by mDNS
-DPI_INFO = "tavletta_dpi"  # image.info: the resolution prepare() rendered for
-# PrintOptions.settings: the resolution prepare() chose, so that the render
-# (raster()) uses the same one although the printer may report meanwhile
-PINNED_DPI = "_tavletta_dpi"
 
 # the resolutions of the dpi settings: the print heads have whole dots per
 # mm (8, 12, 24), so "203 dpi" is 203.2 and a 100 mm label 800 dots
@@ -167,11 +165,6 @@ def _connect(host: str, port: int, wait: float = usb.BUSY_WAIT):
     """TCP to the printer's port, or its USB device: the same language
     (net.connect). Replaced in tests."""
     return net.connect(host, port, SOCKET_TIMEOUT, wait, MIN_RATE)
-
-
-def pin_dpi(options: PrintOptions, dpi: float) -> PrintOptions:
-    """The options with the resolution fixed for one render (PINNED_DPI)."""
-    return replace(options, settings={**options.settings, PINNED_DPI: float(dpi)})
 
 
 class Session:
@@ -354,9 +347,6 @@ class RawBackend(Backend):
         """The resolution of a job: the setting, or what the printer
         reported ("auto"), else the default. Without a dpi setting the
         printer has one resolution, capabilities.dpi."""
-        pinned = options.settings.get(PINNED_DPI)
-        if isinstance(pinned, float):
-            return pinned
         if not self.has_setting("dpi"):
             return self.capabilities.dpi
         choice = self.setting(options, "dpi")
@@ -371,17 +361,13 @@ class RawBackend(Backend):
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        """Die-cut labels in printer orientation: x across the print head,
-        y along the feed, the first row leaves the printer first. The
-        resolution it was made for travels with the image (info)."""
-        dpi = self.dpi(options)  # read once: the render uses the same
-        options = pin_dpi(options, dpi)
-        image = super().prepare(replace(label, auto_length=False), options, safe_mm)
-        if label.orientation == "along":
-            image = image.rotate(-90, expand=True)
-        image.info[DPI_INFO] = dpi
-        return image
+    ) -> PreparedLabel:
+        # read once: the printer may report another resolution meanwhile
+        dpi = self.dpi(options)
+        # rendered at the reported one, also if the "dpi" setting says another
+        reported = options.info.dpi if options.info else None
+        prepared = self.prepare_die_cut(label, options, safe_mm, reported or dpi)
+        return replace(prepared, dpi=dpi)
 
     # --- status and printing
 
@@ -427,14 +413,15 @@ class RawBackend(Backend):
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
         """Send the job once the printer reports no problem. These printers
         do not report when a job is done: progress ends when it is sent."""
-        rendered = float(image.info.get(DPI_INFO) or self.dpi(options))
+        label = PreparedLabel.of(image)
+        image, rendered = label.image, label.dpi or self.dpi(options)
         self.check(image, rendered, host)
         copies = max(1, options.copies)
         options = replace(options, copies=copies)

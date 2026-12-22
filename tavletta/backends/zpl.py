@@ -23,6 +23,7 @@ from tavletta.backends.base import (
     Choice,
     HeadOpen,
     HostMemory,
+    LabelImage,
     LabelNotFound,
     LabelSize,
     Level,
@@ -545,7 +546,7 @@ class Zpl(RawBackend):
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,

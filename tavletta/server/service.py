@@ -36,7 +36,13 @@ from urllib.parse import SplitResult, urlsplit, urlunsplit
 
 from tavletta import __version__
 from tavletta.backends import backends, get_backend
-from tavletta.backends.base import Backend, PrinterError, PrinterInfo, PrintOptions
+from tavletta.backends.base import (
+    Backend,
+    PreparedLabel,
+    PrinterError,
+    PrinterInfo,
+    PrintOptions,
+)
 from tavletta.cli import (
     EXIT_COUNTER,
     EXIT_FILE,
@@ -1298,7 +1304,7 @@ class Service:
     @staticmethod
     def _printer_image(job: Job, label: Label):
         try:
-            return job.image(label)
+            return PreparedLabel.of(job.image(label)).image
         except PrepareFailed as e:
             if isinstance(e.__cause__, RenderTooLarge):
                 raise _too_large() from None

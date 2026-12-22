@@ -29,9 +29,11 @@ from tavletta.backends.base import (
     ColorAdjust,
     CoverOpen,
     FoundPrinter,
+    LabelImage,
     NoCassette,
     PaperJam,
     PortClosed,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterInfo,
@@ -564,11 +566,12 @@ class VC500W(Backend):
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
+        image = PreparedLabel.of(image).image
         fmt = data_format(options)
         cut = options.cut if options.cut in self.capabilities.cut_modes else "full"
         # prepare() rendered the image at this resolution along the tape

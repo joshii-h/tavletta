@@ -19,6 +19,8 @@ from PIL import Image
 
 from tavletta.backends.base import (
     Backend,
+    LabelImage,
+    PreparedLabel,
     PrinterError,
     PrinterInfo,
     PrintOptions,
@@ -299,13 +301,14 @@ class Job:
         rendered = self.backend.render_label(label, self.options, self.safe_mm)
         return warnings + rendered.warnings
 
-    def images(self) -> Iterator[tuple[int, Image.Image]]:
+    def images(self) -> Iterator[tuple[int, LabelImage]]:
         """(copy number, image as the printer gets it) for each render."""
         for copy, label in self.labels():
             yield copy, self.image(label)
 
-    def image(self, label: Label, reported: bool = False) -> Image.Image:
-        """The image the printer gets for one label of the job (labels()).
+    def image(self, label: Label, reported: bool = False) -> LabelImage:
+        """What the printer gets for one label of the job (labels()):
+        whatever the backend's prepare() returns, for its print_label().
         `reported`: rendered for what the backend learned from the printer
         just now, not for the answer the job was given (options.info),
         which may be older (RenderAgain)."""
@@ -461,15 +464,13 @@ class _EachCopy:
     def __init__(self, job: Job, dpi: float | None = None):
         self.job, self.dpi = job, dpi
 
-    def __call__(self, n: int) -> Image.Image:
+    def __call__(self, n: int) -> LabelImage:
         self.job.position = n
         image = self.job.image(self.job.label_at(n))
-        render_at = image.info.get("render_at")
-        if self.dpi is not None and callable(render_at):
-            return render_at(self.dpi)
-        return image
+        render_at = PreparedLabel.of(image).render_at
+        return render_at(self.dpi) if self.dpi is not None and render_at else image
 
     def at_dpi(self, dpi: float) -> _EachCopy | None:
-        if not callable(self(0).info.get("render_at")):
+        if PreparedLabel.of(self(0)).render_at is None:
             return None
         return _EachCopy(self.job, dpi)

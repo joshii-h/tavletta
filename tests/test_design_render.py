@@ -803,9 +803,9 @@ def test_the_red_mode_of_a_brother_ql_honours_the_image_method():
     backend = BrotherQL()
     label = Label.new_for(backend.id)
     label.elements = [ImageElement(data=gradient(), mode="threshold", threshold=40)]
-    threshold = backend.prepare(label, PrintOptions(mode="red")).convert("L")
+    threshold = backend.prepare(label, PrintOptions(mode="red")).image.convert("L")
     label.elements[0].threshold = 220
-    darker = backend.prepare(label, PrintOptions(mode="red")).convert("L")
+    darker = backend.prepare(label, PrintOptions(mode="red")).image.convert("L")
     assert darker.histogram()[0] > threshold.histogram()[0]
 
 

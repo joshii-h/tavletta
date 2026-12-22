@@ -236,7 +236,7 @@ def test_query_learns_the_resolution(backend, printer):
 
 def test_prepare_across_the_roll(backend):
     label = _label(50, 25, elements=[TextElement(text="A")])
-    image = backend.prepare(label, PrintOptions())
+    image = backend.prepare(label, PrintOptions()).image
     assert image.size == (600, 300)  # 12 dots per mm, x across the print head
     assert {c for _n, c in image.getcolors()} <= {(0, 0, 0), (255, 255, 255)}
 
@@ -253,8 +253,8 @@ def test_prepare_along_the_roll_turns_the_content(backend, png_b64):
         lab.elements = [ImageElement(data=png_b64((10, 10), "black"))]
         return lab
 
-    across = backend.prepare(label("across"), PrintOptions())
-    along = backend.prepare(label("along"), PrintOptions())
+    across = backend.prepare(label("across"), PrintOptions()).image
+    along = backend.prepare(label("along"), PrintOptions()).image
     assert along.size == across.size == (600, 300)
     safe = mm_to_px(1.5, 305)
     x0, y0, _x1, _y1 = ink_bbox(across, "white")
@@ -419,7 +419,7 @@ def test_print_learns_the_resolution_and_renders_again(backend, printer):
     from tavletta.job import Job
 
     image = backend.prepare(_label(50, 25), PrintOptions())
-    assert image.info["dots_per_mm"] == 12.0 and image.size == (600, 300)
+    assert image.dpi == pytest.approx(12 * 25.4) and image.size == (600, 300)
     printer.device.version = "5.40 (MACH 4S/200)"
     with pytest.raises(RenderAgain):
         backend.print_label(image, "h", PrintOptions())
@@ -1308,7 +1308,7 @@ def test_a_series_job_holds_its_labels_packed(printer, monkeypatch):
     (images,) = batches
     assert all(isinstance(image, PackedImage) for image in images)
     rendered = [
-        Cab().prepare(_series(1, text=str(70000 + n)).label, PrintOptions(host="h"))
+        Cab().prepare(_series(1, text=str(70000 + n)).label, PrintOptions(host="h")).image
         for n in range(3)
     ]
     gap = PrintOptions().gap_mm
@@ -1316,7 +1316,7 @@ def test_a_series_job_holds_its_labels_packed(printer, monkeypatch):
         rendered, 12.0, gap, 1, size_mm=(40, 18.6)
     )
     assert [image.size for image in images] == [image.size for image in rendered]
-    assert images[0].open().info["size_mm"] == (40, 18.6)
+    assert images[0].size_mm == (40, 18.6)
 
 
 def test_a_series_job_takes_fewer_labels_once_their_images_reach_the_budget(printer, monkeypatch):

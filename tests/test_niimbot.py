@@ -29,6 +29,7 @@ from tavletta.backends.base import (
     LowBattery,
     OutOfLabels,
     PaperJam,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterStalled,
@@ -1003,8 +1004,7 @@ def test_query_a_d110_m_with_protocol_4(fake):
 
 def test_print_on_a_b1(fake):
     events = []
-    image = _image(384, 240)  # 48 × 30 mm at 8 dots/mm
-    image.info["niimbot_dpi"] = niimbot.DPI_203
+    image = PreparedLabel(_image(384, 240), niimbot.DPI_203)  # 48 × 30 mm at 8 dots/mm
     Niimbot().print_label(
         image, "printer", PrintOptions(copies=2, settings={"density": 4}), events.append
     )
@@ -1192,8 +1192,7 @@ def test_a_finished_status_that_keeps_changing_still_ends(fake, monkeypatch):
 def test_print_on_a_b1_pro_with_protocol_4(fake):
     fake.model_id = 4097
     fake.feeds = False  # finished on the page count and print progress alone
-    image = _image(567, 300)
-    image.info["niimbot_dpi"] = niimbot.DPI_300
+    image = PreparedLabel(_image(567, 300), niimbot.DPI_300)
     backend = Niimbot()
     backend.print_label(
         image, "printer", PrintOptions(settings={"density": 2, "media": "transparent"})
@@ -1377,7 +1376,7 @@ def test_prepare_in_printer_orientation(png_b64):
     label = Label(printer="niimbot", tape_mm=12, auto_length=False, length_mm=40)
     label.orientation = "along"  # a D11 label: 12 mm across the head, 40 along the feed
     image = backend.prepare(label, PrintOptions())
-    assert image.size == (96, 320) and image.info["niimbot_dpi"] == niimbot.DPI_203
+    assert image.size == (96, 320) and image.dpi == niimbot.DPI_203
 
 
 def test_registered():

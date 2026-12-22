@@ -18,7 +18,7 @@ from __future__ import annotations
 import time
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import reduce
 
 from PIL import Image
@@ -34,6 +34,7 @@ from tavletta.backends.base import (
     HeadOpen,
     HostMemory,
     JobCanceled,
+    LabelImage,
     LabelNotFound,
     LabelSize,
     LabelTooLong,
@@ -42,6 +43,7 @@ from tavletta.backends.base import (
     LowBattery,
     OutOfLabels,
     PaperJam,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterInfo,
@@ -60,8 +62,6 @@ from tavletta.backends.base import (
     open_session,
     report_progress,
 )
-from tavletta.model import Label
-from tavletta.render import DEFAULT_SAFE_MM
 
 HEAD = b"\x55\x55"
 TAIL = b"\xaa\xaa"
@@ -996,26 +996,17 @@ class Niimbot(Backend):
         model = self._model(options.info, options.host)
         return Raster(model.dpi if model else self.capabilities.dpi)
 
-    def prepare(
-        self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        """In printer orientation: x across the print head, y along the
-        feed. The resolution it was made for travels with the image."""
-        dpi = self.raster(label.tape_mm, options).dpi
-        image = super().prepare(replace(label, auto_length=False), options, safe_mm)
-        if label.orientation == "along":
-            image = image.rotate(-90, expand=True)
-        image.info["niimbot_dpi"] = dpi
-        return image
+    prepare = Backend.prepare_die_cut
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
-        rendered = float(image.info.get("niimbot_dpi", self.capabilities.dpi))
+        label = PreparedLabel.of(image)
+        rendered = label.dpi or self.capabilities.dpi
         copies = max(1, min(options.copies, 0xFFFF))
         with session(host, serialport.PRINT_WAIT) as s:
             report_progress(progress, 1, copies)
@@ -1025,7 +1016,7 @@ class Niimbot(Backend):
                 raise PrinterError("unknown NIIMBOT model id %d" % identity.model_id)
             self._learn(host, model)
             task = task_for(model, identity.protocol)
-            job = _job_for(image, rendered, model, task, options, copies)
+            job = _job_for(label.image, rendered, model, task, options, copies)
             try:
                 run_job(s, job, progress)
             except (PrinterError, OSError):

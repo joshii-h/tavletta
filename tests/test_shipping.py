@@ -1410,7 +1410,7 @@ def test_reduced_image_is_black_and_white_on_a_mono_printer():
     dpi = 203.2
     assert len(values(render(label, dpi=dpi, safe_mm=1.5).image)) > 2  # grey edges
     assert values(render(label, dpi=dpi, safe_mm=1.5, mono=True).image) == {0, 255}
-    printed = get_backend("cab").prepare(label, PrintOptions(), 1.5)
+    printed = get_backend("cab").prepare(label, PrintOptions(), 1.5).image
     assert values(printed) == {0, 255}
 
 
@@ -1420,7 +1420,7 @@ def test_grey_content_is_dithered_not_lost():
     label = mono_label(bars_and_grey(True))
     rendered = render(label, dpi=203.2, safe_mm=1.5, mono=True).image
     assert len(values(rendered)) > 2
-    printed = get_backend("cab").prepare(label, PrintOptions(), 1.5).convert("L")
+    printed = get_backend("cab").prepare(label, PrintOptions(), 1.5).image.convert("L")
     text = printed.crop((200, 1100, 1000, 1500)).tobytes()  # the grey lines
     black = text.count(0) / len(text)
     assert 0.05 < black < 0.5  # dithered dots, not blank paper and not solid black
@@ -1438,7 +1438,7 @@ def code_runs(raw: bytes, name: str) -> list[int]:
     backend = get_backend("cab")
     element = PageElement(data=b64(raw), name=name)
     label = targets.make_label(backend, element, targets.TARGETS[0], 0)
-    printed = backend.prepare(label, PrintOptions(), 0).convert("L")
+    printed = backend.prepare(label, PrintOptions(), 0).image.convert("L")
     scale = printed.width / LABEL[0]
     left, right = round(8 * scale), round((LABEL[0] - 4) * scale)
     rows = (round((CODE_Y + k) * scale) for k in (10, 25, 40, 55))

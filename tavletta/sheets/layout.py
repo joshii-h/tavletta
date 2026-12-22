@@ -16,6 +16,7 @@ from typing import overload
 
 from PIL import Image, ImageDraw
 
+from tavletta.backends.base import LabelImage, PreparedLabel
 from tavletta.sheets import Sheet
 
 MAX_LABELS = 999  # one job; also keeps the number of pages sane
@@ -26,23 +27,22 @@ MARGIN_SLACK_MM = 0.05  # rounding in the printer's hundredths of mm
 # label_at(n): the n-th label of the job (0-based), rendered at the page's
 # resolution in the label's size (turned on its side when the job is
 # rotated: the image is then as wide as the label is high)
-LabelSource = Callable[[int], Image.Image]
+LabelSource = Callable[[int], LabelImage]
 
 
 class Copies:
     """A label source: the same label at every position. Can render it
-    again at another resolution if the image says how
-    (info["render_at"](dpi), as the system printer's prepare() makes it)."""
+    again at another resolution if it says how (PreparedLabel.render_at)."""
 
-    def __init__(self, image: Image.Image):
+    def __init__(self, image: LabelImage):
         self.image = image
 
-    def __call__(self, _n: int) -> Image.Image:
+    def __call__(self, _n: int) -> LabelImage:
         return self.image
 
     def at_dpi(self, dpi: float) -> Copies | None:
-        render_at = self.image.info.get("render_at")
-        return Copies(render_at(dpi)) if callable(render_at) else None
+        render_at = PreparedLabel.of(self.image).render_at
+        return Copies(render_at(dpi)) if render_at else None
 
 
 def px(mm: float, dpi: float) -> int:
@@ -93,16 +93,18 @@ class SheetJob:
         return page_slots(self.sheet, self.count, self.positions)
 
 
-class Pages(Sequence[Image.Image]):
+class Pages(Sequence[LabelImage]):
     """The pages of a job, each composed when it is asked for, so that only
     one page at a time is in memory (the last one is kept: the printer
-    backend looks at the first page before it sends them all)."""
+    backend looks at the first page before it sends them all). Each is
+    what the labels on it are: a PreparedLabel, or an image that has its
+    size in info["size_mm"]."""
 
     def __init__(self, job: SheetJob, label_at: LabelSource, dpi: float):
         self.job, self.label_at, self.dpi = job, label_at, dpi
         self._slots = job.slots()
         self._first = [sum(len(s) for s in self._slots[:i]) for i in range(len(self._slots))]
-        self._last: tuple[int, Image.Image] | None = None
+        self._last: tuple[int, LabelImage] | None = None
         self._fitted = FittedLabels()  # for the whole job: rendered again once
 
     def __len__(self) -> int:
@@ -116,10 +118,10 @@ class Pages(Sequence[Image.Image]):
         return Pages(self.job, source, dpi) if source is not None else None
 
     @overload
-    def __getitem__(self, index: int) -> Image.Image: ...
+    def __getitem__(self, index: int) -> LabelImage: ...
 
     @overload
-    def __getitem__(self, index: slice) -> Sequence[Image.Image]: ...
+    def __getitem__(self, index: slice) -> Sequence[LabelImage]: ...
 
     def __getitem__(self, index):
         if isinstance(index, slice):
@@ -131,14 +133,16 @@ class Pages(Sequence[Image.Image]):
         n = self._first[index]
         placed = [(slot, self.label_at(n + i)) for i, slot in enumerate(slots)]
         job = self.job
-        page = compose_page(job.sheet, placed, self.dpi, job.outlines, job.rotated, self._fitted)
+        image = compose_page(job.sheet, placed, self.dpi, job.outlines, job.rotated, self._fitted)
+        plain = isinstance(placed[0][1], Image.Image)
+        page = image if plain else PreparedLabel(image, self.dpi, job.sheet.paper)
         self._last = (index, page)
         return page
 
 
 def compose_page(
     sheet: Sheet,
-    placed: Sequence[tuple[int, Image.Image]],
+    placed: Sequence[tuple[int, LabelImage]],
     dpi: float,
     outlines: bool = False,
     rotated: bool = False,
@@ -175,9 +179,9 @@ class FittedLabels:
     KEEP = 4
 
     def __init__(self):
-        self._done: list[tuple[Image.Image, tuple[int, int], Image.Image]] = []
+        self._done: list[tuple[LabelImage, tuple[int, int], Image.Image]] = []
 
-    def get(self, label: Image.Image, size: tuple[int, int], dpi: float) -> Image.Image:
+    def get(self, label: LabelImage, size: tuple[int, int], dpi: float) -> Image.Image:
         for image, at, fitted in self._done:
             if image is label and at == size:
                 return fitted
@@ -186,23 +190,24 @@ class FittedLabels:
         return fitted
 
 
-def fit_label(label: Image.Image, size: tuple[int, int], dpi: float) -> Image.Image:
+def fit_label(label: LabelImage, size: tuple[int, int], dpi: float) -> Image.Image:
     """The label image in a box of size pixels, its shape kept (another
     shape: centred, white around it). A label of another size is rendered
-    again if the image says how (info["render_at"]), once, at the
-    resolution at which its size in mm (info["size_mm"]) fits the box:
+    again if it says how (PreparedLabel.render_at), once, at the
+    resolution at which its size in mm (size_mm) fits the box:
     areas of a PDF page and barcodes stay whole dots that a smooth resize
     would blur. Without that it is resized smoothly."""
+    label = PreparedLabel.of(label)
     if abs(label.width - size[0]) <= 2 and abs(label.height - size[1]) <= 2:
-        return label
-    render_at, size_mm = label.info.get("render_at"), label.info.get("size_mm")
-    if callable(render_at) and size_mm:
-        width_in, height_in = size_mm[0] / 25.4, size_mm[1] / 25.4
-        image = render_at(min(size[0] / width_in, size[1] / height_in))
+        return label.image
+    if label.render_at and label.size_mm:
+        width_in, height_in = label.size_mm[0] / 25.4, label.size_mm[1] / 25.4
+        again = label.render_at(min(size[0] / width_in, size[1] / height_in))
+        image = PreparedLabel.of(again).image
     else:
         scale = min(size[0] / label.width, size[1] / label.height)
         shape = (max(1, round(label.width * scale)), max(1, round(label.height * scale)))
-        image = label.resize(shape, Image.Resampling.LANCZOS)  # another resolution
+        image = label.image.resize(shape, Image.Resampling.LANCZOS)  # another resolution
     if image.size == size:
         return image
     fitted = Image.new(image.mode, size, "white")

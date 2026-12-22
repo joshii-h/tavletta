@@ -12,11 +12,11 @@ from __future__ import annotations
 from PIL import Image
 
 from tavletta.backends.base import (
-    Backend,
     Capabilities,
     Choice,
     CoverOpen,
     OutOfPaper,
+    PreparedLabel,
     PrinterError,
     PrinterInfo,
     PrintMode,
@@ -27,7 +27,6 @@ from tavletta.backends.base import (
 )
 from tavletta.backends.raw import (
     DPI,
-    DPI_INFO,
     Bitmap,
     RawBackend,
     Session,
@@ -35,7 +34,6 @@ from tavletta.backends.raw import (
     blank_runs,
     chunks,
     has_bytes,
-    pin_dpi,
     state,
 )
 from tavletta.model import Label
@@ -137,13 +135,10 @@ class EscPos(RawBackend):
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        """Label space, like any endless tape (x along the paper): the
-        plain Backend.prepare(), not RawBackend's die-cut one."""
-        dpi = self.dpi(options)  # read once: the render uses the same
-        image = Backend.prepare(self, label, pin_dpi(options, dpi), safe_mm)
-        image.info[DPI_INFO] = dpi
-        return image
+    ) -> PreparedLabel:
+        """Endless paper, not RawBackend's die-cut labels: in label space
+        (x along the paper), as long as its content."""
+        return PreparedLabel(self.print_image(label, options, safe_mm), self.dpi(options))
 
     def check(self, image: Image.Image, dpi: float, host: str) -> None:
         check_length(image.width / dpi * 25.4, self.capabilities)

@@ -334,7 +334,7 @@ def test_the_print_image_is_the_label(tmp_path):
     from tavletta.backends.base import PrintOptions
 
     image = get_backend("cab").prepare(cab_label(TextElement(x_mm=1)), PrintOptions())
-    assert image.size == (480, 223) and image.info["black_and_white"]
+    assert image.size == (480, 223) and image.image.info["black_and_white"]
 
 
 # --- QR codes: error correction -----------------------------------------------------------

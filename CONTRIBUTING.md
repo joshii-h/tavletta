@@ -121,7 +121,9 @@ length and width limits). There are two kinds:
   gap to the next label and whether the content runs across or along the
   roll. `Label.media_size()` gives width (across the print head) and height
   (along the feed); `PrintOptions.gap_mm` carries the gap. `prepare()` must
-  return the label in printer orientation, see `Cab.prepare()`. Report the
+  return the label in printer orientation: `prepare = Backend.prepare_die_cut`
+  does it (`along_turn` says which end of a label along the roll leaves
+  first). Report the
   measured label distance as `PrinterInfo.pitch_mm` if the printer knows it:
   the interface then warns when the loaded labels have another size.
 
@@ -173,10 +175,15 @@ extension of the interface first; please open an issue before you start.
      `RibbonError`, `PrinterPaused`)
      with the original error text as `details`. Do not write messages for
      users in a backend: `tavletta/texts.py` turns the error code into a translated text.
-   - `print_label` gets the image from `prepare()`: the label rendered in
-     label space (x along the tape) at `raster()`'s resolution, already
-     dithered for mono printers. Rotate and encode it the way the printer
-     wants. Check `max_length_mm` with `check_length()` (die-cut:
+   - `print_label` gets what the backend's own `prepare()` returned. The
+     default is the image: the label rendered in label space (x along the
+     tape) at `raster()`'s resolution, already dithered for mono printers.
+     If printing needs more than the image, return a `PreparedLabel` (the
+     image with its `dpi`, `size_mm`, `tape_mm`, `render_at`), as
+     `prepare_die_cut()` does; page printers need its `size_mm`. A backend
+     written for Tavletta 1.2, whose `prepare()` returns a plain image with
+     entries in `image.info`, works unchanged. Rotate and encode the image
+     the way the printer wants. Check `max_length_mm` with `check_length()` (die-cut:
      `max_width_mm` with `check_width()`) before sending.
      Report each copy and printer stage through `progress(Progress(...))`
      (`report_progress()` from `base.py` does that if a callback was given).

@@ -61,7 +61,7 @@ def system_env(gui_env, monkeypatch):
         return env.info
 
     def print_pages(pages, host, options, progress=None):
-        env.pages.append(([page.copy() for page in pages], host, options))
+        env.pages.append((list(pages), host, options))
         progress(Progress(1, len(pages)))
 
     def print_label(image, host, options, progress=None):
@@ -388,7 +388,7 @@ def test_printing_a_sheet(office, system_env):
     assert printed(win)
     pages, host, options = system_env.pages[0]
     assert host == "HP_Office" and options.copies == 30
-    assert [p.size for p in pages] == [(2480, 3508)] * 2 and pages[0].info["size_mm"] == (210, 297)
+    assert [p.size for p in pages] == [(2480, 3508)] * 2 and pages[0].size_mm == (210, 297)
     assert toast_titles(win)[-1] == "Printed"
     assert Settings.load().data["printers"]["system"]["outlines"] is True
     win.print_flow.on_print()

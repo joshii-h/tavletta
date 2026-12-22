@@ -33,6 +33,7 @@ from tavletta.backends.base import (
     OutOfLabels,
     OutOfPaper,
     PaperJam,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterNotFound,
@@ -576,16 +577,16 @@ def test_preview_is_black_and_white_or_red(png_b64):
 def test_continuous_prepare_renders_the_printable_width():
     backend = BrotherQL()
     image = backend.prepare(_continuous(62), PrintOptions())
-    assert image.height == 696 and image.info["tape_mm"] == 62
+    assert image.height == 696 and image.tape_mm == 62
     high = backend.prepare(_continuous(62), PrintOptions(quality="high"))
-    assert high.height == 1392 and high.info["quality"] == "high"
+    assert high.height == 1392 and high.dpi == 600
     assert high.width == pytest.approx(2 * image.width, abs=2)
 
 
 @pytest.mark.parametrize("orientation", ["across", "along"])
 def test_die_cut_prepare_in_printer_orientation(orientation):
     image = BrotherQLDieCut().prepare(_die_cut(62, 29, orientation), PrintOptions())
-    assert image.size == (732, 343) and image.info["size_mm"] == (62, 29)
+    assert image.size == (732, 343) and image.size_mm == (62, 29)
 
 
 # --- the backend against FakeQL ---------------------------------------------------------
@@ -1450,8 +1451,7 @@ def test_high_quality_keeps_2d_code_modules_whole_on_the_300_dpi_head(backend_id
     raster = backend.label_raster(label, options)
     assert (raster.across_step, raster.along_step) == (2, 2)
     image = backend.prepare(label, options)
-    media = backend.label_media(image)
-    fitted = backend.fit(backend.to_printer(image), media, media)
+    fitted = backend.fit(backend.to_printer(image.image), backend.label_media(image), 2)
     # 300 x 600 (high quality printed), or 300 x 300 (two colours, a model
     # without 600 dpi): whole modules both ways
     for high_res in (True, False):
@@ -1464,12 +1464,10 @@ def test_an_image_of_no_roll_names_its_dots_across_the_head():
     the message names the dots, not the pixels."""
     backend = ql.BrotherQL()
     image = Image.new("1", (100, 2 * 555))
-    image.info["quality"] = "high"
     with pytest.raises(UnsupportedSize, match="no roll is 555 dots wide"):
-        backend.label_media(image)
-    image.info["quality"] = ""
+        backend.label_media(PreparedLabel(image, 600))
     with pytest.raises(UnsupportedSize, match="no roll is 1110 dots wide"):
-        backend.label_media(image)
+        backend.label_media(PreparedLabel(image, 300))
 
 
 @pytest.mark.parametrize("length", [20.1, 33.3, 50.0])

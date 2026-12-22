@@ -91,7 +91,7 @@ def test_mono_printers_keep_symbols_crisp_after_dithering():
     dpi = backend.raster(label.tape_mm, PrintOptions()).dpi
     expected = render(replace(label, auto_length=False), dpi=dpi, safe_mm=0, mono=True).image
     assert ink_bbox(expected, "white")
-    assert ImageChops.difference(printed.convert("RGB"), expected).getbbox() is None
+    assert ImageChops.difference(printed.image.convert("RGB"), expected).getbbox() is None
 
 
 def test_size_rotation_and_the_tape_height():

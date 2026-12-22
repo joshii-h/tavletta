@@ -24,6 +24,7 @@ from tavletta.backends.base import (
     CUT_MODES,
     Backend,
     FoundPrinter,
+    PreparedLabel,
     PrinterError,
     PrinterInfo,
     PrintOptions,
@@ -98,7 +99,7 @@ class BackendContract:
                     options = PrintOptions(mode=mode.id, data_format=data_format)
                     raster = backend.raster(tape, options)
                     assert raster.dpi > 0 and raster.bleed_px >= 0
-                    image = backend.prepare(_label(tape, png_b64), options)
+                    image = PreparedLabel.of(backend.prepare(_label(tape, png_b64), options)).image
                     tape_px = raster.tape_px or mm_to_px(tape, raster.dpi)
                     expected = raster.width_px or tape_px + 2 * raster.bleed_px
                     assert image.height == expected, (tape, mode, data_format)
@@ -117,14 +118,14 @@ class BackendContract:
                     label.set_media_size(size.width_mm, size.height_mm)
                     options = PrintOptions(data_format=data_format)
                     dpi = backend.raster(label.tape_mm, options).dpi
-                    image = backend.prepare(label, options)
+                    image = PreparedLabel.of(backend.prepare(label, options)).image
                     expected = (mm_to_px(size.width_mm, dpi), mm_to_px(size.height_mm, dpi))
                     assert image.size == expected, (size, orientation, data_format)
                     assert image.mode == "RGB"
 
     def test_mono_printers_get_black_and_white(self, harness, png_b64):
         backend = harness.backend
-        image = backend.prepare(_sample(backend, png_b64), PrintOptions())
+        image = PreparedLabel.of(backend.prepare(_sample(backend, png_b64), PrintOptions())).image
         colours = {c for _n, c in image.getcolors(maxcolors=1 << 24)}
         if backend.capabilities.color_model == "mono":
             assert colours <= {(0, 0, 0), (255, 255, 255)}
@@ -151,7 +152,7 @@ class BackendContract:
         images = []
         for orientation in ("along", "across"):
             label.orientation = orientation
-            images.append(backend.prepare(label, PrintOptions()))
+            images.append(PreparedLabel.of(backend.prepare(label, PrintOptions())).image)
         along, across = images
         assert (along.size, along.tobytes()) == (across.size, across.tobytes())
 
@@ -161,9 +162,9 @@ class BackendContract:
         options = PrintOptions(
             copies=2, cut=(caps.cut_modes or ("",))[0], mode=backend.modes(None)[0].id
         )
-        image = backend.prepare(_sample(backend, png_b64), options)
+        prepared = backend.prepare(_sample(backend, png_b64), options)
         events = []
-        backend.print_label(image, "printer.invalid", options, events.append)
+        backend.print_label(prepared, "printer.invalid", options, events.append)
         assert harness.printed() == 2
         assert {e.copy for e in events} == {1, 2} and {e.copies for e in events} == {2}
 
@@ -180,7 +181,7 @@ class BackendContract:
         label.elements = [TextElement(text="{=counter}")]
         job = Job(backend, label, options)
         assert job.per_copy and job.renders == 2
-        first, second = (image for _copy, image in job.images())
+        first, second = (PreparedLabel.of(image).image for _copy, image in job.images())
         assert first.tobytes() != second.tobytes()
         events = []
         job.run("printer.invalid", events.append)
@@ -189,10 +190,10 @@ class BackendContract:
 
     def test_print_errors_are_printer_errors(self, harness, png_b64):
         backend = harness.backend
-        image = backend.prepare(_sample(backend, png_b64), PrintOptions())
+        prepared = backend.prepare(_sample(backend, png_b64), PrintOptions())
         harness.fail()
         with pytest.raises(PrinterError):
-            backend.print_label(image, "printer.invalid", PrintOptions())
+            backend.print_label(prepared, "printer.invalid", PrintOptions())
         assert harness.printed() == 0
 
     def test_discover(self, harness):

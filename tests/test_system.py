@@ -447,7 +447,7 @@ def test_a_label_is_rendered_at_the_printers_resolution(fake, dpi):
     fake.formats, fake.sizes, fake.pwg_resolutions = ["image/pwg-raster"], [], [(dpi, dpi, 3)]
     backend = get_backend("system")
     image = backend.prepare(_shipping_label(), PrintOptions())
-    assert _greys(image) == 0
+    assert _greys(image.image) == 0
     backend.print_label(image, "HP_Office", PrintOptions())
     page = pwg.decode(fake.documents[0][1])
     assert page.size == (px(101.6, dpi), px(152.4, dpi))  # rendered again, not resized
@@ -1015,7 +1015,7 @@ def test_prepare_gives_a_portrait_page_with_its_size():
     label.set_orientation("along")
     along = backend.prepare(label, PrintOptions())
     assert across.size == along.size == (2480, 3508)  # A4 at 300 dpi, portrait
-    assert across.info["size_mm"] == along.info["size_mm"] == (210, 297)
+    assert across.size_mm == along.size_mm == (210, 297)
 
 
 # --- several jobs, partly printed ---------------------------------------------------------
@@ -2018,7 +2018,7 @@ def test_pages_are_rendered_through_render_label(monkeypatch):
         ),
     )
     image = backend.prepare(_shipping_label(), PrintOptions())
-    image.info["render_at"](203)
+    image.render_at(203)
     assert seen == [system.DPI, 203]
     assert backend.query_before_render
 

@@ -32,12 +32,14 @@ from tavletta.backends.base import (
     CoverOpen,
     EditorLite,
     FoundPrinter,
+    LabelImage,
     LabelNotFound,
     LabelTooLong,
     LowBattery,
     NoCassette,
     Overheated,
     PaperJam,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterInfo,
@@ -50,7 +52,6 @@ from tavletta.backends.base import (
     UnknownModel,
     UnsupportedModel,
     UsbNotFound,
-    check_codes,
     check_length,
     ink_mask,
     map_error,
@@ -996,41 +997,40 @@ class PTouch(Backend):
         """Black where the printer prints: a threshold, no dithering."""
         return ImageChops.invert(ink_mask(image)).convert("RGB")
 
+    def to_width(self, image: Image.Image, width_px: int) -> Image.Image:
+        """High resolution: rendered at twice the dpi, halved across to the
+        pins; 2D codes are laid out for that (Raster.across_step), so their
+        modules stay whole pins."""
+        if image.height == width_px:
+            return image
+        return image.convert("L").resize((image.width, width_px), Image.Resampling.BOX)
+
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        raster = self.raster(label.tape_mm, options)
-        # high resolution: rendered at twice the dpi, then halved across to
-        # the pins; 2D codes are laid out for that (Raster.across_step), so
-        # their modules stay whole pins
-        rendered = self.render_label(label, options, safe_mm)
-        check_codes(rendered.warnings)  # before anything is sent
-        image = rendered.image
-        pins = raster.width_px or image.height
-        if image.height != pins:
-            image = image.convert("L").resize((image.width, pins), Image.Resampling.BOX)
-        image = self.preview(image)
-        image.info["lpi"] = raster.dpi  # along the tape: the length of a column
-        image.info["tape_mm"] = label.tape_mm
-        return image
+    ) -> PreparedLabel:
+        image = self.print_image(label, options, safe_mm)
+        dpi = self.raster(label.tape_mm, options).dpi
+        return PreparedLabel(image, dpi, tape_mm=label.tape_mm)
 
     # --- printing --------------------------------------------------------------------
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
-        rendered_lpi = float(image.info.get("lpi", self.capabilities.dpi))
+        label = PreparedLabel.of(image)
+        image = label.image
+        rendered_lpi = label.dpi or self.capabilities.dpi  # along the tape
         length_mm = image.width / rendered_lpi * 25.4
         check_length(length_mm, self.capabilities)
         copies = max(1, options.copies)
         with session(host, self.port, usb.PRINT_WAIT) as s:
             status = _first_status(s, host)
             if status is None:  # TCP without status: print without waiting [open]
-                status = _blind_status(float(image.info.get("tape_mm", DEFAULT_TAPE_MM)))
+                status = _blind_status(label.tape_mm or DEFAULT_TAPE_MM)
                 model = identify(host, None, status.tape_mm or 0, options.info)
                 waits = False
             else:

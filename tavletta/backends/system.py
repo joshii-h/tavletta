@@ -31,12 +31,14 @@ from tavletta.backends.base import (
     FoundPrinter,
     JobCanceled,
     JobHeld,
+    LabelImage,
     LabelSize,
     Margins,
     MediaJam,
     NoFormat,
     OutOfPaper,
     PageTooLarge,
+    PreparedLabel,
     PrinterBusy,
     PrinterError,
     PrinterInfo,
@@ -50,7 +52,6 @@ from tavletta.backends.base import (
     QueuePaused,
     SuppliesEmpty,
     UnsupportedSize,
-    check_codes,
     error_text,
     report_progress,
 )
@@ -441,14 +442,14 @@ def document_format(attrs: dict) -> str:
     raise NoFormat(details)
 
 
-def document(image: Image.Image, attrs: dict, pages: int = 1) -> tuple[bytes, str]:
+def document(image: LabelImage, attrs: dict, pages: int = 1) -> tuple[bytes, str]:
     """The page in a format the printer takes: PDF, PWG Raster, Apple Raster
     or JPEG. Only the raster formats repeat the page (pages > 1)."""
     return document_of([image], 1, attrs, pages)
 
 
 def document_of(
-    images: Iterable[Image.Image], count: int, attrs: dict, repeat: int = 1, dpi: float = DPI
+    images: Iterable[LabelImage], count: int, attrs: dict, repeat: int = 1, dpi: float = DPI
 ) -> tuple[bytes, str]:
     """count pages in a format the printer takes: PDF, PWG Raster or Apple
     Raster with all of them, JPEG with the first (one job per page). PDF
@@ -462,12 +463,12 @@ def document_of(
         return pdf.encode(images, dpi), mime
     if mime in RASTERS:
         mode, dpi = _raster_format(attrs, mime)
-        pages = (_raster_page(image, mode, dpi) for image in images)
+        pages = (_raster_page(page, mode, dpi) for page in images)
         encode = pwg.encode_pages if mime == PWG_RASTER else urf.encode
         data = encode(pages, dpi, count)
         return (join_documents([data] * repeat, mime) if repeat > 1 else data), mime
     buf = io.BytesIO()
-    image = next(iter(images)).convert("RGB")
+    image = PreparedLabel.of(next(iter(images))).image.convert("RGB")
     image.save(buf, format="JPEG", quality=95, subsampling=0, dpi=(DPI, DPI))
     return buf.getvalue(), mime
 
@@ -581,11 +582,12 @@ def _resolution(dpis: list[int]) -> int:
     return next((d for d in dpis if d > DPI), dpis[-1])
 
 
-def _raster_page(image: Image.Image, mode: str, dpi: int) -> Image.Image:
+def _raster_page(page: LabelImage, mode: str, dpi: int) -> Image.Image:
     """The page at dpi: as it is if it was rendered at dpi (see
     _at_resolution), else resized: pixel by pixel for a whole factor (600
     dpi from 300: no grey edges where there were none), smoothly else."""
-    width_mm, height_mm = _size_mm(image)
+    width_mm, height_mm = _size_mm(page)
+    image = PreparedLabel.of(page).image
     size = (round(width_mm / 25.4 * dpi), round(height_mm / 25.4 * dpi))
     if abs(image.width - size[0]) > 1 or abs(image.height - size[1]) > 1:
         whole = dpi % DPI == 0
@@ -681,11 +683,10 @@ class SystemPrinter(Backend):
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
-    ) -> Image.Image:
-        """One page: x across the paper, y down the page. Its size in mm
-        travels with it (info), exact for paper sizes like A4; and how to
-        render it again at another resolution (info["render_at"](dpi)), for
-        a printer that takes PWG Raster at another one."""
+    ) -> PreparedLabel:
+        """One page: x across the paper, y down the page; can be rendered
+        again (render_at) for a printer that takes PWG Raster at another
+        resolution."""
         return self._prepare_at(label, options, safe_mm, DPI)
 
     def render_label(
@@ -723,21 +724,13 @@ class SystemPrinter(Backend):
 
     def _prepare_at(
         self, label: Label, options: PrintOptions, safe_mm: float, dpi: float
-    ) -> Image.Image:
-        label = replace(label, auto_length=False)
-        rendered = self.render_label(label, options, safe_mm, dpi=dpi)  # the one path
-        check_codes(rendered.warnings)  # at the resolution it is printed at
-        image = rendered.image
-        image = self.preview(image, options.mode)
-        if label.orientation == "along":
-            image = image.rotate(-90, expand=True)
-        image.info["size_mm"] = label.media_size()
-        image.info["render_at"] = partial(self._prepare_at, label, options, safe_mm)
-        return image
+    ) -> PreparedLabel:
+        prepared = self.prepare_die_cut(label, options, safe_mm, dpi)
+        return replace(prepared, render_at=partial(self._prepare_at, label, options, safe_mm))
 
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
@@ -746,7 +739,7 @@ class SystemPrinter(Backend):
 
     def print_pages(
         self,
-        pages: Sequence[Image.Image],
+        pages: Sequence[LabelImage],
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
@@ -756,7 +749,7 @@ class SystemPrinter(Backend):
 
     def _print(
         self,
-        pages: Sequence[Image.Image],
+        pages: Sequence[LabelImage],
         host: str,
         copies: int,
         progress: ProgressCallback | None,
@@ -782,15 +775,11 @@ class SystemPrinter(Backend):
         return _Jobs(uri, attrs, _Pages(pages, width, height, dpi), copies, progress).run()
 
 
-def check_page_size(page: Image.Image, dpi: int) -> None:
+def check_page_size(page: LabelImage, dpi: int) -> None:
     """PageTooLarge if a page of this size at dpi would take more than
     MAX_PAGE_PIXELS: a printer that takes Apple Raster at 1200 dpi only
     would need an A4 page of 140 megapixels (over 400 MB) in memory."""
-    width_mm, height_mm = page.info.get("size_mm") or (
-        page.width / DPI * 25.4,
-        page.height / DPI * 25.4,
-    )
-    check_size(width_mm, height_mm, dpi)
+    check_size(*_size_mm(page), dpi)
 
 
 def fitting_dpi(width_mm: float, height_mm: float, max_pixels: float | None = None) -> int:
@@ -811,7 +800,7 @@ def check_size(width_mm: float, height_mm: float, dpi: float) -> None:
         )
 
 
-def _at_resolution(pages: Sequence[Image.Image], dpi: int) -> Sequence[Image.Image]:
+def _at_resolution(pages: Sequence[LabelImage], dpi: int) -> Sequence[LabelImage]:
     """The pages rendered again at dpi where they can be (a label, or the
     pages of a label sheet): sharper than resized, and without grey edges
     that were not there. Pages that cannot are resized when encoded."""
@@ -820,15 +809,15 @@ def _at_resolution(pages: Sequence[Image.Image], dpi: int) -> Sequence[Image.Ima
     at_dpi = getattr(pages, "at_dpi", None)  # the pages of a label sheet
     if at_dpi is not None:
         return at_dpi(dpi) or pages
-    if len(pages) == 1 and callable(render_at := pages[0].info.get("render_at")):
+    if len(pages) == 1 and (render_at := PreparedLabel.of(pages[0]).render_at):
         return [render_at(dpi)]
     return pages
 
 
-class _Turned(Sequence[Image.Image]):
+class _Turned(Sequence[LabelImage]):
     """The pages, each turned to portrait when it is asked for."""
 
-    def __init__(self, pages: Sequence[Image.Image]):
+    def __init__(self, pages: Sequence[LabelImage]):
         self.pages = pages
 
     def __len__(self) -> int:
@@ -836,17 +825,17 @@ class _Turned(Sequence[Image.Image]):
 
     def __getitem__(self, index):
         page = self.pages[index]
-        turned = page.rotate(90, expand=True)
         width, height = _size_mm(page)
-        turned.info["size_mm"] = (height, width)
-        return turned
+        turned = PreparedLabel.of(page).image.rotate(90, expand=True)
+        return PreparedLabel(turned, size_mm=(height, width))
 
 
-def _size_mm(image: Image.Image) -> tuple[float, float]:
-    return image.info.get("size_mm") or (image.width / DPI * 25.4, image.height / DPI * 25.4)
+def _size_mm(page: LabelImage) -> tuple[float, float]:
+    size_mm = PreparedLabel.of(page).size_mm
+    return size_mm or (page.width / DPI * 25.4, page.height / DPI * 25.4)
 
 
-def _page(image: Image.Image, sizes: list[Any]) -> tuple[bool, int, int]:
+def _page(image: LabelImage, sizes: list[Any]) -> tuple[bool, int, int]:
     """Whether the page has to be turned to portrait (the printer only
     takes it that way) and its size in hundredths of mm; UnsupportedSize if
     the printer does not take it at all."""
@@ -932,7 +921,7 @@ def takes_copies(attrs: dict, copies: int) -> bool:
 
 @dataclass
 class _Pages:
-    images: Sequence[Image.Image]
+    images: Sequence[LabelImage]
     width: int  # hundredths of mm, as the printer lists the size
     height: int
     dpi: float = DPI  # of the images
@@ -1038,7 +1027,7 @@ class _Jobs:
         while first < self.total:
             handed = 0
 
-            def given(start: int = first) -> Iterator[Image.Image]:
+            def given(start: int = first) -> Iterator[LabelImage]:
                 nonlocal handed
                 for n in range(start, min(start + PAGES_PER_JOB, self.total)):
                     handed += 1

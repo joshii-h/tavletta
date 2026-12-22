@@ -723,26 +723,76 @@ def for_resolution(image: Image.Image, rendered: float, printer: float) -> Image
 
 
 @dataclass(frozen=True, eq=False)
+class PreparedLabel:
+    """What prepare() hands to print_label(): the image, and what printing
+    it needs to know of the label. The fields a backend's print_label()
+    does not look at stay None (unknown)."""
+
+    image: Image.Image
+    dpi: float | None = None  # rendered at, along the feed
+    # width and height of the image as designed: its pixels are rounded
+    size_mm: tuple[float, float] | None = None
+    tape_mm: float | None = None  # endless tape: the label's
+    # the same label at another resolution (dpi), for a printer that turns
+    # out to take pages at another one
+    render_at: Callable[[float], LabelImage] | None = None
+
+    @classmethod
+    def of(cls, label: LabelImage) -> PreparedLabel:
+        """A plain image, as backends written for Tavletta 1.2 make it,
+        too: a page printer's says its size and how to render it again in
+        its info."""
+        if isinstance(label, PreparedLabel):
+            return label
+        render_at = label.info.get("render_at")
+        return cls(
+            label,
+            size_mm=label.info.get("size_mm"),
+            render_at=render_at if callable(render_at) else None,
+        )
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.image.size
+
+    @property
+    def width(self) -> int:
+        return self.image.width
+
+    @property
+    def height(self) -> int:
+        return self.image.height
+
+
+# what prepare() may return, and print_label() of the same backend gets
+LabelImage = Image.Image | PreparedLabel
+
+
+@dataclass(frozen=True, eq=False)
 class PackedImage:
     """A black and white label image kept as PNG until it is sent: the
     labels of a series' job wait for it together (Backend.print_batch()).
     As an image each would take four bytes a dot (RGB), a 100 × 150 mm
     label at 300 dpi 8.6 MB; as PNG a few KB. Size and info are the
-    image's; open() makes the image again."""
+    image's, dpi and size_mm the PreparedLabel's; open() makes the image
+    again."""
 
     png: bytes
     size: tuple[int, int]
     info: dict
+    dpi: float | None = None
+    size_mm: tuple[float, float] | None = None
 
     @classmethod
-    def of(cls, image: Image.Image | PackedImage) -> PackedImage:
+    def of(cls, label: LabelImage | PackedImage) -> PackedImage:
         """The image in black and white (below half brightness black, no
         dithering: a mono backend's prepare() has dithered it already)."""
-        if isinstance(image, PackedImage):
-            return image
-        buffer = io.BytesIO()
+        if isinstance(label, PackedImage):
+            return label
+        label = PreparedLabel.of(label)
+        image, buffer = label.image, io.BytesIO()
         image.convert("1", dither=Image.Dither.NONE).save(buffer, format="PNG", optimize=True)
-        return cls(buffer.getvalue(), image.size, dict(image.info))
+        return cls(buffer.getvalue(), image.size, dict(image.info), label.dpi, label.size_mm)
 
     @property
     def width(self) -> int:
@@ -1112,17 +1162,61 @@ class Backend(ABC):
         """What the printer makes of the image in the given print mode."""
         return apply_color_model(image, self.capabilities.color_model)
 
-    def prepare(
-        self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
+    def to_width(self, image: Image.Image, width_px: int) -> Image.Image:
+        """The render brought to Raster.width_px (its height)."""
+        if image.height <= width_px:
+            return image
+        return image.crop((0, 0, image.width, width_px))
+
+    def print_image(
+        self,
+        label: Label,
+        options: PrintOptions,
+        safe_mm: float = DEFAULT_SAFE_MM,
+        dpi: float | None = None,
     ) -> Image.Image:
-        """Render the label for printing (label space: x along the tape)."""
+        """The label rendered as the printer makes it, in label space (x
+        along the tape); CodeTooLarge for a code that does not fit. dpi:
+        see render_label()."""
         raster = self.raster(label.tape_mm, options)
-        rendered = self.render_label(label, options, safe_mm)
+        rendered = self.render_label(label, options, safe_mm, dpi=dpi)
         check_codes(rendered.warnings)  # before anything is sent
         image = rendered.image
-        if raster.width_px and image.height > raster.width_px:
-            image = image.crop((0, 0, image.width, raster.width_px))
+        if raster.width_px:
+            image = self.to_width(image, raster.width_px)
         return self.preview(image, options.mode)
+
+    def prepare(
+        self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
+    ) -> LabelImage:
+        """Render the label for printing, for print_label(): here the plain
+        print_image(). A backend whose print_label() needs more than the
+        image returns a PreparedLabel; one of die-cut labels takes
+        prepare_die_cut()."""
+        return self.print_image(label, options, safe_mm)
+
+    # die-cut labels whose content runs along the roll: turned by this many
+    # degrees counterclockwise, so that their start leaves the printer
+    # first (-90) or last (90)
+    along_turn = -90
+
+    def prepare_die_cut(
+        self,
+        label: Label,
+        options: PrintOptions,
+        safe_mm: float = DEFAULT_SAFE_MM,
+        dpi: float | None = None,
+    ) -> PreparedLabel:
+        """prepare() of die-cut labels: the whole label in its fixed size,
+        in printer orientation (x across the print head, y along the feed).
+        dpi: rendered at this resolution, not raster()'s."""
+        label = replace(label, auto_length=False)
+        # read once: a printer may report another resolution meanwhile
+        dpi = dpi or self.label_dpi(label, options)
+        image = self.print_image(label, options, safe_mm, dpi)
+        if label.orientation == "along":
+            image = image.rotate(self.along_turn, expand=True)
+        return PreparedLabel(image, dpi, label.media_size())
 
     # the render depends on what query() reports (the model's print head,
     # the loaded tape, the resolution): the command line asks first
@@ -1139,13 +1233,15 @@ class Backend(ABC):
     @abstractmethod
     def print_label(
         self,
-        image: Image.Image,
+        image: LabelImage,
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
-        """Print an image made by prepare(); raises PrinterError. Returns a
-        PrintResult if something differed from the request (or None)."""
+        """Print what this backend's prepare() returned, an image or a
+        PreparedLabel (PreparedLabel.of() takes both); raises PrinterError.
+        Returns a PrintResult if something differed from the request (or
+        None)."""
 
     def series_batch(self, options: PrintOptions) -> int:
         """How many labels of a series this backend prints as one job at
@@ -1171,14 +1267,14 @@ class Backend(ABC):
 
     def print_pages(
         self,
-        pages: Sequence[Image.Image],
+        pages: Sequence[LabelImage],
         host: str,
         options: PrintOptions,
         progress: ProgressCallback | None = None,
     ) -> PrintResult | None:
         """Page printers (Capabilities.pages): several pages, such as label
-        sheets, each page an image of the paper's size (info["size_mm"]).
-        Here one print_label() per page; a backend that can send them in
+        sheets, each of the paper's size: a PreparedLabel if prepare()
+        returns one, else an image with the size in info["size_mm"]. Here one print_label() per page; a backend that can send them in
         one job overrides it."""
         result = None
         for n, page in enumerate(pages, 1):
