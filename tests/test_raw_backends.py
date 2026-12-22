@@ -705,6 +705,36 @@ def test_zpl_auto_resolution_per_printer(monkeypatch):
     assert None in asked  # status questions: the usual timeout
 
 
+@pytest.mark.parametrize(
+    ("chosen", "reported"), [("203", 12), ("300", 8), ("600", 8), ("auto", 12), ("auto", 8)]
+)
+def test_zpl_render_record_check_and_job_agree_on_the_resolution(monkeypatch, chosen, reported):
+    """A chosen resolution counts, also when the printer reports another;
+    "As reported by the printer" follows the printer. The render, what the
+    PreparedLabel says, the width check and the dots sent are the same: a
+    100 mm label is neither refused as 150 mm nor one too wide let through."""
+    backend = zpl.Zpl()
+    hello = ZPL_HI.replace(b",8,", b",%d," % reported)
+    printer = FakePrinter({b"~HI\n": hello, b"~HS\n": ZPL_HS, b"~HQES\n": ZPL_HQES})
+    install(monkeypatch, printer)
+    info = backend.query("zebra.invalid")
+    assert info.dpi == reported * 25.4
+    options = PrintOptions(settings={"dpi": chosen}, info=info, host="zebra.invalid")
+    dpi = info.dpi if chosen == "auto" else raw.DPI[chosen]
+    dots = round(100 * dpi / 25.4)
+    label = Label(printer="zpl", auto_length=False, orientation="across")
+    label.set_media_size(100, 50)
+    assert backend.label_dpi(label, options) == dpi  # the preview's and the export's too
+    prepared = backend.prepare(label, options)
+    assert (prepared.dpi, prepared.size) == (dpi, (dots, dots // 2))
+    backend.print_label(prepared, "zebra.invalid", options)
+    assert b"^PW%d\n" % dots in printer.jobs[-1] and b"^LL%d\n" % (dots // 2) in printer.jobs[-1]
+    label.set_media_size(120, 50)  # wider than the head
+    with pytest.raises(LabelTooWide):
+        backend.print_label(backend.prepare(label, options), "zebra.invalid", options)
+    assert len(printer.jobs) == 1
+
+
 def test_an_image_for_another_resolution_scales_by_whole_ratios_only():
     """One rule for raw printers, cab and NIIMBOT: 2 and 3 times every dot
     a block of dots; scaling down or by 1.5 spoils thin lines and bars,

@@ -129,7 +129,10 @@ Markers: **[LPrint]** as LPrint sends it, **[spec]** from Zebra's manual,
   by dot, any other (600 to 300 or 203 to 300 dpi) renders the label again. A printer not heard
   of before gets 3 s for `~HI` instead of 1 s; one that never answered it
   gets no job, and Tavletta asks to choose the resolution instead of
-  guessing.
+  guessing. A chosen resolution (203, 300 or 600 dpi) counts, also if `~HI`
+  reports another one: preview, width check and job use it, and nothing is
+  scaled. The wrong one prints the label too small or too large (203 dpi
+  chosen on a 300 dpi printer: two thirds of its size).
 
 ## A print job
 

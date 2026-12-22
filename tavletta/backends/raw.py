@@ -355,15 +355,20 @@ class RawBackend(Backend):
     def raster(self, tape_mm: float, options: PrintOptions) -> Raster:
         return Raster(self.dpi(options))
 
+    def render_dpi(
+        self, tape_mm: float, options: PrintOptions, max_dpi: float | None = None
+    ) -> float:
+        """dpi(): a chosen resolution counts, also if the printer reports
+        another one (options.info), unlike a page printer's. `max_dpi` as
+        in Backend: not where the head gives the label's height in dots."""
+        raster = self.raster(tape_mm, options)
+        return min(raster.dpi, max_dpi) if max_dpi and raster.tape_px is None else raster.dpi
+
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
     ) -> PreparedLabel:
-        # read once: the printer may report another resolution meanwhile
-        dpi = self.dpi(options)
-        # rendered at the reported one, also if the "dpi" setting says another
-        reported = options.info.dpi if options.info else None
-        prepared = self.prepare_die_cut(label, options, safe_mm, reported or dpi)
-        return replace(prepared, dpi=dpi)
+        """Die-cut labels in their fixed size, at the resolution of dpi()."""
+        return self.prepare_die_cut(label, options, safe_mm)
 
     # --- status and printing
 
