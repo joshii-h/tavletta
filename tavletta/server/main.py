@@ -296,6 +296,11 @@ def _warn(args, printers, tokens) -> None:
                 "address in X-Forwarded-For; give the proxy's own address",
                 network,
             )
+    if "null" in getattr(args, "allow_origin", []):
+        log.warning(
+            "--allow-origin null allows every web page: any of them can send that origin "
+            "from a sandboxed frame"
+        )
     if tokens is None:
         return
     if os.environ.get(TOKEN_VARIABLE):

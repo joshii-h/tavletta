@@ -12,6 +12,7 @@ import sys
 import threading
 import time
 
+import pytest
 from conftest import run
 from server_helpers import (
     ACCEPT,
@@ -145,7 +146,16 @@ def test_link_local_addresses_are_counted_each():
     assert server_http.rate_key("fe80::2") != server_http.rate_key("fe80::1")
 
 
-def test_warning_for_trusting_everyone(monkeypatch, tmp_path, server_env, caplog):
+@pytest.mark.parametrize(
+    ("option", "value", "warning"),
+    [
+        ("--trusted-proxy", "0.0.0.0/0", "trusts every address"),
+        ("--allow-origin", "null", "allows every web page"),
+    ],
+)
+def test_warning_for_trusting_everyone(
+    monkeypatch, tmp_path, server_env, caplog, option, value, warning
+):
     caplog.set_level(logging.WARNING)
     monkeypatch.setattr(
         server_http.Server, "serve_forever", lambda self: (_ for _ in ()).throw(KeyboardInterrupt)
@@ -153,8 +163,8 @@ def test_warning_for_trusting_everyone(monkeypatch, tmp_path, server_env, caplog
     monkeypatch.setattr(server_main.signal, "signal", lambda n, h: None)
     labels = tmp_path / "served"
     labels.mkdir()
-    code = run("serve", "--port", "0", "--labels-dir", labels, "--trusted-proxy", "0.0.0.0/0")
-    assert code == cli.EXIT_OK and "trusts every address" in caplog.text
+    code = run("serve", "--port", "0", "--labels-dir", labels, option, value)
+    assert code == cli.EXIT_OK and warning in caplog.text
 
 
 # --- 9, 12, 13: --allow-printer -------------------------------------------------------------
