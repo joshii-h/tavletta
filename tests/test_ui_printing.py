@@ -50,6 +50,7 @@ from tavletta.backends.base import (  # noqa: E402
 from tavletta.model import CodeElement, Label  # noqa: E402
 from tavletta.render import mm_to_px  # noqa: E402
 from tavletta.settings import Settings  # noqa: E402
+from tavletta.ui.print_dialog import PrintChoices  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
 # --- printing ------------------------------------------------------------------------
@@ -250,12 +251,12 @@ def test_print_dialog_offers_the_printers_modes(detailed, gui_env):
 
 def test_saved_mode_the_printer_lacks_falls_back(ready):
     ready.printer_settings.update(mode="bw", cut="sideways")
-    assert ready.print_flow.choices() == {
-        "copies": 1,
-        "cut": "full",
-        "mode": "vivid",
-        "quality": "",  # the VC-500W has no choice of quality
-    }
+    assert ready.print_flow.choices() == PrintChoices(
+        copies=1,
+        cut="full",
+        mode="vivid",
+        quality="",  # the VC-500W has no choice of quality
+    )
 
 
 def test_colour_adjustment(ready, gui_env):
@@ -515,8 +516,8 @@ def test_mono_printer(make_window, mono, gui_env):
 
 
 def test_printers_without_density_have_no_such_rows(ready):
-    choices = ready.print_flow.choices()
-    assert "density" not in choices and "media" not in choices
+    chosen = ready.print_flow.choices().settings()
+    assert set(chosen) == {"cut", "mode", "quality"}  # no extras either
     ready.print_flow.on_print()
     box = ready.last_dialog.get_extra_child()
     titles = []

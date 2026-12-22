@@ -37,6 +37,7 @@ from tavletta.backends.base import (  # noqa: E402
 )
 from tavletta.model import CodeElement, TextElement  # noqa: E402
 from tavletta.settings import Settings  # noqa: E402
+from tavletta.ui.print_dialog import PrintChoices  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
 # --- Brother P-touch: tape widths, extra print settings, tape type ---------------------------
@@ -124,15 +125,15 @@ def test_ptouch_printer(make_window, ptouch_env):
     )
     saved = Settings.load().data["printers"]["ptouch"]
     assert (saved["chain"], saved["high_res"], saved["feed_mm"]) == (True, False, 5.0)
-    assert win.print_flow.choices() == {
-        "copies": 1,
-        "cut": "full",
-        "mode": "standard",
-        "quality": "",  # no choice of quality
-        "chain": True,
-        "high_res": False,
-        "feed_mm": 5.0,
-    }
+    assert win.print_flow.choices() == PrintChoices(
+        copies=1,
+        cut="full",
+        mode="standard",
+        quality="",  # no choice of quality
+        chain=True,
+        high_res=False,
+        feed_mm=5.0,
+    )
 
 
 def test_ptouch_feed_setting_is_checked(make_window, ptouch_env):
@@ -142,7 +143,7 @@ def test_ptouch_feed_setting_is_checked(make_window, ptouch_env):
     for junk, expected in ((True, 2.0), ("x", 2.0), (500, 127.0), (0.5, 1.0), (3, 3.0)):
         win.printer_settings.update(feed_mm=junk, chain="yes")
         choices = win.print_flow.choices()
-        assert choices["feed_mm"] == expected and choices["chain"] is False
+        assert choices.feed_mm == expected and choices.chain is False
 
 
 def test_ptouch_texts():

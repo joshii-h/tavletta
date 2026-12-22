@@ -401,8 +401,8 @@ def test_a_fixed_length_in_high_quality_shows_the_users_length(window):
         window.renderer.size_text(20.5) in status
         and window.renderer.size_text(20.55) not in status
     )
-    body = window.print_flow._body(window.print_flow.choices())
-    assert body == window.renderer.size_text(20.5)
+    window.print_flow.dialog()
+    assert window.get_visible_dialog().get_body() == window.renderer.size_text(20.5)
 
 
 def test_an_overtaken_render_is_shown_with_its_own_tape(window, monkeypatch):

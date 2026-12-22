@@ -3,6 +3,7 @@ preview, printing pages. The system printer is faked (query, print)."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import cairo
@@ -394,7 +395,7 @@ def test_printing_a_sheet(office, system_env):
     win.print_flow.on_print()
     assert one(win.last_dialog, Adw.SwitchRow, title="Print outlines").get_active()
     respond(win.last_dialog, "cancel")
-    assert win.print_flow.open_dialog is None
+    assert win.get_visible_dialog() is None
 
 
 @pytest.mark.parametrize("answer, prints", [("cancel", 0), ("print", 1)])
@@ -435,7 +436,7 @@ def test_a_sheet_this_version_does_not_know(office, system_env):
     assert toast_titles(win)[-1] == (
         "This label sheet is unknown to this version – choose another one"
     )
-    assert win.print_flow.sheet_job({"copies": 1}) is None
+    assert win.print_flow.choices().sheet_job(win.document) is None
 
 
 def test_sheet_summary_in_inches():
@@ -448,7 +449,9 @@ def test_sheet_summary_in_inches():
 def test_print_options_of_a_sheet_reach_the_backend(office, system_env):
     win = office
     _use_sheet(win, "Avery L7160")
-    win.print_flow.start(PrintOptions(copies=2), win.print_flow.sheet_job({"copies": 2}))
+    win.print_flow.start(
+        PrintOptions(copies=2), replace(win.print_flow.choices(), copies=2).sheet_job(win.document)
+    )
     assert printed(win)
     pages, _host, options = system_env.pages[0]
     assert len(pages) == 1 and options.copies == 2

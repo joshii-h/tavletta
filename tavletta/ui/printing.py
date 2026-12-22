@@ -1,4 +1,5 @@
-"""From the Print button to the result: checks, dialog, job, progress."""
+"""From the Print button to the result: what is asked in which order, what
+is printed, progress and outcome (the dialog itself: ui/print_dialog.py)."""
 
 from __future__ import annotations
 
@@ -7,15 +8,14 @@ import threading
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import datetime
+from functools import partial
 from typing import TYPE_CHECKING
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import GLib, Gtk
 
 from tavletta.backends.base import (
     CodeTooLarge,
-    ColorAdjust,
     PrinterError,
-    PrintMode,
     PrintOptions,
     PrintResult,
     Progress,
@@ -34,25 +34,20 @@ from tavletta.serial import (
 )
 from tavletta.sheets.layout import MAX_LABELS, SheetJob, first_positions
 from tavletta.texts import (
-    color_adjust_items,
-    cut_items,
     data_error_text,
     error_details,
-    extra_switches,
-    mode_name,
     other_labels_text,
     printed_remark,
     printed_text,
     printer_error_text,
-    quality_name,
     series_stop_text,
     stage_text,
     too_many_labels_text,
     unprintable_rows_text,
     warning_text,
 )
+from tavletta.ui.print_dialog import PrintChoices, PrintDialog
 from tavletta.ui.sheets import numbers_text
-from tavletta.ui.widgets import boxed_list, combo_row, length_row, spin_row
 from tavletta.variables import Values
 
 if TYPE_CHECKING:
@@ -71,29 +66,15 @@ class PrintFlow:
     def __init__(self, window: Window):
         self.window = window
         self.busy = False
-        self.open_dialog: Adw.AlertDialog | None = None  # the print dialog, while open
         self._printing = -1  # the document printed (Document.number)
         self._stop = threading.Event()  # serial labels: stop after the current one
         # the thread of the job running or run last (a test waits for it)
         self.thread: threading.Thread | None = None
 
-    def _modes(self) -> tuple[PrintMode, ...]:
-        return self.window.backend.modes(self.window.printer.info)
-
     @property
     def mode(self) -> str:
         """The print mode of the last print (what the preview shows)."""
         return self.window.printer_settings.mode(self.window.printer.info)
-
-    def _quality(self) -> str:
-        """The quality of the last print, if the printer offers one."""
-        return self.window.printer_settings.quality(self.window.printer.info)
-
-    def _cut_modes(self) -> tuple[str, ...]:
-        return self.window.backend.cut_modes(self.window.printer.info)
-
-    def _cut(self) -> str:
-        return self.window.printer_settings.cut(self.window.printer.info)
 
     # --- checks ----------------------------------------------------------------
 
@@ -213,279 +194,60 @@ class PrintFlow:
 
     # --- print dialog ------------------------------------------------------------
 
-    def _on_print_mode(self, choices: dict, mode: str) -> None:
-        choices.update(mode=mode)
-        self.window.printer_settings.update(mode=mode)
-        self.window.renderer.schedule()  # black and white shows grey
-
-    def choices(self) -> dict:
-        """Copies, cut, mode and quality for the print dialog, from the last print; on
-        a label sheet the number of labels (the chosen positions) and
-        whether to print the outlines; with a data file the rows to print, all
-        of them; the extra settings the printer has (Capabilities.extras),
-        density and label type too."""
-        choices: dict[str, object] = {
-            "copies": 1,
-            "cut": self._cut(),
-            "mode": self.mode,
-            "quality": self._quality(),
-        }
-        choices.update(self._printer_choices())
-        copies = 1
-        sheet, choice = self.window.document.sheet, self.window.label.sheet
-        if sheet and choice:
-            if not self.window.data.active:  # serial labels: copies of each row
-                copies = len(first_positions(sheet, choice.positions))
-            choices["outlines"] = bool(self.window.printer_settings.get("outlines", False))
-        choices["copies"] = copies
-        if self.window.data.active:
-            choices.update(first=1, last=len(self.window.data.rows))
-        self.window.renderer.plan_copies(copies)
-        return choices
-
-    def _printer_choices(self) -> dict[str, object]:
-        """The extras (chain, high resolution, feed), where the printer has
-        them, as last chosen (density and label type are printer settings,
-        in the printer group)."""
-        choices: dict[str, object] = {}
-        settings, info = self.window.printer_settings, self.window.printer.info
-        for name in ("chain", "high_res"):
-            if (value := settings.extra_switch(name, info)) is not None:
-                choices[name] = value
-        if (feed := settings.feed_mm(info)) is not None:
-            choices["feed_mm"] = feed
-        return choices
-
-    def _sheet_rows(self, choices: dict) -> list[Gtk.Widget]:
-        labels = spin_row(
-            _("Labels"),
-            choices["copies"],
-            1,
-            MAX_LABELS,
-            1,
-            0,
-            lambda v: self._on_labels(choices, int(v)),
-        )
-        return [labels, self._outlines_row(choices)]
-
-    @staticmethod
-    def _outlines_row(choices: dict) -> Adw.SwitchRow:
-        outlines = Adw.SwitchRow(title=_("Print outlines"), subtitle=_("To test on plain paper"))
-        outlines.set_active(choices["outlines"])
-        outlines.connect("notify::active", lambda r, _p: choices.update(outlines=r.get_active()))
-        return outlines
-
-    def _on_labels(self, choices: dict, count: int) -> None:
-        self._set_copies(choices, count)
-        if self.open_dialog:
-            self.open_dialog.set_body(self._body(choices))
-
-    def sheet_job(self, choices: dict) -> SheetJob | None:
-        sheet, choice = self.window.document.sheet, self.window.label.sheet
-        if not sheet or not choice:
-            return None
-        return SheetJob(
-            sheet,
-            choices["copies"],
-            tuple(choice.positions),
-            choice.rotated,
-            choices.get("outlines", False),
-        )
-
-    def _body(self, choices: dict) -> str:
+    def choices(self) -> PrintChoices:
+        """What the print dialog starts with: as last printed. On a label
+        sheet as many labels as positions are chosen, with a data file all
+        its rows (and one copy of each)."""
         window = self.window
-        job = self.sheet_job(choices)
-        if job is None:
-            rendered = window.renderer.rendered
-            return window.renderer.size_text(rendered.length_mm if rendered else None)
-        sheets = _("Sheets: %d") % len(job.slots())
-        return " · ".join((window.renderer.size_text(), job.sheet.id, sheets))
-
-    def _set_copies(self, choices: dict, copies: int) -> None:
-        choices.update(copies=copies)
-        self.window.renderer.plan_copies(copies)
-
-    def _rows(self, choices: dict) -> list[Gtk.Widget]:
-        """Only what the printer can do: no cut row for printers without a
-        cutter, no mode row with a single mode, colour correction if supported;
-        on a label sheet the number of labels and the outlines."""
-        if self.window.document.sheet and not self.window.data.active:
-            return self._sheet_rows(choices)
-        caps = self.window.backend.capabilities
-        copies = _("Copies of each label") if self.window.data.active else _("Copies")
-        rows: list[Gtk.Widget] = [
-            spin_row(copies, 1, 1, 99, 1, 0, lambda v: self._set_copies(choices, int(v)))
-        ]
-        if self.window.data.active:
-            rows.extend(self._row_range(choices))
-        if self.window.document.sheet:  # serial labels on sheets: one position per label
-            return [*rows, self._outlines_row(choices)]
-        cut_modes = self._cut_modes()
-        if cut_modes:
-            cuts = [(key, name) for key, name in cut_items() if key in cut_modes]
-            rows.append(combo_row(_("Cut"), cuts, choices["cut"], lambda v: choices.update(cut=v)))
-        rows += self._extra_rows(choices)
-        modes = [(m.id, mode_name(m.id)) for m in self._modes()]
-        if len(modes) > 1:
-            rows.append(
-                combo_row(
-                    _("Colours"), modes, choices["mode"], lambda v: self._on_print_mode(choices, v)
-                )
-            )
-        qualities = self.window.backend.qualities(self.window.printer.info)
-        if len(qualities) > 1:
-            names = [(q, quality_name(q)) for q in qualities]
-            rows.append(
-                combo_row(
-                    _("Quality"), names, choices["quality"], lambda v: choices.update(quality=v)
-                )
-            )
-        if caps.supports_color_adjust:
-            rows.append(self._color_adjust_row())
-        return rows
-
-    @staticmethod
-    def _row_range(choices: dict) -> list[Adw.SpinRow]:
-        """From and to which row of the data file; the other end follows."""
-        count = choices["last"]
-        first = spin_row(_("From row"), 1, 1, count, 1, 0, lambda v: None)
-        last = spin_row(_("To row"), count, 1, count, 1, 0, lambda v: None)
-
-        def changed(_row, _pspec) -> None:
-            choices.update(first=int(first.get_value()), last=int(last.get_value()))
-
-        def follow(row, _pspec, other, later: bool) -> None:
-            value = row.get_value()
-            if (other.get_value() < value) if later else (other.get_value() > value):
-                other.set_value(value)
-
-        first.connect("notify::value", follow, last, True)
-        last.connect("notify::value", follow, first, False)
-        for row in (first, last):
-            row.connect("notify::value", changed)
-        return [first, last]
-
-    def _extra_rows(self, choices: dict) -> list[Gtk.Widget]:
-        """Chain printing, high resolution and tape feed, where the printer has them."""
-        rows: list[Gtk.Widget] = []
-        for name, title, subtitle in extra_switches():
-            if name in choices:
-                row = Adw.SwitchRow(title=title, subtitle=subtitle, active=choices[name])
-                row.connect(
-                    "notify::active", lambda r, _p, n=name: choices.update({n: r.get_active()})
-                )
-                rows.append(row)
-        if "feed_mm" in choices:
-            low, high, _default = self.window.backend.feed_mm(self.window.printer.info)
-            rows.append(
-                length_row(
-                    self.window.unit,
-                    _("Tape feed"),
-                    choices["feed_mm"],
-                    low,
-                    high,
-                    0.5,
-                    lambda v: choices.update(feed_mm=v),
-                    _("%(unit)s of blank tape before and after each label"),
-                )
-            )
-        return rows
-
-    def _color_adjust_row(self) -> Adw.ExpanderRow:
-        """Brightness and colour balance, a printer setting kept in settings.json."""
-        row = Adw.ExpanderRow(title=_("Colour adjustment"))
-        adjust = self.window.printer_settings.color_adjust
-        spins = []
-        reset = Gtk.Button(label=_("Reset"), valign=Gtk.Align.CENTER)
-        for name, title in color_adjust_items():
-            spin = spin_row(
-                title,
-                getattr(adjust, name),
-                -ColorAdjust.STEPS,
-                ColorAdjust.STEPS,
-                1,
-                0,
-                lambda v, n=name: self._set_color_adjust(row, reset, n, int(v)),
-            )
-            spins.append(spin)
-            row.add_row(spin)
-        reset.add_css_class("flat")
-
-        def reset_all(_button) -> None:
-            for spin in spins:
-                spin.set_value(0)
-
-        reset.connect("clicked", reset_all)
-        row.add_suffix(reset)
-        self._show_color_adjust(row, reset)
-        return row
-
-    def _show_color_adjust(self, row: Adw.ExpanderRow, reset: Gtk.Button) -> None:
-        neutral = self.window.printer_settings.color_adjust.is_neutral()
-        row.set_subtitle(_("Not adjusted") if neutral else _("Adjusted"))
-        reset.set_sensitive(not neutral)
-
-    def _set_color_adjust(self, row, reset, name: str, value: int) -> None:
-        settings = self.window.printer_settings
-        settings.update(color_adjust=replace(settings.color_adjust, **{name: value}).to_dict())
-        self._show_color_adjust(row, reset)
+        settings, info, data = window.printer_settings, window.printer.info, window.data
+        copies = 1
+        sheet, choice = window.document.sheet, window.label.sheet
+        if sheet and choice and not data.active:
+            copies = len(first_positions(sheet, choice.positions))
+        return PrintChoices(
+            copies=copies,
+            cut=settings.cut(info),
+            mode=self.mode,
+            quality=settings.quality(info),
+            chain=settings.extra_switch("chain", info),
+            high_res=settings.extra_switch("high_res", info),
+            feed_mm=settings.feed_mm(info),
+            outlines=bool(settings.get("outlines", False)),
+            last_row=len(data.rows),
+        )
 
     def dialog(self) -> None:
-        window = self.window
-        if window.renderer.rendered is None:
-            return
-        choices = self.choices()
-        heading = _("Print serial labels") if window.data.active else _("Print label")
-        rows = boxed_list(self._rows(choices))
-        self.open_dialog = window.alert(
-            heading,
-            self._body(choices),
-            {"cancel": _("Cancel"), "print": _("Print")},
-            lambda answer: self._on_response(answer, choices),
-            suggested="print",
-            default="print",
-            child=rows,
-        )
+        if self.window.renderer.rendered is not None:
+            PrintDialog(self.window, self.choices(), self._chosen)
 
-    def _on_response(self, result: str, choices: dict) -> None:
-        self.open_dialog = None
-        self.window.renderer.plan_copies(1)  # the preview shows a single label again
-        if result != "print":
-            return
+    def _chosen(self, choices: PrintChoices) -> None:
+        """Print was chosen in the dialog: ask what is still to be asked,
+        then print."""
         window = self.window
         settings = window.printer_settings
-        extras = {key: choices[key] for key in ("chain", "high_res", "feed_mm") if key in choices}
-        settings.update(cut=choices["cut"], mode=choices["mode"], **extras)
-        if choices["quality"]:
-            settings.update(quality=choices["quality"])
-        chosen = ("cut", "mode", "quality", "chain", "high_res", "feed_mm")
+        chosen = choices.settings()
+        settings.update(**{k: v for k, v in chosen.items() if k != "quality" or v})
         options = settings.options(
             window.printer.info,
-            choices["copies"],
+            choices.copies,
             window.label.gap_mm,
             # the code check renders for this printer (what it reported,
             # by its address), as the preview does (renderer.options)
             host=window.printer.host or "",
-            **{key: choices[key] for key in chosen if key in choices},
+            **chosen,
         )
-        job = self.sheet_job(choices)
+        job = choices.sheet_job(window.document)
         if window.data.active:
-            indexes = row_span(choices["first"], choices["last"], len(window.data.rows))
+            indexes = row_span(choices.first_row, choices.last_row, len(window.data.rows))
             if job:  # a position for each label of each row
                 job = replace(job, count=len(indexes) * options.copies)
                 if job.count > MAX_LABELS:  # one job of sheets takes no more
                     window.toast(too_many_labels_text(MAX_LABELS))
                     return
-
-            def series(sheet: SheetJob | None = None) -> None:
-                self.start_series(options, indexes, sheet)
-
-            self._codes_first(options, lambda: self._margins_first(job, series))
-            return
-        self._codes_first(
-            options,
-            lambda: self._margins_first(job, lambda sheet=None: self.start(options, sheet)),
-        )
+            start = partial(self.start_series, options, indexes)
+        else:
+            start = partial(self.start, options)
+        self._codes_first(options, lambda: self._margins_first(job, start))
 
     def _codes_first(self, options: PrintOptions, then) -> None:
         """Codes that may not scan at the resolution of this print (the

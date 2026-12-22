@@ -125,7 +125,7 @@ def test_ql_print_dialog_offers_cut_colours_and_quality(ql_window, ql_env):
     assert (options.cut, options.mode, options.quality) == ("end", "red", "high")
     saved = Settings.load().data["printers"]["brother_ql"]
     assert (saved["cut"], saved["mode"], saved["quality"]) == ("end", "red", "high")
-    assert win.print_flow.choices()["quality"] == "high"
+    assert win.print_flow.choices().quality == "high"
 
 
 def test_ql_without_two_colours_or_high_resolution(ql_window, ql_env):
