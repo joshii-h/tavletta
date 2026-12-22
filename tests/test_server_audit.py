@@ -213,3 +213,37 @@ def test_a_data_file_named_through_a_link_to_the_folder(tmp_path):
     assert service.describe("names")["data_file"] == "names.csv"
     assert LabelsDir(link).name_of(link / "sub" / ".." / "names.csv") == "names.csv"
     service.close(timeout=1)
+
+
+# --- B43: folders linked within the labels folder ---------------------------------------------------
+
+
+def test_labels_of_linked_folders_are_listed(tmp_path):
+    root = tmp_path / "labels"
+    label_file(root, "2026/box.tavletta", TextElement(text="x"), printer="vc500w")
+    label_file(root, ".old/gone.tavletta", TextElement(text="x"), printer="vc500w")
+    label_file(tmp_path, "outside/no.tavletta", TextElement(text="x"), printer="vc500w")
+    (root / "current").symlink_to("2026")
+    (root / "2026" / "up").symlink_to(root)  # a circle
+    (root / "2026" / "self").symlink_to(".")
+    (root / "out").symlink_to(tmp_path / "outside")
+    (root / "hidden").symlink_to(".old")
+    (root / "broken").symlink_to("nowhere")
+    labels = LabelsDir(root)
+    names = [labels.name_of(p) for p in labels.labels()]
+    assert names == ["2026/box.tavletta", "current/box.tavletta"]
+    for name in names:
+        assert labels.label(name)
+
+
+def test_folders_linked_to_each_other_are_walked_within_a_limit(tmp_path, monkeypatch):
+    from tavletta.server import paths
+
+    monkeypatch.setattr(paths, "MAX_FOLDERS", 50)
+    for n in range(8):
+        (tmp_path / str(n)).mkdir()
+        for other in range(8):
+            (tmp_path / str(n) / ("to%d" % other)).symlink_to(tmp_path / str(other))
+    start = time.monotonic()
+    assert list(LabelsDir(tmp_path).labels()) == []
+    assert time.monotonic() - start < 2
