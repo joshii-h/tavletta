@@ -14,6 +14,7 @@ import contextlib
 import os
 import re
 import stat
+from collections import deque
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
@@ -104,7 +105,8 @@ class LabelsDir:
         """The label files in the folder and its subfolders, sorted by name;
         hidden ones and links that lead out of the folder are left out.
         Folders linked within the folder are looked into, as label() finds
-        their files too, but no folder again below itself."""
+        their files too, each once: folders full of links to each other
+        would be found by more ways than can be walked."""
         found: list[Path] = []
         for folder in self._folders():
             with contextlib.suppress(OSError):  # gone, or not for this user
@@ -114,20 +116,27 @@ class LabelsDir:
         yield from sorted(found[:MAX_LISTED], key=self.name_of)
 
     def _folders(self) -> Iterator[Path]:
-        """The folder and those below it, a folder before its subfolders."""
+        """The folder and those below it, the upper ones first: each by its
+        own name and, if links lead to it, by the shortest way through one,
+        but not again below itself."""
         # each with the real folders on the way to it, itself the last
-        waiting: list[tuple[Path, tuple[str, ...]]] = [(self.root, (str(self.root),))]
+        waiting = deque([(self.root, (str(self.root),))])
+        linked: set[str] = set()  # real folders found through a link
         for _n in range(MAX_FOLDERS):
             if not waiting:
                 return
-            folder, way = waiting.pop()
+            folder, way = waiting.popleft()
             yield folder
             if len(way) > MAX_DEPTH:
                 continue
             with contextlib.suppress(OSError):
-                below = sorted((p for p in folder.iterdir() if self._enters(p)), reverse=True)
-                real = ((path, os.path.realpath(path)) for path in below)
-                waiting += ((path, (*way, to)) for path, to in real if to not in way)
+                for path in sorted(p for p in folder.iterdir() if self._enters(p)):
+                    real = os.path.realpath(path)
+                    if real in way or real in linked:
+                        continue
+                    if real != str(path):
+                        linked.add(real)
+                    waiting.append((path, (*way, real)))
 
     def _enters(self, path: Path) -> bool:
         return not path.name.startswith(".") and path.is_dir() and self.contains(path)

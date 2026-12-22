@@ -518,17 +518,28 @@ def test_labels_of_linked_folders_are_listed(tmp_path):
         assert labels.label(name)
 
 
-def test_folders_linked_to_each_other_are_walked_within_a_limit(tmp_path, monkeypatch):
+def test_folders_linked_to_each_other_are_listed_once_more_at_most(tmp_path):
+    """12 folders, each with links to all: over ten thousand ways to them."""
+    for n in range(12):
+        label_file(tmp_path, "d%02d/x.tavletta" % n, TextElement(text="x"), printer="vc500w")
+        for other in range(12):
+            (tmp_path / ("d%02d" % n) / ("to%02d" % other)).symlink_to(
+                tmp_path / ("d%02d" % other)
+            )
+    labels = LabelsDir(tmp_path)
+    names = [labels.name_of(p) for p in labels.labels()]
+    assert {n for n in names if "to" not in n} == {"d%02d/x.tavletta" % n for n in range(12)}
+    through = [n for n in names if "to" in n]
+    assert through == ["d00/to%02d/x.tavletta" % n for n in range(1, 12)] + ["d01/to00/x.tavletta"]
+
+
+def test_the_folders_looked_into_are_limited(tmp_path, monkeypatch):
     from tavletta.server import paths
 
-    monkeypatch.setattr(paths, "MAX_FOLDERS", 50)
-    for n in range(8):
-        (tmp_path / str(n)).mkdir()
-        for other in range(8):
-            (tmp_path / str(n) / ("to%d" % other)).symlink_to(tmp_path / str(other))
-    start = time.monotonic()
-    assert list(LabelsDir(tmp_path).labels()) == []
-    assert time.monotonic() - start < 2
+    monkeypatch.setattr(paths, "MAX_FOLDERS", 3)
+    for n in range(5):
+        label_file(tmp_path, "d%d/x.tavletta" % n, TextElement(text="x"), printer="vc500w")
+    assert len(list(LabelsDir(tmp_path).labels())) == 2  # the folder itself and two below
 
 
 # --- B46: --max-body and the memory limit -----------------------------------------------------------
