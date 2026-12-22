@@ -138,19 +138,20 @@ sidebar's "Layout" row).
 
 ## Undo
 
-The window keeps its undo as it is: `tavletta.history.History`, a copy of
-the label after each step. `Editor` wraps the same history, so undo goes
+The label being edited is a `Document` (`tavletta/ui/document.py`, no GTK):
+the label, its file, the selection and its undo, a
+`tavletta.history.History` with a copy of the label after each step. `Editor` wraps the same history, so undo goes
 back over the sidebar's changes and the mouse's in turn:
 
 ```python
-editor = editing.Editor(window.label, window.history)
+editor = editing.Editor(document.label, document.history)
 editor.apply(editing.align(editor.label, geometry, selection, "left"))  # one step
 
 editor.show(editing.move(start, selection, dx, dy))  # while dragging: no step
 editor.commit()  # the drag ended: one step
 editor.cancel()  # or called off (Escape): back to the last step
 
-editor.changed(window.label)  # the sidebar changed and recorded the label
+editor.changed(document.label)  # the sidebar changed and recorded the label
 editor.undo(), editor.redo()  # a drag going on is called off first
 ```
 
@@ -160,8 +161,8 @@ False for an edit that changed nothing; no empty step is recorded.
 
 The window's editor keeps no `Editor`: its label changes in many places
 (the sidebar, undo, a file opened). Each edit of the preview takes one on
-the window's label and History for that edit alone and `apply()`s it at
-the end of the gesture; while dragging it shows nothing but the overlay.
+the document's label and History for that edit alone and applies it at
+the end of the gesture (`Document.apply()`); while dragging it shows nothing but the overlay.
 
 ## The window's editor
 
@@ -183,15 +184,15 @@ with the mouse").
   an element added, removed or moved up or down has none until the next
   render. Elements edited since the render are where they landed. A
   press and aligning first render what is not rendered yet
-  (`render_if_stale()`), so they work with the label as it is.
+  (`PreviewRenderer.render_if_stale()`, `ui/renderer.py`), so they work with the label as it is.
 - **A drag** is a `Gtk.GestureDrag` (mouse, touch, pen; 4 px before it
   moves): on an element it moves the selection, on a handle it resizes, in
   the empty it is a rubber band. Each motion snaps (`snap()`, 6 screen
   pixels) and redraws the overlay only: guides, outlines, handles, and the
   dragged elements' pixels cut from the preview's texture and drawn at
   their new box (scaled for a resize). Nothing is rendered until it ends;
-  then the edit is one step (`Editor.apply()` on the window's `History`),
-  the edited elements' fields are taken over into the window's in place
+  then the edit is one step (`Document.apply()`),
+  the edited elements' fields are taken over into the label in place
   (the sidebar keeps its rows), and the preview renders as after any edit.
   Until that render is shown the elements are drawn where they landed.
 - **Keys** (while the preview has the focus): arrows nudge by 0.1 mm, with
