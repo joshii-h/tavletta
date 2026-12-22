@@ -222,13 +222,12 @@ class DataSource:
     def _loaded(self, generation: int, book: Book) -> bool:
         if generation != self._generation:
             return False
-        # a CSV file has no sheets: a saved sheet (the file was a
-        # spreadsheet once) means nothing, the file is read as it is
-        wanted = self.window.label.data_sheet if book.sheets else ""
-        if wanted and book.sheet != wanted:
+        try:
+            book.check_sheet(self.window.label.data_sheet, asked=False)
+        except MergeError as e:
             # renamed or deleted since the label was saved: never print
             # another sheet instead; the sheet row offers those there are
-            self._failed(generation, MergeError("no_sheet", wanted))
+            self._failed(generation, e)
             self.book = book
             self.window.data_changed()
             return False

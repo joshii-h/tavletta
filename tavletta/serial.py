@@ -15,6 +15,7 @@ import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from pathlib import Path
 
 from tavletta import codes
 from tavletta.backends.base import (
@@ -27,8 +28,9 @@ from tavletta.backends.base import (
     RenderAgain,
 )
 from tavletta.job import Job, PrepareFailed, counted_labels, merge_results
+from tavletta.merge import read_book
 from tavletta.merge.fill import VARIABLE
-from tavletta.model import CodeElement, Label, TextElement
+from tavletta.model import CodeElement, Label
 from tavletta.render import DEFAULT_SAFE_MM
 from tavletta.sheets.layout import SheetJob
 from tavletta.variables import (
@@ -53,18 +55,21 @@ def filled(label: Label, row: Mapping[str, str], values: Values | None = None) -
     return expand_label(label, values, row)[0]
 
 
-def _fillable(label: Label) -> list[str]:
-    return [
-        element.text if isinstance(element, TextElement) else element.data
-        for element in label.elements
-        if isinstance(element, (TextElement, CodeElement))
-    ]
+def read_rows(label: Label, path: Path, sheet: str = "") -> list[dict[str, str]]:
+    """The rows of a data file: those of the sheet asked for, else of the
+    one saved with the label if the file is the label's own. OSError or
+    MergeError if it cannot be read ("no_sheet": without that sheet)."""
+    own = bool(label.data_file) and Path(label.data_file).resolve() == path.resolve()
+    wanted = sheet or (label.data_sheet if own else "")
+    book = read_book(path, wanted)
+    book.check_sheet(wanted, asked=bool(sheet))
+    return book.table.rows
 
 
 def used_columns(label: Label) -> list[str]:
     """The column names the label's texts and codes refer to, each once."""
     names: dict[str, None] = {}
-    for text in _fillable(label):
+    for text in label.contents():
         names.update(dict.fromkeys(column_names(text)))
     return list(names)
 

@@ -54,7 +54,7 @@ from tavletta.cli import (
 )
 from tavletta.editing import Geometry
 from tavletta.job import Job, PrepareFailed, labels_reported, other_labels, preview_image
-from tavletta.merge import MergeError, limits, read_book, read_book_data, without_header
+from tavletta.merge import MergeError, limits, read_book_data, without_header
 from tavletta.model import (
     CodeElement,
     ImageElement,
@@ -75,6 +75,7 @@ from tavletta.serial import (
     SeriesProgress,
     SeriesResult,
     print_series,
+    read_rows,
     row_span,
     unknown_columns,
     used_columns,
@@ -1142,9 +1143,10 @@ class Service:
             data = self._data_path(request, label, path)
             if data is None:
                 return [], []
-            own = bool(label.data_file) and Path(label.data_file).resolve() == data.resolve()
-            sheet = request.sheet or (label.data_sheet if own else "")
-            table = self._read(data, sheet, bool(request.sheet))
+            try:
+                table = read_rows(label, data, request.sheet)
+            except (OSError, MergeError) as e:
+                raise ApiError(422, "data_problem", data_error_text(e, data.name)) from None
         first, last = span or (1, len(table))
         indexes = list(row_span(first, last, len(table)))
         if not indexes:
@@ -1165,15 +1167,6 @@ class Service:
                 _("The label uses a data file outside the labels folder: send its rows along"),
             )
         return Path(label.data_file)
-
-    def _read(self, path: Path, sheet: str, asked: bool) -> list[dict[str, str]]:
-        """The rows of the sheet; `asked`: the sheet was given in the request."""
-        try:
-            book = read_book(path, sheet)
-            book.check_sheet(sheet, asked)
-        except (OSError, MergeError) as e:
-            raise ApiError(422, "data_problem", data_error_text(e, path.name)) from None
-        return book.table.rows
 
     # --- preview --------------------------------------------------------------
 
@@ -1888,16 +1881,11 @@ def _check_pictures(label: Label) -> None:
 def _check_limits(label: Label, rows: list[dict[str, str]]) -> None:
     """Refuse what would take too long or too much memory to render: many
     elements, long texts, long cells of the columns the label uses."""
-    contents = [
-        e.text if isinstance(e, TextElement) else e.data
-        for e in label.elements
-        if isinstance(e, (TextElement, CodeElement))
-    ]
     columns = used_columns(label) if rows else []
     cells = (row.get(name, "") for row in rows for name in columns)
     if (
         len(label.elements) > MAX_ELEMENTS
-        or any(map(_too_long, contents))
+        or any(map(_too_long, label.contents()))
         or any(map(_too_long, cells))
     ):
         raise ApiError(

@@ -57,7 +57,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta, tzinfo
 
-from tavletta.model import CodeElement, Element, Label, TextElement
+from tavletta.model import Element, Label
 from tavletta.render import RenderWarning
 
 # "{{" and "}}" are literal braces; "{=spec}" is a variable, "{spec}" a column
@@ -393,28 +393,11 @@ def names(text: str) -> set[str]:
     return found
 
 
-def _content(element: Element) -> str | None:
-    if isinstance(element, TextElement):
-        return element.text
-    if isinstance(element, CodeElement):
-        return element.data
-    return None
-
-
-def _with_content(element: Element, content: str) -> Element:
-    if isinstance(element, TextElement):
-        return replace(element, text=content)
-    assert isinstance(element, CodeElement)  # only they have a content (_content)
-    return replace(element, data=content)
-
-
 def label_names(label: Label) -> set[str]:
     """The names of all variables the label uses."""
     found: set[str] = set()
-    for element in label.elements:
-        content = _content(element)
-        if content:
-            found |= names(content)
+    for content in label.contents():
+        found |= names(content)
     return found
 
 
@@ -437,7 +420,7 @@ def expand_label(
     warnings: list[RenderWarning] = []
     elements: list[Element] = []
     for index, element in enumerate(label.elements, 1):
-        content = _content(element)
+        content = element.content
         if content is not None and ("{=" in content or (columns is not None and "{" in content)):
             content, unknown = expand(content, values, columns)
             warnings += [
@@ -449,6 +432,6 @@ def expand_label(
                 for u in unknown
                 if u.startswith("{=") and values is not None
             ]
-            element = _with_content(element, content)
+            element = element.with_content(content)
         elements.append(element)
     return replace(label, elements=elements), warnings

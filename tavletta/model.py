@@ -15,9 +15,9 @@ import secrets
 import stat
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import MISSING, asdict, dataclass, field
+from dataclasses import MISSING, asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal, Self
 
 from tavletta.readfile import FileTooLarge, NotRegularFile, read_limited
 
@@ -132,6 +132,19 @@ class Placed:
     x_mm: float = 0.0
     y_mm: float = 0.0
 
+    # the field with the text variables and columns are filled in; "": none
+    CONTENT: ClassVar[str] = ""
+
+    @property
+    def content(self) -> str | None:
+        """A text's text, a code's data; None for the other kinds."""
+        return getattr(self, self.CONTENT) if self.CONTENT else None
+
+    def with_content(self, content: str) -> Self:
+        """A copy with another content, of a text or a code."""
+        changed: dict[str, Any] = {self.CONTENT: content}
+        return replace(self, **changed)
+
     def __post_init__(self) -> None:
         # who it is while the label is edited (not a field: not in the file,
         # not compared); a deep copy (undo) keeps it, a new element gets one
@@ -154,6 +167,7 @@ def new_id(element) -> None:
 
 @dataclass
 class TextElement(Placed):
+    CONTENT = "text"
     text: str = "Text"
     font: str = "Sans"  # fontconfig family
     bold: bool = True
@@ -254,6 +268,7 @@ ERROR_CORRECTIONS = ("", "L", "M", "Q", "H")
 
 @dataclass
 class CodeElement(Placed):
+    CONTENT = "data"
     data: str = "https://"
     symbology: str = "qr"  # one of SYMBOLOGIES
     color: str = "#000000"
@@ -653,6 +668,10 @@ class Label:
 
     # --- persistence -------------------------------------------------------
 
+    def contents(self) -> list[str]:
+        """Texts and code contents, in the order of the elements."""
+        return [e.content for e in self.elements if e.content is not None]
+
     def features(self) -> list[str]:
         """What the label uses that older versions cannot print as meant
         (FEATURES)."""
@@ -684,11 +703,7 @@ class Label:
     def _uses_variables(self) -> bool:
         if (self.counter_next, self.counter_step) != (1, 1):
             return True
-        return any(
-            "{=" in (e.data if isinstance(e, CodeElement) else e.text)
-            for e in self.elements
-            if isinstance(e, (TextElement, CodeElement))
-        )
+        return any("{=" in content for content in self.contents())
 
     def to_dict(self) -> dict:
         data = _compact(self, asdict(self), LABEL_STYLE_FIELDS + LABEL_FREE_FIELDS)

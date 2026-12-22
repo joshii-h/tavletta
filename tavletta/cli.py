@@ -44,7 +44,7 @@ from tavletta.backends import backends, get_backend
 from tavletta.backends.base import Backend, PrinterError, PrinterInfo, PrintOptions
 from tavletta.backends.cab import METHODS  # the choices of the printer setting "method"
 from tavletta.job import Job, PrepareFailed, other_labels
-from tavletta.merge import MergeError, read_book
+from tavletta.merge import MergeError
 from tavletta.model import (
     CodeElement,
     Label,
@@ -60,6 +60,7 @@ from tavletta.serial import (
     SeriesError,
     SeriesResult,
     print_series,
+    read_rows,
     row_span,
     unknown_columns,
     unprintable_rows,
@@ -528,15 +529,12 @@ def load_label(path: Path) -> Label:
 
 
 def _set_element(label: Label, name: str, value: str) -> bool:
-    found = False
-    for element in label.elements:
-        if isinstance(element, TextElement) and element.name == name:
-            element.text = value
-            found = True
-        elif isinstance(element, CodeElement) and element.name == name:
-            element.data = value
-            found = True
-    return found
+    named = [
+        e for e in label.elements if isinstance(e, (TextElement, CodeElement)) and e.name == name
+    ]
+    for element in named:
+        setattr(element, element.CONTENT, value)
+    return bool(named)
 
 
 def _set_date(overrides: Overrides, value: str) -> None:
@@ -742,7 +740,7 @@ def _dry_run(job: Job, output: str | None, unit) -> int:
                 job.image(label)
             if targets:
                 _write_png(*job.export(label), next(targets))
-            _out("\t".join([str(number)] + [_one_line(t) for t in _contents(label)]))
+            _out("\t".join([str(number)] + [_one_line(t) for t in label.contents()]))
     except PrepareFailed as e:
         raise _prepare_failed(e, unit) from None
     return EXIT_OK
@@ -777,7 +775,7 @@ def _dry_run_series(series: Series, output: str | None, unit) -> int:
                     row_job.image(label)
                 if targets:
                     _write_png(*row_job.export(label), next(targets))
-                fields = [str(index + 1), str(number)] + [_one_line(t) for t in _contents(label)]
+                fields = [str(index + 1), str(number)] + [_one_line(t) for t in label.contents()]
                 _out("\t".join(fields))
     except PrepareFailed as e:
         raise _prepare_failed(e, unit) from None
@@ -787,15 +785,6 @@ def _dry_run_series(series: Series, output: str | None, unit) -> int:
 def _one_line(text: str) -> str:
     """A field of the listing: no tab or line break of its own."""
     return re.sub(r"[\t\n\r]", " ", text)
-
-
-def _contents(label: Label) -> list[str]:
-    """Texts and code contents, in the order of the elements."""
-    return [
-        e.text if isinstance(e, TextElement) else e.data
-        for e in label.elements
-        if isinstance(e, (TextElement, CodeElement))
-    ]
 
 
 def _host(args, backend: Backend, settings: PrinterSettings) -> str:
@@ -1043,10 +1032,12 @@ def _data(args, label: Label) -> tuple[list[dict[str, str]], list[int]]:
         if args.sheet or args.rows:
             raise CliError(_("--sheet and --rows need a data file (--data)"), EXIT_USAGE)
         return [], []
-    own = label.data_file and Path(label.data_file).resolve() == path.resolve()
-    # the label's sheet goes with its own data file, also given with --data
-    sheet = args.sheet or (label.data_sheet if own else "")
-    rows = _read_rows(path, sheet, bool(args.sheet))
+    try:
+        rows = read_rows(label, path, args.sheet or "")
+    except (OSError, MergeError) as e:
+        no_sheet = isinstance(e, MergeError) and e.code == "no_sheet"
+        code = EXIT_USAGE if no_sheet else EXIT_FILE
+        raise CliError(data_error_text(e, _name(path)), code) from None
     first, last = args.rows or (1, ALL_ROWS)
     indexes = list(row_span(first, last, len(rows)))
     if not indexes:
@@ -1064,19 +1055,6 @@ def _data_path(args, label: Label) -> Path | None:
             EXIT_USAGE,
         )
     return Path(label.data_file)
-
-
-def _read_rows(path: Path, sheet: str, asked: bool) -> list[dict[str, str]]:
-    """The rows of the sheet; `asked`: the sheet was given with --sheet."""
-    try:
-        book = read_book(path, sheet)
-    except (OSError, MergeError) as e:
-        raise CliError(data_error_text(e, _name(path)), EXIT_FILE) from None
-    try:
-        book.check_sheet(sheet, asked)
-    except MergeError as e:
-        raise CliError(data_error_text(e, _name(path)), EXIT_USAGE) from None
-    return book.table.rows
 
 
 def _check_rows(series: Series) -> None:
