@@ -367,6 +367,26 @@ def test_settings_are_robust(window):
     assert window.printer_settings.safe_mm == 1.5
 
 
+def test_no_action_reaches_the_window_behind_a_dialog(ready, saved, file_dialog, launched):
+    """The shortcuts reach the window while a dialog is open: Ctrl+P showed
+    a second print dialog over the first, Ctrl+N another label behind it."""
+    file_dialog.result = saved
+    label = ready.label
+    ready.print_flow.on_print()
+    dialog = ready.get_visible_dialog()
+    kept = {"help"}
+    for name in sorted(set(ready.list_actions()) - kept):
+        if ready.get_action_parameter_type(name) is None and name != "snap":
+            ready.activate_action("win." + name, None)
+    assert ready.get_visible_dialog() is dialog and ready.last_dialog is dialog
+    assert ready.label is label and not file_dialog.instances and not launched
+    ready.activate_action("win.help", None)
+    assert len(launched) == 1
+    respond(dialog, "cancel")
+    ready.activate_action("win.open", None)  # and again without one
+    assert ready.path == saved
+
+
 def test_help_action_opens_the_documentation(make_window, monkeypatch):
     win = make_window()
     opened = []

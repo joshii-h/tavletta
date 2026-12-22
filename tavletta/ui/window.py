@@ -503,8 +503,9 @@ class Window(Adw.ApplicationWindow):
             self.move_element(index, index + delta)
 
     def _unless_dialog(self, callback, *args) -> None:
-        """An editing shortcut acts on the label only while no dialog is open
-        (its keys reach the window, too)."""
+        """An action acts on the window only while no dialog is open (its
+        shortcut reaches the window all the same): no second print dialog
+        over the first, no other label behind it."""
         if self.get_visible_dialog() is None:
             callback(*args)
 
@@ -1088,12 +1089,11 @@ class Window(Adw.ApplicationWindow):
         }
         for step in STEPS:
             actions["row-" + step] = lambda *_a, s=step: self.data.step(s)
-        for action_name, _accels in shortcuts.EDITING:  # not behind an open dialog
-            name = action_name.removeprefix("win.")
-            actions[name] = partial(self._unless_dialog, actions[name])
         for name, callback in actions.items():
             action = Gio.SimpleAction.new(name, None)
-            action.connect("activate", callback)
+            # the help may be opened from a dialog; it leaves the window as it is
+            guarded = callback if name == "help" else partial(self._unless_dialog, callback)
+            action.connect("activate", guarded)
             self.add_action(action)
         self.data.update_forget_action()
         self.update_history_actions()
