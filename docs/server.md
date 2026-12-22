@@ -440,7 +440,7 @@ take no `HEAD` (405).
 | `POST /preview` | PNG of the label filled in; `"format": "json"` gives width, height, warnings, the PNG in base64 and `geometry`: where the elements are (boxes in mm, `tavletta/editing.py`) and the image's resolution (`null` for `"view": "printer"`); `"view": "printer"` the image as the printer gets it. Warning codes also in `X-Tavletta-Warnings` |
 | `POST /print` | 202 and the job (`Location: /api/v1/jobs/{id}`); 200 if it finished within `wait` seconds |
 | `GET /jobs/{id}` | `state` (`queued`, `waiting` for the label file, `printing`, `done`, `failed`, `canceled`), `printed` of `total` labels, `rows_printed`, `printer_name`, `owner`, `error` (code, message), `remark`, `warnings`, times |
-| `DELETE /jobs/{id}` | cancel: a waiting job at once, a printing one after the label being printed (cab: after the job of up to `labels_per_job` labels being printed). 409 if it has finished |
+| `DELETE /jobs/{id}` | cancel: a job waiting for its printer or its label file at once, a printing one after the label being printed (cab: after the job of up to `labels_per_job` labels being printed). 409 if it has finished |
 
 Fields of `POST /preview` and `POST /print` (unknown fields are refused):
 
@@ -553,7 +553,12 @@ restored backup cannot hand out a number twice.
   from reading the counter when the job starts until the next value is
   saved, also after a printer error. The date of `{=date}` is the moment
   the job starts, unless `date` is set. A file whose counter could not be
-  saved is refused before printing (409), as on the command line.
+  saved is refused before printing (409), as on the command line. A job
+  whose label another job of the server prints (on another printer) is
+  `waiting` until that one has ended, without a time limit (a program
+  outside the server is waited for 60 s, then the job fails with
+  `label_locked`); the next jobs of its printer wait behind it. Canceled,
+  it ends at once.
 - Cancel is looked at between two labels: between copies rendered one by
   one and between data rows. Copies the printer makes of one image cannot
   be stopped. A cab printer gets a series as jobs of up to

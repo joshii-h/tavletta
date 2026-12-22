@@ -277,9 +277,9 @@ def test_waiting_for_the_label_file(api, server_env, monkeypatch):
     held.acquire()
     real = svc.Service._exclusive
 
-    def exclusive(self, path):
+    def exclusive(self, path, stop):
         if path is None:
-            return real(self, path)
+            return real(self, path, stop)
         import contextlib
 
         @contextlib.contextmanager

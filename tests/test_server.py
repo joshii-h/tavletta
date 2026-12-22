@@ -898,7 +898,7 @@ def test_a_locked_label_fails_the_job(api, server_env, monkeypatch):
     from tavletta.model import LockTimeout
     from tavletta.server import service as service_module
 
-    def locked(path, waiting=None, timeout=60.0):
+    def locked(path, waiting=None, timeout=60.0, stopped=None):
         raise LockTimeout(11, "locked")
 
     monkeypatch.setattr(service_module, "locked", locked)

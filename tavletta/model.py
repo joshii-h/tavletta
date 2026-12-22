@@ -966,7 +966,10 @@ def _sync_directory(directory: Path) -> None:
 
 @contextlib.contextmanager
 def locked(
-    path: str | Path, waiting: Callable[[], None] | None = None, timeout: float = 60.0
+    path: str | Path,
+    waiting: Callable[[], None] | None = None,
+    timeout: float = 60.0,
+    stopped: Callable[[], bool] | None = None,
 ) -> Iterator[None]:
     """Hold an exclusive lock (flock) on the label file: two command line
     prints of the same label run one after the other, so no counter value
@@ -976,7 +979,8 @@ def locked(
     (no such file, a file system without flock) it goes on unlocked.
 
     waiting() is called once if another process holds the lock; after
-    `timeout` seconds LockTimeout is raised. The file is opened for
+    `timeout` seconds LockTimeout is raised, LockStopped as soon as
+    stopped() is true meanwhile. The file is opened for
     writing where allowed (flock over NFS needs that), else for reading.
     Anything but a regular file (a FIFO would block the open) is not
     opened here: the load that follows refuses it."""
@@ -988,11 +992,11 @@ def locked(
             yield  # the load that follows says what is wrong
             return
         try:
-            _lock(fd, waiting, deadline)
+            _lock(fd, waiting, deadline, stopped)
             waiting = None
             if _same_inode(fd, target):
                 break
-        except LockTimeout:
+        except (LockTimeout, LockStopped):
             os.close(fd)
             raise
         except OSError:  # no flock on this file system
@@ -1008,6 +1012,10 @@ def locked(
 
 class LockTimeout(OSError):
     """Another process held the label file longer than the timeout."""
+
+
+class LockStopped(Exception):
+    """Told to stop waiting for the label file (a canceled print job)."""
 
 
 def _open_for_lock(target: str) -> int | None:
@@ -1026,7 +1034,12 @@ def _open_for_lock(target: str) -> int | None:
     return None
 
 
-def _lock(fd: int, waiting: Callable[[], None] | None, deadline: float) -> None:
+def _lock(
+    fd: int,
+    waiting: Callable[[], None] | None,
+    deadline: float,
+    stopped: Callable[[], bool] | None,
+) -> None:
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         return
@@ -1034,6 +1047,8 @@ def _lock(fd: int, waiting: Callable[[], None] | None, deadline: float) -> None:
         if waiting:
             waiting()
     while True:  # poll: flock itself has no timeout
+        if stopped and stopped():
+            raise LockStopped
         time.sleep(0.1)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)

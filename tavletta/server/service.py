@@ -60,6 +60,7 @@ from tavletta.model import (
     ImageElement,
     Label,
     LabelError,
+    LockStopped,
     LockTimeout,
     PageElement,
     TextElement,
@@ -134,6 +135,7 @@ MAX_LINES = 100
 MAX_PIXELS = 40_000_000
 # an upload or delete waits this long for a print of the label to end
 LABEL_FREE_SECONDS = 5.0
+STOP_SECONDS = 0.1  # a job waiting for its label file looks this often whether it is canceled
 # an upload left in the labels folder by a server that was killed while it
 # checked it (_upload()) is removed at the next start once this old
 STALE_UPLOAD_SECONDS = 3600.0
@@ -1476,15 +1478,25 @@ class Service:
             )
 
     @contextlib.contextmanager
-    def _exclusive(self, path: Path | None) -> Iterator[None]:
+    def _exclusive(self, path: Path | None, stop: threading.Event) -> Iterator[None]:
         """The label file for one job at a time, from reading its counter
         until the next one is saved: other jobs of this server wait here,
-        other programs (the command line) through the file lock."""
+        other programs (the command line) through the file lock. LockStopped
+        if the job is canceled while it waits. For a job of this server it
+        waits without a limit, as in the queue of a printer: that job ends,
+        however long its series is, and can be canceled too."""
         if path is None:
             yield
             return
-        with self._label_lock(path) as lock, lock, locked(path):
-            yield
+        with self._label_lock(path) as lock:
+            while not lock.acquire(timeout=STOP_SECONDS):
+                if stop.is_set():
+                    raise LockStopped
+            try:
+                with locked(path, stopped=stop.is_set):
+                    yield
+            finally:
+                lock.release()
 
     def _print(self, job: PrintJob, prepared: Prepared, save: bool):
         caps = prepared.backend.capabilities
@@ -1494,17 +1506,20 @@ class Service:
         # every render of the job takes a render slot (waits for it): print
         # jobs share the two with previews, the memory stays bounded
         slot = functools.partial(self.render_slot, None)
-        with (
-            limited(MAX_PIXELS, caps.max_length_mm, slot),
-            self._exclusive(prepared.path if save else None),
-        ):
-            job.state = PRINTING
-            if job.stop.is_set():  # canceled while it waited for the file
-                return None
-            values = self._fresh_values(prepared, save)
-            if prepared.rows:
-                return self._print_series(job, prepared, values, save)
-            return self._print_one(job, prepared, values, save)
+        try:
+            with (
+                limited(MAX_PIXELS, caps.max_length_mm, slot),
+                self._exclusive(prepared.path if save else None, job.stop),
+            ):
+                job.state = PRINTING
+                if job.stop.is_set():  # canceled just as the file was free
+                    return None
+                values = self._fresh_values(prepared, save)
+                if prepared.rows:
+                    return self._print_series(job, prepared, values, save)
+                return self._print_one(job, prepared, values, save)
+        except LockStopped:  # canceled while it waited for the file
+            return None
 
     def _for_the_printer(self, job: PrintJob, prepared: Prepared) -> Prepared:
         """The job's options for this printer and what it reports, as the

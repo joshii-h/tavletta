@@ -18,9 +18,10 @@ import pytest
 from test_server import ASK, TOKEN, call, label_file, wait_for
 from test_server_config import write
 
-from tavletta.model import Label, TextElement
+from tavletta.model import Label, TextElement, locked
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
+from tavletta.server import service as service_module
 from tavletta.server.config import load_printers
 from tavletta.server.paths import LabelsDir
 from tavletta.server.service import (
@@ -308,6 +309,52 @@ def test_a_done_job_no_longer_counts(monkeypatch):
         job = jobs.submit(_job(lambda job: None, key=str(n)))
         assert job.done.wait(5)  # and at once room for the next printer: no QueueFull
     jobs.close(timeout=5)
+
+
+# --- B27: a job waiting for its label file ----------------------------------------------------------
+
+
+@pytest.mark.parametrize("held_by", ["job", "program"])
+def test_a_job_waiting_for_the_label_file_is_canceled_at_once(server_env, held_by):
+    service = Service(server_env.labels)
+    path = server_env.labels / "box.tavletta"
+    job = _job(None)
+    outcome = []
+
+    def wait():
+        try:
+            with service._exclusive(path, job.stop):
+                outcome.append("in")
+        except service_module.LockStopped:
+            outcome.append("stopped")
+
+    with contextlib.ExitStack() as held:
+        if held_by == "job":
+            held.enter_context(held.enter_context(service._label_lock(path)))
+        else:
+            held.enter_context(locked(path))
+        thread = threading.Thread(target=wait)
+        thread.start()
+        time.sleep(0.3)
+        assert not outcome
+        job.stop.set()
+        thread.join(2)
+        assert outcome == ["stopped"]
+    service.close(timeout=1)
+
+
+def test_canceling_a_waiting_job_frees_its_printer(api, server_env):
+    path = server_env.labels / "box.tavletta"
+    body = {"label": "box", "host": "a.local"}
+    with api.service._label_lock(path) as lock, lock:
+        _s, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
+        url = "/api/v1/jobs/" + job["id"]
+        wait_for(lambda: call(api.base, "GET", url)[2]["state"] == "waiting")
+        call(api.base, "DELETE", url)
+        wait_for(lambda: call(api.base, "GET", url)[2]["state"] == "canceled", timeout=3)
+        # its printer goes on with the next job
+        other = dict(body, no_save_counter=True, wait=5)
+        assert call(api.base, "POST", "/api/v1/print", body=other)[2]["state"] == "done"
 
 
 # --- B42: the thread that ends slow connections ---------------------------------------------------
