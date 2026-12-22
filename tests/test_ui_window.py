@@ -55,7 +55,7 @@ def test_new_window(window, gui_env):
     assert subtitle(window) == "Unsaved label"
     assert not window.document.dirty
     assert window.label == Label(elements=[TextElement(text="Label")])
-    assert window.rendered is not None
+    assert window.renderer.rendered is not None
     assert window.preview.picture.get_paintable() is not None
     assert window.preview.status.get_text().startswith("50 × ")
     # no host configured: the printer is searched for on the network
@@ -67,7 +67,7 @@ def test_dirty_tracking_and_title(window, tmp_path):
     window.document.change(margin_mm=3.0)
     assert window.label.margin_mm == 3.0
     assert window.document.dirty and subtitle(window) == "• Unsaved label"
-    assert window.render_pending
+    assert window.renderer.pending
     path = tmp_path / "kabel.tavletta"
     window.files.write(path)
     assert not window.document.dirty and subtitle(window) == "kabel.tavletta"

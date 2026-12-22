@@ -101,17 +101,10 @@ def printed(win, timeout: float = 120.0) -> bool:
             return False  # still busy, and no new thread to wait for
 
 
-def cancel_pending_render(win) -> None:
-    """Drop the debounced render an edit has scheduled, if any."""
-    if win._render_source:
-        GLib.source_remove(win._render_source)
-        win._render_source = 0
-
-
 def render_now(win) -> None:
     """Run the debounced preview render immediately."""
-    cancel_pending_render(win)
-    win.render_preview(wait=True)
+    win.renderer.cancel()
+    win.renderer.render(wait=True)
 
 
 def searching(win) -> bool:
@@ -123,16 +116,16 @@ def searching(win) -> bool:
 def stop_window_threads(windows) -> None:
     """End what the windows of a test still run, then destroy them."""
     for win in windows:
-        win.printer._next_generation()  # answers still on their way are outdated
+        win.printer.close()  # answers still on their way are outdated
     for thread in threading.enumerate():  # the searches and queries end with the test
         if thread.name in ("tavletta-discover", "tavletta-query"):
             thread.join(timeout=5)
     for win in windows:  # and the preview's thread, after its render
-        win.preview_worker.stop()
+        win.renderer.worker.stop()
     for win in windows:
         win.document.dirty = False
         win.print_flow.busy = False
-        cancel_pending_render(win)
+        win.renderer.cancel()
         win.destroy()
     pump()
 

@@ -103,8 +103,8 @@ class PrintFlow:
             return
         # an edit not rendered yet, or the first render still running: the
         # dialog shows (and the check uses) the label as it is now
-        window.render_if_stale()
-        if not window.rendered:  # the render failed: its message is shown
+        window.renderer.render_if_stale()
+        if not window.renderer.rendered:  # the render failed: its message is shown
             return
         if problem := self._refusal():
             window.toast(problem)
@@ -127,8 +127,9 @@ class PrintFlow:
             return problem
         # a code no scanner could read, refused as for serial labels, the
         # command line and the print server
-        assert window.rendered is not None
-        refused = [w for w in window.rendered.warnings if w.key in REFUSED_CODES]
+        rendered = window.renderer.rendered
+        assert rendered is not None
+        refused = [w for w in rendered.warnings if w.key in REFUSED_CODES]
         return warning_text(refused[0]) if refused else None
 
     def _data_problem(self) -> str | None:
@@ -202,8 +203,8 @@ class PrintFlow:
         window.label.set_media_size(*fit.size_mm)
         window.label.gap_mm = fit.gap_mm
         window.document.changed(rows=True)
-        window.render_if_stale()
-        rendered = window.rendered
+        window.renderer.render_if_stale()
+        rendered = window.renderer.rendered
         if rendered and any(w.key == "outside_label" for w in rendered.warnings):
             text = _("Label adapted to the loaded labels. Some elements reach beyond its edge.")
         else:
@@ -215,7 +216,7 @@ class PrintFlow:
     def _on_print_mode(self, choices: dict, mode: str) -> None:
         choices.update(mode=mode)
         self.window.printer_settings.update(mode=mode)
-        self.window.schedule_render()  # black and white shows grey
+        self.window.renderer.schedule()  # black and white shows grey
 
     def choices(self) -> dict:
         """Copies, cut, mode and quality for the print dialog, from the last print; on
@@ -239,7 +240,7 @@ class PrintFlow:
         choices["copies"] = copies
         if self.window.data.active:
             choices.update(first=1, last=len(self.window.data.rows))
-        self._plan_copies(copies)
+        self.window.renderer.plan_copies(copies)
         return choices
 
     def _printer_choices(self) -> dict[str, object]:
@@ -295,20 +296,14 @@ class PrintFlow:
         window = self.window
         job = self.sheet_job(choices)
         if job is None:
-            return window.size_text(window.rendered.length_mm if window.rendered else None)
+            rendered = window.renderer.rendered
+            return window.renderer.size_text(rendered.length_mm if rendered else None)
         sheets = _("Sheets: %d") % len(job.slots())
-        return " · ".join((window.size_text(), job.sheet.id, sheets))
-
-    def _plan_copies(self, copies: int) -> None:
-        """{=copies} in the preview: as many as the dialog would print."""
-        changed = self.window.planned_copies != copies
-        self.window.planned_copies = copies
-        if changed:
-            self.window.schedule_render()
+        return " · ".join((window.renderer.size_text(), job.sheet.id, sheets))
 
     def _set_copies(self, choices: dict, copies: int) -> None:
         choices.update(copies=copies)
-        self._plan_copies(copies)
+        self.window.renderer.plan_copies(copies)
 
     def _rows(self, choices: dict) -> list[Gtk.Widget]:
         """Only what the printer can do: no cut row for printers without a
@@ -437,7 +432,7 @@ class PrintFlow:
 
     def dialog(self) -> None:
         window = self.window
-        if window.rendered is None:
+        if window.renderer.rendered is None:
             return
         choices = self.choices()
         heading = _("Print serial labels") if window.data.active else _("Print label")
@@ -454,7 +449,7 @@ class PrintFlow:
 
     def _on_response(self, result: str, choices: dict) -> None:
         self.open_dialog = None
-        self._plan_copies(1)  # the preview shows a single label again
+        self.window.renderer.plan_copies(1)  # the preview shows a single label again
         if result != "print":
             return
         window = self.window
@@ -469,7 +464,7 @@ class PrintFlow:
             choices["copies"],
             window.label.gap_mm,
             # the code check renders for this printer (what it reported,
-            # by its address), as the preview does (window.render_options)
+            # by its address), as the preview does (renderer.options)
             host=window.printer.host or "",
             **{key: choices[key] for key in chosen if key in choices},
         )
@@ -499,7 +494,7 @@ class PrintFlow:
         say so, nothing is printed; so is a page too large for the
         printer's resolution (PageTooLarge, before anything is drawn)."""
         try:
-            rendered = self.window.render_for(options)
+            rendered = self.window.renderer.render_for(options)
         except PrinterError as e:
             self.failed(e, printer_error_text(e, self.window.unit))
             return

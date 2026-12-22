@@ -273,6 +273,8 @@ class PreviewEditor:
     def __init__(self, window: Window):
         self.window, self.document = window, window.document
         self.document.on_change.append(self._label_changed)
+        self.renderer = window.renderer
+        self.renderer.on_shown.append(self._rendered)
         self.canvas = window.preview.canvas
         self._hover: int | None = None  # index
         self._handle: str | None = None  # under the pointer
@@ -321,9 +323,8 @@ class PreviewEditor:
         """The elements' boxes as the preview shows them, those edited since
         where they landed; None while the preview shows other elements (one
         added, removed or moved up or down, not rendered yet)."""
-        window = self.window
-        ids = tuple(element_id(e) for e in window.label.elements)
-        of = (window.rendered, window.label, ids, tuple(self._landed.items()))
+        ids = tuple(element_id(e) for e in self.document.label.elements)
+        of = (self.renderer.rendered, self.document.label, ids, tuple(self._landed.items()))
         cached = self._geometry_of
         if not cached or cached[0] is not of[0] or cached[1] is not of[1] or cached[2:] != of[2:]:
             self._geometry_of, self._geometry = of, self._measure(ids)
@@ -331,12 +332,12 @@ class PreviewEditor:
 
     def _shown(self, ids: tuple[int, ...]) -> bool:
         """Whether the preview shows these elements (the render is theirs)."""
-        return self.window.rendered is not None and self.window.rendered_ids == ids
+        return self.renderer.rendered is not None and self.renderer.rendered_ids == ids
 
     def _measure(self, ids: tuple[int, ...]) -> editing.Geometry | None:
         if not self._shown(ids):
             return None
-        rendered, label = self.window.rendered, self.document.label
+        rendered, label = self.renderer.rendered, self.document.label
         assert rendered is not None
         shown = editing.Geometry.of(label, rendered)
         if not self._landed:
@@ -359,7 +360,7 @@ class PreviewEditor:
         self.update_actions()
         self._hovered(None, None, force=True)
 
-    def rendered(self, generation: int) -> None:
+    def _rendered(self, generation: int) -> None:
         """A render is shown: one made after the last edit shows where the
         edited elements are."""
         if generation > self._landed_after:
@@ -467,7 +468,7 @@ class PreviewEditor:
     def _ghosts(self, moving: dict[int, MmBox]) -> tuple[tuple[MmBox, MmBox], ...]:
         """Dragged or edited elements not rendered yet: from where the
         preview shows them to where they are going."""
-        rendered, label = self.window.rendered, self.document.label
+        rendered, label = self.renderer.rendered, self.document.label
         ids = [element_id(e) for e in label.elements]
         if rendered is None or not self._shown(tuple(ids)):
             return ()
@@ -578,7 +579,7 @@ class PreviewEditor:
         """A press at x, y (the canvas's pixels): a click or a drag to come."""
         self.canvas.grab_focus()
         self._press = None
-        self.window.render_if_stale()  # the boxes of the label as it is now
+        self.renderer.render_if_stale()  # the boxes of the label as it is now
         view, geometry = self.canvas.view(), self.geometry()
         if view is None or geometry is None:
             return
@@ -719,13 +720,13 @@ class PreviewEditor:
     # --- arranging ---------------------------------------------------------------------
 
     def align(self, edge: str) -> None:
-        self.window.render_if_stale()  # the boxes of the label as it is now
+        self.renderer.render_if_stale()  # the boxes of the label as it is now
         indices, geometry = self.document.indices(), self.geometry()
         if indices and geometry is not None and self.free:
             self._edited(editing.align(self.document.label, geometry, indices, edge), indices)
 
     def distribute(self, axis: str) -> None:
-        self.window.render_if_stale()
+        self.renderer.render_if_stale()
         indices, geometry = self.document.indices(), self.geometry()
         if len(indices) >= 3 and geometry is not None and self.free:
             self._edited(editing.distribute(self.document.label, geometry, indices, axis), indices)
@@ -766,7 +767,7 @@ class PreviewEditor:
             return False
         for index, box in landed.items():
             self._landed[element_id(label.elements[index])] = box
-        self._landed_after = self.window.render_generation
+        self._landed_after = self.renderer.generation
         self._update()
         return True
 

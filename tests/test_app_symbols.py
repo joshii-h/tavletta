@@ -60,7 +60,7 @@ def test_add_a_symbol_from_the_chooser(window):
     assert win.document.dirty and win.expand_index == len(win.label.elements) - 1
     assert Settings.load().data["recent_symbols"] == ["printer"]
     render_now(win)
-    assert win.rendered.warnings == []
+    assert win.renderer.rendered.warnings == []
 
 
 def test_the_chooser_offers_the_recently_used(make_window):

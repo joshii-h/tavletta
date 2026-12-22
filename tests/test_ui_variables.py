@@ -83,12 +83,12 @@ def test_insert_variable_into_a_code(window):
 def test_the_preview_shows_the_values_of_the_next_print(window):
     window.label.elements[0].text = "{=counter:000} {=uuid} {=nope}"
     window.label.counter_next = 7
-    first, _image = window.render_image()
-    again, _image = window.render_image()
+    first, _image = window.renderer.image()
+    again, _image = window.renderer.image()
     assert first.image.tobytes() == again.image.tobytes()  # the UUID stays while editing
     assert first.warnings == [render_warning("unknown_variable", {"n": 1, "name": "{=nope}"})]
     assert texts.warning_text(first.warnings[0]) == "Element 1: {=nope} is not a known variable"
-    values = window.preview_values()
+    values = window.renderer.values()
     assert (values.counter, values.copy, values.copies) == (7, 1, 1)
 
 
@@ -233,9 +233,9 @@ def test_the_preview_counts_the_copies_of_the_print_dialog(ready):
     ready.print_flow.on_print()
     spin = one(ready.last_dialog, Adw.SpinRow, title="Copies")
     spin.set_value(4)
-    assert ready.planned_copies == 4 and ready.preview_values().copies == 4
+    assert ready.renderer.planned_copies == 4 and ready.renderer.values().copies == 4
     respond(ready.last_dialog, "cancel")
-    assert ready.planned_copies == 1
+    assert ready.renderer.planned_copies == 1
 
 
 def test_a_next_number_typed_in_wins_over_the_file(ready, gui_env, tmp_path, monkeypatch):

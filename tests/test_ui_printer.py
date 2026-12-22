@@ -52,12 +52,12 @@ def test_safety_margin_is_not_part_of_the_label(window):
     assert not window.document.dirty
     render_now(window)
     # rendered as for printing (Backend.render_label), with this margin
-    options = window.render_options()
+    options = window.renderer.options()
     backend = window.backend
     zero = backend.render_label(window.label, options, 0.0, bleed=False).image
-    assert window.rendered.image.tobytes() == zero.tobytes()
+    assert window.renderer.rendered.image.tobytes() == zero.tobytes()
     default = backend.render_label(window.label, options, bleed=False).image
-    assert window.rendered.image.tobytes() != default.tobytes()
+    assert window.renderer.rendered.image.tobytes() != default.tobytes()
 
 
 def test_host_entry(window, gui_env):

@@ -3,14 +3,9 @@
 
 from __future__ import annotations
 
-import copy
-import os
-import threading
 from collections.abc import Callable
-from datetime import datetime
 from functools import partial
 from pathlib import Path
-from typing import NamedTuple
 
 import gi
 
@@ -19,18 +14,11 @@ gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
-from PIL import Image  # noqa: E402
 
 from tavletta import imageformats, report  # noqa: E402
 from tavletta.backends import get_backend  # noqa: E402
-from tavletta.backends.base import Backend, PrintOptions  # noqa: E402
+from tavletta.backends.base import Backend  # noqa: E402
 from tavletta.i18n import _, docs_url  # noqa: E402
-from tavletta.job import (  # noqa: E402
-    PREVIEW_MAX_DPI,
-    PREVIEW_MAX_PIXELS,
-    preview_image,
-    preview_top,
-)
 from tavletta.model import (  # noqa: E402
     CodeElement,
     Label,
@@ -39,20 +27,10 @@ from tavletta.model import (  # noqa: E402
     TextElement,
     element_id,
 )
-from tavletta.render import Rendered  # noqa: E402
-from tavletta.serial import unknown_columns  # noqa: E402
 from tavletta.settings import PrinterSettings, Settings  # noqa: E402
-from tavletta.shipping.source import (  # noqa: E402
-    clear_caches,
-    drop_stale_documents,
-    drop_thread_documents,
-)
 from tavletta.texts import (  # noqa: E402
-    error_details,
     image_from_path,
-    unknown_columns_text,
     unknown_file_text,
-    warnings_text,
 )
 from tavletta.ui import editor, shortcuts  # noqa: E402
 from tavletta.ui.data import DATA_SUFFIXES, STEPS, DataGroup, DataSource  # noqa: E402
@@ -63,11 +41,10 @@ from tavletta.ui.label_group import LabelGroup  # noqa: E402
 from tavletta.ui.preview import Preview  # noqa: E402
 from tavletta.ui.printer import Printer  # noqa: E402
 from tavletta.ui.printing import PrintFlow  # noqa: E402
-from tavletta.ui.sheets import margins_note  # noqa: E402
+from tavletta.ui.renderer import PreviewRenderer  # noqa: E402
 from tavletta.ui.symbols import SymbolChooser  # noqa: E402
 from tavletta.ui.variables import CounterGroup  # noqa: E402
 from tavletta.units import Unit, unit_for  # noqa: E402
-from tavletta.variables import Values, expand_label  # noqa: E402
 
 
 class Window(Adw.ApplicationWindow):
@@ -78,36 +55,12 @@ class Window(Adw.ApplicationWindow):
         self.document = Document(Label(elements=[TextElement(text=_("Label"))]))
         self.document.on_change.append(self._on_change)  # first: the sidebar's rows
         self.document.on_state.append(self._show_state)
-        self.rendered: Rendered | None = None
-        # the elements the preview shows, by identity (model.element_id): the
-        # render's boxes are theirs (the preview's editor)
-        self.rendered_ids: tuple[int, ...] = ()
-        # the resolution of the render the preview shows: its code
-        # warnings hold for that one
-        self.rendered_dpi: float | None = None
-        # what the preview was rendered for: (resolution, Raster: tape,
-        # print head, reductions), see render_geometry()
-        self.rendered_geometry: tuple | None = None
         self.expand_index = -1
         self.last_dialog = None
         # a toast that undoes the last step (offer_undo()), while it is the last
         self._undo_toast: Adw.Toast | None = None
-        self._render_source = 0
-        # each render request counts up; one done shows if it is newer than
-        # what the preview shows and than _render_floor (a label, printer
-        # model or window that is gone)
-        self._render_generation = 0
-        self._shown_generation = -1  # the generation the preview shows
-        self._render_floor = 0
-        self._closed = False
-        self.preview_worker = PreviewWorker(self._show_render)
-        self._render_error: str | None = None
         self._groups: list[Gtk.Widget] = []
         self._subpage: tuple[int, str] = (0, "")  # the open page: element id, title
-        # random variables ({=uuid}, {=id}) keep their preview value while editing
-        self._preview_random = os.urandom(64)
-        # {=copies} in the preview: the number in the print dialog while it is open
-        self.planned_copies = 1
         # the controllers come first: the layout and the sidebar use them
         self.printer = Printer(self)
         self.print_flow = PrintFlow(self)
@@ -129,12 +82,12 @@ class Window(Adw.ApplicationWindow):
         self.connect("close-request", self._on_close_request)
         # a search or query still running must not touch a closed window's
         # settings (they would overwrite those of a newer window)
-        self.connect("destroy", self._on_destroy)
+        self.connect("destroy", lambda _window: self._shut_down())
 
         self.rebuild_sidebar()
         self._show_state()
         self.update_rows()
-        self.schedule_render()
+        self.renderer.schedule()
         if not GLib.getenv("TAVLETTA_SCREENSHOT"):
             self.printer.refresh()
             if not self.printer.found_all:  # none of the last minute's search
@@ -206,8 +159,8 @@ class Window(Adw.ApplicationWindow):
         paned.set_position(720)
 
         self.preview = Preview()
+        self.renderer = PreviewRenderer(self)
         self.editor = editor.PreviewEditor(self)
-        self.document.on_change.append(lambda _change: self.schedule_render())
         paned.set_start_child(self.preview)
 
         side_scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -304,22 +257,15 @@ class Window(Adw.ApplicationWindow):
         if backend_id == self.label.printer:
             return
         self.printer.info = None
-        self._render_floor = self._render_generation  # not drawn for the other model
+        self.renderer.drop_older()  # not drawn for the other model
         self.document.switch_printer(backend_id)
         self.printer.refresh()
 
     def set_units(self, value: str) -> None:
         self.settings.set_units(value)
         self.rebuild_sidebar()
-        self.schedule_render()
+        self.renderer.schedule()
         self.printer.update_row()
-
-    def size_text(self, length_mm: float | None = None) -> str:
-        """ "50 × 25 mm" for the status line and the print dialog."""
-        if self.backend.capabilities.continuous:
-            length = self.label.length_mm if length_mm is None else length_mm
-            return self.unit.label_size(self.label.tape_mm, length)
-        return self.unit.size(*self.label.media_size())
 
     # --- changes of the document ----------------------------------------------------
 
@@ -520,9 +466,7 @@ class Window(Adw.ApplicationWindow):
     ) -> None:
         """Another label in the window, see Document.open()."""
         printer_changed = label.printer != self.label.printer
-        self._render_floor = self._render_generation  # renders of the label before
-        clear_caches()  # decoded documents of the label before, also the
-        self.preview_worker.drop_documents()  # preview thread's own
+        self.renderer.forget()
         if printer_changed:  # a file or template for the other printer model
             self.printer.info = None
         self.expand_index = -1
@@ -536,7 +480,7 @@ class Window(Adw.ApplicationWindow):
         if rebuild:  # the group shows the file, the elements the columns to insert
             self.rebuild_sidebar()
         self.update_rows()
-        self.schedule_render()
+        self.renderer.schedule()
 
     def update_rows(self) -> None:
         """The row buttons under the preview: only with rows to step through."""
@@ -553,218 +497,6 @@ class Window(Adw.ApplicationWindow):
                 action.set_enabled(
                     data.active and not (cursor.at_start if back else cursor.at_end)
                 )
-
-    # --- preview -------------------------------------------------------------------
-
-    def render_options(self) -> PrintOptions:
-        """The options the next print would have, as far as the render
-        depends on them (mode, quality, high resolution, the printer's own
-        settings and what it reported)."""
-        return self.printer_settings.options(self.printer.info, host=self.printer.host or "")
-
-    def print_dpi(self) -> float:
-        """The resolution the label is printed at (Backend.render_dpi): the
-        model's, what the printer settings choose (a ZPL printer at 300
-        dpi, a QL at 600 dpi in high quality, a P-touch at high resolution)
-        or what a page printer reported; for the preview and the export at
-        most PREVIEW_MAX_DPI (an A4 page at 1200 dpi would be 140
-        megapixels, rendered on every keystroke), a page only as fine as
-        it fits (Backend.label_dpi)."""
-        return self.backend.label_dpi(
-            self.label, self.render_options(), PREVIEW_MAX_DPI, PREVIEW_MAX_PIXELS
-        )
-
-    def render_image(self) -> tuple[Rendered, Image.Image]:
-        """The label rendered for the current printer model and safety margin,
-        at the resolution it is printed at (codes and thin lines differ),
-        and the image of it as the printer would print it (preview, export)."""
-        done = self._render_work()()
-        return done.rendered, done.image
-
-    def _render_work(self) -> Callable[[], PreviewResult]:
-        """What a render needs, copied from the window now (the label filled
-        in, the options, the sheet, what the backend's capabilities say),
-        and a function that renders it from those copies alone: it runs in
-        the preview's thread while the label is edited further."""
-        backend = self.backend
-        # the window's elements, by identity: filling in the variables makes
-        # new elements of those it fills (their boxes are the window's)
-        ids = tuple(element_id(e) for e in self.label.elements)
-        label, warnings = expand_label(self.label, self.preview_values(), self.data.row)
-        label = copy.deepcopy(label)  # the window's elements change while it renders
-        options = copy.deepcopy(self.render_options())
-        self.rendered_geometry = self.render_geometry()
-        safe_mm, choice = self.printer_settings.safe_mm, self.label.sheet
-        sheet = self.document.sheet if choice else None  # round labels and CDs: their shape
-        rotated = bool(choice and choice.rotated)
-
-        def work() -> PreviewResult:
-            rendered, image, dpi = preview_image(backend, label, options, safe_mm, sheet, rotated)
-            rendered.warnings[:0] = warnings
-            top = preview_top(rendered, image, label.tape_mm, dpi)
-            return PreviewResult(rendered, image, label.tape_mm, dpi, ids, top)
-
-        return work
-
-    def render_geometry(self) -> tuple:
-        """What a render for the next print depends on besides the label:
-        the resolution and the raster (the tape or print area in pixels,
-        the head's reductions), from the printer as last asked."""
-        return self._geometry(self.render_options(), PREVIEW_MAX_PIXELS)
-
-    def _geometry(self, options: PrintOptions, max_pixels: float | None) -> tuple:
-        dpi = self.backend.label_dpi(self.label, options, PREVIEW_MAX_DPI, max_pixels)
-        return dpi, self.backend.label_raster(self.label, options)
-
-    def render_for(self, options: PrintOptions) -> Rendered:
-        """The label (the next print's values) rendered for these options,
-        for the print's code check: at the resolution it is printed at (at
-        most PREVIEW_MAX_DPI, a page in full; one too large for the printer
-        raises PageTooLarge before anything is drawn). The preview's render
-        when it is current and was made for the same resolution and raster;
-        the print dialog's choices of quality or high resolution, or a page
-        the preview draws coarser, render anew."""
-        shown = self.rendered if self.preview_current else None
-        if shown is not None and self._geometry(options, None) == self.rendered_geometry:
-            return shown
-        label, warnings = expand_label(self.label, self.preview_values(), self.data.row)
-        rendered = self.backend.render_label(
-            label, options, self.printer_settings.safe_mm, PREVIEW_MAX_DPI, bleed=False
-        )
-        rendered.warnings[:0] = warnings
-        return rendered
-
-    def preview_values(self) -> Values:
-        """The variables as the next print fills them in: now, the next counter."""
-        return Values.for_label(
-            self.label,
-            datetime.now(),
-            self.planned_copies,
-            random=lambda n: self._preview_random[:n],
-        )
-
-    def schedule_render(self) -> None:
-        """A render soon (edits come in bursts); a render still running for
-        the label before this edit is shown when it is done (the preview
-        stays live while typing goes on), the one for the edit follows."""
-        if self._closed:
-            return
-        self._render_generation += 1
-        if self._render_source:
-            GLib.source_remove(self._render_source)
-        self._render_source = GLib.timeout_add(120, self.render_preview)
-
-    @property
-    def render_generation(self) -> int:
-        """The latest render asked for: a render shown with a greater one
-        was made after it."""
-        return self._render_generation
-
-    @property
-    def render_pending(self) -> bool:
-        """A render is scheduled (debounced) but not started yet."""
-        return bool(self._render_source)
-
-    @property
-    def preview_current(self) -> bool:
-        """The preview (and `rendered`) shows the label as it is now."""
-        return self.rendered is not None and self._shown_generation == self._render_generation
-
-    def render_if_stale(self) -> None:
-        """The preview rendered here and now if an edit or a render is still
-        pending (the print dialog shows the length of what it prints)."""
-        if not self.preview_current:
-            if self._render_source:
-                GLib.source_remove(self._render_source)
-            self.render_preview(wait=True)
-
-    def render_preview(self, wait: bool = False) -> bool:
-        """Render the preview in the preview's thread (a large label at 600
-        dpi takes a while; the window stays responsive), shown when it is
-        done unless a newer one is shown already; `wait`: here and now."""
-        self._render_source = 0
-        if self._closed:
-            return False
-        self._render_generation += 1
-        generation = self._render_generation
-        try:
-            work = self._render_work()
-        except Exception as e:  # noqa: BLE001 - keep the app usable, offer a report
-            self._shown_generation = generation  # no older render replaces the message
-            self._render_failed(e)
-            return False
-        if wait:
-            self._show_render(generation, *_run(work))
-        else:
-            self.preview_worker.submit(generation, work)
-        return False
-
-    def _show_render(self, generation: int, result, error: BaseException | None) -> bool:
-        """A render done: shown if it is newer than what the preview shows.
-        One overtaken by an edit is shown too, so that the preview follows
-        continuous typing on a slow label; its failure is not (the newer
-        render that follows shows it, if it still fails)."""
-        if self._closed or generation <= max(self._shown_generation, self._render_floor):
-            return False
-        if error is not None and generation != self._render_generation:
-            return False
-        self._shown_generation = generation
-        if error is not None:
-            self._render_failed(error)
-            return False
-        self.rendered, self.rendered_dpi = result.rendered, result.dpi
-        self.rendered_ids = result.ids
-        self._render_error = None
-        self.preview.show_image(
-            result.image,
-            result.rendered.length_mm,
-            result.tape_mm,
-            self._status_text(self.rendered),
-            (result.dpi, result.top_px),
-        )
-        self.editor.rendered(generation)
-        return False
-
-    def _status_text(self, rendered: Rendered) -> str:
-        parts = [self.size_text(rendered.length_mm)]
-        if rendered.overflow:
-            parts.append(_("content scaled down to fit"))
-        parts.extend(self._limit_texts(rendered))
-        if rendered.warnings:
-            parts.append(_("Problem: %s") % warnings_text(rendered.warnings))
-        if unknown := unknown_columns(self.label, self.data.columns) if self.data.active else []:
-            parts.append(unknown_columns_text(unknown))
-        return " · ".join(parts) + self._sheet_status()
-
-    def _sheet_status(self) -> str:
-        """ " · Avery L7160", and the labels the printer's margins cut off."""
-        if not self.label.sheet:
-            return ""
-        cut = self.printer.positions_in_margins()
-        return " · " + self.label.sheet.id + (" · " + margins_note(cut) if cut else "")
-
-    def _limit_texts(self, rendered: Rendered) -> list[str]:
-        """What exceeds the printer's limits."""
-        caps = self.backend.capabilities
-        texts = []
-        if caps.max_length_mm and caps.too_long(rendered.length_mm):
-            limit = self.unit.format(caps.max_length_mm)
-            texts.append(_("Too long for this printer: at most %s") % limit)
-        width = self.label.media_size()[0]
-        if not caps.continuous and caps.max_width_mm and caps.too_wide(width):
-            limit = self.unit.format(caps.max_width_mm)
-            texts.append(_("Too wide for this printer: at most %s") % limit)
-        return texts
-
-    def _render_failed(self, error: BaseException) -> None:
-        self.rendered = None
-        message = _("The preview cannot be drawn")
-        self.preview.clear(message)
-        self.editor.rendered(self._render_generation)
-        details = error_details(error)
-        if details != self._render_error:  # once, not on every keystroke
-            self._render_error = details
-            self.error(message, details)
 
     # --- dialogs, toasts, links ----------------------------------------------------
 
@@ -964,22 +696,14 @@ class Window(Adw.ApplicationWindow):
             or imageformats.is_image(path)
         )
 
-    def _on_destroy(self, _window) -> None:
-        self._shut_down()
-
     def _shut_down(self) -> None:
         """The window closes: a search or query still running is outdated,
         a render still running is not shown, none starts any more, and the
         preview's thread ends after the render it is in. On close-request
         (GTK does not always emit destroy for a closed window), again on
         destroy."""
-        self.printer._next_generation()
-        self._closed = True
-        self._render_generation += 1
-        if self._render_source:
-            GLib.source_remove(self._render_source)
-            self._render_source = 0
-        self.preview_worker.close()
+        self.printer.close()
+        self.renderer.close()
 
     def _on_close_request(self, _window) -> bool:
         if self.print_flow.busy:
@@ -1115,102 +839,3 @@ def no_field_undo(root) -> None:
             child.set_enable_undo(False)
         no_field_undo(child)
         child = child.get_next_sibling()
-
-
-class PreviewResult(NamedTuple):
-    """A render for the preview: what it shows (the image, the tape and the
-    resolution it was made for, not the label's of now)."""
-
-    rendered: Rendered
-    image: Image.Image
-    tape_mm: float
-    dpi: float
-    ids: tuple[int, ...] = ()  # its elements' identities (model.element_id)
-    top_px: int = 0  # the image's row of the label's top edge (job.preview_top)
-
-
-def _run(work: Callable[[], PreviewResult]) -> tuple:
-    """(result, None), or (None, the exception): shown in the main loop."""
-    try:
-        return work(), None
-    except Exception as e:  # noqa: BLE001 - shown in the main loop
-        return None, e
-
-
-class PreviewWorker:
-    """One long-lived thread for a window's preview renders. It keeps what
-    a thread builds once, Pango's font map and Poppler's documents (see
-    shipping/source.py), from render to render, and takes only the latest
-    request: one overtaken while another renders is dropped unstarted.
-    done(generation, result, error) is called in the main loop. A request
-    after stop(), or after the thread ended on a BaseException, starts a
-    new thread (the one stopping ends after its render); after close()
-    (the window is gone) none."""
-
-    def __init__(self, done: Callable[..., bool]):
-        self._done = done
-        self._wake = threading.Condition()
-        self._pending: tuple[int, Callable] | None = None
-        self._stop = threading.Event()  # the current thread's
-        self._drop = False  # drop_documents() asked: wake up for it
-        self._closed = False
-        self.thread: threading.Thread | None = None
-
-    def submit(self, generation: int, work: Callable) -> None:
-        with self._wake:
-            if self._closed:
-                return
-            self._pending = (generation, work)  # the older request, if any, is dropped
-            thread = self.thread
-            if thread is None or not thread.is_alive() or self._stop.is_set():
-                self._stop = threading.Event()
-                self.thread = threading.Thread(
-                    target=self._loop, args=(self._stop,), name="tavletta-preview", daemon=True
-                )
-                self.thread.start()
-            self._wake.notify_all()
-
-    def drop_documents(self) -> None:
-        """The thread forgets the documents it decoded so far (the label
-        before), after the render it is in, if any: not only at its next
-        render, and also those that render opened after clear_caches()."""
-        with self._wake:
-            self._drop = True
-            self._wake.notify_all()
-
-    def stop(self, timeout: float = 5.0) -> None:
-        """End the thread (after the render it is in, if any)."""
-        with self._wake:
-            self._stop.set()
-            self._pending = None
-            self._wake.notify_all()
-        if self.thread is not None:
-            self.thread.join(timeout)
-
-    def close(self) -> None:
-        """stop() for good: no request is taken any more."""
-        with self._wake:
-            self._closed = True
-        self.stop(timeout=0)
-
-    def _loop(self, stop: threading.Event) -> None:
-        while True:
-            with self._wake:
-                while self._pending is None and not stop.is_set() and not self._drop:
-                    self._wake.wait()
-                if stop.is_set():
-                    return
-                drop, self._drop = self._drop, False
-                request, self._pending = self._pending, None
-            if drop:  # a new label: all of them, even one reopened meanwhile
-                drop_thread_documents()
-            drop_stale_documents()  # of the label before (clear_caches)
-            if request is None:
-                continue
-            generation, work = request
-            try:
-                outcome = _run(work)
-            except BaseException as e:  # noqa: BLE001 - SystemExit, …: the thread ends
-                GLib.idle_add(self._done, generation, None, e)
-                return
-            GLib.idle_add(self._done, generation, *outcome)

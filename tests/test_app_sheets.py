@@ -349,7 +349,7 @@ def test_a_round_label_is_previewed_round(office):
     round_sheet = next(s for s in search("", "A4") if s.shape == "round")
     win.label.background = "#000000"
     win.document.set_sheet(SheetChoice(round_sheet.id, [0]))
-    _rendered, image = win.render_image()
+    _rendered, image = win.renderer.image()
     assert image.getpixel((0, 0)) == (255, 255, 255)
     assert image.getpixel((image.width // 2, image.height // 2)) == (0, 0, 0)
 
@@ -364,7 +364,7 @@ def test_labels_in_the_printers_margin_are_shown(office, system_env):
     win.printer.info = None  # not connected: unknown
     assert win.printer.positions_in_margins() == []
     win.printer.found(system_env.info)  # the answer shows them again
-    assert pump(lambda: not win.render_pending) and "Labels" in win.preview.status.get_text()
+    assert pump(lambda: not win.renderer.pending) and "Labels" in win.preview.status.get_text()
 
 
 # --- printing -------------------------------------------------------------------
@@ -499,8 +499,8 @@ def _code_window(make_window, system_env, dpi, length_mm=60.0):
 
 def test_the_preview_is_rendered_at_the_printers_resolution(make_window, system_env):
     win = _code_window(make_window, system_env, 203)
-    assert win.print_dpi() == 203
-    assert win.rendered.image.width == round(60 / 25.4 * 203)
+    assert win.renderer.print_dpi() == 203
+    assert win.renderer.rendered.image.width == round(60 / 25.4 * 203)
     assert "only one printer dot wide" in win.preview.status.get_text()  # not at 300 dpi
 
 
@@ -546,8 +546,8 @@ def test_a_code_the_printer_cannot_fit_says_so(office, system_env, monkeypatch):
 
 def test_the_preview_is_never_finer_than_600_dpi(make_window, system_env):
     win = _code_window(make_window, system_env, 1200)
-    assert win.print_dpi() == 600
-    assert win.rendered.image.width == round(60 / 25.4 * 600)
+    assert win.renderer.print_dpi() == 600
+    assert win.renderer.rendered.image.width == round(60 / 25.4 * 600)
 
 
 def test_serial_labels_on_label_sheets(office, system_env, tmp_path):
@@ -654,11 +654,11 @@ def test_a_page_too_large_is_previewed_and_refused_when_printed(office, system_e
     and the print says the page is too large before drawing it again."""
     from tavletta import job
     from tavletta.backends import system
-    from tavletta.ui import window as ui_window
+    from tavletta.ui import renderer
 
     monkeypatch.setattr(system, "MAX_PAGE_PIXELS", 2_000_000)
     monkeypatch.setattr(job, "PREVIEW_MAX_PIXELS", 500_000)
-    monkeypatch.setattr(ui_window, "PREVIEW_MAX_PIXELS", 500_000)
+    monkeypatch.setattr(renderer, "PREVIEW_MAX_PIXELS", 500_000)
     win = office
     page = Label(printer="system", orientation="across", auto_length=False)
     page.set_media_size(100, 150)
@@ -667,11 +667,11 @@ def test_a_page_too_large_is_previewed_and_refused_when_printed(office, system_e
     system_env.info = PrinterInfo("Office", None, None, None, "IDLE", dpi=600)
     win.printer.info = system_env.info
     render_now(win)
-    assert win.rendered is not None and win._render_error is None
+    assert win.renderer.rendered is not None and win.toast_log == []
     assert win.preview.status.get_text().startswith("100 × 150 mm")
     budget = system.fitting_dpi(100, 150, 500_000)
-    assert win.print_dpi() == budget == win.rendered_dpi
-    assert win.rendered.image.width == round(100 / 25.4 * budget)
+    assert win.renderer.print_dpi() == budget == win.renderer.rendered_dpi
+    assert win.renderer.rendered.image.width == round(100 / 25.4 * budget)
     drawn = []
     real = system.Backend.render_label  # what draws, after the size check
     monkeypatch.setattr(
@@ -692,17 +692,17 @@ def test_print_reuses_the_preview_for_its_code_check(office, system_env, monkeyp
     raster: the print's code check takes it, nothing is drawn again."""
     win = office
     render_now(win)
-    assert win.preview_current
+    assert win.renderer.current
     drawn = []
     real = win.backend.render_label
     monkeypatch.setattr(
         win.backend, "render_label", lambda *a, **k: drawn.append(1) or real(*a, **k)
     )
-    assert win.render_for(win.render_options()) is win.rendered
+    assert win.renderer.render_for(win.renderer.options()) is win.renderer.rendered
     assert drawn == []
     win.label.elements[0].text = "edited"
-    win.schedule_render()  # not current: drawn anew
-    assert win.render_for(win.render_options()) is not win.rendered
+    win.renderer.schedule()  # not current: drawn anew
+    assert win.renderer.render_for(win.renderer.options()) is not win.renderer.rendered
     assert drawn == [1]
 
 

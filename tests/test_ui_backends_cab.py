@@ -112,9 +112,9 @@ def test_the_print_checks_codes_at_the_resolution_this_printer_reported(
     win = cab_window
     monkeypatch.setattr(cab_env.backend, "reported", {win.printer.host: 8.0})
     checked = []
-    real = win.render_for
+    real = win.renderer.render_for
     monkeypatch.setattr(
-        win, "render_for", lambda options: checked.append(options) or real(options)
+        win.renderer, "render_for", lambda options: checked.append(options) or real(options)
     )
     win.print_flow.on_print()
     respond(win.last_dialog, "print")
@@ -150,7 +150,7 @@ def test_cab_printer(cab_window, cab_env):
     assert one(win.sidebar, Adw.SpinRow, title="Width").get_adjustment().get_upper() == 105.6
     assert win.preview.status.get_text().startswith("50 × 25 mm")
     # the preview is the label as read: 50 mm wide, 25 mm high
-    assert win.rendered.image.size == (mm_to_px(50, 305), mm_to_px(25, 305))
+    assert win.renderer.rendered.image.size == (mm_to_px(50, 305), mm_to_px(25, 305))
 
 
 def test_cab_label_sizes(cab_window):
@@ -188,7 +188,7 @@ def test_cab_orientation(cab_window):
     assert win.label.orientation == "along" and win.label.media_size() == (50, 25)
     render_now(win)
     # read along the roll: the preview is 25 mm long and 50 mm high
-    assert win.rendered.image.size == (mm_to_px(25, 305), mm_to_px(50, 305))
+    assert win.renderer.rendered.image.size == (mm_to_px(25, 305), mm_to_px(50, 305))
     assert win.preview.status.get_text().startswith("50 × 25 mm")
 
 
@@ -270,7 +270,7 @@ def test_cab_use_loaded_labels_by_the_distance(cab_window, cab_env):
     assert win.label.media_size() == (50, 17) and win.label.gap_mm == 3.0
     assert win.label.pitch_mm() == 20.0
     assert one(win.sidebar, Adw.SpinRow, title="Height").get_value() == 17
-    assert win.document.dirty and win.preview_current
+    assert win.document.dirty and win.renderer.current
     pump()
     assert cab_env.prints == [] and not win.print_flow.busy
     toast = win.toast_log[-1]
@@ -309,7 +309,7 @@ def test_use_loaded_labels_warns_of_elements_outside(cab_window, cab_env):
     win.rebuild_sidebar()
     win.document.changed()
     render_now(win)
-    assert not any(w.key == "outside_label" for w in win.rendered.warnings)
+    assert not any(w.key == "outside_label" for w in win.renderer.rendered.warnings)
     answers(win, cab_env, pitch_mm=20.0)
     use_loaded(win)
     assert win.label.media_size() == (50, 17)

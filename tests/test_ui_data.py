@@ -128,7 +128,7 @@ def test_stepping_through_the_rows(window, rows_csv):
     assert preview_text(window) == "Screws"
     assert window.label.elements[0].text == "{Name}"  # the label keeps its placeholder
     render_now(window)
-    assert window.rendered is not None
+    assert window.renderer.rendered is not None
 
 
 def test_unknown_columns_are_named_in_the_status(window, rows_csv):

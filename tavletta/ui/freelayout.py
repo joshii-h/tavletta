@@ -66,11 +66,11 @@ def set_layout(window: Window, layout: str) -> None:
     if layout == label.layout:
         return
     if layout == "free" and all(e.x_mm == 0 and e.y_mm == 0 for e in label.elements):
-        expanded, _warnings = expand_label(label, window.preview_values(), window.data.row)
+        expanded, _warnings = expand_label(label, window.renderer.values(), window.data.row)
         mode = window.print_flow.mode
         freelayout.adopt(
             expanded,
-            window.print_dpi(),
+            window.renderer.print_dpi(),
             window.printer_settings.safe_mm,
             mono=window.backend.renders_mono(mode),
             red=window.backend.renders_red(mode),

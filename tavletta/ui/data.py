@@ -84,7 +84,7 @@ class DataSource:
         """The label as the preview shows it: the current row and the
         variables of the next print filled in, in one pass."""
         label, row = self.document.label, self.row
-        return label if row is None else filled(label, row, self.window.preview_values())
+        return label if row is None else filled(label, row, self.window.renderer.values())
 
     # --- changes -------------------------------------------------------------------
 

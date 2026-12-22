@@ -71,7 +71,7 @@ def test_text_style_rows(window):
     one(page, Adw.ComboRow, title="Rotation").set_selected(1)
     assert element.rotation == 90
     render_now(window)
-    assert window.rendered is not None
+    assert window.renderer.rendered is not None
 
 
 def test_the_page_names_the_element_and_goes_back(window):
@@ -172,7 +172,7 @@ def test_image_rows(window):
     one(page, Adw.SpinRow, title="Corner radius").set_value(2)
     assert (element.border_mm, element.corner_mm) == (0.5, 2)
     render_now(window)
-    assert window.rendered is not None and not window.rendered.warnings
+    assert window.renderer.rendered is not None and not window.renderer.rendered.warnings
 
 
 def test_a_new_image_resets_the_options_of_the_old_one(window, monkeypatch):
@@ -267,7 +267,7 @@ def test_shape_rows_follow_the_shape_and_direction(window):
     one(row, Adw.SpinRow, title="Length").set_value(20)
     assert (element.line_mm, element.width_mm) == (1, 20)
     render_now(window)
-    assert window.rendered is not None
+    assert window.renderer.rendered is not None
     assert row.get_title() == "Rectangle"
 
 

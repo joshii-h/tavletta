@@ -219,9 +219,9 @@ class Files:
 
     def export_png(self, path: Path) -> None:
         window = self.window
-        dpi = window.print_dpi()
+        dpi = window.renderer.print_dpi()
         try:
-            _rendered, image = window.render_image()
+            _rendered, image = window.renderer.image()
         except Exception as e:  # noqa: BLE001
             window.error(_("The preview cannot be drawn"), error_details(e))
             return

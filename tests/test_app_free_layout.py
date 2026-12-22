@@ -43,13 +43,13 @@ def test_one_after_another_by_default(window):
 def test_switching_keeps_the_places(window):
     element = window.label.elements[0]
     render_now(window)
-    flowing = window.rendered.image.copy()
+    flowing = window.renderer.rendered.image.copy()
     to_free(window)
     assert window.label.layout == "free" and window.document.dirty
     assert "own position" in window.elements_group.get_description()
     assert element.size_pt > 0 and (element.x_mm, element.y_mm) != (0, 0)
     render_now(window)
-    placed = window.rendered.image
+    placed = window.renderer.rendered.image
     # an automatic length ends after the text, laid out at the size taken
     # over (to a hundredth of a point): a dot at most, as the glyphs below
     assert placed.height == flowing.height and abs(placed.width - flowing.width) <= 1
@@ -77,11 +77,11 @@ def test_switching_a_die_cut_label(window, die_cut, text):
     element = window.label.elements[0]
     element.text = text
     render_now(window)
-    flowing = window.rendered.image.copy()
+    flowing = window.renderer.rendered.image.copy()
     to_free(window)
     assert window.label.layout == "free" and element.size_pt > 0
     render_now(window)
-    placed = window.rendered.image
+    placed = window.renderer.rendered.image
     assert placed.size == flowing.size
     assert all(abs(a - b) <= 1 for a, b in zip(_ink(placed), _ink(flowing), strict=True))
 
@@ -200,4 +200,4 @@ def test_free_label_in_the_preview(window):
     window.label.elements[0] = TextElement(text="X", size_pt=10, x_mm=1, y_mm=200)
     to_free(window)
     render_now(window)
-    assert RenderWarning("outside_label", {"n": 1}) in window.rendered.warnings
+    assert RenderWarning("outside_label", {"n": 1}) in window.renderer.rendered.warnings

@@ -172,8 +172,8 @@ def test_preview_and_export_show_the_whole_tape(ptouch_window_12mm, tmp_path):
     win = ptouch_window_12mm
     win.label.background = "#000080"  # printed black by the mono P-touch, on the strip
     render_now(win)
-    _rendered, image = win.render_image()
-    dpi = win.print_dpi()
+    _rendered, image = win.renderer.image()
+    dpi = win.renderer.print_dpi()
     assert image.height == round(12 / 25.4 * dpi)
     assert image.getpixel((image.width // 2, 0))[:3] == (255, 255, 255)  # tape, unprinted
     middle = image.getpixel((image.width // 2, image.height // 2))[:3]
@@ -217,13 +217,13 @@ def test_the_preview_follows_the_print_area_the_printer_reports(
     is rendered again for it, not only when the resolution changes."""
     win = ptouch_window_12mm
     render_now(win)
-    before = win.rendered_geometry
+    before = win.renderer.rendered_geometry
     backend = win.backend
     real = backend.label_raster
     monkeypatch.setattr(
         backend, "label_raster", lambda label, options: replace(real(label, options), tape_px=50)
     )
     win.printer.found(ptouch_env.info)
-    assert pump(lambda: win.rendered_geometry != before)
-    assert win.rendered_geometry[0] == before[0]  # the same resolution
-    assert win.rendered_geometry[1].tape_px == 50
+    assert pump(lambda: win.renderer.rendered_geometry != before)
+    assert win.renderer.rendered_geometry[0] == before[0]  # the same resolution
+    assert win.renderer.rendered_geometry[1].tape_px == 50

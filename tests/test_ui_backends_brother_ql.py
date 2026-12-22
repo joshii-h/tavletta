@@ -282,10 +282,10 @@ def test_the_preview_is_rendered_at_the_quality_last_printed(ql_window, ql_env):
     """A QL printed in high quality last: the preview (and its code
     warnings) at 600 dpi, as the next print."""
     win = ql_window
-    assert win.print_dpi() == 300
+    assert win.renderer.print_dpi() == 300
     win.printer_settings.update(quality="high")
     render_now(win)
-    assert win.print_dpi() == 600 and win.rendered_dpi == 600
+    assert win.renderer.print_dpi() == 600 and win.renderer.rendered_dpi == 600
 
 
 def test_the_report_names_a_ql_roll_as_a_roll(ql_window, ql_env):

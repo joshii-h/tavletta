@@ -198,8 +198,8 @@ def test_export_png(window, file_dialog, tmp_path):
     from PIL import Image
 
     with Image.open(tmp_path / "out.png") as img:
-        assert img.size == window.rendered.image.size
-        assert round(img.info["dpi"][0]) == round(window.print_dpi())  # as printed
+        assert img.size == window.renderer.rendered.image.size
+        assert round(img.info["dpi"][0]) == round(window.renderer.print_dpi())  # as printed
     assert toast_titles(window) == ["Exported"]
     file_dialog.result = tmp_path / "missing" / "x.PNG"
     window.files.export()

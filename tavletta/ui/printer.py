@@ -100,6 +100,7 @@ class Printer:
         self.info: PrinterInfo | None = None
         self.generation = 0  # answers of older printer queries are dropped
         self.chooser: Adw.AlertDialog | None = None  # the open "Choose a printer" dialog
+        self._closed = False
         self._settings_shown: tuple[Setting, ...] = ()
         # the printers found on USB and the network, of every model, shown
         # first in the model list
@@ -227,7 +228,7 @@ class Printer:
         threading.Thread(target=work, name="tavletta-discover", daemon=True).start()
 
     def _all_found(self, found: list[tuple[Backend, FoundPrinter]], started: float) -> bool:
-        if getattr(self.window, "_closed", False):
+        if self._closed:
             return False
         # a model searched on its own since: what that search found is newer
         newer = {b for b, when in self._model_searched.items() if when > started}
@@ -294,7 +295,7 @@ class Printer:
         # a printer setting, not part of the label: no dirty flag
         self.window.printer_settings.update(**{key: value})
         if key == "dpi":  # the preview at the resolution the label is printed at
-            self.window.schedule_render()
+            self.window.renderer.schedule()
         # "offset_mm" changes only what is sent: the preview shows the label
 
     def _add_status_rows(self, group: Adw.PreferencesGroup) -> None:
@@ -328,7 +329,7 @@ class Printer:
     def _on_safe_margin(self, value: float) -> None:
         # a printer setting, not part of the label: no dirty flag
         self.window.printer_settings.update(safe_mm=round(value, 1))
-        self.window.schedule_render()
+        self.window.renderer.schedule()
 
     # --- search and connection ---------------------------------------------------------
 
@@ -437,6 +438,11 @@ class Printer:
 
         threading.Thread(target=work, name="tavletta-query", daemon=True).start()
 
+    def close(self) -> None:
+        """The window closes: a search or query still running is outdated."""
+        self._closed = True
+        self._next_generation()
+
     def _next_generation(self) -> int:
         self.generation += 1  # a pending status answer or search is outdated now
         return self.generation
@@ -461,8 +467,9 @@ class Printer:
         # (reported now, or by a raw printer's query) or print area (a
         # P-touch's pins for the loaded tape): the preview and its code
         # warnings as the label is printed
-        if window.document.sheet or window.render_geometry() != window.rendered_geometry:
-            window.schedule_render()
+        renderer = window.renderer
+        if window.document.sheet or renderer.geometry() != renderer.rendered_geometry:
+            renderer.schedule()
         widths = window.backend.capabilities.tape_widths_mm
         fresh = window.document.untouched
         tape = self.other_tape()

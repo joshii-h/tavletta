@@ -208,7 +208,7 @@ def test_create_label_from_pdf(die_cut_window, sample_pdf):
     assert x <= 30 / A4[0] and x + w >= (30 + LABEL[0]) / A4[0]
     assert die_cut_window.document.dirty and die_cut_window.document.path is None
     render_now(die_cut_window)
-    assert die_cut_window.rendered and not die_cut_window.rendered.warnings
+    assert die_cut_window.renderer.rendered and not die_cut_window.renderer.rendered.warnings
 
 
 def test_sideways_image_is_turned_upright(die_cut_window, sample_png):

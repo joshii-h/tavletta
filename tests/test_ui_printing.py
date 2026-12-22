@@ -60,11 +60,11 @@ def test_print_guards(ready):
     ready.print_flow.on_print()
     assert ready.get_visible_dialog() is None
     ready.print_flow.busy = False
-    ready.rendered = None
+    ready.renderer.rendered = None
     ready.print_flow.dialog()  # the screenshot tool opens it directly: nothing to show
     assert ready.get_visible_dialog() is None
     ready.print_flow.on_print()  # the first render still running: rendered here first
-    assert ready.rendered is not None and ready.preview_current
+    assert ready.renderer.rendered is not None and ready.renderer.current
     assert ready.last_dialog.get_heading() == "Print label"
     respond(ready.last_dialog, "cancel")
     ready.set_label(Label(tape_mm=25), None)
@@ -92,7 +92,7 @@ def test_print_decides_on_what_is_typed_not_the_last_render(ready):
     ready.set_label(Label(tape_mm=25, elements=[code]), None)
     render_now(ready)
     code.data += "A"  # the 201st character, printed before the preview catches up
-    ready.schedule_render()
+    ready.renderer.schedule()
     ready.print_flow.on_print()
     assert "Code 128" in toast_titles(ready)[-1]
     assert ready.get_visible_dialog() is None
@@ -131,7 +131,7 @@ def test_print_flow(ready, gui_env):
     ready.print_flow.on_print()
     dialog = ready.last_dialog
     assert dialog.get_heading() == "Print label"
-    assert dialog.get_body() == MILLIMETRES.label_size(25, ready.rendered.length_mm)
+    assert dialog.get_body() == MILLIMETRES.label_size(25, ready.renderer.rendered.length_mm)
     box = dialog.get_extra_child()
     copies, cut, mode, colour = (box.get_row_at_index(i) for i in range(4))
     assert box.get_row_at_index(4) is None
