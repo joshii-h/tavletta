@@ -65,6 +65,7 @@ from tavletta.texts import (
     data_error_text,
     label_error_text,
     other_labels_text,
+    other_resolution_warning,
     printed_remark,
     printer_error_text,
     save_error_text,
@@ -1137,18 +1138,21 @@ def _for_the_printer(
             info, job.options.copies, job.options.gap_mm, host=host
         ),
     )
-    _check_labels(job, info, settings, options)
+    _check_printer(job, info, settings, options)
     job.options = options
     return replace(series, options=options) if series else None
 
 
-def _check_labels(job: Job, info: PrinterInfo, settings: Settings, options: PrintOptions) -> None:
+def _check_printer(job: Job, info: PrinterInfo, settings: Settings, options: PrintOptions) -> None:
     """Die-cut labels: a roll of another label size or label distance than
     the label gets a hint, as the window and the server warn
-    (job.other_labels()); printed anyway."""
+    (job.other_labels()); so does a resolution set that is not the one the
+    printer reports; printed anyway."""
     other = other_labels(job.backend, job.label, info, options.settings)
     if other:
         _say(other_labels_text(other, unit_for(settings.units)))
+    if warning := other_resolution_warning(job.backend, info, options.settings):
+        _say(warning_text(warning))
 
 
 QUERY_WAIT = 5.0  # seconds the command line waits for the printer's answer

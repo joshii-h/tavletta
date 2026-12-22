@@ -95,7 +95,7 @@ class PrintFlow:
         elif other := window.printer.other_labels():
             self._other_labels_dialog(other)
         else:
-            self.dialog()
+            self._resolution_first()
 
     def _refusal(self) -> str | None:
         """Why the label cannot be printed at all, if it cannot."""
@@ -126,8 +126,8 @@ class PrintFlow:
         error = data.error or MergeError("empty", "no data rows")
         return data_error_text(error, data.path.name)
 
-    def _warn(self, heading: str, body: str) -> None:
-        self.window.confirm(heading, body, "print", _("Print anyway"), self.dialog)
+    def _warn(self, heading: str, body: str, then: Callable[[], None]) -> None:
+        self.window.confirm(heading, body, "print", _("Print anyway"), then)
 
     def _wrong_cassette_dialog(self, inserted_mm: float) -> None:
         unit, label = self.window.unit, self.window.label
@@ -142,6 +142,7 @@ class PrintFlow:
                     "label": isolate(unit.tape_name(label.tape_mm)),
                     "tape": isolate(unit.tape_name(inserted_mm)),
                 },
+                self.dialog,
             )
             return
         self._warn(
@@ -154,6 +155,7 @@ class PrintFlow:
                 "label": isolate(unit.tape_name(label.tape_mm)),
                 "tape": isolate(unit.tape_name(inserted_mm)),
             },
+            self.dialog,
         )
 
     def _other_labels_dialog(self, other: OtherLabels) -> None:
@@ -163,18 +165,26 @@ class PrintFlow:
         heading, body = _("Different labels loaded"), other_labels_text(other, window.unit)
         fit = fit_loaded(window.backend, window.label, other)
         if fit is None:
-            self._warn(heading, body)
+            self._warn(heading, body, self._resolution_first)
             return
 
         def answered(answer: str) -> None:
             if answer == "print":
-                self.dialog()
+                self._resolution_first()
             elif answer == "adapt":
                 self.use_loaded(fit)
 
         answers = {"cancel": _("Cancel"), "print": _("Print anyway")}
         answers["adapt"] = _("Use loaded labels")
         window.alert(heading, body, answers, answered, "adapt", "print", default="adapt")
+
+    def _resolution_first(self) -> None:
+        """A resolution set that is not the one the printer reports: ask
+        first, then the print dialog."""
+        if warning := self.window.printer.other_resolution():
+            self._warn(_("Different resolution"), warning_text(warning), self.dialog)
+        else:
+            self.dialog()
 
     def use_loaded(self, fit: LoadedFit) -> None:
         """The label's size and gap set to the loaded labels', one step of

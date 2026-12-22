@@ -1083,6 +1083,8 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "वेब पेज की फ़ाइलें खराब हैं या मौजूद नहीं हैं (%s): Tavletta को फिर से इंस्टॉल करें, या --no-web-ui के साथ शुरू करें",
     "expected a web origin such as https://app.example: %s": "https://app.example जैसा वेब ऑरिजिन अपेक्षित है: %s",
     "The request cannot be read": "अनुरोध पढ़ा नहीं जा सकता",
+    "Different resolution": "अलग रिज़ॉल्यूशन",
+    "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "रिज़ॉल्यूशन %(chosen)s पर सेट है, लेकिन प्रिंटर %(reported)s बताता है। लेबल बहुत छोटा या बहुत बड़ा छप सकता है। प्रिंटर सेटिंग में रिज़ॉल्यूशन जाँचें।",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

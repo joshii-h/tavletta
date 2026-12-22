@@ -1524,6 +1524,32 @@ def test_zpl_label_distance_hint_suggests_calibrating(zpl_cli, capsys, media, hi
     assert len(zpl_cli.printed) == 1
 
 
+@pytest.mark.parametrize(
+    ("chosen", "reported", "warned"),
+    [("300", 203.2, True), ("203", 203.2, False), ("auto", 203.2, False), ("300", None, False)],
+)
+def test_zpl_another_resolution_than_reported_gets_a_hint(
+    zpl_cli, monkeypatch, capsys, chosen, reported, warned
+):
+    """Told on stderr by a print and a dry run; printed at the one set."""
+    from tavletta.backends import get_backend
+
+    info = replace(zpl_cli.info, dpi=reported, pitch_mm=28.0)
+    monkeypatch.setattr(get_backend("zpl"), "query", lambda host: info)
+    Settings({"printers": {"zpl": {"host": "h", "dpi": chosen}}}).save()
+    hint = (
+        "tavletta: The resolution is set to 300 dpi, but the printer reports 203 dpi. The "
+        "label may be printed too small or too large. Check the resolution in the printer "
+        "settings.\n"
+    )
+    assert run("print", zpl_cli.path) == 0
+    assert err(capsys) == (hint if warned else "")
+    (options,) = zpl_cli.printed
+    assert options.settings["dpi"] == chosen
+    assert run("print", zpl_cli.path, "--dry-run") == 0
+    assert (hint in err(capsys)) == warned
+
+
 def test_print_refuses_a_code_128_too_long(mono, label_file, capsys):
     from tavletta.render import CODE128_MAX
 

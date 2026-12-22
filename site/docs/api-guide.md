@@ -67,6 +67,9 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   an error nothing is known); a printer the server knows nothing of yet
   is waited for up to a second after the label is rendered, and one that
   does not answer by then gives no such warning.
+- `other_resolution` in the `warnings`: the printer reports another
+  resolution than the one set for it. The label may print too small or too
+  large; check the printer's setting `dpi`.
 - A preview needs only the role `preview`.
 
 ## 3. Print one label { #one }

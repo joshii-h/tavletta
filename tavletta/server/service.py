@@ -100,11 +100,13 @@ from tavletta.storage import (
 )
 from tavletta.texts import (
     OTHER_LABELS,
+    OTHER_RESOLUTION,
     backend_name,
     code_text,
     data_error_text,
     label_error_text,
     other_labels_warning,
+    other_resolution_warning,
     printed_remark,
     printer_error_text,
     save_error_text,
@@ -120,7 +122,7 @@ from tavletta.variables import BUILTIN, Values, label_names, uses_counter
 log = logging.getLogger(__name__)
 DISCOVERY_SECONDS = 30.0  # printers found are remembered this long
 STATUS_SECONDS = 5.0  # the state of printers in the list, as long
-# other labels loaded (_loaded_warnings()): the printer's last answer counts
+# other labels loaded (_printer_warnings()): the printer's last answer counts
 # this long, while it is asked anew in the background; a printer not known
 # yet is waited for this long by a preview or a print request (a later
 # answer counts for the next one, and for the job when it prints)
@@ -1198,7 +1200,7 @@ class Service:
         warnings += font_warnings(prepared.label)
         # after the render: an answer changes what the backend renders for
         # this printer (a raw printer's resolution)
-        warnings += self._loaded_warnings(prepared)
+        warnings += self._printer_warnings(prepared)
         texts = [_warning(w.key, warning_text(w)) for w in warnings]
         if prepared.rows and (unknown := unknown_columns(prepared.label, list(prepared.rows[0]))):
             texts.append(_warning("unknown_column", unknown_columns_text(unknown)))
@@ -1341,7 +1343,7 @@ class Service:
         def run(job: PrintJob):
             return self._print(job, prepared, save)
 
-        warnings = checked.warnings + self._loaded_warnings(prepared)
+        warnings = checked.warnings + self._printer_warnings(prepared)
         job = PrintJob(prepared.backend.id, host, name, checked.total, run, warnings=warnings)
         job.owner = caller.name
         job.limited = caller.named
@@ -1381,9 +1383,10 @@ class Service:
         )
         return job
 
-    def _loaded_warnings(self, prepared: Prepared) -> list[RenderWarning]:
-        """other_labels_loaded if the printer of printers.toml a request is
-        for has other labels loaded than the label's (_recent_info());
+    def _printer_warnings(self, prepared: Prepared) -> list[RenderWarning]:
+        """other_labels_loaded and other_resolution, if the printer of
+        printers.toml a request is for has other labels loaded than the
+        label's, or another resolution than the one set (_recent_info());
         nothing without one, for printers that do not report the labels
         (Backend.reports_labels), and while nothing is known of them.
         Printed anyway, as from the command line."""
@@ -1391,7 +1394,7 @@ class Service:
         if named is None or not prepared.backend.reports_labels:
             return []
         info = self._recent_info(named)
-        return _other_labels(prepared, prepared.options.settings, info) if info else []
+        return _reported_warnings(prepared, prepared.options.settings, info) if info else []
 
     def _recent_info(self, printer: NamedPrinter) -> PrinterInfo | None:
         """What the printer reported lately, for a request's warning: its
@@ -1533,12 +1536,19 @@ class Service:
                 info = ask_printer(backend, job.host, QUERY_WAIT + QUERY_FINISH, 0.0)
         options = prepared.options
         options = prepared.printer.options(info, options.copies, options.gap_mm, host=job.host)
-        if info is not None and labels_reported(backend, info, options.settings):
-            # the labels loaded now: what the job prints on (a printer that
-            # tells nothing of them now, busy or not synchronised, leaves
-            # the warning of the request as it is)
-            loaded = _other_labels(prepared, options.settings, info)
-            job.warnings = [w for w in job.warnings if w.key != OTHER_LABELS] + loaded
+        if info is not None:
+            # the labels loaded and the resolution now: what the job prints
+            # with (a printer that tells nothing of one now, busy or not
+            # synchronised, leaves the warning of the request as it is)
+            told = set()
+            if labels_reported(backend, info, options.settings):
+                told.add(OTHER_LABELS)
+            if info.dpi:
+                told.add(OTHER_RESOLUTION)
+            now = _reported_warnings(prepared, options.settings, info)
+            job.warnings = [w for w in job.warnings if w.key not in told] + [
+                w for w in now if w.key in told
+            ]
         return replace(prepared, options=options)
 
     def _fresh_values(self, prepared: Prepared, save: bool) -> Values:
@@ -1817,13 +1827,16 @@ def font_warnings(label: Label) -> list[RenderWarning]:
     ]
 
 
-def _other_labels(
+def _reported_warnings(
     prepared: Prepared, chosen: Mapping[str, object], info: PrinterInfo
 ) -> list[RenderWarning]:
-    """The warning of other labels loaded than the label's, as the window
-    and the command line give it (job.other_labels()), if they are."""
+    """The warnings from what the printer reports, as the window and the
+    command line give them: other labels loaded than the label's
+    (job.other_labels()), another resolution than the one set."""
     other = other_labels(prepared.backend, prepared.label, info, chosen)
-    return [other_labels_warning(other, prepared.settings.units)] if other else []
+    warnings = [other_labels_warning(other, prepared.settings.units)] if other else []
+    resolution = other_resolution_warning(prepared.backend, info, chosen)
+    return [*warnings, resolution] if resolution else warnings
 
 
 def _require(caller: Caller, role: str) -> None:

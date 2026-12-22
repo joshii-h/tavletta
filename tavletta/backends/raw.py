@@ -12,10 +12,11 @@ language notes; the byte sequences follow LPrint by Michael R Sweet
 
 from __future__ import annotations
 
+import math
 import socket
 import time
 from abc import abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from urllib.parse import unquote, urlsplit
@@ -351,6 +352,18 @@ class RawBackend(Backend):
             reported = info.dpi if info and info.dpi else self.reported.get(options.host)
             return reported or DPI[self.default_dpi]
         return DPI.get(str(choice), DPI[self.default_dpi])
+
+    def other_resolution(
+        self, chosen: Mapping[str, object], info: PrinterInfo | None
+    ) -> tuple[str, str] | None:
+        if not info or not info.dpi or not self.has_setting("dpi"):
+            return None
+        choice = str(self.setting(PrintOptions(settings=dict(chosen), info=info), "dpi"))
+        dpi = info.dpi
+        if choice == "auto" or math.isclose(DPI[choice], dpi, abs_tol=0.5):
+            return None
+        names = (name for name, value in DPI.items() if math.isclose(value, dpi, abs_tol=0.5))
+        return choice, next(names, "%.0f" % dpi)
 
     def raster(self, tape_mm: float, options: PrintOptions) -> Raster:
         return Raster(self.dpi(options))

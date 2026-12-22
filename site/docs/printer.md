@@ -398,6 +398,10 @@ you have one, a report of what works and what does not helps a lot
   do not show up as a printer on USB; Tavletta cannot find those.
 - [[ui:Resolution]]: choose the resolution of the print head (203, 300 or
   600 dpi). Zebra printers report it: [[ui:As reported by the printer]].
+- [[ui:Different resolution]]: the resolution chosen is not the one the
+  printer reports. The label prints at the chosen one, perhaps too small or
+  too large; choose [[ui:As reported by the printer]] unless you set it on
+  purpose.
 - [[ui:Label sensor]]: [[ui:As set on the printer]] keeps the printer's own
   setting. [[ui:Gap between labels]] for die-cut labels,
   [[ui:Black mark]] for labels with a black mark on the back,

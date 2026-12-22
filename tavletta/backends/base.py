@@ -1021,6 +1021,15 @@ class Backend(ABC):
         senses no labels at all: nothing to compare."""
         return self.job_setting("media", chosen, info) == info.media_type
 
+    def other_resolution(
+        self, chosen: Mapping[str, object], info: PrinterInfo | None
+    ) -> tuple[str, str] | None:
+        """The resolution set for a job (`chosen`, PrintOptions.settings) and
+        the one the printer reports, as named in the settings ("203",
+        "300"), if they differ: warned of before printing, not refused.
+        None where none is set or reported."""
+        return None
+
     def job_setting(self, key: str, chosen: Mapping[str, object], info: PrinterInfo | None) -> str:
         """What a job does of a setting the printer also reports
         (REPORTED_SETTINGS: "method", "media"): the job's own choice

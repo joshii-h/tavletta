@@ -440,7 +440,8 @@ SCHEMAS: dict[str, Any] = {
                 "or the label distance it measured). Its latest answer counts if it is of "
                 "the last minute, an error as nothing known (asked anew in the "
                 "background); a printer not known yet is waited for up to a second after "
-                "the label is rendered.",
+                "the label is rendered. other_resolution: the printer reports another "
+                "resolution than the one set for it.",
             },
             "png": {"type": "string", "contentEncoding": "base64"},
             "geometry": {
@@ -712,7 +713,8 @@ SCHEMAS: dict[str, Any] = {
                 "label's (their size, or the label distance it measured); for a printer "
                 "of printers.toml as in a preview when the job is queued, and replaced by "
                 "what the printer reports when the job prints, if it then tells of the "
-                "loaded labels.",
+                "loaded labels. other_resolution: the printer reports another resolution "
+                "than the one set for it.",
             },
             "created": {"type": "string", "format": "date-time", "description": "UTC."},
             "started": {"type": ["string", "null"], "format": "date-time"},

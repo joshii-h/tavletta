@@ -1075,6 +1075,8 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Các tệp của trang web bị hỏng hoặc bị thiếu (%s): cài đặt lại Tavletta, hoặc khởi động với --no-web-ui",
     "expected a web origin such as https://app.example: %s": "cần một nguồn gốc web (origin) như https://app.example: %s",
     "The request cannot be read": "Không đọc được yêu cầu",
+    "Different resolution": "Độ phân giải khác",
+    "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Độ phân giải được đặt là %(chosen)s, nhưng máy in báo %(reported)s. Nhãn có thể được in quá nhỏ hoặc quá lớn. Hãy kiểm tra độ phân giải trong cài đặt máy in.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

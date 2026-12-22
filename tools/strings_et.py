@@ -1083,6 +1083,8 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Veebilehe failid on vigased või puuduvad (%s): paigaldage Tavletta uuesti või käivitage see võtmega --no-web-ui",
     "expected a web origin such as https://app.example: %s": "oodati veebipäritolu, nt https://app.example: %s",
     "The request cannot be read": "Päringut ei saa lugeda",
+    "Different resolution": "Erinev eraldusvõime",
+    "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Eraldusvõimeks on määratud %(chosen)s, kuid printer teatab %(reported)s. Silt võidakse printida liiga väikesena või liiga suurena. Kontrollige eraldusvõimet printeri seadetes.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

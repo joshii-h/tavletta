@@ -514,7 +514,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 | `cancel_requested` | boolean | DELETE was sent. |
 | `error` | null or Warning | Why it failed: `printer_<code>`, counter_not_saved, label_locked, prepare_failed or internal. |
 | `remark` | string or null | A note of the printer, for people. |
-| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. |
+| `warnings` | array of Warning | Found when it was checked; it printed anyway. other_labels_loaded: the printer reports other labels loaded than the label's (their size, or the label distance it measured); for a printer of `printers.toml` as in a preview when the job is queued, and replaced by what the printer reports when the job prints, if it then tells of the loaded labels. other_resolution: the printer reports another resolution than the one set for it. |
 | `created` | string | UTC. |
 | `started` | string or null |  |
 | `finished` | string or null |  |
@@ -576,7 +576,7 @@ A printer of printers.toml.
 |---|---|---|
 | `width` | integer |  |
 | `height` | integer |  |
-| `warnings` | array of Warning | What would print wrongly. other_labels_loaded: the printer of `printers.toml` reports other labels loaded than the label's (their size, or the label distance it measured). Its latest answer counts if it is of the last minute, an error as nothing known (asked anew in the background); a printer not known yet is waited for up to a second after the label is rendered. |
+| `warnings` | array of Warning | What would print wrongly. other_labels_loaded: the printer of `printers.toml` reports other labels loaded than the label's (their size, or the label distance it measured). Its latest answer counts if it is of the last minute, an error as nothing known (asked anew in the background); a printer not known yet is waited for up to a second after the label is rendered. other_resolution: the printer reports another resolution than the one set for it. |
 | `png` | string |  |
 | `geometry` | null or Geometry | Where the elements are in the image; null for view=printer and a label turned onto its sheet. |
 

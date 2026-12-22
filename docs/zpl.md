@@ -132,7 +132,9 @@ Markers: **[LPrint]** as LPrint sends it, **[spec]** from Zebra's manual,
   guessing. A chosen resolution (203, 300 or 600 dpi) counts, also if `~HI`
   reports another one: preview, width check and job use it, and nothing is
   scaled. The wrong one prints the label too small or too large (203 dpi
-  chosen on a 300 dpi printer: two thirds of its size).
+  chosen on a 300 dpi printer: two thirds of its size), so the window asks
+  before printing ("Different resolution"), the command line says so and the
+  server warns (`other_resolution`); it prints anyway.
 
 ## A print job
 

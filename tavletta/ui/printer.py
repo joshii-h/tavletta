@@ -28,6 +28,7 @@ from tavletta.backends.base import (  # noqa: E402
 )
 from tavletta.i18n import _, isolate, month_year  # noqa: E402
 from tavletta.job import OtherLabels, other_labels, other_tape  # noqa: E402
+from tavletta.render import RenderWarning  # noqa: E402
 from tavletta.sheets.layout import first_positions, in_margins  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     CONNECTION_ERRORS,
@@ -37,6 +38,7 @@ from tavletta.texts import (  # noqa: E402
     code_text,
     level_name,
     media_name,
+    other_resolution_warning,
     printer_error_text,
     setting_hint,
     setting_title,
@@ -500,6 +502,13 @@ class Printer:
         window = self.window
         chosen = window.printer_settings.backend_settings()
         return other_labels(window.backend, window.label, self.info, chosen)
+
+    def other_resolution(self) -> RenderWarning | None:
+        """The warning of a resolution set that is not the one the printer
+        reports (texts.other_resolution_warning())."""
+        window = self.window
+        chosen = window.printer_settings.backend_settings()
+        return other_resolution_warning(window.backend, self.info, chosen)
 
     def sheet_margins(self) -> Margins | None:
         """The printer's unprintable margins for the sheet's paper, if known."""

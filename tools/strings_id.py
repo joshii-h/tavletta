@@ -1075,6 +1075,8 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Berkas halaman web rusak atau tidak ada (%s): pasang ulang Tavletta, atau jalankan dengan --no-web-ui",
     "expected a web origin such as https://app.example: %s": "diharapkan origin web seperti https://app.example: %s",
     "The request cannot be read": "Permintaan tidak dapat dibaca",
+    "Different resolution": "Resolusi berbeda",
+    "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "Resolusi diatur ke %(chosen)s, tetapi printer melaporkan %(reported)s. Label mungkin tercetak terlalu kecil atau terlalu besar. Periksa resolusi di pengaturan printer.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

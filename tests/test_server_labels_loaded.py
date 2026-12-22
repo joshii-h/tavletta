@@ -498,3 +498,47 @@ def test_closing_waits_for_the_questions_still_running(server_env, zpl):
     assert not question.done() and time.monotonic() - started < 5.0
     released.set()
     question.result(timeout=10)
+
+
+RESOLUTION = "other_resolution"
+
+
+@pytest.mark.parametrize(
+    ("settings", "reported", "warned"),
+    [
+        ('dpi = "300"\n', 203.2, True),
+        ('dpi = "203"\n', 203.2, False),
+        ("", 203.2, False),  # as reported
+        ('dpi = "300"\n', None, False),
+    ],
+)
+def test_another_resolution_than_reported_is_warned_of(
+    make_server, server_env, zpl, held, settings, reported, warned
+):
+    """In the preview, the answer to a print request and the job, which
+    prints anyway at the one set."""
+    zpl["info"] = replace(zpl["info"], dpi=reported, pitch_mm=28.0)
+    _server, base = _named(make_server, server_env, settings)
+    messages = [w["message"] for w in _preview(base) if w["code"] == RESOLUTION]
+    assert len(messages) == warned
+    if warned:
+        assert "300 dpi" in messages[0] and "203 dpi" in messages[0]
+    job, done = _print(base, held)
+    for answer in (job, done):
+        assert _codes(answer["warnings"]).count(RESOLUTION) == warned
+    assert done["state"] == "done" and len(zpl["printed"]) == 1
+
+
+@pytest.mark.parametrize(("then", "kept"), [(203.2, True), (None, True), (304.8, False)])
+def test_the_resolution_warning_when_the_job_prints(
+    make_server, server_env, zpl, monkeypatch, held, then, kept
+):
+    """Replaced by what the printer reports then; a printer that does not
+    tell its resolution then leaves the request's warning."""
+    monkeypatch.setattr(service_module, "STATUS_SECONDS", 0)  # asked anew every time
+    answers = [203.2, then]
+    zpl["answer"] = lambda: replace(zpl["info"], dpi=answers.pop(0))
+    _server, base = _named(make_server, server_env, 'dpi = "300"\n')
+    job, done = _print(base, held)
+    assert RESOLUTION in _codes(job["warnings"])
+    assert _codes(done["warnings"]).count(RESOLUTION) == kept

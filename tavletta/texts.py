@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import errno
 import io
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from pathlib import Path
 
 from PIL import Image
 
 from tavletta import imageformats
-from tavletta.backends.base import PrinterError, PrinterInfo, PrintOptions, PrintResult
+from tavletta.backends.base import Backend, PrinterError, PrinterInfo, PrintOptions, PrintResult
 from tavletta.i18n import _, isolate, list_text, month_name, ngettext, pgettext
 from tavletta.job import OtherLabels
 from tavletta.merge import MergeError
@@ -461,6 +461,22 @@ def other_labels_warning(other: OtherLabels, units: str | None) -> RenderWarning
     return RenderWarning(OTHER_LABELS, {"other": other, "units": units})
 
 
+# the warning of a chosen resolution that is not the one the printer reports
+OTHER_RESOLUTION = "other_resolution"
+
+
+def other_resolution_warning(
+    backend: Backend, info: PrinterInfo | None, chosen: Mapping[str, object]
+) -> RenderWarning | None:
+    """Backend.other_resolution() as a warning, for the window, the command
+    line and the server; the label is printed at the chosen one."""
+    other = backend.other_resolution(chosen, info)
+    if other is None:
+        return None
+    ours, printers = (isolate(choice_name(name)) for name in other)
+    return RenderWarning(OTHER_RESOLUTION, {"chosen": ours, "reported": printers})
+
+
 def warning_text(warning: RenderWarning) -> str:
     if warning.key == OTHER_LABELS:
         other, units = warning.params["other"], warning.params["units"]
@@ -573,6 +589,11 @@ def warning_text(warning: RenderWarning) -> str:
         "outside_label": _(
             "Element %(n)d reaches beyond the edge of the label and is cut off there – "
             "move it or make it smaller"
+        ),
+        OTHER_RESOLUTION: _(
+            "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The "
+            "label may be printed too small or too large. Check the resolution in the "
+            "printer settings."
         ),
         "padding_too_large": _(
             "Element %(n)d: the padding, frame, outline or shadow leave no room for the text "

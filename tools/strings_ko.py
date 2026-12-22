@@ -1075,6 +1075,8 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "웹 페이지 파일이 손상되었거나 없습니다(%s). Tavletta를 다시 설치하거나 --no-web-ui로 시작하세요",
     "expected a web origin such as https://app.example: %s": "https://app.example 같은 웹 출처가 필요함: %s",
     "The request cannot be read": "요청을 읽을 수 없습니다",
+    "Different resolution": "다른 해상도",
+    "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "해상도가 %(chosen)s(으)로 설정되어 있지만 프린터는 %(reported)s(이)라고 알립니다. 라벨이 너무 작거나 크게 인쇄될 수 있습니다. 프린터 설정에서 해상도를 확인하세요.",
     "list separator\x04, ": ", ",
     "list separator\x04; ": "; ",
 }

@@ -1099,6 +1099,8 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "ملفات صفحة الويب تالفة أو مفقودة (%s): أعد تثبيت Tavletta، أو شغّله مع \u2068--no-web-ui\u2069",
     "expected a web origin such as https://app.example: %s": "المتوقع أصل ويب مثل https://app.example: %s",
     "The request cannot be read": "تتعذر قراءة الطلب",
+    "Different resolution": "دقة مختلفة",
+    "The resolution is set to %(chosen)s, but the printer reports %(reported)s. The label may be printed too small or too large. Check the resolution in the printer settings.": "الدقة مضبوطة على %(chosen)s، لكن الطابعة تُبلغ عن %(reported)s. قد يُطبع الملصق أصغر أو أكبر من اللازم. تحقق من الدقة في إعدادات الطابعة.",
     "list separator\x04, ": "، ",
     "list separator\x04; ": "؛ ",
 }

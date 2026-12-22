@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 17:01+0100\n"
+"PO-Revision-Date: 2026-12-22 18:30+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: zh_CN\n"
 "Language: zh_CN\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "Box and frame"
 msgstr "方框与外框"
 
-#: tavletta/app.py:224 tavletta/cli.py:181
+#: tavletta/app.py:224 tavletta/cli.py:182
 msgid "Design and print labels"
 msgstr "设计并打印标签"
 
@@ -44,75 +44,75 @@ msgid ""
 "code; see THIRD_PARTY_NOTICES.md"
 msgstr "依据 %(projects)s 及制造商手册重新编写，未使用其代码；参见 THIRD_PARTY_NOTICES.md"
 
-#: tavletta/cli.py:105
+#: tavletta/cli.py:106
 #, python-format
 msgid "%(name)s is filled from the data rows ({%(name)s}) and cannot be set"
 msgstr "%(name)s 由数据行填充 ({%(name)s})，无法设置"
 
-#: tavletta/cli.py:107
+#: tavletta/cli.py:108
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – give a data file with --data"
 msgstr "%(name)s 是数据列 ({%(name)s}) – 请用 --data 指定数据文件"
 
-#: tavletta/cli.py:125
+#: tavletta/cli.py:126
 #, python-format
 msgid "expected NAME=VALUE: %s"
 msgstr "应为 NAME=VALUE：%s"
 
-#: tavletta/cli.py:141
+#: tavletta/cli.py:142
 #, python-format
 msgid "expected a whole number from %(min)d to %(max)d: %(value)s"
 msgstr "应为 %(min)d 到 %(max)d 之间的整数：%(value)s"
 
-#: tavletta/cli.py:175
+#: tavletta/cli.py:176
 #, python-format
 msgid "expected rows such as 3-10, 5 or 7-: %s"
 msgstr "应为 3-10、5 或 7- 这样的行：%s"
 
-#: tavletta/cli.py:182
+#: tavletta/cli.py:183
 msgid "Without a command the application starts; label files given open in it."
 msgstr "不带命令时启动应用程序；给出的标签文件在其中打开。"
 
-#: tavletta/cli.py:188
+#: tavletta/cli.py:189
 msgid "print a label file without opening a window"
 msgstr "不打开窗口，直接打印标签文件"
 
-#: tavletta/cli.py:189
+#: tavletta/cli.py:190
 msgid "Print a label file without opening a window."
 msgstr "不打开窗口，直接打印标签文件。"
 
-#: tavletta/cli.py:191
+#: tavletta/cli.py:192
 msgid "the label (.tavletta)"
 msgstr "标签（.tavletta）"
 
-#: tavletta/cli.py:194
+#: tavletta/cli.py:195
 #, python-format
 msgid "printer model, by default the label's: %s"
 msgstr "打印机型号，默认为标签中的型号：%s"
 
-#: tavletta/cli.py:197
+#: tavletta/cli.py:198
 msgid "printer address, by default the one set in the app"
 msgstr "打印机地址，默认为应用中设置的地址"
 
-#: tavletta/cli.py:200
+#: tavletta/cli.py:201
 msgid "number of copies"
 msgstr "份数"
 
-#: tavletta/cli.py:210
+#: tavletta/cli.py:211
 msgid ""
 "text of the element NAME, or value of the variable {=NAME}; variables in a "
 "text are filled in; repeatable"
 msgstr "元素 NAME 的文本，或变量 {=NAME} 的值；文本中的变量会被填入；可重复使用"
 
-#: tavletta/cli.py:220
+#: tavletta/cli.py:221
 msgid "like --set, but the value is used as it is: braces are no variables"
 msgstr "同 --set，但值按原样使用：花括号不作为变量"
 
-#: tavletta/cli.py:226
+#: tavletta/cli.py:227
 msgid "counter of the first label, instead of the one saved in the label"
 msgstr "第一张标签的计数器，代替标签中保存的值"
 
-#: tavletta/cli.py:232
+#: tavletta/cli.py:233
 msgid ""
 "print with the printer model's defaults instead of the cut, colours, "
 "quality, extras (chain printing, high resolution, tape feed), printer "
@@ -120,7 +120,7 @@ msgid ""
 "the safety margin stay"
 msgstr "使用打印机型号的默认值打印，而不是应用中最后选择的裁切、颜色、质量、附加功能（连续打印、高分辨率、走带）、打印机设置和标签纸轮廓；地址和安全边距保留"
 
-#: tavletta/cli.py:241
+#: tavletta/cli.py:242
 msgid ""
 "print method of a thermal printer that has the setting: printer (as set on "
 "the printer), transfer (with a ribbon) or direct (thermal direct, no "
@@ -128,322 +128,322 @@ msgid ""
 "one set on the printer"
 msgstr "带此设置的热敏打印机的打印方式：printer（按打印机上的设置）、transfer（使用碳带）或 direct（热敏直打，无碳带）；默认为应用中选择的方式，使用 --printer-defaults 时为打印机上设置的方式"
 
-#: tavletta/cli.py:250
+#: tavletta/cli.py:251
 msgid ""
 "do not ask the printer before rendering (its model, tape and resolution)"
 msgstr "渲染前不询问打印机（型号、标签带和分辨率）"
 
-#: tavletta/cli.py:256
+#: tavletta/cli.py:257
 msgid ""
 "do not save the next counter value in the label (a read-only file); the next "
 "print starts from the same number"
 msgstr "不在标签中保存下一个计数器值（只读文件）；下次打印从相同编号开始"
 
-#: tavletta/cli.py:265
+#: tavletta/cli.py:266
 msgid ""
 "serial labels: one label for each row of this CSV, ODS or XLSX file; by "
 "default the data file of the label"
 msgstr "数据合并标签：此 CSV、ODS 或 XLSX 文件的每一行一个标签；默认为标签的数据文件"
 
-#: tavletta/cli.py:270
+#: tavletta/cli.py:271
 msgid "the sheet of the data file, by default the first"
 msgstr "数据文件的工作表，默认为第一个"
 
-#: tavletta/cli.py:276
+#: tavletta/cli.py:277
 msgid "only these rows of the data file, e.g. 3-10, 5 or 7- (counted from 1)"
 msgstr "仅数据文件的这些行，例如 3-10、5 或 7-（从 1 开始计数）"
 
-#: tavletta/cli.py:279
+#: tavletta/cli.py:280
 msgid "check and render only, do not print"
 msgstr "只检查并渲染，不打印"
 
-#: tavletta/cli.py:285
+#: tavletta/cli.py:286
 msgid ""
 "with --dry-run: save each label as PNG as the window exports it, at most 600 "
 "dpi (- for stdout: the first only)"
 msgstr "配合 --dry-run：按窗口导出的样子将每张标签保存为 PNG，最高 600 dpi（- 表示标准输出：仅第一张）"
 
-#: tavletta/cli.py:291
+#: tavletta/cli.py:292
 msgid "list the printers found on the network"
 msgstr "列出在网络中找到的打印机"
 
-#: tavletta/cli.py:292
+#: tavletta/cli.py:293
 msgid "List the printers found on the network: model, address, name."
 msgstr "列出在网络中找到的打印机：型号、地址、名称。"
 
-#: tavletta/cli.py:294
+#: tavletta/cli.py:295
 #, python-format
 msgid "only this printer model: %s"
 msgstr "仅此打印机型号：%s"
 
-#: tavletta/cli.py:306
+#: tavletta/cli.py:307
 #, python-format
 msgid "expected an address or network such as 172.16.0.0/12: %s"
 msgstr "应为地址或网络，例如 172.16.0.0/12：%s"
 
-#: tavletta/cli.py:330
+#: tavletta/cli.py:331
 #, python-format
 msgid "expected a web origin such as https://app.example: %s"
 msgstr "应为网页来源，例如 https://app.example：%s"
 
-#: tavletta/cli.py:340
+#: tavletta/cli.py:341
 msgid "the folder with the label files the server may use"
 msgstr "包含服务器可使用的标签文件的文件夹"
 
-#: tavletta/cli.py:347
+#: tavletta/cli.py:348
 msgid "only print on this printer address (* matches anything); repeatable"
 msgstr "仅在此打印机地址上打印（* 匹配任意内容）；可重复使用"
 
-#: tavletta/cli.py:353
+#: tavletta/cli.py:354
 msgid "printers.toml: the printers clients may use, by name"
 msgstr "printers.toml：客户端可按名称使用的打印机"
 
-#: tavletta/cli.py:360
+#: tavletta/cli.py:361
 msgid "most labels in one print job, copies times rows (default 10000)"
 msgstr "一个打印作业中的最大标签数，即份数乘以行数（默认 10000）"
 
-#: tavletta/cli.py:365
+#: tavletta/cli.py:366
 msgid "search the network for printers (off by default)"
 msgstr "在网络中搜索打印机（默认关闭）"
 
-#: tavletta/cli.py:371
+#: tavletta/cli.py:372
 msgid ""
 "allow document pages (PDF, images) in labels sent with the request; PDFs are "
 "then drawn in a separate process with limits (off by default)"
 msgstr "允许随请求发送的标签中包含文档页面（PDF、图片）；PDF 将在有限制的独立进程中绘制（默认关闭）"
 
-#: tavletta/cli.py:380
+#: tavletta/cli.py:381
 msgid "run a print server with a REST API"
 msgstr "运行带 REST API 的打印服务器"
 
-#: tavletta/cli.py:381
+#: tavletta/cli.py:382
 msgid "Run a print server: a REST API and, with --mcp, MCP for AI clients."
 msgstr "运行打印服务器：提供 REST API，使用 --mcp 时还为 AI 客户端提供 MCP。"
 
-#: tavletta/cli.py:384
+#: tavletta/cli.py:385
 msgid "address to listen on (default 127.0.0.1)"
 msgstr "监听的地址（默认 127.0.0.1）"
 
-#: tavletta/cli.py:390
+#: tavletta/cli.py:391
 #, python-format
 msgid "port to listen on (default %d)"
 msgstr "监听的端口（默认 %d）"
 
-#: tavletta/cli.py:396
+#: tavletta/cli.py:397
 msgid ""
 "file with the access token; else the environment variable TAVLETTA_TOKEN"
 msgstr "包含访问令牌的文件；否则使用环境变量 TAVLETTA_TOKEN"
 
-#: tavletta/cli.py:402
+#: tavletta/cli.py:403
 msgid "tokens.toml: named access tokens with roles"
 msgstr "tokens.toml：带角色的具名访问令牌"
 
-#: tavletta/cli.py:408
+#: tavletta/cli.py:409
 msgid "oidc.toml: people sign in to the web page with OpenID Connect"
 msgstr "oidc.toml：使用 OpenID Connect 登录网页"
 
-#: tavletta/cli.py:410
+#: tavletta/cli.py:411
 msgid "also serve MCP at /mcp"
 msgstr "同时在 /mcp 提供 MCP"
 
-#: tavletta/cli.py:414
+#: tavletta/cli.py:415
 msgid "do not serve the web page at /: only the REST API (and MCP)"
 msgstr "不在 / 提供网页：仅提供 REST API（及 MCP）"
 
-#: tavletta/cli.py:421
+#: tavletta/cli.py:422
 msgid "largest request body in MB (default 4)"
 msgstr "请求体的最大大小，单位 MB（默认 4）"
 
-#: tavletta/cli.py:430
+#: tavletta/cli.py:431
 msgid ""
 "a reverse proxy whose X-Forwarded-For header names the client, e.g. "
 "172.16.0.0/12; repeatable"
 msgstr "其 X-Forwarded-For 标头指明客户端的反向代理，例如 172.16.0.0/12；可重复使用"
 
-#: tavletta/cli.py:440
+#: tavletta/cli.py:441
 msgid "allow requests from web pages of this origin; repeatable"
 msgstr "允许来自此来源网页的请求；可重复使用"
 
-#: tavletta/cli.py:445
+#: tavletta/cli.py:446
 msgid "serve MCP on standard input and output"
 msgstr "通过标准输入和输出提供 MCP"
 
-#: tavletta/cli.py:447
+#: tavletta/cli.py:448
 msgid ""
 "Serve MCP on standard input and output, for AI clients such as Claude "
 "Desktop."
 msgstr "通过标准输入和输出提供 MCP，供 Claude Desktop 等 AI 客户端使用。"
 
-#: tavletta/cli.py:457
+#: tavletta/cli.py:458
 msgid "manage the access tokens of the print server"
 msgstr "管理打印服务器的访问令牌"
 
-#: tavletta/cli.py:458
+#: tavletta/cli.py:459
 msgid "Manage the access tokens of the print server."
 msgstr "管理打印服务器的访问令牌。"
 
-#: tavletta/cli.py:463
+#: tavletta/cli.py:464
 msgid "make a token and add its hash to tokens.toml"
 msgstr "生成令牌并将其哈希添加到 tokens.toml"
 
-#: tavletta/cli.py:464
+#: tavletta/cli.py:465
 msgid "Make a token, add its hash to tokens.toml and show the token once."
 msgstr "生成令牌，将其哈希添加到 tokens.toml，并仅显示一次令牌。"
 
-#: tavletta/cli.py:466
+#: tavletta/cli.py:467
 msgid "name of the token, e.g. the device"
 msgstr "令牌名称，例如设备名"
 
-#: tavletta/cli.py:471
+#: tavletta/cli.py:472
 msgid "preview: look only; print: also print; admin: also all jobs"
 msgstr "preview：仅查看；print：还可打印；admin：还可管理所有作业"
 
-#: tavletta/cli.py:473
+#: tavletta/cli.py:474
 msgid "tokens.toml to add it to"
 msgstr "要添加到的 tokens.toml"
 
-#: tavletta/cli.py:479
+#: tavletta/cli.py:480
 msgid "only this printer of printers.toml; repeatable"
 msgstr "仅限 printers.toml 中的此打印机；可重复使用"
 
-#: tavletta/cli.py:482
+#: tavletta/cli.py:483
 msgid "printers.toml, to check --printer"
 msgstr "printers.toml，用于检查 --printer"
 
-#: tavletta/cli.py:484
+#: tavletta/cli.py:485
 msgid "valid until, e.g. 2027-12-31"
 msgstr "有效期至，例如 2027-12-31"
 
-#: tavletta/cli.py:485
+#: tavletta/cli.py:486
 msgid "a note for people"
 msgstr "给人看的备注"
 
-#: tavletta/cli.py:487
+#: tavletta/cli.py:488
 msgid "store the hash with scrypt instead of SHA-256"
 msgstr "使用 scrypt 而非 SHA-256 存储哈希"
 
-#: tavletta/cli.py:493
+#: tavletta/cli.py:494
 msgid ""
 "take a token you chose from standard input (stored with scrypt) instead of "
 "making one"
 msgstr "从标准输入读取你自选的令牌（使用 scrypt 存储），而不是生成一个"
 
-#: tavletta/cli.py:513 tavletta/server/config.py:223
-#: tavletta/server/service.py:703
+#: tavletta/cli.py:514 tavletta/server/config.py:223
+#: tavletta/server/service.py:705
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "未知的打印机型号：%s"
 
-#: tavletta/cli.py:520 tavletta/texts.py:433 tavletta/texts.py:880
+#: tavletta/cli.py:521 tavletta/texts.py:433 tavletta/texts.py:901
 #: tavletta/ui/files.py:72 tavletta/ui/files.py:99
-#: tavletta/server/service.py:1049
+#: tavletta/server/service.py:1051
 #, python-format
 msgid "Cannot open %s"
 msgstr "无法打开 %s"
 
-#: tavletta/cli.py:539 tavletta/server/main.py:404
+#: tavletta/cli.py:540 tavletta/server/main.py:404
 #, python-format
 msgid "%s is not a date, expected e.g. 2026-12-31 or 2026-12-31T08:30"
 msgstr "%s 不是日期，应类似 2026-12-31 或 2026-12-31T08:30"
 
-#: tavletta/cli.py:587
+#: tavletta/cli.py:588
 #, python-format
 msgid "{=%s} is filled in when printing and cannot be set"
 msgstr "{=%s} 会在打印时填入，无法设置"
 
-#: tavletta/cli.py:593
+#: tavletta/cli.py:594
 #, python-format
 msgid "The label has no element or variable named %s"
 msgstr "标签中没有名为 %s 的元素或变量"
 
-#: tavletta/cli.py:622 tavletta/ui/printing.py:104
-#: tavletta/server/service.py:1440
+#: tavletta/cli.py:623 tavletta/ui/printing.py:104
+#: tavletta/server/service.py:1443
 msgid "The label is empty"
 msgstr "标签为空"
 
-#: tavletta/cli.py:659
+#: tavletta/cli.py:660
 msgid "Cannot write the output"
 msgstr "无法写入输出"
 
-#: tavletta/cli.py:690
+#: tavletta/cli.py:691
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output 写入 PNG 图像：请给出以 .png 结尾的名称"
 
-#: tavletta/cli.py:715 tavletta/cli.py:915 tavletta/ui/printing.py:327
-#: tavletta/ui/printing.py:345 tavletta/ui/printing.py:502
-#: tavletta/server/service.py:1287 tavletta/server/service.py:1310
-#: tavletta/server/service.py:1643 tavletta/server/service.py:1944
+#: tavletta/cli.py:716 tavletta/cli.py:916 tavletta/ui/printing.py:337
+#: tavletta/ui/printing.py:355 tavletta/ui/printing.py:512
+#: tavletta/server/service.py:1289 tavletta/server/service.py:1312
+#: tavletta/server/service.py:1653 tavletta/server/service.py:1957
 msgid "The label cannot be prepared for printing."
 msgstr "无法准备标签以供打印。"
 
-#: tavletta/cli.py:793
+#: tavletta/cli.py:794
 msgid "No printer found – give its address with --host"
 msgstr "未找到打印机，请用 --host 指定其地址"
 
-#: tavletta/cli.py:795
+#: tavletta/cli.py:796
 msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "找到多台打印机，请用 --host 选择一台（tavletta list-printers）"
 
-#: tavletta/cli.py:806 tavletta/texts.py:932 tavletta/server/service.py:1934
+#: tavletta/cli.py:807 tavletta/texts.py:953 tavletta/server/service.py:1947
 #, python-format
 msgid "Cannot save %s"
 msgstr "无法保存 %s"
 
-#: tavletta/cli.py:808 tavletta/server/service.py:1937
+#: tavletta/cli.py:809 tavletta/server/service.py:1950
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "标签已打印，但下一个计数器值未能保存"
 
-#: tavletta/cli.py:823 tavletta/server/service.py:1469
+#: tavletta/cli.py:824 tavletta/server/service.py:1472
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "未打印任何内容：下一个计数器值无法保存"
 
-#: tavletta/cli.py:883 tavletta/cli.py:910 tavletta/cli.py:1248
+#: tavletta/cli.py:884 tavletta/cli.py:911 tavletta/cli.py:1252
 msgid "Interrupted"
 msgstr "已中断"
 
-#: tavletta/cli.py:985
+#: tavletta/cli.py:986
 #, python-format
 msgid "--print-method: this printer model has no print method setting: %s"
 msgstr "--print-method：此打印机型号没有打印方式设置：%s"
 
-#: tavletta/cli.py:1027
+#: tavletta/cli.py:1028
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet 和 --rows 需要数据文件（--data）"
 
-#: tavletta/cli.py:1038 tavletta/ui/printing.py:377
-#: tavletta/server/service.py:1157
+#: tavletta/cli.py:1039 tavletta/ui/printing.py:387
+#: tavletta/server/service.py:1159
 msgid "No rows to print"
 msgstr "没有要打印的行"
 
-#: tavletta/cli.py:1048
+#: tavletta/cli.py:1049
 msgid "The label uses a data file outside its folder: give it with --data"
 msgstr "此标签使用其文件夹之外的数据文件：请用 --data 指定"
 
-#: tavletta/cli.py:1066
+#: tavletta/cli.py:1067
 #, python-format
 msgid "Waiting for another print of %s to finish…"
 msgstr "正在等待 %s 的另一个打印任务完成…"
 
-#: tavletta/cli.py:1073 tavletta/server/service.py:904
-#: tavletta/server/service.py:1637
+#: tavletta/cli.py:1074 tavletta/server/service.py:906
+#: tavletta/server/service.py:1647
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s 仍被另一个打印任务锁定 – 请稍后再试"
 
-#: tavletta/cli.py:1079
+#: tavletta/cli.py:1080
 msgid "--output needs --dry-run"
 msgstr "--output 需要 --dry-run"
 
-#: tavletta/cli.py:1096
+#: tavletta/cli.py:1097
 msgid "The next counter value is not saved: the next print repeats the numbers"
 msgstr "下一个计数器值不会保存：下次打印会重复这些编号"
 
-#: tavletta/cli.py:1191
+#: tavletta/cli.py:1195
 msgid "Waiting for the printer's answer…"
 msgstr "正在等待打印机的回应…"
 
-#: tavletta/cli.py:1219 tavletta/ui/printer.py:356
+#: tavletta/cli.py:1223 tavletta/ui/printer.py:358
 msgid "No printer found"
 msgstr "未找到打印机"
 
@@ -1052,263 +1052,271 @@ msgstr "%s，连续标签卷"
 msgid "%s, die-cut labels"
 msgstr "%s，模切标签"
 
-#: tavletta/texts.py:471
+#: tavletta/texts.py:487
 #, python-format
 msgid "Element %(n)d: the code is empty"
 msgstr "元素 %(n)d：条码内容为空"
 
-#: tavletta/texts.py:472
+#: tavletta/texts.py:488
 #, python-format
 msgid "Element %(n)d: EAN-13 needs exactly 12 digits"
 msgstr "元素 %(n)d：EAN-13 需要正好 12 位数字"
 
-#: tavletta/texts.py:473
+#: tavletta/texts.py:489
 #, python-format
 msgid "Element %(n)d: the EAN-13 check digit is wrong"
 msgstr "元素 %(n)d：EAN-13 校验位错误"
 
-#: tavletta/texts.py:474
+#: tavletta/texts.py:490
 #, python-format
 msgid "Element %(n)d: Code 128 holds at most %(max)d characters"
 msgstr "元素 %(n)d：Code 128 最多容纳 %(max)d 个字符"
 
-#: tavletta/texts.py:476
+#: tavletta/texts.py:492
 #, python-format
 msgid ""
 "Element %(n)d: the bars are too thin to scan reliably – use a longer or "
 "larger label, or shorter content"
 msgstr "元素 %(n)d：条太细，无法可靠扫描，请使用更长或更大的标签，或缩短内容"
 
-#: tavletta/texts.py:480
+#: tavletta/texts.py:496
 #, python-format
 msgid ""
 "Element %(n)d: Code 128 only accepts Latin letters, digits and punctuation"
 msgstr "元素 %(n)d：Code 128 只接受拉丁字母、数字和标点符号"
 
-#: tavletta/texts.py:482
+#: tavletta/texts.py:498
 #, python-format
 msgid "Element %(n)d: EAN-8 needs 7 digits, or 8 with the check digit"
 msgstr "元素 %(n)d：EAN-8 需要 7 位数字，或含校验位共 8 位"
 
-#: tavletta/texts.py:483
+#: tavletta/texts.py:499
 #, python-format
 msgid "Element %(n)d: UPC-A needs 11 digits, or 12 with the check digit"
 msgstr "元素 %(n)d：UPC-A 需要 11 位数字，或含校验位共 12 位"
 
-#: tavletta/texts.py:485
+#: tavletta/texts.py:501
 #, python-format
 msgid ""
 "Element %(n)d: UPC-E needs 7 digits starting with 0 or 1, or 8 with the "
 "check digit"
 msgstr "元素 %(n)d：UPC-E 需要以 0 或 1 开头的 7 位数字，或含校验位共 8 位"
 
-#: tavletta/texts.py:487
+#: tavletta/texts.py:503
 #, python-format
 msgid "Element %(n)d: ITF-14 needs 13 digits, or 14 with the check digit"
 msgstr "元素 %(n)d：ITF-14 需要 13 位数字，或含校验位共 14 位"
 
-#: tavletta/texts.py:488
+#: tavletta/texts.py:504
 #, python-format
 msgid "Element %(n)d: the check digit is wrong"
 msgstr "元素 %(n)d：校验位错误"
 
-#: tavletta/texts.py:490
+#: tavletta/texts.py:506
 #, python-format
 msgid ""
 "Element %(n)d: Code 39 only accepts capital letters, digits, spaces and - . "
 "$ / + %%"
 msgstr "元素 %(n)d：Code 39 只接受大写字母、数字、空格及 - . $ / + %%"
 
-#: tavletta/texts.py:493
+#: tavletta/texts.py:509
 #, python-format
 msgid ""
 "Element %(n)d: Code 93 only accepts Latin letters, digits and punctuation"
 msgstr "元素 %(n)d：Code 93 只接受拉丁字母、数字和标点符号"
 
-#: tavletta/texts.py:496
+#: tavletta/texts.py:512
 #, python-format
 msgid ""
 "Element %(n)d: GS1 data only accepts Latin letters, digits and punctuation"
 msgstr "元素 %(n)d：GS1 数据只接受拉丁字母、数字和标点符号"
 
-#: tavletta/texts.py:499
+#: tavletta/texts.py:515
 #, python-format
 msgid ""
 "Element %(n)d: GS1 data must be application identifiers in brackets, each "
 "followed by its value, e.g. (01)09501101530003(10)AB12"
 msgstr "元素 %(n)d：GS1 数据必须是括号中的应用标识符，每个后面跟着它的值，例如 (01)09501101530003(10)AB12"
 
-#: tavletta/texts.py:502
+#: tavletta/texts.py:518
 #, python-format
 msgid "Element %(n)d: (%(ai)s) is not a GS1 application identifier"
 msgstr "元素 %(n)d：(%(ai)s) 不是 GS1 应用标识符"
 
-#: tavletta/texts.py:504
+#: tavletta/texts.py:520
 #, python-format
 msgid ""
 "Element %(n)d: the value of application identifier (%(ai)s) has the wrong "
 "length"
 msgstr "元素 %(n)d：应用标识符 (%(ai)s) 的值长度错误"
 
-#: tavletta/texts.py:507
+#: tavletta/texts.py:523
 #, python-format
 msgid ""
 "Element %(n)d: the check digit of application identifier (%(ai)s) is wrong"
 msgstr "元素 %(n)d：应用标识符 (%(ai)s) 的校验位错误"
 
-#: tavletta/texts.py:510
+#: tavletta/texts.py:526
 #, python-format
 msgid ""
 "Element %(n)d: the value of application identifier (%(ai)s) is not valid: a "
 "date, number or character it does not allow"
 msgstr "元素 %(n)d：应用标识符 (%(ai)s) 的值无效：含有不允许的日期、数字或字符"
 
-#: tavletta/texts.py:514
+#: tavletta/texts.py:530
 #, python-format
 msgid ""
 "Element %(n)d: no UPC-A number shortens to these UPC-E digits – check them "
 "or use UPC-A"
 msgstr "元素 %(n)d：没有 UPC-A 号码能缩短为这些 UPC-E 数字 – 请检查数字或改用 UPC-A"
 
-#: tavletta/texts.py:518
+#: tavletta/texts.py:534
 #, python-format
 msgid ""
 "Element %(n)d: scanners set to Full ASCII read a $, /, + or %% before a "
 "capital letter as another character"
 msgstr "元素 %(n)d：设为 Full ASCII 的扫描器会把大写字母前的 $、/、+ 或 %% 读成其他字符"
 
-#: tavletta/texts.py:521
+#: tavletta/texts.py:537
 #, python-format
 msgid "Element %(n)d: the content is too long for this type of code"
 msgstr "元素 %(n)d：内容对此类条码来说太长"
 
-#: tavletta/texts.py:522
+#: tavletta/texts.py:538
 #, python-format
 msgid "Element %(n)d: the content cannot be encoded in this type of code"
 msgstr "元素 %(n)d：此类条码无法编码该内容"
 
-#: tavletta/texts.py:524
+#: tavletta/texts.py:540
 #, python-format
 msgid ""
 "Element %(n)d: this type of code needs the Zint library (zint-bindings), "
 "which is not installed"
 msgstr "元素 %(n)d：此类条码需要 Zint 库（zint-bindings），但尚未安装"
 
-#: tavletta/texts.py:527
+#: tavletta/texts.py:543
 #, python-format
 msgid "Element %(n)d: the image cannot be read"
 msgstr "元素 %(n)d：无法读取图像"
 
-#: tavletta/texts.py:528
+#: tavletta/texts.py:544
 #, python-format
 msgid "Element %(n)d: this symbol is not in the symbol library"
 msgstr "元素 %(n)d：符号库中没有此符号"
 
-#: tavletta/texts.py:529
+#: tavletta/texts.py:545
 #, python-format
 msgid "Element %(n)d: the document cannot be read"
 msgstr "元素 %(n)d：无法读取文档"
 
-#: tavletta/texts.py:531
+#: tavletta/texts.py:547
 #, python-format
 msgid ""
 "Element %(n)d: PDF files need Poppler (poppler-glib), which is not installed"
 msgstr "元素 %(n)d：PDF 文件需要 Poppler（poppler-glib），但尚未安装"
 
-#: tavletta/texts.py:533
+#: tavletta/texts.py:549
 #, python-format
 msgid "Element %(n)d cannot be drawn"
 msgstr "无法绘制元素 %(n)d"
 
-#: tavletta/texts.py:535
+#: tavletta/texts.py:551
 #, python-format
 msgid ""
 "Element %(n)d: the text is too long to be drawn in one line – break it into "
 "lines or shorten it"
 msgstr "元素 %(n)d：文本太长，无法在一行中绘制 – 请分成多行或缩短"
 
-#: tavletta/texts.py:539
+#: tavletta/texts.py:555
 #, python-format
 msgid ""
 "Element %(n)d: the text is too tall to be drawn – use fewer lines or a "
 "smaller size"
 msgstr "元素 %(n)d：文本太高，无法绘制 – 请减少行数或使用更小的字号"
 
-#: tavletta/texts.py:542
+#: tavletta/texts.py:558
 #, python-format
 msgid ""
 "Element %(n)d: the font %(font)s is not installed – another font is used"
 msgstr "元素 %(n)d：未安装字体 %(font)s – 将使用其他字体"
 
-#: tavletta/texts.py:545
+#: tavletta/texts.py:561
 msgid ""
 "Safety margin, border, its inset and edge spacing leave no room – reduce them"
 msgstr "安全边距、边框及其内缩和边缘间距已占满空间，请减小"
 
-#: tavletta/texts.py:547
+#: tavletta/texts.py:563
 msgid "The fixed length is shorter than the spacing – increase it"
 msgstr "固定长度比间距还短，请增大"
 
-#: tavletta/texts.py:548
+#: tavletta/texts.py:564
 msgid "The background image cannot be read"
 msgstr "无法读取背景图像"
 
-#: tavletta/texts.py:550
+#: tavletta/texts.py:566
 #, python-format
 msgid ""
 "Element %(n)d: the code's modules are only one printer dot wide and may not "
 "scan – make the code larger"
 msgstr "元素 %(n)d：条码的模块只有一个打印点宽，可能无法扫描 – 请放大条码"
 
-#: tavletta/texts.py:554
+#: tavletta/texts.py:570
 #, python-format
 msgid ""
 "Element %(n)d: the blank space the code needs around it does not fit – make "
 "the code larger"
 msgstr "元素 %(n)d：条码周围所需的空白放不下 – 请放大条码"
 
-#: tavletta/texts.py:558
+#: tavletta/texts.py:574
 #, python-format
 msgid ""
 "Element %(n)d: the code does not fit in its space, even at one printer dot "
 "per module – make the label larger or the content shorter"
 msgstr "元素 %(n)d：即使每个模块只用一个打印点，条码仍放不进它的空间 – 请放大标签或缩短内容"
 
-#: tavletta/texts.py:561
+#: tavletta/texts.py:577
 #, python-format
 msgid "Element %(n)d: %(name)s is not a known variable"
 msgstr "元素 %(n)d：%(name)s 不是已知变量"
 
-#: tavletta/texts.py:563
+#: tavletta/texts.py:579
 #, python-format
 msgid "Element %(n)d: the date of %(name)s is before the year 1 or after 9999"
 msgstr "元素 %(n)d：%(name)s 的日期早于公元 1 年或晚于 9999 年"
 
-#: tavletta/texts.py:566
+#: tavletta/texts.py:582
 #, python-format
 msgid "Element %(n)d: the variable %(name)s… is not closed – end it with }"
 msgstr "元素 %(n)d：变量 %(name)s… 未闭合 – 请以 } 结束"
 
-#: tavletta/texts.py:569
+#: tavletta/texts.py:585
 #, python-format
 msgid ""
 "Element %(n)d: on a black-and-white printer it hardly stands out from what "
 "lies behind it, as a whole or in part – choose another colour or move it"
 msgstr "元素 %(n)d：在黑白打印机上，此元素整体或部分几乎无法与后方内容区分 – 请选择其他颜色或移动它"
 
-#: tavletta/texts.py:572
+#: tavletta/texts.py:588
 #, python-format
 msgid "Element %(n)d: the shape has neither a line nor a fill"
 msgstr "元素 %(n)d：此形状既无线条也无填充"
 
-#: tavletta/texts.py:574
+#: tavletta/texts.py:590
 #, python-format
 msgid ""
 "Element %(n)d reaches beyond the edge of the label and is cut off there – "
 "move it or make it smaller"
 msgstr "元素 %(n)d 超出标签边缘，会在那里被裁掉 – 请移动它或将它缩小"
 
-#: tavletta/texts.py:578
+#: tavletta/texts.py:594
+#, python-format
+msgid ""
+"The resolution is set to %(chosen)s, but the printer reports %(reported)s. "
+"The label may be printed too small or too large. Check the resolution in the "
+"printer settings."
+msgstr "分辨率设置为 %(chosen)s，但打印机报告 %(reported)s。标签可能会打印得过小或过大。请检查打印机设置中的分辨率。"
+
+#: tavletta/texts.py:599
 #, python-format
 msgid ""
 "Element %(n)d: the padding, frame, outline or shadow leave no room for the "
@@ -1316,35 +1324,35 @@ msgid ""
 msgstr "元素 %(n)d：内边距、外框、轮廓或阴影使文本没有空间 – 请减小"
 
 #. translators: between the sentences of a list of problems
-#: tavletta/texts.py:588
+#: tavletta/texts.py:609
 msgctxt "list separator"
 msgid "; "
 msgstr "；"
 
-#: tavletta/texts.py:593
+#: tavletta/texts.py:614
 #, python-format
 msgid "No such column: %s"
 msgstr "没有此列：%s"
 
-#: tavletta/texts.py:601
+#: tavletta/texts.py:622
 msgid ""
 "The barcode or QR code of these rows cannot be made from their values, for "
 "example an EAN-13 with letters or an empty cell. Correct the data file and "
 "read it again, or print without these rows."
 msgstr "无法根据这些行的值生成条形码或二维码，例如含字母的 EAN-13 或空单元格。请修正数据文件并重新读取，或不打印这些行。"
 
-#: tavletta/texts.py:606
+#: tavletta/texts.py:627
 #, python-format
 msgid "Rows: %s"
 msgstr "行：%s"
 
-#: tavletta/texts.py:612
+#: tavletta/texts.py:633
 #, python-format
 msgid "At most %d label in one print job"
 msgid_plural "At most %d labels in one print job"
 msgstr[0] "一个打印作业中最多 %d 个标签"
 
-#: tavletta/texts.py:629
+#: tavletta/texts.py:650
 #, python-format
 msgid ""
 "The job was sent, but its outcome is unknown: %(n)d of %(total)d label "
@@ -1354,7 +1362,7 @@ msgid_plural ""
 "printed for certain, up to %(most)d may have."
 msgstr[0] "作业已发送，但结果未知：%(total)d 个标签中确定已打印 %(n)d 个，最多可能已打印 %(most)d 个。"
 
-#: tavletta/texts.py:637
+#: tavletta/texts.py:658
 #, python-format
 msgid ""
 "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d "
@@ -1364,32 +1372,32 @@ msgid_plural ""
 "labels may have printed."
 msgstr[0] "作业已发送，但结果未知：%(total)d 个标签中最多可能已打印 %(most)d 个。"
 
-#: tavletta/texts.py:646
+#: tavletta/texts.py:667
 #, python-format
 msgid "Sheets already printed: %(n)d of %(total)d."
 msgstr "已打印的纸张：%(n)d/%(total)d。"
 
-#: tavletta/texts.py:648
+#: tavletta/texts.py:669
 #, python-format
 msgid "Labels already printed: %(n)d of %(total)d."
 msgstr "已打印的标签：%(n)d/%(total)d。"
 
-#: tavletta/texts.py:652
+#: tavletta/texts.py:673
 msgid "The sheets still waiting in the queue were canceled."
 msgstr "仍在队列中等待的纸张已取消。"
 
-#: tavletta/texts.py:654
+#: tavletta/texts.py:675
 msgid "The labels still waiting in the queue were canceled."
 msgstr "仍在队列中等待的标签已取消。"
 
-#: tavletta/texts.py:665
+#: tavletta/texts.py:686
 #, python-format
 msgid ""
 "The label is %(size)s, but labels of %(loaded)s are loaded. Check the label "
 "size, or load the matching roll."
 msgstr "标签为 %(size)s，但装入的是 %(loaded)s 的标签。请检查标签尺寸，或装入相符的标签卷。"
 
-#: tavletta/texts.py:673
+#: tavletta/texts.py:694
 #, python-format
 msgid ""
 "The label is %(size)s with a gap of %(gap)s, so a new one starts every "
@@ -1397,7 +1405,7 @@ msgid ""
 "size and the gap, or calibrate the printer."
 msgstr "标签为 %(size)s，间隙为 %(gap)s，因此每 %(pitch)s 开始一张新标签。打印机测得每 %(measured)s 一张标签。请检查标签尺寸和间隙，或校准打印机。"
 
-#: tavletta/texts.py:679
+#: tavletta/texts.py:700
 #, python-format
 msgid ""
 "The label is %(size)s with a gap of %(gap)s, so a new one starts every "
@@ -1405,92 +1413,92 @@ msgid ""
 "size and the gap."
 msgstr "标签为 %(size)s，间隙为 %(gap)s，因此每 %(pitch)s 开始一张新标签。打印机测得每 %(measured)s 一张标签。请检查标签尺寸和间隙。"
 
-#: tavletta/texts.py:702
+#: tavletta/texts.py:723
 msgid ""
 "The printer cannot be found. Check that it is switched on and in the same "
 "network, or enter its IP address."
 msgstr "找不到打印机。请确认打印机已开机并处于同一网络，或输入其 IP 地址。"
 
-#: tavletta/texts.py:706
+#: tavletta/texts.py:727
 msgid ""
 "The printer cannot be found on USB. Check the cable and that the printer is "
 "switched on and awake, then search again."
 msgstr "在 USB 上找不到打印机。请检查数据线，并确认打印机已开机且未处于休眠状态，然后重新搜索。"
 
-#: tavletta/texts.py:709
+#: tavletta/texts.py:730
 msgid "The printer does not answer. Check that it is switched on and awake."
 msgstr "打印机没有响应。请确认打印机已开机且未处于休眠状态。"
 
-#: tavletta/texts.py:711
+#: tavletta/texts.py:732
 msgid ""
 "The printer stopped taking data. Check whether it shows a problem, such as "
 "no labels or an open cover, then try again."
 msgstr "打印机已停止接收数据。请检查打印机是否显示问题，例如标签用完或盖子未关，然后重试。"
 
-#: tavletta/texts.py:715
+#: tavletta/texts.py:736
 msgid ""
 "The printer refuses the connection. Switch it off and on again. If its web "
 "interface offers a “Port 9100” option, turn it on."
 msgstr "打印机拒绝连接。请将打印机关机后重新开机。如果其网页界面提供“Port 9100”选项，请将其开启。"
 
-#: tavletta/texts.py:718
+#: tavletta/texts.py:739
 msgid "No cassette is inserted. Insert one and try again."
 msgstr "未装入色带盒。请装入后重试。"
 
-#: tavletta/texts.py:719
+#: tavletta/texts.py:740
 msgid "The printer's cover is open. Close it and try again."
 msgstr "打印机盖板已打开。请关上后重试。"
 
-#: tavletta/texts.py:720
+#: tavletta/texts.py:741
 msgid "The label is jammed. Open the cover, remove it and try again."
 msgstr "标签卡纸。请打开盖板取出标签后重试。"
 
-#: tavletta/texts.py:721
+#: tavletta/texts.py:742
 msgid "The cassette is not recognised. Insert it again or try another one."
 msgstr "无法识别色带盒。请重新装入或换一个色带盒。"
 
-#: tavletta/texts.py:722
+#: tavletta/texts.py:743
 msgid "The printer is busy. Wait a moment and try again."
 msgstr "打印机正忙。请稍候重试。"
 
-#: tavletta/texts.py:723
+#: tavletta/texts.py:744
 #, python-format
 msgid "The label is too long for this printer: at most %(max)s."
 msgstr "标签对此打印机来说太长：最多 %(max)s。"
 
-#: tavletta/texts.py:724
+#: tavletta/texts.py:745
 #, python-format
 msgid "The label is too wide for this printer: at most %(max)s."
 msgstr "标签对这台打印机来说太宽：最多 %(max)s。"
 
-#: tavletta/texts.py:725
+#: tavletta/texts.py:746
 msgid "The printer is out of labels. Load a new roll and try again."
 msgstr "打印机的标签用完了。请装入新的标签卷后重试。"
 
-#: tavletta/texts.py:726
+#: tavletta/texts.py:747
 msgid "The print head is open. Close it and try again."
 msgstr "打印头已打开。请合上后重试。"
 
-#: tavletta/texts.py:728
+#: tavletta/texts.py:749
 msgid ""
 "The printer cannot find the next label. Check that the labels are loaded "
 "correctly and run through the label sensor."
 msgstr "打印机找不到下一张标签。请检查标签是否装好，并从标签传感器中穿过。"
 
-#: tavletta/texts.py:732
+#: tavletta/texts.py:753
 msgid ""
 "There is a problem with the ribbon. Check that it is inserted correctly and "
 "matches the print method set on the printer."
 msgstr "碳带有问题。请检查是否装好，并与打印机上设置的打印方式相符。"
 
-#: tavletta/texts.py:738
+#: tavletta/texts.py:759
 #, python-format
 msgid ""
 "The printer finds no ribbon. Load a ribbon and try again. Labels that print "
 "without one need “%(direct)s” under “%(method)s”."
 msgstr "打印机找不到碳带。请装入碳带后重试。无需碳带打印的标签需要在“%(method)s”中选择“%(direct)s”。"
 
-#: tavletta/texts.py:745
+#: tavletta/texts.py:766
 #, python-format
 msgid ""
 "A ribbon is loaded, but the printer prints without it (thermal direct). For "
@@ -1498,252 +1506,252 @@ msgid ""
 "remove the ribbon."
 msgstr "已装入碳带，但打印机不使用碳带打印（热敏直打）。需要碳带的标签请在“%(method)s”中选择“%(transfer)s”，或取出碳带。"
 
-#: tavletta/texts.py:750
+#: tavletta/texts.py:771
 msgid "The printer is paused. Resume it on its display and try again."
 msgstr "打印机已暂停。请在其屏幕上恢复后重试。"
 
-#: tavletta/texts.py:753
+#: tavletta/texts.py:774
 #, python-format
 msgid ""
 "The printer ran out of memory for the job. Lower “%s” in the printer "
 "settings, then try again."
 msgstr "打印机内存不足，无法完成此作业。请在打印机设置中降低“%s”，然后重试。"
 
-#: tavletta/texts.py:757
+#: tavletta/texts.py:778
 msgid "The printer is out of paper. Load paper and try again."
 msgstr "打印机缺纸。请装入纸张后重试。"
 
-#: tavletta/texts.py:759
+#: tavletta/texts.py:780
 msgid ""
 "The paper is jammed. Remove it as the printer's display shows and try again."
 msgstr "卡纸。请按打印机屏幕上的提示取出纸张后重试。"
 
-#: tavletta/texts.py:761
+#: tavletta/texts.py:782
 msgid "The printer is out of toner or ink. Replace it and try again."
 msgstr "打印机的墨粉或墨水已用尽。请更换后重试。"
 
-#: tavletta/texts.py:762
+#: tavletta/texts.py:783
 msgid "The printer cannot print this size. Choose a paper size it offers."
 msgstr "打印机无法打印此大小。请选择打印机提供的纸张尺寸。"
 
-#: tavletta/texts.py:764
+#: tavletta/texts.py:785
 msgid ""
 "The printer takes none of the formats Tavletta can send (PDF, PWG Raster, "
 "JPEG)."
 msgstr "打印机不接受 Tavletta 能发送的任何格式（PDF、PWG Raster、JPEG）。"
 
-#: tavletta/texts.py:767
+#: tavletta/texts.py:788
 msgid ""
 "The printer's queue is paused. Resume it in the system's printer settings "
 "and try again."
 msgstr "打印机队列已暂停。请在系统的打印机设置中恢复后重试。"
 
-#: tavletta/texts.py:771
+#: tavletta/texts.py:792
 msgid ""
 "The print job was held in the queue, for example until it is released or a "
 "password is entered. Check the queue in the system's printer settings and "
 "try again."
 msgstr "打印作业在队列中被暂挂，例如直到被释放或输入密码为止。请在系统的打印机设置中检查队列后重试。"
 
-#: tavletta/texts.py:775
+#: tavletta/texts.py:796
 msgid "The print job was canceled at the printer or in the queue."
 msgstr "打印作业已在打印机上或队列中被取消。"
 
-#: tavletta/texts.py:776
+#: tavletta/texts.py:797
 #, python-format
 msgid ""
 "The printer did not report its resolution in time. Choose it under “%s”."
 msgstr "打印机未及时报告分辨率，请在“%s”中选择。"
 
-#: tavletta/texts.py:779
+#: tavletta/texts.py:800
 msgid ""
 "The loaded roll does not match the label. Load a matching roll, or choose "
 "the label size or printer model of the roll that is loaded."
 msgstr "装入的标签卷与标签不符。请装入相符的标签卷，或选择与装入的标签卷相符的标签尺寸或打印机型号。"
 
-#: tavletta/texts.py:782
+#: tavletta/texts.py:803
 msgid "The printer's battery is low – charge it or connect the power adapter."
 msgstr "打印机电量不足 – 请充电或连接电源适配器。"
 
-#: tavletta/texts.py:783
+#: tavletta/texts.py:804
 msgid ""
 "The print head is too hot. Wait until it has cooled down, then try again."
 msgstr "打印头过热。请等待冷却后重试。"
 
-#: tavletta/texts.py:785
+#: tavletta/texts.py:806
 msgid ""
 "Tavletta cannot print on this printer model: it does not take the raster "
 "images Tavletta sends."
 msgstr "Tavletta 无法在此打印机型号上打印：它不接受 Tavletta 发送的光栅图像。"
 
-#: tavletta/texts.py:789
+#: tavletta/texts.py:810
 msgid "Tavletta does not know this printer model and cannot print on it yet."
 msgstr "Tavletta 尚不认识此打印机型号，暂时无法在其上打印。"
 
-#: tavletta/texts.py:792
+#: tavletta/texts.py:813
 msgid ""
 "The printer is in Editor Lite mode and shows up as a USB drive. Switch "
 "Editor Lite off on the printer (its lamp goes out), then search again."
 msgstr "打印机处于 Editor Lite 模式，显示为 USB 驱动器。请在打印机上关闭 Editor Lite（指示灯熄灭），然后重新搜索。"
 
-#: tavletta/texts.py:796
+#: tavletta/texts.py:817
 msgid ""
 "Tavletta is not allowed to use the printer's USB port. Add your user to the "
 "group “lp” (sudo usermod -aG lp $USER), then log out and in again."
 msgstr "Tavletta 无权使用打印机的 USB 端口。请将您的用户添加到“lp”组（sudo usermod -aG lp $USER），然后注销并重新登录。"
 
-#: tavletta/texts.py:800
+#: tavletta/texts.py:821
 msgid ""
 "The page is too large to make at the resolution the printer takes. Choose a "
 "smaller paper size, or print on a printer that takes PDF."
 msgstr "页面太大，无法以打印机接受的分辨率生成。请选择较小的纸张尺寸，或使用接受 PDF 的打印机打印。"
 
-#: tavletta/texts.py:804
+#: tavletta/texts.py:825
 msgid ""
 "A code does not fit on the label at this printer's resolution and would be "
 "cut off. Make the label larger or the code's content shorter."
 msgstr "以这台打印机的分辨率，条码放不进标签，会被裁掉。请放大标签或缩短条码内容。"
 
-#: tavletta/texts.py:808
+#: tavletta/texts.py:829
 msgid ""
 "Tavletta is not allowed to use the printer's serial port. Add your user to "
 "the group “dialout” (sudo usermod -aG dialout $USER; on Arch Linux the group "
 "is “uucp”), then log out and in again."
 msgstr "Tavletta 无权使用打印机的串口。请将您的用户添加到“dialout”组（sudo usermod -aG dialout $USER；在 Arch Linux 上该组名为“uucp”），然后注销并重新登录。"
 
-#: tavletta/texts.py:813
+#: tavletta/texts.py:834
 msgid ""
 "The printer reported a problem. Switch it off and on again, then try once "
 "more."
 msgstr "打印机报告了问题。请关机后重新开机，然后再试一次。"
 
-#: tavletta/texts.py:824 tavletta/server/web/ui.js:452
+#: tavletta/texts.py:845 tavletta/server/web/ui.js:452
 msgid "Printed"
 msgstr "已打印"
 
-#: tavletta/texts.py:830
+#: tavletta/texts.py:851
 msgid "Sent to the printer – it prints when its turn comes"
 msgstr "已发送到打印机 – 轮到时就会打印"
 
-#: tavletta/texts.py:832
+#: tavletta/texts.py:853
 msgid "Sent to the printer – it did not confirm printing"
 msgstr "已发送到打印机 – 打印机未确认已打印"
 
-#: tavletta/texts.py:836
+#: tavletta/texts.py:857
 #, python-format
 msgid "Printed with “%(used)s”, as the loaded roll needs it"
 msgstr "因装入的标签卷需要，已改用“%(used)s”打印"
 
-#: tavletta/texts.py:840
+#: tavletta/texts.py:861
 #, python-format
 msgid ""
 "Colour mode “%(wanted)s” is not available on this printer, printed with "
 "“%(used)s”"
 msgstr "此打印机不支持色彩模式“%(wanted)s”，已改用“%(used)s”打印"
 
-#: tavletta/texts.py:850
+#: tavletta/texts.py:871
 msgid "Warming up…"
 msgstr "正在预热…"
 
-#: tavletta/texts.py:851
+#: tavletta/texts.py:872
 msgid "Cooling down…"
 msgstr "正在冷却…"
 
-#: tavletta/texts.py:852
+#: tavletta/texts.py:873
 msgid "Cleaning…"
 msgstr "正在清洁…"
 
-#: tavletta/texts.py:853
+#: tavletta/texts.py:874
 msgid "Swipe the printer's panel to cut the label"
 msgstr "请滑动打印机面板以切割标签"
 
-#: tavletta/texts.py:855
+#: tavletta/texts.py:876
 msgid "Out of paper – load paper to continue"
 msgstr "缺纸 – 装入纸张后继续"
 
-#: tavletta/texts.py:856
+#: tavletta/texts.py:877
 msgid "Cover open – close it to continue"
 msgstr "盖板已打开 – 关上后继续"
 
-#: tavletta/texts.py:857
+#: tavletta/texts.py:878
 msgid "Paper jammed – remove it to continue"
 msgstr "卡纸 – 取出纸张后继续"
 
-#: tavletta/texts.py:868
+#: tavletta/texts.py:889
 msgid "This label needs a newer version of Tavletta"
 msgstr "此标签需要更新版本的 Tavletta"
 
-#: tavletta/texts.py:870
+#: tavletta/texts.py:891
 #, python-format
 msgid "%s is not a Tavletta label"
 msgstr "%s 不是 Tavletta 标签"
 
-#: tavletta/texts.py:871 tavletta/texts.py:891 tavletta/server/service.py:1060
+#: tavletta/texts.py:892 tavletta/texts.py:912 tavletta/server/service.py:1062
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "文件已损坏：%s"
 
-#: tavletta/texts.py:878
+#: tavletta/texts.py:899
 #, python-format
 msgid "The data file %s is not there any more. Choose it again or remove it."
 msgstr "数据文件 %s 已不存在。请重新选择或将其移除。"
 
-#: tavletta/texts.py:882
+#: tavletta/texts.py:903
 #, python-format
 msgid "%(file)s has no sheet named %(sheet)s"
 msgstr "%(file)s 中没有名为 %(sheet)s 的工作表"
 
-#: tavletta/texts.py:884
+#: tavletta/texts.py:905
 #, python-format
 msgid "%s is not a table. Use a CSV, ODS or XLSX file."
 msgstr "%s 不是表格。请使用 CSV、ODS 或 XLSX 文件。"
 
-#: tavletta/texts.py:886
+#: tavletta/texts.py:907
 #, python-format
 msgid ""
 "%s is too large for serial labels. Split it into smaller files or remove "
 "rows and columns that are not needed."
 msgstr "%s 对数据合并标签来说太大。请拆分成较小的文件，或删除不需要的行和列。"
 
-#: tavletta/texts.py:889
+#: tavletta/texts.py:910
 #, python-format
 msgid "%s contains no data."
 msgstr "%s 不含任何数据。"
 
-#: tavletta/texts.py:904
+#: tavletta/texts.py:925
 #, python-format
 msgid ""
 "Printing stopped at row %(row)d. To continue, print again from row %(row)d."
 msgstr "打印在第 %(row)d 行停止。如需继续，请从第 %(row)d 行重新打印。"
 
-#: tavletta/texts.py:909
+#: tavletta/texts.py:930
 #, python-format
 msgid ""
 "Row %(row)d and the rows after it may have printed already: going on from it "
 "may print them twice."
 msgstr "第 %(row)d 行及其后的行可能已经打印：从该行继续可能会重复打印它们。"
 
-#: tavletta/texts.py:913
+#: tavletta/texts.py:934
 #, python-format
 msgid "Copies of row %(row)d already printed: %(copies)d."
 msgstr "第 %(row)d 行已打印的份数：%(copies)d。"
 
-#: tavletta/texts.py:918
+#: tavletta/texts.py:939
 #, python-format
 msgid "Row %(row)d goes at position %(position)d of sheet %(sheet)d."
 msgstr "第 %(row)d 行位于第 %(sheet)d 张标签纸的第 %(position)d 个位置。"
 
-#: tavletta/texts.py:929
+#: tavletta/texts.py:950
 #, python-format
 msgid "Cannot save %s: no permission to write there"
 msgstr "无法保存 %s：没有写入权限"
 
-#: tavletta/texts.py:931
+#: tavletta/texts.py:952
 #, python-format
 msgid "Cannot save %s: the disk is full"
 msgstr "无法保存 %s：磁盘已满"
 
-#: tavletta/texts.py:941
+#: tavletta/texts.py:962
 #, python-format
 msgid ""
 "This cassette seems to be from %(month)s %(year)d. Old ZINK paper prints "
@@ -2434,14 +2442,14 @@ msgstr "打印数据合并标签"
 msgid "Print label"
 msgstr "打印标签"
 
-#: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:386
-#: tavletta/ui/printing.py:175 tavletta/ui/printing.py:456
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printer.py:388
+#: tavletta/ui/printing.py:177 tavletta/ui/printing.py:466
 #: tavletta/ui/sheets.py:347 tavletta/ui/widgets.py:145
 #: tavletta/ui/window.py:472 tavletta/server/web/ui.js:223
 msgid "Cancel"
 msgstr "取消"
 
-#: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:543
+#: tavletta/ui/print_dialog.py:65 tavletta/ui/printing.py:553
 #: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:132
 #: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
 #: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
@@ -2519,207 +2527,207 @@ msgstr "未调整"
 msgid "Adjusted"
 msgstr "已调整"
 
-#: tavletta/ui/printer.py:121 tavletta/server/web/print.js:71
+#: tavletta/ui/printer.py:123 tavletta/server/web/print.js:71
 msgid "Printer"
 msgstr "打印机"
 
-#: tavletta/ui/printer.py:126
+#: tavletta/ui/printer.py:128
 msgid "Host name or IP address"
 msgstr "主机名或 IP 地址"
 
-#: tavletta/ui/printer.py:140
+#: tavletta/ui/printer.py:142
 msgid "Safety margin"
 msgstr "安全边距"
 
-#: tavletta/ui/printer.py:147
+#: tavletta/ui/printer.py:149
 #, python-format
 msgid ""
 "%(unit)s kept free for content and border; the background is printed edge to "
 "edge"
 msgstr "为内容和边框保留的空白（%(unit)s）；背景无边距打印"
 
-#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:158
+#: tavletta/ui/printer.py:154 tavletta/ui/printer.py:160
 msgid "Millimetres"
 msgstr "毫米"
 
-#: tavletta/ui/printer.py:152 tavletta/ui/printer.py:159
+#: tavletta/ui/printer.py:154 tavletta/ui/printer.py:161
 msgid "Inches"
 msgstr "英寸"
 
-#: tavletta/ui/printer.py:155
+#: tavletta/ui/printer.py:157
 msgid "Units"
 msgstr "单位"
 
-#: tavletta/ui/printer.py:157
+#: tavletta/ui/printer.py:159
 #, python-format
 msgid "Automatic (%s)"
 msgstr "自动（%s）"
 
-#: tavletta/ui/printer.py:170
+#: tavletta/ui/printer.py:172
 msgid "Printer model"
 msgstr "打印机型号"
 
-#: tavletta/ui/printer.py:186
+#: tavletta/ui/printer.py:188
 msgid "Found"
 msgstr "已找到"
 
-#: tavletta/ui/printer.py:186
+#: tavletta/ui/printer.py:188
 msgid "All models"
 msgstr "所有型号"
 
-#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:544
+#: tavletta/ui/printer.py:300 tavletta/ui/printer.py:553
 msgid "Searching…"
 msgstr "正在搜索…"
 
-#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:652
+#: tavletta/ui/printer.py:303 tavletta/ui/printer.py:661
 msgid "Printer details"
 msgstr "打印机详细信息"
 
-#: tavletta/ui/printer.py:304
+#: tavletta/ui/printer.py:306
 msgid "Refresh"
 msgstr "刷新"
 
-#: tavletta/ui/printer.py:308
+#: tavletta/ui/printer.py:310
 msgid "Search for printers"
 msgstr "搜索打印机"
 
-#: tavletta/ui/printer.py:341
+#: tavletta/ui/printer.py:343
 msgid "Searching for printers…"
 msgstr "正在搜索打印机…"
 
-#: tavletta/ui/printer.py:358
+#: tavletta/ui/printer.py:360
 msgid ""
 "Make sure the printer is switched on and in the same network, or enter its "
 "address below"
 msgstr "请确认打印机已开机并处于同一网络，或在下方输入其地址"
 
-#: tavletta/ui/printer.py:364
+#: tavletta/ui/printer.py:366
 #, python-format
 msgid "Found %s"
 msgstr "已找到 %s"
 
-#: tavletta/ui/printer.py:372 tavletta/ui/printer.py:387
+#: tavletta/ui/printer.py:374 tavletta/ui/printer.py:389
 msgid "Choose a printer"
 msgstr "选择打印机"
 
-#: tavletta/ui/printer.py:424
+#: tavletta/ui/printer.py:426
 msgid "Connecting…"
 msgstr "正在连接…"
 
-#: tavletta/ui/printer.py:486
+#: tavletta/ui/printer.py:488
 #, python-format
 msgid "The loaded roll is for “%s”"
 msgstr "装入的标签卷适用于“%s”"
 
-#: tavletta/ui/printer.py:487
+#: tavletta/ui/printer.py:489
 msgid "Switch"
 msgstr "切换"
 
-#: tavletta/ui/printer.py:526
+#: tavletta/ui/printer.py:535
 msgid "Printer not reachable"
 msgstr "无法连接打印机"
 
-#: tavletta/ui/printer.py:528 tavletta/ui/printer.py:542
+#: tavletta/ui/printer.py:537 tavletta/ui/printer.py:551
 msgid "Printer needs attention"
 msgstr "打印机需要处理"
 
-#: tavletta/ui/printer.py:557
+#: tavletta/ui/printer.py:566
 #, python-format
 msgid "%(left)s of %(total)s left"
 msgstr "剩余 %(left)s／%(total)s"
 
-#: tavletta/ui/printer.py:568
+#: tavletta/ui/printer.py:577
 msgid "Reachable · the printer reports no status"
 msgstr "可连接 · 打印机未报告状态"
 
-#: tavletta/ui/printer.py:571 tavletta/server/web/ui.js:385
+#: tavletta/ui/printer.py:580 tavletta/server/web/ui.js:385
 msgid "Printing"
 msgstr "正在打印"
 
-#: tavletta/ui/printer.py:573
+#: tavletta/ui/printer.py:582
 #, python-format
 msgid "Ready · a label every %s"
 msgstr "就绪 · 每 %s 一张标签"
 
-#: tavletta/ui/printer.py:574 tavletta/server/web/ui.js:47
+#: tavletta/ui/printer.py:583 tavletta/server/web/ui.js:47
 msgid "Ready"
 msgstr "就绪"
 
-#: tavletta/ui/printer.py:577
+#: tavletta/ui/printer.py:586
 msgid "No roll loaded"
 msgstr "未装入标签卷"
 
-#: tavletta/ui/printer.py:577
+#: tavletta/ui/printer.py:586
 msgid "No cassette inserted"
 msgstr "未装入色带盒"
 
-#: tavletta/ui/printer.py:579
+#: tavletta/ui/printer.py:588
 #, python-format
 msgid "%s roll"
 msgstr "%s 标签卷"
 
-#: tavletta/ui/printer.py:579
+#: tavletta/ui/printer.py:588
 #, python-format
 msgid "%s cassette"
 msgstr "%s 色带盒"
 
-#: tavletta/ui/printer.py:598
+#: tavletta/ui/printer.py:607
 msgid "Model"
 msgstr "型号"
 
-#: tavletta/ui/printer.py:599
+#: tavletta/ui/printer.py:608
 msgid "Address"
 msgstr "地址"
 
-#: tavletta/ui/printer.py:600
+#: tavletta/ui/printer.py:609
 msgid "Firmware"
 msgstr "固件"
 
-#: tavletta/ui/printer.py:602
+#: tavletta/ui/printer.py:611
 msgid "Label distance"
 msgstr "标签间距"
 
-#: tavletta/ui/printer.py:605
+#: tavletta/ui/printer.py:614
 msgid "Print width set on the printer"
 msgstr "打印机上设置的打印宽度"
 
-#: tavletta/ui/printer.py:610
+#: tavletta/ui/printer.py:619
 msgid "Print method set on the printer"
 msgstr "打印机上设置的打印方式"
 
-#: tavletta/ui/printer.py:613
+#: tavletta/ui/printer.py:622
 msgid "Remaining tape"
 msgstr "剩余色带"
 
-#: tavletta/ui/printer.py:620 tavletta/ui/printer.py:623
+#: tavletta/ui/printer.py:629 tavletta/ui/printer.py:632
 msgid "Roll"
 msgstr "标签卷"
 
-#: tavletta/ui/printer.py:624
+#: tavletta/ui/printer.py:633
 msgid "Cassette"
 msgstr "色带盒"
 
-#: tavletta/ui/printer.py:633
+#: tavletta/ui/printer.py:642
 msgid "Tape type"
 msgstr "色带类型"
 
-#: tavletta/ui/printer.py:634
+#: tavletta/ui/printer.py:643
 msgid "Printable width"
 msgstr "可打印宽度"
 
-#: tavletta/ui/printer.py:635
+#: tavletta/ui/printer.py:644
 msgid "Lot number"
 msgstr "批号"
 
-#: tavletta/ui/printer.py:636
+#: tavletta/ui/printer.py:645
 msgid "Serial number"
 msgstr "序列号"
 
-#: tavletta/ui/printer.py:638
+#: tavletta/ui/printer.py:647
 msgid "Probably made"
 msgstr "推测生产时间"
 
-#: tavletta/ui/printer.py:651 tavletta/ui/printing.py:558
+#: tavletta/ui/printer.py:660 tavletta/ui/printing.py:568
 msgid "Close"
 msgstr "关闭"
 
@@ -2731,8 +2739,8 @@ msgstr "此版本不认识这种标签纸 – 请选择其他标签纸"
 msgid "The data file is still being read. Try again in a moment."
 msgstr "仍在读取数据文件。请稍后再试。"
 
-#: tavletta/ui/printing.py:130 tavletta/ui/printing.py:175
-#: tavletta/ui/printing.py:276 tavletta/ui/printing.py:301
+#: tavletta/ui/printing.py:130 tavletta/ui/printing.py:177
+#: tavletta/ui/printing.py:286 tavletta/ui/printing.py:311
 #: tavletta/server/web/ui.js:265
 msgid "Print anyway"
 msgstr "仍然打印"
@@ -2748,43 +2756,47 @@ msgid ""
 "The label would be scaled to the roll."
 msgstr "标签是为 %(label)s 标签卷设计的，但装入的是 %(tape)s 标签卷。标签将缩放以适合标签卷。"
 
-#: tavletta/ui/printing.py:148
+#: tavletta/ui/printing.py:149
 msgid "Wrong cassette"
 msgstr "色带盒不匹配"
 
-#: tavletta/ui/printing.py:150
+#: tavletta/ui/printing.py:151
 #, python-format
 msgid ""
 "The label is designed for %(label)s tape, but a %(tape)s cassette is "
 "inserted. The printer would scale it to the tape."
 msgstr "此标签为 %(label)s 色带设计，但当前装入的是 %(tape)s 色带盒。打印机会将其缩放到色带宽度。"
 
-#: tavletta/ui/printing.py:163
+#: tavletta/ui/printing.py:165
 msgid "Different labels loaded"
 msgstr "装入了不同的标签"
 
-#: tavletta/ui/printing.py:176
+#: tavletta/ui/printing.py:178
 msgid "Use loaded labels"
 msgstr "使用装入的标签"
 
-#: tavletta/ui/printing.py:190
+#: tavletta/ui/printing.py:185
+msgid "Different resolution"
+msgstr "分辨率不同"
+
+#: tavletta/ui/printing.py:200
 msgid ""
 "Label adapted to the loaded labels. Some elements reach beyond its edge."
 msgstr "已按装入的标签调整标签。部分元素超出了标签边缘。"
 
-#: tavletta/ui/printing.py:192
+#: tavletta/ui/printing.py:202
 msgid "Label adapted to the loaded labels"
 msgstr "已按装入的标签调整标签"
 
-#: tavletta/ui/printing.py:273
+#: tavletta/ui/printing.py:283
 msgid "Codes may not scan"
 msgstr "条码可能无法扫描"
 
-#: tavletta/ui/printing.py:293
+#: tavletta/ui/printing.py:303
 msgid "Labels in the printer's margin"
 msgstr "标签位于打印机边距内"
 
-#: tavletta/ui/printing.py:295
+#: tavletta/ui/printing.py:305
 #, python-format
 msgid ""
 "The printer cannot print near the edges of the paper. The content of labels "
@@ -2792,63 +2804,63 @@ msgid ""
 "safety margin, or leave these positions out."
 msgstr "打印机无法在纸张边缘附近打印。标签 %(positions)s 的内容伸入该边距，会被裁掉。请增大安全边距，或跳过这些位置。"
 
-#: tavletta/ui/printing.py:316
+#: tavletta/ui/printing.py:326
 msgid "No printer yet – search for one or enter its address"
 msgstr "还没有打印机，请搜索或输入其地址"
 
-#: tavletta/ui/printing.py:320
+#: tavletta/ui/printing.py:330
 msgid "Printing…"
 msgstr "正在打印…"
 
-#: tavletta/ui/printing.py:397 tavletta/ui/printing.py:438
+#: tavletta/ui/printing.py:407 tavletta/ui/printing.py:448
 msgid "Printing serial labels"
 msgstr "正在打印数据合并标签"
 
-#: tavletta/ui/printing.py:398
+#: tavletta/ui/printing.py:408
 msgid "Stop"
 msgstr "停止"
 
-#: tavletta/ui/printing.py:427 tavletta/server/web/ui.js:433
+#: tavletta/ui/printing.py:437 tavletta/server/web/ui.js:433
 msgid "Stopping after the labels already sent to the printer…"
 msgstr "将在已发送到打印机的标签之后停止…"
 
-#: tavletta/ui/printing.py:435 tavletta/ui/printing.py:513
+#: tavletta/ui/printing.py:445 tavletta/ui/printing.py:523
 #, python-format
 msgid "Printing %(n)d/%(total)d…"
 msgstr "正在打印 %(n)d/%(total)d…"
 
-#: tavletta/ui/printing.py:458
+#: tavletta/ui/printing.py:468
 msgid "Print without these rows"
 msgstr "不打印这些行"
 
-#: tavletta/ui/printing.py:464
+#: tavletta/ui/printing.py:474
 msgid "Rows that cannot be printed"
 msgstr "无法打印的行"
 
-#: tavletta/ui/printing.py:487
+#: tavletta/ui/printing.py:497
 #, python-format
 msgid "Stopped after row %(row)d"
 msgstr "已在第 %(row)d 行后停止"
 
-#: tavletta/ui/printing.py:492
+#: tavletta/ui/printing.py:502
 #, python-format
 msgid "Printed row %(row)d"
 msgstr "已打印第 %(row)d 行"
 
-#: tavletta/ui/printing.py:494
+#: tavletta/ui/printing.py:504
 #, python-format
 msgid "Printed rows %(first)d to %(last)d"
 msgstr "已打印第 %(first)d 至 %(last)d 行"
 
-#: tavletta/ui/printing.py:551 tavletta/server/web/ui.js:125
+#: tavletta/ui/printing.py:561 tavletta/server/web/ui.js:125
 msgid "Details"
 msgstr "详细信息"
 
-#: tavletta/ui/printing.py:558 tavletta/ui/window.py:500
+#: tavletta/ui/printing.py:568 tavletta/ui/window.py:500
 msgid "Report"
 msgstr "报告"
 
-#: tavletta/ui/printing.py:559
+#: tavletta/ui/printing.py:569
 msgid "Printing failed"
 msgstr "打印失败"
 
@@ -3572,7 +3584,7 @@ msgid "printers can only be limited with --printers"
 msgstr "只能通过 --printers 限制打印机"
 
 #: tavletta/server/config.py:488 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:642
+#: tavletta/server/service.py:644
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "未知打印机：%s"
@@ -3586,7 +3598,7 @@ msgstr "%s 的值无效"
 msgid "The request took too long"
 msgstr "请求耗时过长"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1858
+#: tavletta/server/http.py:556 tavletta/server/service.py:1871
 msgid "The server is busy – try again later"
 msgstr "服务器繁忙，请稍后重试"
 
@@ -3639,7 +3651,7 @@ msgstr "请求需要 Content-Length"
 msgid "The request has more than one Content-Length"
 msgstr "请求包含多个 Content-Length"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:965
+#: tavletta/server/http.py:811 tavletta/server/service.py:967
 msgid "The request is too large"
 msgstr "请求过大"
 
@@ -3651,8 +3663,8 @@ msgstr "请求体不完整"
 msgid "Send the request as application/json"
 msgstr "请以 application/json 格式发送请求"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:718
-#: tavletta/server/service.py:1831
+#: tavletta/server/http.py:933 tavletta/server/service.py:720
+#: tavletta/server/service.py:1844
 msgid "This access token may not do this"
 msgstr "此访问令牌无权执行此操作"
 
@@ -3794,8 +3806,8 @@ msgstr "请至少映射一个角色"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "请只使用 printers_claim 或 [oidc.printers] 其中之一"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:938
-#: tavletta/server/service.py:1360
+#: tavletta/server/paths.py:48 tavletta/server/service.py:940
+#: tavletta/server/service.py:1362
 #, python-format
 msgid "No such label: %s"
 msgstr "没有此标签：%s"
@@ -3832,105 +3844,105 @@ msgstr "数据行过多：最多 %d 行"
 msgid "Too many columns: at most %d"
 msgstr "列过多：最多 %d 列"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:963
+#: tavletta/server/requests.py:240 tavletta/server/service.py:965
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "单元格过多：最多 %d 个"
 
-#: tavletta/server/service.py:654
+#: tavletta/server/service.py:656
 msgid "Choose a printer by its name"
 msgstr "请按名称选择打印机"
 
-#: tavletta/server/service.py:776
+#: tavletta/server/service.py:778
 msgid "No printer address: give it as host"
 msgstr "没有打印机地址：请以 host 提供"
 
-#: tavletta/server/service.py:786
+#: tavletta/server/service.py:788
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "不允许此打印机地址：%s"
 
-#: tavletta/server/service.py:869
+#: tavletta/server/service.py:871
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "label_content 中不允许文档页面（--allow-pdf-pages）"
 
-#: tavletta/server/service.py:909
+#: tavletta/server/service.py:911
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "%s 有正在等待或正在打印的打印作业，请在它们完成后重试"
 
-#: tavletta/server/service.py:956
+#: tavletta/server/service.py:958
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "读取文件耗时过长，请发送更小的文件"
 
-#: tavletta/server/service.py:1100
+#: tavletta/server/service.py:1102
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s 是数据列 ({%(name)s}) – 请在 data_rows 中发送"
 
-#: tavletta/server/service.py:1165
+#: tavletta/server/service.py:1167
 msgid "A sheet needs a data file"
 msgstr "工作表需要数据文件"
 
-#: tavletta/server/service.py:1171
+#: tavletta/server/service.py:1173
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "标签使用了标签文件夹之外的数据文件：请随请求一起发送其数据行"
 
-#: tavletta/server/service.py:1365
+#: tavletta/server/service.py:1367
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "检查请求期间 %s 已被更改，请重新发送"
 
-#: tavletta/server/service.py:1371
+#: tavletta/server/service.py:1373
 msgid "Too many print jobs are waiting – try again later"
 msgstr "等待中的打印作业过多，请稍后重试"
 
-#: tavletta/server/service.py:1659
+#: tavletta/server/service.py:1669
 #, python-format
 msgid "No such print job: %s"
 msgstr "没有此打印作业：%s"
 
-#: tavletta/server/service.py:1671
+#: tavletta/server/service.py:1681
 msgid "The print job has already finished"
 msgstr "打印作业已完成"
 
-#: tavletta/server/service.py:1743
+#: tavletta/server/service.py:1753
 #, python-format
 msgid "A label named %s exists already"
 msgstr "名为 %s 的标签已存在"
 
-#: tavletta/server/service.py:1793
+#: tavletta/server/service.py:1803
 msgid "The label could not be deleted from the labels folder"
 msgstr "无法从标签文件夹中删除标签"
 
-#: tavletta/server/service.py:1804
+#: tavletta/server/service.py:1814
 msgid "The label could not be saved in the labels folder"
 msgstr "无法将标签保存到标签文件夹"
 
-#: tavletta/server/service.py:1862
+#: tavletta/server/service.py:1875
 msgid "The label is too large to render"
 msgstr "标签过大，无法渲染"
 
-#: tavletta/server/service.py:1876
+#: tavletta/server/service.py:1889
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "标签过大：图像和二维码／条形码最多 %d 个"
 
-#: tavletta/server/service.py:1894
+#: tavletta/server/service.py:1907
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "标签过大：最多 %(elements)d 个元素，每段文本最多 %(chars)d 个字符"
 
-#: tavletta/server/service.py:1914
+#: tavletta/server/service.py:1927
 #, python-format
 msgid "At most %d copy on this printer"
 msgid_plural "At most %d copies on this printer"
 msgstr[0] "此打印机最多 %d 份"
 
-#: tavletta/server/service.py:1920
+#: tavletta/server/service.py:1933
 msgid "Printers are chosen by name: leave out host"
 msgstr "打印机按名称选择：请省略 host"
 

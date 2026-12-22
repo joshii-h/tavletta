@@ -491,6 +491,10 @@ job that finds the labels otherwise than the printer reports
 (`job_media_type` is not `media_type`: a continuous job on a printer set
 to gap labels).
 
+From the same answers the server warns of a fixed resolution set for a ZPL
+printer (`dpi`) that is not the one it reports (`other_resolution`): the
+label prints at the one set, maybe too small or too large.
+
 Example, with the example labels of `docs/examples` as the labels folder
 (`serial.tavletta` has the placeholders `{Code}`, `{Name}`, `{Shelf}` and
 `{Box}`):

@@ -265,3 +265,39 @@ def test_the_preview_follows_a_resolution_the_printer_reports_later(
     assert pump(lambda: win.renderer.rendered_dpi == pytest.approx(12 * 25.4))
     win.printer.found(raw_env.info)  # nothing new: no render
     assert not win.renderer.pending
+
+
+@pytest.mark.parametrize(
+    ("chosen", "reported", "warned"),
+    [
+        ("203", 304.8, True),
+        ("300", 304.8, False),
+        ("auto", 304.8, False),
+        ("203", None, False),
+    ],
+)
+@pytest.mark.parametrize("pitch", [None, 200.0])
+def test_zpl_warns_of_another_resolution(make_window, raw_env, chosen, reported, warned, pitch):
+    """Before the print dialog, after the loaded labels' warning if both
+    apply; the setting is kept and the label printed at it."""
+    raw_env.info = PrinterInfo(
+        "ZD621-300dpi", None, None, None, "IDLE", dpi=reported, pitch_mm=pitch, media_type="gap"
+    )
+    win = make_window({"printers": {"zpl": {"host": "zebra.local", "dpi": chosen}}})
+    win.set_backend("zpl")
+    assert pump(lambda: win.printer.info is not None)
+    win.print_flow.on_print()
+    if pitch:
+        assert win.last_dialog.get_heading() == "Different labels loaded"
+        win.last_dialog.emit("response", "print")
+    if warned:
+        assert win.last_dialog.get_heading() == "Different resolution"
+        assert win.last_dialog.get_body().replace("\u2068", "").replace("\u2069", "") == (
+            "The resolution is set to 203 dpi, but the printer reports 300 dpi. The label may "
+            "be printed too small or too large. Check the resolution in the printer settings."
+        )
+        win.last_dialog.emit("response", "print")
+    assert win.last_dialog.get_heading() == "Print label"
+    win.last_dialog.emit("response", "print")
+    assert printed(win)
+    assert raw_env.prints[0][2].settings["dpi"] == chosen

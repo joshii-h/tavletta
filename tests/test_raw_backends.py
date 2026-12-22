@@ -735,6 +735,27 @@ def test_zpl_render_record_check_and_job_agree_on_the_resolution(monkeypatch, ch
     assert len(printer.jobs) == 1
 
 
+@pytest.mark.parametrize(
+    ("chosen", "reported", "other"),
+    [
+        ("203", 12, ("203", "300")),
+        ("600", 8, ("600", "203")),
+        ("300", 12, None),
+        ("auto", 12, None),
+        ("203", None, None),
+        ("1200", 12, None),  # no such choice: the default, as reported
+    ],
+)
+def test_zpl_tells_a_resolution_other_than_reported(chosen, reported, other):
+    dpi = reported * 25.4 if reported else None
+    info = PrinterInfo("ZD621", None, None, None, "IDLE", dpi=dpi)
+    assert zpl.Zpl().other_resolution({"dpi": chosen}, info) == other
+    assert zpl.Zpl().other_resolution({"dpi": chosen}, None) is None
+    # printers that report none, or have no such setting
+    assert dymo.Dymo().other_resolution({"dpi": chosen}, info) is None
+    assert get_backend("cab").other_resolution({"dpi": chosen}, info) is None
+
+
 def test_an_image_for_another_resolution_scales_by_whole_ratios_only():
     """One rule for raw printers, cab and NIIMBOT: 2 and 3 times every dot
     a block of dots; scaling down or by 1.5 spoils thin lines and bars,
