@@ -76,7 +76,7 @@ tavletta token new NAME [--role preview|print|admin] [--tokens FILE]
 | `--oidc` | `oidc.toml`: people sign in to the web page with an OpenID Connect provider ([below](#signing-in-with-openid-connect-oidctoml)); tokens keep working for programs. Not with `--no-web-ui`; needs PyJWT with cryptography (not in the Flatpak); with `--trusted-proxy` it needs `public_url` |
 | `--no-web-ui` | no web page at `/` (and `/ui/`): those paths answer 404, as before there was one; for servers that only serve programs |
 | `--allow-origin` | web origin whose pages may call the server (`https://app.example`): CORS preflights are answered and the answers carry `Access-Control-Allow-Origin`; repeatable |
-| `--allow-printer` | without a printer list: only these printers, compared with the host of the address (never the whole address). A pattern of only digits, dots and `*` is an address pattern: four IPv4 parts, `*` standing for whole parts (`192.168.1.*`, `10.*`, `*.5`, `*.*`); a network as Python's ipaddress reads it (`192.168.1.0/24`, `2001:db8::/32`) is one too. Address patterns match IP addresses only, a host name if every address it resolves to matches one of them (so `192.168.1.evil.example` is not in `192.168.1.*`, and `*.*` matches `printer.local` only by the addresses it resolves to, not by its name). Any other pattern is a name pattern (`*.local`, `cups.example.com`) and matches host names. The server then prints on the first address the resolver gives (only that one; there is no trying the others), not on the name (a name looked up again could point elsewhere; an `ipps` printer must then accept its IP address). `*` alone allows everything without a lookup. A pattern that can never match is refused at startup: a network that is none (`10.0.0.0/33`), an address pattern with a part over 255 or a leading zero (`010.1.1.1`), a `*` within a part (`10*`), more than four parts, or fewer than four without a `*` (`1.2.3`, `10`); repeatable |
+| `--allow-printer` | without a printer list: only these printers, compared with the host of the address (never the whole address). A pattern of only digits, dots and `*` is an address pattern: four IPv4 parts, `*` standing for whole parts (`192.168.1.*`, `10.*`, `*.5`, `*.*`); a network as Python's ipaddress reads it (`192.168.1.0/24`, `2001:db8::/32`) is one too. Address patterns match IP addresses only, a host name if every address it resolves to matches one of them (so `192.168.1.evil.example` is not in `192.168.1.*`, and `*.*` matches `printer.local` only by the addresses it resolves to, not by its name). Any other pattern is a name pattern (`*.local`, `cups.example.com`) and matches host names. The server then prints on the first address the resolver gives (only that one; there is no trying the others), not on the name (a name looked up again could point elsewhere; an `ipps` printer must then accept its IP address). `*` alone allows everything without a lookup. A USB serial port is allowed only by a pattern for its path (`/dev/ttyACM*`, `/dev/serial/by-id/usb-NIIMBOT*`). A pattern that can never match is refused at startup: a network that is none (`10.0.0.0/33`), an address pattern with a part over 255 or a leading zero (`010.1.1.1`), a `*` within a part (`10*`), more than four parts, or fewer than four without a `*` (`1.2.3`, `10`); repeatable |
 | `--max-body` | largest request body in MB, 4 by default (parsed JSON takes many times its size); also the largest label file to upload and data file to read (base64: three quarters of it) |
 | `--max-labels` | most labels in one print job, copies times rows; 10 000 by default, on label sheets at most 999 (413 `too_many_labels`) |
 | `--trusted-proxy` | a reverse proxy, best its own address (`172.30.0.10/32`), whose `X-Forwarded-For` names the client: the rate limit, the 8 requests per client and the log use that address (all header lines together, ports taken off; anything that is no address stops the search at the proxy), the proxy itself is not held to 8 connections. `0.0.0.0/0` or `::/0` (everyone) is warned about. With a proxy, publish the server's port nowhere else; repeatable |
@@ -90,7 +90,7 @@ and a request may name any address (limited by `--allow-printer`).
 ```toml
 [printers.shipping]
 backend = "cab"                      # printer model: vc500w, cab, system, plugins
-host = "cab-shipping.example.com"    # address or printer URI
+host = "cab-shipping.example.com"    # address, printer URI or serial port
 description = "Shipping labels"
 location = "Warehouse, gate 2"
 media = "100 x 50 mm"                # what is loaded, for people
@@ -119,7 +119,10 @@ labels_per_job = 250                 # labels of a series sent as one job (cab)
 ```
 
 - Names: letters, digits, `.`, `_`, `-`, up to 64 characters. `backend` and
-  `host` are required; `cut`, `mode` and `data_format` must be ones the
+  `host` are required; `host` is a host name, an IPv4 or IPv6 address
+  (`2001:db8::5`, brackets only in a URI or before a port), a printer URI
+  (`ipp://…`, `usb://…`), a CUPS queue name or a USB serial port (NIIMBOT:
+  `/dev/serial/by-id/usb-…` stays the same when it is plugged in again); `cut`, `mode` and `data_format` must be ones the
   model has, `safe_mm` 0–10, colour steps −3 to 3. At most one default.
 - Read strictly at startup: an unknown key, a wrong type, an unknown model
   or address, `cut` on a model that does not cut, `color` on a model
@@ -831,7 +834,9 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   of other hosts in its network). Use `printers.toml` (or at least
   `--allow-printer`) for anything but a single-user setup. Addresses with
   a user name or password (`user@host`) are refused, and answers never
-  show them (an address set in the app is shown without them).
+  show them (an address set in the app is shown without them). Of files
+  only USB serial ports are addresses (`/dev/ttyACM0`, `/dev/ttyUSB0` and
+  udev's names for them in `/dev/serial/by-id/` and `by-path/`).
 - **Files**: names are relative to the labels folder; absolute paths,
   `..`, hidden files and folders, backslashes and NUL are refused, and the
   real path (links followed) must lie inside the folder, so a link to a
@@ -916,8 +921,9 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   is logged and kept with each job.
 - **Printers**: with `printers.toml` clients choose by name and cannot
   make the server connect anywhere else; per token the printers can be
-  limited. Without it an address is printable ASCII without spaces, at
-  most 512 characters, and `--allow-printer` limits the addresses a client
+  limited. Without it an address (a host name, an IPv4 or IPv6 address, a
+  printer URI, a CUPS queue name or a USB serial port) is printable ASCII
+  without spaces, at most 512 characters, and `--allow-printer` limits the addresses a client
   may make the server connect to (the backends talk to whatever address
   they are given, as in the app). The network is searched only with
   `--discover`.

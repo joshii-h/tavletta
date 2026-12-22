@@ -172,7 +172,7 @@ def test_the_checked_address_is_printed_on(make_server, server_env, monkeypatch)
     status, _r, job = call(base, "POST", "/api/v1/print", body=body)
     assert status == 200
     assert server_env.printer.jobs[-1][1] == "ipp://192.0.2.9:631/ipp/print"
-    assert with_address("printer.lan", "2001:db8::1") == "[2001:db8::1]"
+    assert with_address("printer.lan", "2001:db8::1") == "2001:db8::1"
     assert with_address("printer.lan:9100", "192.0.2.1") == "192.0.2.1:9100"
 
 

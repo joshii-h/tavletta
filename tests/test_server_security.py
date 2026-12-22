@@ -138,7 +138,7 @@ def test_image_bomb_over_http(api, monkeypatch):
 def test_host_names():
     assert host_name("ipp://Cab.Local:631/ipp/print") == "cab.local"
     assert host_name("192.0.2.5") == "192.0.2.5"
-    assert host_name("2001:db8::5") is None or host_name("[2001:db8::5]") == "2001:db8::5"
+    assert host_name("2001:db8::5") == host_name("[2001:db8::5]") == "2001:db8::5"
     assert host_name("HP_LaserJet") == "hp_laserjet"
     assert host_name("evil/x.printers.lan") == "evil"
     for bad in ("192.168.1.9@localhost:18631/x", "a b", "", "x\\y", "h:port", "ü.local"):

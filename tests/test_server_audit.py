@@ -1,0 +1,129 @@
+"""The audit of 1.1.2, the print server's part: a test for each finding
+(the renderer's are in test_design_render.py)."""
+
+from __future__ import annotations
+
+import socket
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import urlsplit
+
+import pytest
+from test_server import call
+from test_server_config import write
+
+from tavletta.server.config import load_printers
+from tavletta.server.service import (
+    host_allowed,
+    host_name,
+    pattern_problem,
+    queue_key,
+    with_address,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+BY_ID = "/dev/serial/by-id/usb-NIIMBOT_B1_G123-if00"
+
+
+@pytest.fixture
+def api(make_server):
+    server, base = make_server()
+    return SimpleNamespace(server=server, base=base, service=server.service)
+
+
+def raw_request(base: str, data: bytes) -> bytes:
+    """The whole answer to bytes sent as they are."""
+    url = urlsplit(base)
+    with socket.create_connection((url.hostname, url.port), timeout=10) as sock:
+        sock.sendall(data)
+        answer = b""
+        while part := sock.recv(65536):
+            answer += part
+    return answer
+
+
+# --- B4: the addresses printers have ------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", ["/dev/ttyACM0", "/dev/ttyUSB12", BY_ID])
+def test_serial_ports_are_printer_addresses(path):
+    assert host_name(path) == path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/dev/sda",
+        "/dev/tty1",
+        "/dev/ttyS0",
+        "/dev/ttyACM0/../sda",
+        "/dev/serial/by-id/../../sda",
+        "/dev/serial/by-id/..",
+        "/dev/serial/by-id/",
+        "/etc/passwd",
+        "//evil/x",
+    ],
+)
+def test_other_paths_are_none(path):
+    assert host_name(path) in (None, "evil")
+    assert not (host_name(path) or "").startswith("/")
+
+
+@pytest.mark.parametrize(
+    ("host", "name"),
+    [
+        ("2001:db8::5", "2001:db8::5"),
+        ("2001:DB8:0::5", "2001:db8::5"),
+        ("[2001:db8::5]", "2001:db8::5"),
+        ("[2001:db8::5]:9100", "2001:db8::5"),
+        ("ipp://[2001:db8::5]:631/ipp/print", "2001:db8::5"),
+        ("2001:db8::5/ipp/print", "2001:db8::5"),
+        ("::1", "::1"),
+        ("fe80::1%eth0", "fe80::1%eth0"),
+        ("192.0.2.5:9100", "192.0.2.5"),
+        ("cafe:9100", "cafe"),  # a name and a port
+        ("2001:db8::zz", None),
+    ],
+)
+def test_ipv6_addresses_need_no_brackets(host, name):
+    assert host_name(host) == name
+
+
+def test_one_queue_for_each_printer():
+    assert queue_key("2001:db8::5") == queue_key("[2001:DB8:0::5]")
+    assert queue_key("ipp://[2001:db8::5]/x") == queue_key("ipp://[2001:db8::5]:631/x")
+    assert queue_key("ttyACM0") == queue_key("/dev/ttyACM0")
+    assert queue_key("/dev/ttyACM0") != queue_key("/dev/ttyACM1")
+
+
+def test_allowed_addresses_of_serial_ports_and_ipv6():
+    assert host_allowed("/dev/ttyACM0", ("/dev/ttyACM*",)) == "/dev/ttyACM0"
+    assert host_allowed("/dev/ttyACM0", ("*",)) == "/dev/ttyACM0"
+    assert host_allowed("/dev/ttyUSB0", ("/dev/ttyACM*",)) is None
+    assert host_allowed("/dev/ttyACM0", ("*.local", "*.*", "*0")) is None
+    assert host_allowed("2001:db8::5", ("2001:DB8:0::5",)) == "2001:db8::5"
+    assert not pattern_problem("/dev/ttyACM*") and not pattern_problem(BY_ID)
+    assert pattern_problem("/etc/*") and pattern_problem("/dev/sda")
+
+
+def test_a_checked_ipv6_address_is_one_the_printers_take():
+    assert with_address("printer.lan", "2001:db8::1") == "2001:db8::1"
+    assert with_address("printer.lan:9100", "2001:db8::1") == "[2001:db8::1]:9100"
+    assert with_address("ipp://p.lan/x", "2001:db8::1") == "ipp://[2001:db8::1]/x"
+
+
+def test_printers_file_with_a_serial_port_and_ipv6(tmp_path):
+    text = '[printers.a]\nbackend = "niimbot"\nhost = "%s"\n' % BY_ID
+    text += '[printers.b]\nbackend = "cab"\nhost = "2001:db8::5"\n'
+    text += '[printers.c]\nbackend = "cab"\nhost = "[2001:db8::5]"\n'
+    printers = load_printers(write(tmp_path / "p.toml", text))
+    # without brackets: the backends look the address up as it is
+    assert [p.host for p in printers.values()] == [BY_ID, "2001:db8::5", "2001:db8::5"]
+
+
+@pytest.mark.parametrize("host", ["/dev/ttyACM0", "2001:db8::5"])
+def test_printing_on_a_serial_port_or_ipv6(api, server_env, host):
+    body = {"label": "box", "host": host, "wait": 10}
+    status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
+    assert (status, job["state"]) == (200, "done")
+    assert server_env.printer.jobs[-1][1] == host
