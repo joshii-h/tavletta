@@ -459,7 +459,8 @@ def test_print_options_of_a_sheet_reach_the_backend(office, system_env):
 
 def test_odd_cases_of_the_dialogs(office):
     win = office
-    win.label_group._on_print_on("page")  # already a single label: nothing happens
+    one(win.label_group, Adw.ComboRow, title="Print on").notify("selected")
+    # already a single label: nothing happens
     assert not win.document.dirty
     win.label_group.choose_sheet()
     dialog = _chooser(win)

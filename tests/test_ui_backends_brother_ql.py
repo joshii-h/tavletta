@@ -260,8 +260,10 @@ def test_ql_offers_the_kind_of_the_loaded_roll(ql_window, ql_env):
     assert win.label.printer == "brother_ql_diecut"
     # an unknown entry or the current one: nothing to offer
     count = len(win.toast_log)
-    win.printer._offer_other_media(replace(ql_env.info, media_backend="no-such"))
-    win.printer._offer_other_media(replace(ql_env.info, media_backend="brother_ql_diecut"))
+    for media in ("no-such", "brother_ql_diecut"):
+        ql_env.info = replace(ql_env.info, media_backend=media)
+        win.printer.refresh()
+        assert pump(lambda: win.printer.info is ql_env.info)
     assert len(win.toast_log) == count
 
 

@@ -15,6 +15,7 @@ from gui import (
     drag,
     element_row,
     gtk_available,
+    one,
     open_page,
     positions,
     pump,
@@ -69,8 +70,19 @@ def click(win, x_mm, y_mm, state=editor.NO_MODIFIERS) -> None:
     win.editor.release()
 
 
+def _controller(win, kind) -> Gtk.EventController:
+    """The canvas's controller of that kind: what the pointer and the
+    keyboard really reach the editor through."""
+    controllers = win.preview.canvas.observe_controllers()
+    return next(c for c in controllers if isinstance(c, kind))
+
+
+def motion(win, x_mm, y_mm) -> None:
+    _controller(win, Gtk.EventControllerMotion).emit("motion", *at(win, x_mm, y_mm))
+
+
 def key(win, keyval, state=editor.NO_MODIFIERS) -> bool:
-    return win.editor._on_key(None, keyval, 0, state)
+    return _controller(win, Gtk.EventControllerKey).emit("key-pressed", keyval, 0, state)
 
 
 # --- the view: millimetres and pixels -------------------------------------------------
@@ -200,11 +212,11 @@ def test_selection_by_identity_survives_undo_and_removal(window):
 
 
 def test_hover_and_cursor(window):
-    ed = show(window, free(box(5, 5)))
-    ed._on_motion(None, *at(window, 6, 6))
+    show(window, free(box(5, 5)))
+    motion(window, 6, 6)
     assert window.preview.canvas.scene.hover is not None
     assert window.preview.canvas.get_cursor().get_name() == "move"
-    ed._on_motion(None, *at(window, 40, 20))
+    motion(window, 40, 20)
     assert window.preview.canvas.scene.hover is None
     assert window.preview.canvas.get_cursor() is None
 
@@ -383,7 +395,8 @@ def test_a_handle_is_hit_beside_it(window):
     click(window, 15, 15)
     x, y = at(window, 30, 20)
     window.editor.press(x + canvas.HIT_PX / 2 - 1, y + canvas.HIT_PX / 2 - 1)
-    assert window.editor._press.handle == "se"
+    window.editor.drag(20, 20)
+    assert window.preview.canvas.scene.active_handle == "se"
     window.editor.release()
 
 
@@ -481,8 +494,11 @@ def test_align_one_element_to_the_label(window):
 
 
 def test_the_arrange_menu(window):
-    model = editor.arrange_button(window).get_menu_model()
-    editor._fill(model, window)  # as opening it does
+    arrange = one(
+        window, Gtk.MenuButton, tooltip="Align, distribute and snap the selected elements"
+    )
+    arrange.set_active(True)
+    model = arrange.get_menu_model()
     actions = [
         model.get_item_link(s, "section").get_item_attribute_value(i, "action").get_string()
         for s in range(model.get_n_items())
@@ -687,9 +703,9 @@ def test_a_resized_edge_snaps(window):
 
 
 def test_a_handle_shows_its_cursor(window):
-    ed = show(window, free(box(10, 10, 20, 10)))
+    show(window, free(box(10, 10, 20, 10)))
     click(window, 15, 15)
-    ed._on_motion(None, *at(window, 30, 15))
+    motion(window, 30, 15)
     assert window.preview.canvas.get_cursor().get_name() == "ew-resize"
     assert window.preview.canvas.scene.active_handle == "e"
 
@@ -771,7 +787,7 @@ def test_the_undo_toast_goes_with_another_change(window):
 
 def test_the_cursor_after_the_label_changed(window):
     ed = show(window, free(box(5, 5)))
-    ed._on_motion(None, *at(window, 6, 6))
+    motion(window, 6, 6)
     assert window.preview.canvas.get_cursor().get_name() == "move"
     ed.select([0])
     key(window, Gdk.KEY_Delete)

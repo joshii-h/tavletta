@@ -7,6 +7,8 @@ and templates live in tmp_path.
 from __future__ import annotations
 
 import json
+import threading
+from types import SimpleNamespace
 
 import pytest
 from gui import (
@@ -15,6 +17,7 @@ from gui import (
     drop,
     find,
     gtk_available,
+    idle_for,
     one,
     printed,
     pump,
@@ -45,6 +48,7 @@ from tavletta.i18n import plain  # noqa: E402
 from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
 from tavletta.serial import SeriesProgress  # noqa: E402
 from tavletta.storage import save_label  # noqa: E402
+from tavletta.ui import data as ui_data  # noqa: E402
 
 # --- serial labels ----------------------------------------------------------------
 
@@ -231,18 +235,49 @@ def test_remove_the_data_file(window, rows_csv):
     assert not window.preview.rows.get_visible()
 
 
-def test_answers_of_an_older_read_are_dropped(window, rows_csv, tmp_path):
-    attach(window, rows_csv)
-    book = window.data.book
-    window.data.load()
-    window.data.load()
-    stale = window.data._generation - 1
-    window.data._loaded(stale, book)
-    window.data._failed(stale, OSError("old"))
-    assert window.data.state == "loading"
+@pytest.fixture
+def held_reads(monkeypatch):
+    """Data files are read only once let go: the reads begun, each with its
+    `go` and the `cancel` it was given; one with an `error` fails with it."""
+    reads = []
+    read_book = ui_data.read_book
+
+    def held(path, sheet, cancel):
+        read = SimpleNamespace(go=threading.Event(), cancel=cancel, error=None)
+        reads.append(read)
+        assert read.go.wait(10)
+        if read.error:
+            raise read.error
+        return read_book(path, sheet, threading.Event())  # an answer, cancelled or not
+
+    monkeypatch.setattr(ui_data, "read_book", held)
+    yield reads
+    for read in reads:
+        read.go.set()
+
+
+def begin_read(win, reads):
+    count = len(reads)
+    win.data.load()
+    assert pump(lambda: len(reads) == count + 1)
+    return reads[-1]
+
+
+def test_answers_of_an_older_read_are_dropped(window, rows_csv, held_reads):
+    window.label.data_file = str(rows_csv)
+    older = [begin_read(window, held_reads) for _n in range(2)]
+    current = begin_read(window, held_reads)
+    older[1].error = OSError("old")
+    for read in older:
+        read.go.set()
+    idle_for(0.2)
+    assert window.data.state == "loading" and window.toast_log == []
+    current.go.set()
     assert loaded(window) and window.data.state == "ready"
+    last = begin_read(window, held_reads)
     window.data.remove()  # a read still running is of no use now
-    window.data._loaded(window.data._generation - 1, book)
+    last.go.set()
+    idle_for(0.2)
     assert window.data.state == "none"
 
 
@@ -374,13 +409,20 @@ def test_each_row_is_printed_with_its_values(series, gui_env, monkeypatch):
 
 def test_stop_a_series(series, gui_env, monkeypatch):
     print_label = gui_env.backend.print_label
+    stopped = threading.Event()
+
+    def stop():
+        series.print_flow.stop()
+        stopped.set()
 
     def slow(image, host, options, progress=None):
-        series.print_flow._stop.set()  # what the Stop button does, from the worker
+        GLib.idle_add(stop)  # the Stop button, while the worker prints
+        assert stopped.wait(30)
         return print_label(image, host, options, progress)
 
     monkeypatch.setattr(gui_env.backend, "print_label", slow)
     series.print_flow.start_series(PrintOptions(), range(3))
+    assert pump(stopped.is_set, timeout=30)
     assert printed(series)
     assert len(gui_env.prints) == 1
     assert toast_titles(series)[-1] == "Stopped after row 1"
@@ -388,12 +430,12 @@ def test_stop_a_series(series, gui_env, monkeypatch):
 
 def test_stop_button(series):
     banner = series.banner
+    before = banner.get_title()
     series.print_flow.stop()  # not printing: nothing to stop
-    assert not series.print_flow._stop.is_set()
+    assert banner.get_title() == before
     series.print_flow.busy = True
     banner.set_button_label("Stop")
     banner.emit("button-clicked")
-    assert series.print_flow._stop.is_set()
     assert banner.get_title() == "Stopping after the labels already sent to the printer…"
     assert not banner.get_button_label()
     series.print_flow.series_progress(SeriesProgress(2, 3, 2, Progress(1, 1, "PREHEATING")))
@@ -511,14 +553,13 @@ def test_sheet_row_waits_while_reading(window, tmp_path):
     assert one(window.data_group, Adw.ComboRow, title="Sheet").get_sensitive()
 
 
-def test_a_new_read_cancels_the_running_one(window, rows_csv):
-    attach(window, rows_csv)
-    window.data.load()
-    first = window.data._cancel
-    window.data.load()
-    assert first.is_set() and not window.data._cancel.is_set()
+def test_a_new_read_cancels_the_running_one(window, rows_csv, held_reads):
+    window.label.data_file = str(rows_csv)
+    first = begin_read(window, held_reads)
+    second = begin_read(window, held_reads)
+    assert first.cancel.is_set() and not second.cancel.is_set()
     window.data.remove()
-    assert window.data._cancel.is_set()
+    assert second.cancel.is_set()
 
 
 def foreign_label(tmp_path, data_file: str):
@@ -557,9 +598,10 @@ def test_agreeing_late_does_not_read_for_another_label(window, tmp_path):
     assert window.data.state == "none"
 
 
-def test_template_has_no_data_file(window, rows_csv, tmp_path):
+def test_template_has_no_data_file(window, rows_csv, tmp_path, file_dialog):
     attach(window, rows_csv)
-    window.files._save_template(tmp_path / "t.tavletta")
+    file_dialog.result = str(tmp_path / "t.tavletta")
+    window.files.save_template()
     stored = json.loads((tmp_path / "t.tavletta").read_text(encoding="utf-8"))
     assert (stored["data_file"], stored["data_sheet"]) == ("", "")
     assert window.label.data_file == str(rows_csv)  # the open label keeps it
