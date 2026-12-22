@@ -190,9 +190,8 @@ jobs:
 
       - name: pip-audit (dependencies)
         working-directory: src
-        # resolves the dependencies from pyproject.toml; the labelprinter fork is
-        # not on PyPI and cannot be audited
-        run: .venv/bin/pip-audit --progress-spinner off .
+        # its exceptions, with their reasons, are in the script
+        run: tools/audit.sh
 
   # The required status check for main ("CI / result (pull_request)").
   # Forgejo reports skipped jobs as successful, so this job turns skipped tests

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 import tomllib
@@ -41,7 +42,7 @@ def test_check_sh_runs_what_the_ci_runs():
         "bandit -c pyproject.toml -r tavletta -ll",
         "radon cc -s -n C tavletta",
         "xenon --max-absolute C --max-modules A --max-average A tavletta",
-        "pip-audit --progress-spinner off .",
+        "tools/audit.sh",
         "msgfmt --check",
         "appstreamcli validate --no-net --explain data/*.metainfo.xml",
         "desktop-file-validate data/*.desktop",
@@ -71,6 +72,22 @@ def test_check_sh_runs_what_the_ci_runs():
     assert ci.count('pip install -q --upgrade "pip>=25.1"') == 2  # --group needs it
     contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "-e . --group dev" in contributing  # the development setup, as the CI installs
+
+
+def test_the_dependency_audit_has_one_list_of_exceptions():
+    """tools/check.sh and the CI both run tools/audit.sh, which alone names
+    the vulnerabilities ignored: the two cannot differ."""
+    for path in ("tools/check.sh", ".forgejo/workflows/ci.yml"):
+        lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+        commands = [line for line in lines if not line.lstrip().startswith(("#", "- name:"))]
+        assert sum("tools/audit.sh" in line for line in commands) == 1, path
+        assert not [line for line in commands if "pip-audit" in line or "ignore-vuln" in line], (
+            path
+        )
+    script = ROOT / "tools" / "audit.sh"
+    assert os.access(script, os.X_OK)
+    ignored = re.findall(r"--ignore-vuln (\S+)", script.read_text(encoding="utf-8"))
+    assert ignored == ["GHSA-rr9w-vmjp-9cg9"]
 
 
 def test_the_flatpak_ships_every_licence_once():

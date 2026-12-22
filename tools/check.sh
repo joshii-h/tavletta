@@ -49,7 +49,7 @@ echo "== bandit";    $PY/bandit -c pyproject.toml -r tavletta -ll
 echo "== complexity"
 $PY/radon cc -s -n C tavletta
 $PY/xenon --max-absolute C --max-modules A --max-average A tavletta
-echo "== dependencies"; $PY/pip-audit --progress-spinner off .
+echo "== dependencies"; tools/audit.sh
 echo "== translations"
 # the app's catalogs and the documentation's (site/po)
 for po in po/*.po site/po/*.po; do msgfmt --check -o /dev/null "$po"; done
