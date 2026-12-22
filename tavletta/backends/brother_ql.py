@@ -1052,7 +1052,7 @@ class BrotherQL(_BrotherQL):
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
     ) -> PreparedLabel:
-        image = self.print_image(label, options, safe_mm)
+        image = self._rendered_for_print(label, options, safe_mm)
         dpi = self.raster(label.tape_mm, options).dpi
         return PreparedLabel(image, dpi, tape_mm=label.tape_mm)
 

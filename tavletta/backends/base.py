@@ -1162,13 +1162,13 @@ class Backend(ABC):
         """What the printer makes of the image in the given print mode."""
         return apply_color_model(image, self.capabilities.color_model)
 
-    def to_width(self, image: Image.Image, width_px: int) -> Image.Image:
+    def _to_raster_width(self, image: Image.Image, width_px: int) -> Image.Image:
         """The render brought to Raster.width_px (its height)."""
         if image.height <= width_px:
             return image
         return image.crop((0, 0, image.width, width_px))
 
-    def print_image(
+    def _rendered_for_print(
         self,
         label: Label,
         options: PrintOptions,
@@ -1183,17 +1183,17 @@ class Backend(ABC):
         check_codes(rendered.warnings)  # before anything is sent
         image = rendered.image
         if raster.width_px:
-            image = self.to_width(image, raster.width_px)
+            image = self._to_raster_width(image, raster.width_px)
         return self.preview(image, options.mode)
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
     ) -> LabelImage:
         """Render the label for printing, for print_label(): here the plain
-        print_image(). A backend whose print_label() needs more than the
-        image returns a PreparedLabel; one of die-cut labels takes
+        image. A backend whose print_label() needs more than the image
+        returns a PreparedLabel; one of die-cut labels takes
         prepare_die_cut()."""
-        return self.print_image(label, options, safe_mm)
+        return self._rendered_for_print(label, options, safe_mm)
 
     # die-cut labels whose content runs along the roll: turned by this many
     # degrees counterclockwise, so that their start leaves the printer
@@ -1213,7 +1213,7 @@ class Backend(ABC):
         label = replace(label, auto_length=False)
         # read once: a printer may report another resolution meanwhile
         dpi = dpi or self.label_dpi(label, options)
-        image = self.print_image(label, options, safe_mm, dpi)
+        image = self._rendered_for_print(label, options, safe_mm, dpi)
         if label.orientation == "along":
             image = image.rotate(self.along_turn, expand=True)
         return PreparedLabel(image, dpi, label.media_size())
@@ -1274,8 +1274,9 @@ class Backend(ABC):
     ) -> PrintResult | None:
         """Page printers (Capabilities.pages): several pages, such as label
         sheets, each of the paper's size: a PreparedLabel if prepare()
-        returns one, else an image with the size in info["size_mm"]. Here one print_label() per page; a backend that can send them in
-        one job overrides it."""
+        returns one, else an image with the size in info["size_mm"]. Here
+        one print_label() per page; a backend that can send them in one job
+        overrides it."""
         result = None
         for n, page in enumerate(pages, 1):
             report_progress(progress, n, len(pages))

@@ -123,9 +123,9 @@ length and width limits). There are two kinds:
   (along the feed); `PrintOptions.gap_mm` carries the gap. `prepare()` must
   return the label in printer orientation: `prepare = Backend.prepare_die_cut`
   does it (`along_turn` says which end of a label along the roll leaves
-  first). Report the
-  measured label distance as `PrinterInfo.pitch_mm` if the printer knows it:
-  the interface then warns when the loaded labels have another size.
+  first). Report the measured label distance as `PrinterInfo.pitch_mm` if
+  the printer knows it: the interface then warns when the loaded labels
+  have another size.
 
 Not supported yet: printers connected by Bluetooth. That needs an
 extension of the interface first; please open an issue before you start.
@@ -183,8 +183,8 @@ extension of the interface first; please open an issue before you start.
      `prepare_die_cut()` does; page printers need its `size_mm`. A backend
      written for Tavletta 1.2, whose `prepare()` returns a plain image with
      entries in `image.info`, works unchanged. Rotate and encode the image
-     the way the printer wants. Check `max_length_mm` with `check_length()` (die-cut:
-     `max_width_mm` with `check_width()`) before sending.
+     the way the printer wants. Check `max_length_mm` with `check_length()`
+     (die-cut: `max_width_mm` with `check_width()`) before sending.
      Report each copy and printer stage through `progress(Progress(...))`
      (`report_progress()` from `base.py` does that if a callback was given).
      Return a `PrintResult` if something differed from the request (e.g.
@@ -208,9 +208,9 @@ extension of the interface first; please open an issue before you start.
      kind: keep no printer state in it. What it learns about a printer and
      needs later (its resolution) goes by address into a `HostMemory` made
      in `__init__`, never into a variable of the module: a dry run asks a
-     copy of the backend. `PrintOptions.info` carries the printer as last asked, for a
-     `prepare()` that depends on the model; `capabilities.default_tape_mm`
-     sets the tape of a new label.
+     copy of the backend. `PrintOptions.info` carries the printer as last
+     asked, for a `prepare()` that depends on the model;
+     `capabilities.default_tape_mm` sets the tape of a new label.
    - Override `preview(image, mode)` if a mode changes the result (the
      VC-500W shows black and white as grey), and `renders_red(mode)` if a
      mono printer prints red too in a mode (the Brother QL's red and

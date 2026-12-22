@@ -138,7 +138,7 @@ class EscPos(RawBackend):
     ) -> PreparedLabel:
         """Endless paper, not RawBackend's die-cut labels: in label space
         (x along the paper), as long as its content."""
-        return PreparedLabel(self.print_image(label, options, safe_mm), self.dpi(options))
+        return PreparedLabel(self._rendered_for_print(label, options, safe_mm), self.dpi(options))
 
     def check(self, image: Image.Image, dpi: float, host: str) -> None:
         check_length(image.width / dpi * 25.4, self.capabilities)

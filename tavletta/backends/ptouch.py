@@ -974,7 +974,7 @@ class PTouch(Backend):
         """Black where the printer prints: a threshold, no dithering."""
         return ImageChops.invert(ink_mask(image)).convert("RGB")
 
-    def to_width(self, image: Image.Image, width_px: int) -> Image.Image:
+    def _to_raster_width(self, image: Image.Image, width_px: int) -> Image.Image:
         """High resolution: rendered at twice the dpi, halved across to the
         pins; 2D codes are laid out for that (Raster.across_step), so their
         modules stay whole pins."""
@@ -985,7 +985,7 @@ class PTouch(Backend):
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM
     ) -> PreparedLabel:
-        image = self.print_image(label, options, safe_mm)
+        image = self._rendered_for_print(label, options, safe_mm)
         dpi = self.raster(label.tape_mm, options).dpi
         return PreparedLabel(image, dpi, tape_mm=label.tape_mm)
 
