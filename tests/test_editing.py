@@ -558,7 +558,7 @@ def test_the_window_history_shared_with_the_sidebar():
     label = _three()
     history = History(label)
     editor = editing.Editor(label, history)
-    # the sidebar: a change in place, recorded (as Window.mark_changed does)
+    # the sidebar: a change in place, recorded (as Document.changed does)
     label.elements[2].text = "Changed"
     history.record(label)
     editor.changed(label)

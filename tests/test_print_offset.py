@@ -318,4 +318,4 @@ def test_the_window_offers_the_offset_in_the_printer_group(make_window):
     assert row.get_adjustment().get_lower() == -5 and row.get_adjustment().get_upper() == 5
     row.set_value(-0.5)
     assert win.printer_settings.get("offset_mm") == -0.5
-    assert not win.dirty  # a printer setting, not the label's
+    assert not win.document.dirty  # a printer setting, not the label's

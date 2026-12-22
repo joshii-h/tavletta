@@ -140,8 +140,9 @@ sidebar's "Layout" row).
 
 The label being edited is a `Document` (`tavletta/ui/document.py`, no GTK):
 the label, its file, the selection and its undo, a
-`tavletta.history.History` with a copy of the label after each step. `Editor` wraps the same history, so undo goes
-back over the sidebar's changes and the mouse's in turn:
+`tavletta.history.History` with a copy of the label after each step.
+`Editor` wraps the same history, so undo goes back over the sidebar's
+changes and the mouse's in turn:
 
 ```python
 editor = editing.Editor(document.label, document.history)
@@ -184,7 +185,8 @@ with the mouse").
   an element added, removed or moved up or down has none until the next
   render. Elements edited since the render are where they landed. A
   press and aligning first render what is not rendered yet
-  (`PreviewRenderer.render_if_stale()`, `ui/renderer.py`), so they work with the label as it is.
+  (`PreviewRenderer.render_if_stale()`, `ui/renderer.py`), so they work
+  with the label as it is.
 - **A drag** is a `Gtk.GestureDrag` (mouse, touch, pen; 4 px before it
   moves): on an element it moves the selection, on a handle it resizes, in
   the empty it is a rubber band. Each motion snaps (`snap()`, 6 screen
