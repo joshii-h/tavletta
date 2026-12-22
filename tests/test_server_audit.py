@@ -609,6 +609,7 @@ def test_usb_with_the_unit_and_the_container():
         "PrivateDevices=no",
         "DeviceAllow=char-usb rw",
         "DeviceAllow=char-ttyACM rw",
+        "DeviceAllow=char-ttyUSB rw",  # a printer on a USB serial adapter
         "SupplementaryGroups=lp dialout",
     ):
         assert line in guide, line

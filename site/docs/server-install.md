@@ -372,6 +372,7 @@ with the printer plugged in:
 PrivateDevices=no
 DeviceAllow=char-usb rw
 DeviceAllow=char-ttyACM rw
+DeviceAllow=char-ttyUSB rw
 SupplementaryGroups=lp dialout
 ```
 
