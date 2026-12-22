@@ -861,14 +861,17 @@ class Service:
             with contextlib.suppress(FileNotFoundError):
                 upload.unlink()
 
-    def _check_upload(self, upload: Path, shown: str) -> None:
-        label = self._load(upload, shown)
+    def _check_pages(self, label: Label) -> None:
         if not self.allow_pdf_pages and any(isinstance(e, PageElement) for e in label.elements):
             raise ApiError(
                 422,
                 "pages_not_allowed",
                 _("Document pages in label_content are not allowed (--allow-pdf-pages)"),
             )
+
+    def _check_upload(self, upload: Path, shown: str) -> None:
+        label = self._load(upload, shown)
+        self._check_pages(label)
         _check_limits(label, [])
 
     @contextlib.contextmanager
@@ -1058,12 +1061,7 @@ class Service:
             ) from None
         # a label sent along may name any file: its data come with the request
         label.data_file, label.data_sheet = "", ""
-        if not self.allow_pdf_pages and any(isinstance(e, PageElement) for e in label.elements):
-            raise ApiError(
-                422,
-                "pages_not_allowed",
-                _("Document pages in label_content are not allowed (--allow-pdf-pages)"),
-            )
+        self._check_pages(label)
         return label
 
     # --- filling in -----------------------------------------------------------

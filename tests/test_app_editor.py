@@ -33,7 +33,7 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
-from tavletta import freelayout  # noqa: E402
+from tavletta import editing, freelayout  # noqa: E402
 from tavletta.model import Label, ShapeElement, TextElement, element_id  # noqa: E402
 from tavletta.ui import canvas, editor, preview, shortcuts  # noqa: E402
 
@@ -700,7 +700,7 @@ def test_a_qr_code_keeps_its_proportions(window):
     show(window, free(CodeElement(data="1", x_mm=5, y_mm=5, module_mm=0.5)))
     window.settings.set_snap(False)
     click(window, 7, 7)
-    assert editor.keeps_proportions(window.label.elements[0])
+    assert editing.keeps_proportions(window.label.elements[0])
     b = window.editor.geometry().boxes[0]
     drag(window, b.right, b.bottom, b.width, 0)
     assert window.label.elements[0].module_mm == pytest.approx(1.0, abs=0.1)

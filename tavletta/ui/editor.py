@@ -34,15 +34,11 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from tavletta import editing, freelayout  # noqa: E402
+from tavletta import editing  # noqa: E402
 from tavletta.i18n import _  # noqa: E402
 from tavletta.model import (  # noqa: E402
-    CodeElement,
-    ImageElement,
     Label,
     PageElement,
-    SymbolElement,
-    TextElement,
     element_id,
 )
 from tavletta.render import MmBox  # noqa: E402
@@ -84,14 +80,6 @@ NO_MODIFIERS = Gdk.ModifierType(0)
 # the snapping grid's choices: mm for millimetres, a fraction of an inch for inches
 GRIDS_MM = (0.5, 1.0, 2.0, 5.0)
 GRIDS_IN = ((1, 32), (1, 16), (1, 8), (1, 4))
-
-
-def keeps_proportions(element) -> bool:
-    """Whether a resize scales the element alike in both directions
-    (editing.resize): a text, an image, a symbol, a 2D code."""
-    if isinstance(element, CodeElement):
-        return freelayout.two_dimensional(element)
-    return isinstance(element, (TextElement, ImageElement, SymbolElement))
 
 
 def resizable(element) -> bool:
@@ -615,7 +603,7 @@ class PreviewEditor:
             index = self.document.indices()[0]
             element = self.document.label.elements[index]
             box = press.geometry.boxes[index].box
-            return Resize(press, index, press.handle, box, keeps_proportions(element))
+            return Resize(press, index, press.handle, box, editing.keeps_proportions(element))
         assert press.index is not None
         ident = element_id(self.document.label.elements[press.index])
         if ident not in self.document.selection:  # dragging another element: it is chosen

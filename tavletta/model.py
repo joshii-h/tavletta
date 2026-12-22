@@ -125,6 +125,8 @@ class Placed:
 
     # the field with the text variables and columns are filled in; "": none
     CONTENT: ClassVar[str] = ""
+    # the field with the height an image or symbol has in the free layout; "": none
+    FREE_SIZE: ClassVar[str] = ""
 
     @property
     def content(self) -> str | None:
@@ -200,6 +202,7 @@ IMAGE_MODES = ("auto", "threshold", "dither", "ordered")
 
 @dataclass
 class ImageElement(Placed):
+    FREE_SIZE = "height_mm"
     data: str = ""  # base64 encoded image file, keeps documents self-contained
     name: str = ""  # original file name, for display only
     kind: Literal["image"] = "image"
@@ -288,6 +291,7 @@ class SymbolElement(Placed):
     the same with an icon set where the symbol was changed, renamed or
     removed (the same reason images are embedded)."""
 
+    FREE_SIZE = "size_mm"
     name: str = ""  # "printer-outline"
     path: str = ""  # SVG path data in the 24 × 24 square; empty: look up name
     size_mm: float = 0.0  # 0 = the content height
