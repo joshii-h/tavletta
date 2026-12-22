@@ -115,7 +115,6 @@ def _damaged(detail: str) -> LabelError:
 
 ROTATIONS = (0, 90, 180, 270)
 VALIGNS = ("top", "center", "bottom")
-MAX_GAP_AFTER_MM = 50.0
 
 
 @dataclass(kw_only=True)  # after each kind's own fields in __init__
@@ -340,7 +339,6 @@ DIRECTIONS = ("horizontal", "vertical", "up", "down")  # up/down: diagonal, risi
 LINE_STYLES = ("solid", "dashed", "dotted")
 ARROWS = ("none", "start", "end", "both")
 FILLS = ("none", "solid", "hatched", "dotted", "grid")  # the patterns stay 1 bit
-MAX_LINE_MM = 10.0
 
 
 @dataclass
@@ -759,7 +757,7 @@ class Label:
         self.auto_length = _loose_flag(self.auto_length, "auto_length") and continuous
         lower = MIN_TAPE_LENGTH_MM if continuous else MIN_SIZE_MM
         self.length_mm = _clamp(self.length_mm, lower, MAX_SIZE_MM, "length_mm")
-        self.gap_mm = _clamp(self.gap_mm, 0, MAX_GAP_MM, "gap_mm")
+        _clamp_fields(self)
         self.orientation = _choice(self.orientation, ("across", "along"), "orientation")
         if not continuous and caps.max_width_mm:
             # no wider than the print head: also keeps the render of an
@@ -770,12 +768,7 @@ class Label:
         if not caps.pages:
             self.sheet = None
         self.use_sheet_size()  # an unknown sheet (newer templates): the size as saved
-        self.margin_mm = _clamp(self.margin_mm, 0, 20, "margin_mm")
-        self.edge_mm = _clamp(self.edge_mm, 0, 10, "edge_mm")
-        self.border_mm = _clamp(self.border_mm, 0, 5, "border_mm")
-        self.border_radius_mm = _clamp(self.border_radius_mm, 0, 50, "border_radius_mm")
         self.border_style = _choice(self.border_style, BORDER_STYLES, "border_style")
-        self.border_inset_mm = _clamp(self.border_inset_mm, 0, 10, "border_inset_mm")
         self.align = _choice(self.align, ("start", "center", "end"), "align")
         self.layout = _choice(self.layout, LAYOUTS, "layout")
         self.background = _str(self.background, "background")
@@ -1134,6 +1127,66 @@ def _clamp(value, lower: float, upper: float, name: str) -> float:
     return float(min(upper, max(lower, value)))
 
 
+# the range of each length and number of an element or a label: a file's are
+# clamped to it, and the interface's fields offer the same (a value beyond a
+# field's range would be shown as another one)
+LIMITS: dict[type, dict[str, tuple[float, float]]] = {
+    Placed: {
+        "gap_mm": (0, 50),
+        "x_mm": (0, MAX_SIZE_MM),
+        "y_mm": (0, MAX_SIZE_MM),
+    },
+    TextElement: {
+        "size_pt": (0, 300),
+        "letter_spacing": (-50, 200),
+        "line_spacing": (0.5, 3),
+        "min_size_pt": (0, 300),
+        "max_width_mm": (0, MAX_SIZE_MM),
+        "padding_mm": (0, 20),
+        "corner_mm": (0, 50),
+        "frame_mm": (0, 5),
+        "outline_mm": (0, 5),
+        "shadow_mm": (0, 5),
+    },
+    ImageElement: {
+        "height_mm": (0, MAX_SIZE_MM),
+        "brightness": (-100, 100),
+        "contrast": (-100, 100),
+        "gamma": (0.2, 5),
+        "corner_mm": (0, 50),
+        "border_mm": (0, 5),
+    },
+    CodeElement: {
+        "module_mm": (0, 10),
+        "height_mm": (0, MAX_SIZE_MM),
+    },
+    SymbolElement: {
+        "size_mm": (0, MAX_SIZE_MM),
+    },
+    ShapeElement: {
+        "width_mm": (0.1, MAX_SIZE_MM),
+        "height_mm": (0, MAX_SIZE_MM),
+        "line_mm": (0, 10),
+        "corner_mm": (0, 50),
+    },
+    Label: {
+        "gap_mm": (0, MAX_GAP_MM),
+        "margin_mm": (0, 20),
+        "edge_mm": (0, 10),
+        "border_mm": (0, 5),
+        "border_radius_mm": (0, 50),
+        "border_inset_mm": (0, 10),
+    },
+}
+THRESHOLD_LIMITS = (1, 254)  # ImageElement.threshold, a whole number
+
+
+def _clamp_fields(owner: Placed | Label) -> None:
+    """The fields of an element's own kind, or the label's, within LIMITS."""
+    for name, (lower, upper) in LIMITS.get(type(owner), {}).items():
+        setattr(owner, name, _clamp(getattr(owner, name), lower, upper, name))
+
+
 def _int(value, lower: int, upper: int, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise _damaged("%s must be a whole number" % name)
@@ -1211,6 +1264,7 @@ def validate_element(element: Element) -> None:
     changes an element outside the interface's rows (tavletta.editing)
     makes it valid this way."""
     _validate_placed(element)
+    _clamp_fields(element)
     _VALIDATORS[type(element)](element)
     _validate_free(element)
 
@@ -1218,27 +1272,20 @@ def validate_element(element: Element) -> None:
 def _validate_placed(element: Placed) -> None:
     element.valign = _choice(element.valign, VALIGNS, "valign")
     if element.gap_mm is not None:
-        element.gap_mm = _clamp(element.gap_mm, 0, MAX_GAP_AFTER_MM, "gap_mm")
-
-
-MAX_MODULE_MM = 10.0
+        element.gap_mm = _clamp(element.gap_mm, *LIMITS[Placed]["gap_mm"], "gap_mm")
 
 
 def _validate_free(element: Placed) -> None:
     """The fields of the feature "free_layout" (FREE_FIELDS)."""
-    element.x_mm = _clamp(element.x_mm, 0, MAX_SIZE_MM, "x_mm")
-    element.y_mm = _clamp(element.y_mm, 0, MAX_SIZE_MM, "y_mm")
+    element.x_mm = _clamp(element.x_mm, *LIMITS[Placed]["x_mm"], "x_mm")
+    element.y_mm = _clamp(element.y_mm, *LIMITS[Placed]["y_mm"], "y_mm")
     if isinstance(element, TextElement):
         weight = _int(element.weight, 0, 1000, "weight")
         element.weight = max(100, weight) if weight else 0
-    elif isinstance(element, ImageElement):
-        element.height_mm = _clamp(element.height_mm, 0, MAX_SIZE_MM, "height_mm")
     elif isinstance(element, CodeElement):
         element.error_correction = _choice(
             element.error_correction, ERROR_CORRECTIONS, "error_correction"
         )
-        element.module_mm = _clamp(element.module_mm, 0, MAX_MODULE_MM, "module_mm")
-        element.height_mm = _clamp(element.height_mm, 0, MAX_SIZE_MM, "height_mm")
         element.rotation = _rotation(element.rotation)
 
 
@@ -1248,7 +1295,6 @@ def _validate_text(element: TextElement) -> None:
     element.color = _str(element.color, "color")
     element.bold = _loose_flag(element.bold, "bold")
     element.italic = _loose_flag(element.italic, "italic")
-    element.size_pt = _clamp(element.size_pt, 0, 300, "size_pt")
     element.align = _choice(element.align, ("left", "center", "right"), "align")
     element.name = _str(element.name, "name")
     for name in ("underline", "strikethrough", "shrink", "inverted"):
@@ -1256,38 +1302,18 @@ def _validate_text(element: TextElement) -> None:
     for name in ("box_color", "outline_color", "shadow_color"):
         setattr(element, name, _str(getattr(element, name), name))
     element.rotation = _rotation(element.rotation)
-    for name, lower, upper in (
-        ("letter_spacing", -50, 200),
-        ("line_spacing", 0.5, 3),
-        ("min_size_pt", 0, 300),
-        ("max_width_mm", 0, MAX_SIZE_MM),
-        ("padding_mm", 0, 20),
-        ("corner_mm", 0, 50),
-        ("frame_mm", 0, 5),
-        ("outline_mm", 0, 5),
-        ("shadow_mm", 0, 5),
-    ):
-        setattr(element, name, _clamp(getattr(element, name), lower, upper, name))
 
 
 def _validate_image(element: ImageElement) -> None:
     element.data = _str(element.data, "image data")
     element.name = _str(element.name, "image name")
     element.mode = _choice(element.mode, IMAGE_MODES, "mode")
-    element.threshold = _int(element.threshold, 1, 254, "threshold")
+    element.threshold = _int(element.threshold, *THRESHOLD_LIMITS, "threshold")
     for name in ("invert", "mirror", "flip"):
         setattr(element, name, _flag(getattr(element, name), name))
     element.rotation = _rotation(element.rotation)
     element.crop = _crop(element.crop)
     element.border_color = _str(element.border_color, "border_color")
-    for name, lower, upper in (
-        ("brightness", -100, 100),
-        ("contrast", -100, 100),
-        ("gamma", 0.2, 5),
-        ("corner_mm", 0, 50),
-        ("border_mm", 0, 5),
-    ):
-        setattr(element, name, _clamp(getattr(element, name), lower, upper, name))
 
 
 def _validate_code(element: CodeElement) -> None:
@@ -1306,10 +1332,6 @@ def _validate_shape(element: ShapeElement) -> None:
     element.arrows = _choice(element.arrows, ARROWS, "arrows")
     element.fill = _choice(element.fill, FILLS, "fill")
     element.color = _str(element.color, "color")
-    element.width_mm = _clamp(element.width_mm, 0.1, MAX_SIZE_MM, "width_mm")
-    element.height_mm = _clamp(element.height_mm, 0, MAX_SIZE_MM, "height_mm")
-    element.line_mm = _clamp(element.line_mm, 0, MAX_LINE_MM, "line_mm")
-    element.corner_mm = _clamp(element.corner_mm, 0, 50, "corner_mm")
 
 
 def _validate_symbol(element: SymbolElement) -> None:
@@ -1320,7 +1342,6 @@ def _validate_symbol(element: SymbolElement) -> None:
     if len(element.path) > MAX_SYMBOL_PATH:
         raise _damaged("symbol path too long")
     element.color = _str(element.color, "color")
-    element.size_mm = _clamp(element.size_mm, 0, MAX_SIZE_MM, "size_mm")
     element.rotation = _rotation(element.rotation)
 
 

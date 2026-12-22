@@ -17,7 +17,15 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from tavletta.model import EFFECTIVE, ImageElement, ShapeElement, TextElement  # noqa: E402
+from tavletta.model import (  # noqa: E402
+    EFFECTIVE,
+    LIMITS,
+    THRESHOLD_LIMITS,
+    ImageElement,
+    Placed,
+    ShapeElement,
+    TextElement,
+)
 from tavletta.ui.i18n import _  # noqa: E402
 from tavletta.ui.texts import (  # noqa: E402
     ROTATIONS,
@@ -148,8 +156,7 @@ def _position_rows(window: Window, group, element, set_attr: SetAttr) -> None:
         window.unit,
         _("Space after it"),
         element.gap_mm if element.gap_mm is not None else DEFAULT_GAP_MM,
-        0,
-        50,
+        *LIMITS[Placed]["gap_mm"],
         0.5,
         lambda v: set_attr(gap_mm=v),
     )
@@ -205,8 +212,7 @@ def _text_fit(window: Window, group, element: TextElement, set_attr) -> None:
         spin_row(
             _("Letter spacing"),
             element.letter_spacing,
-            -50,
-            200,
+            *LIMITS[TextElement]["letter_spacing"],
             1,
             0,
             lambda v: set_attr(letter_spacing=v),
@@ -217,8 +223,7 @@ def _text_fit(window: Window, group, element: TextElement, set_attr) -> None:
         spin_row(
             _("Line spacing"),
             element.line_spacing,
-            0.5,
-            3,
+            *LIMITS[TextElement]["line_spacing"],
             0.05,
             2,
             lambda v: set_attr(line_spacing=v),
@@ -236,8 +241,7 @@ def _text_fit(window: Window, group, element: TextElement, set_attr) -> None:
     smallest = spin_row(
         _("Smallest size"),
         element.min_size_pt,
-        0,
-        300,
+        *LIMITS[TextElement]["min_size_pt"],
         1,
         0,
         lambda v: set_attr(min_size_pt=v),
@@ -249,8 +253,7 @@ def _text_fit(window: Window, group, element: TextElement, set_attr) -> None:
             window.unit,
             _("Wrap width"),
             element.max_width_mm,
-            0,
-            500,
+            *LIMITS[TextElement]["max_width_mm"],
             1,
             lambda v: set_attr(max_width_mm=v),
             _("%(unit)s, 0 = only at line breaks"),
@@ -285,16 +288,12 @@ def _text_box(window: Window, group, element: TextElement, set_attr) -> None:
     box.add_suffix(switch)
     box.set_activatable_widget(switch)
     group.add(box)
-    for title, attr, upper in (
-        (_("Padding"), "padding_mm", 20),
-        (_("Corner radius"), "corner_mm", 50),
-    ):
+    for title, attr in ((_("Padding"), "padding_mm"), (_("Corner radius"), "corner_mm")):
         row = length_row(
             unit,
             title,
             getattr(element, attr),
-            0,
-            upper,
+            *LIMITS[TextElement][attr],
             0.5,
             lambda v, a=attr: set_attr(**{a: v}),
             _("%(unit)s, with a box or frame"),
@@ -305,8 +304,7 @@ def _text_box(window: Window, group, element: TextElement, set_attr) -> None:
             unit,
             _("Frame"),
             element.frame_mm,
-            0,
-            5,
+            *LIMITS[TextElement]["frame_mm"],
             0.1,
             lambda v: set_attr(frame_mm=v),
             _("%(unit)s, 0 = none"),
@@ -335,8 +333,7 @@ def _text_effects(window: Window, group, element: TextElement, set_attr) -> None
             window.unit,
             title,
             getattr(element, attr),
-            0,
-            5,
+            *LIMITS[TextElement][attr],
             0.1,
             lambda v, a=attr: set_attr(**{a: v}),
             _("%(unit)s, 0 = none"),
@@ -401,17 +398,16 @@ def _crop_row(window: Window, element: ImageElement, set_attr) -> Adw.ActionRow:
 
 
 def _image_adjust(window: Window, group, element: ImageElement, set_attr) -> None:
-    for title, attr, lower, upper, step, digits in (
-        (_("Brightness"), "brightness", -100, 100, 5, 0),
-        (_("Contrast"), "contrast", -100, 100, 5, 0),
-        (_("Gamma"), "gamma", 0.2, 5, 0.1, 1),
+    for title, attr, step, digits in (
+        (_("Brightness"), "brightness", 5, 0),
+        (_("Contrast"), "contrast", 5, 0),
+        (_("Gamma"), "gamma", 0.1, 1),
     ):
         group.add(
             spin_row(
                 title,
                 getattr(element, attr),
-                lower,
-                upper,
+                *LIMITS[ImageElement][attr],
                 step,
                 digits,
                 lambda v, a=attr: set_attr(**{a: v}),
@@ -429,8 +425,7 @@ def _image_mono(window: Window, group, element: ImageElement, set_attr) -> None:
     level = spin_row(
         _("Threshold"),
         element.threshold,
-        1,
-        254,
+        *THRESHOLD_LIMITS,
         1,
         0,
         lambda v: set_attr(threshold=int(v)),
@@ -446,8 +441,7 @@ def _image_frame(window: Window, group, element: ImageElement, set_attr) -> None
             window.unit,
             _("Corner radius"),
             element.corner_mm,
-            0,
-            50,
+            *LIMITS[ImageElement]["corner_mm"],
             0.5,
             lambda v: set_attr(corner_mm=v),
         )
@@ -456,8 +450,7 @@ def _image_frame(window: Window, group, element: ImageElement, set_attr) -> None
         window.unit,
         _("Border"),
         element.border_mm,
-        0,
-        5,
+        *LIMITS[ImageElement]["border_mm"],
         0.1,
         lambda v: set_attr(border_mm=v),
         _("%(unit)s, 0 = none"),
@@ -496,20 +489,24 @@ def shown_shape_rows(element: ShapeElement) -> set[str]:
 
 
 def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_attr) -> None:
-    unit = window.unit
+    unit, limits = window.unit, LIMITS[ShapeElement]
     rows: dict[str, Adw.PreferencesRow] = {
         "direction": combo_row(
             _("Direction"), direction_items(), element.direction, lambda v: changed(direction=v)
         ),
         "width": length_row(
-            unit, _("Length"), element.width_mm, 0.1, 500, 1, lambda v: set_attr(width_mm=v)
+            unit,
+            _("Length"),
+            element.width_mm,
+            *limits["width_mm"],
+            1,
+            lambda v: set_attr(width_mm=v),
         ),
         "height": length_row(
             unit,
             _("Height"),
             element.height_mm,
-            0,
-            500,
+            *limits["height_mm"],
             1,
             lambda v: set_attr(height_mm=v),
             _("%(unit)s, 0 = fill tape height"),
@@ -527,8 +524,7 @@ def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_
             unit,
             _("Corner radius"),
             element.corner_mm,
-            0,
-            50,
+            *limits["corner_mm"],
             0.5,
             lambda v: set_attr(corner_mm=v),
         ),
@@ -546,8 +542,7 @@ def shape_rows(window: Window, row: Adw.ExpanderRow, element: ShapeElement, set_
         unit,
         _("Line width"),
         element.line_mm,
-        0,
-        10,
+        *limits["line_mm"],
         0.1,
         lambda v: set_attr(line_mm=v),
         _("%(unit)s, at least one printer dot"),

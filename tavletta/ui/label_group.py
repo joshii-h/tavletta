@@ -13,10 +13,11 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, GObject, Gtk  # noqa: E402
 
 from tavletta.model import (  # noqa: E402
-    MAX_GAP_MM,
+    LIMITS,
     MAX_SIZE_MM,
     MIN_SIZE_MM,
     MIN_TAPE_LENGTH_MM,
+    Label,
 )
 from tavletta.sheets import find  # noqa: E402
 from tavletta.ui.i18n import _  # noqa: E402
@@ -104,8 +105,7 @@ class LabelGroup(Adw.PreferencesGroup):
             self._length_row(
                 _("Spacing"),
                 lab.margin_mm,
-                0,
-                20,
+                *LIMITS[Label]["margin_mm"],
                 0.5,
                 lambda v: window.change(margin_mm=v),
                 _("%(unit)s at the ends and between elements"),
@@ -115,8 +115,7 @@ class LabelGroup(Adw.PreferencesGroup):
             self._length_row(
                 _("Edge spacing"),
                 lab.edge_mm,
-                0,
-                10,
+                *LIMITS[Label]["edge_mm"],
                 0.5,
                 lambda v: window.change(edge_mm=v),
                 _("extra %(unit)s along the tape edges"),
@@ -157,8 +156,7 @@ class LabelGroup(Adw.PreferencesGroup):
         border = self._length_row(
             _("Border"),
             lab.border_mm,
-            0,
-            5,
+            *LIMITS[Label]["border_mm"],
             0.1,
             set_width,
             _("%(unit)s, 0 = none"),
@@ -170,8 +168,7 @@ class LabelGroup(Adw.PreferencesGroup):
             self._length_row(
                 _("Corner radius"),
                 lab.border_radius_mm,
-                0,
-                50,
+                *LIMITS[Label]["border_radius_mm"],
                 0.5,
                 lambda v: window.change(border_radius_mm=v),
             )
@@ -188,8 +185,7 @@ class LabelGroup(Adw.PreferencesGroup):
             self._length_row(
                 _("Inset"),
                 lab.border_inset_mm,
-                0,
-                10,
+                *LIMITS[Label]["border_inset_mm"],
                 0.5,
                 lambda v: window.change(border_inset_mm=v),
                 _("extra %(unit)s inside the safety margin"),
@@ -353,8 +349,7 @@ class LabelGroup(Adw.PreferencesGroup):
             self._length_row(
                 _("Gap"),
                 lab.gap_mm,
-                0,
-                MAX_GAP_MM,
+                *LIMITS[Label]["gap_mm"],
                 0.5,
                 lambda v: window.change(gap_mm=v),
                 _("%(unit)s between two labels on the roll"),

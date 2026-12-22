@@ -14,6 +14,7 @@ from gi.repository import Adw, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from tavletta.history import typing_key  # noqa: E402
 from tavletta.model import (  # noqa: E402
+    LIMITS,
     ImageElement,
     PageElement,
     ShapeElement,
@@ -264,8 +265,7 @@ class ElementsGroup(Adw.PreferencesGroup):
             size = spin_row(
                 _("Size"),
                 element.size_pt,
-                0,
-                300,
+                *LIMITS[TextElement]["size_pt"],
                 1,
                 0,
                 lambda v: set_attr(size_pt=v),
@@ -403,8 +403,7 @@ class ElementsGroup(Adw.PreferencesGroup):
             self.window.unit,
             _("Size"),
             element.size_mm,
-            0,
-            200,
+            *LIMITS[SymbolElement]["size_mm"],
             1,
             lambda v: set_attr(size_mm=v),
             subtitle=_("%(unit)s, 0 = fill tape height"),

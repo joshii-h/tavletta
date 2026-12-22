@@ -18,10 +18,10 @@ from gi.repository import Adw, Gtk, Pango, PangoCairo  # noqa: E402
 
 from tavletta import codes, freelayout  # noqa: E402
 from tavletta.model import (  # noqa: E402
-    MAX_MODULE_MM,
-    MAX_SIZE_MM,
+    LIMITS,
     CodeElement,
     ImageElement,
+    Placed,
     TextElement,
 )
 from tavletta.ui import styles  # noqa: E402
@@ -84,16 +84,17 @@ def set_layout(window: Window, layout: str) -> None:
     window.mark_changed()
 
 
-def fine_row(window: Window, title: str, mm: float, upper: float, on_change) -> Adw.SpinRow:
+def fine_row(window: Window, title: str, mm: float, limits, on_change) -> Adw.SpinRow:
     """A length to a hundredth of a millimetre (a thousandth of an inch):
-    positions and module sizes as other label designers give them."""
+    positions and module sizes as other label designers give them.
+    limits: the lowest and the highest, in mm."""
     unit = window.unit
     digits = 2 if unit.key == "mm" else 3
     return spin_row(
         title,
         unit.to_display(mm, digits),
-        0,
-        unit.to_display(upper, digits),
+        unit.to_display(limits[0], digits),
+        unit.to_display(limits[1], digits),
         unit.step(0.1),
         digits,
         lambda v: on_change(round(unit.from_display(v), 4)),
@@ -120,8 +121,8 @@ def _free_rows(window: Window, group, element, set_attr) -> None:
         TextElement: _("To the top left corner of the letters' ink"),
         CodeElement: _("To the top left corner of the first module, without the quiet zone"),
     }.get(type(element), "")
-    x = fine_row(window, "X", element.x_mm, MAX_SIZE_MM, lambda v: set_attr(x_mm=v))
-    y = fine_row(window, "Y", element.y_mm, MAX_SIZE_MM, lambda v: set_attr(y_mm=v))
+    x = fine_row(window, "X", element.x_mm, LIMITS[Placed]["x_mm"], lambda v: set_attr(x_mm=v))
+    y = fine_row(window, "Y", element.y_mm, LIMITS[Placed]["y_mm"], lambda v: set_attr(y_mm=v))
     for row in (x, y):
         if hint:
             row.set_subtitle("%s – %s" % (window.unit.symbol, hint))
@@ -134,8 +135,8 @@ def _free_rows(window: Window, group, element, set_attr) -> None:
                 window.unit,
                 _("Height"),
                 element.height_mm or freelayout.FREE_SIZE_MM,
-                0.5,
-                MAX_SIZE_MM,
+                0.5,  # 0 is "not chosen": FREE_SIZE_MM
+                LIMITS[ImageElement]["height_mm"][1],
                 0.5,
                 lambda v: set_attr(height_mm=v),
             )
@@ -147,7 +148,7 @@ def _code_rows(window: Window, group, element: CodeElement, set_attr) -> None:
         window,
         _("Module size"),
         element.module_mm or _default_module(element),
-        MAX_MODULE_MM,
+        LIMITS[CodeElement]["module_mm"],
         lambda v: set_attr(module_mm=v),
     )
     module.set_subtitle(
@@ -160,8 +161,8 @@ def _code_rows(window: Window, group, element: CodeElement, set_attr) -> None:
                 window.unit,
                 _("Bar height"),
                 element.height_mm or _default_bars(element),
-                1,
-                MAX_SIZE_MM,
+                1,  # 0 is "not chosen": in proportion to the modules
+                LIMITS[CodeElement]["height_mm"][1],
                 0.5,
                 lambda v: set_attr(height_mm=v),
             )
@@ -191,8 +192,9 @@ def text_size_row(window: Window, element: TextElement, set_attr) -> Adw.SpinRow
     """The font size in the free layout: the font's height (its em) in mm,
     as label designers give it; stored in points (TextElement.size_pt)."""
     mm = freelayout.pt_to_mm(element.size_pt) if element.size_pt > 0 else freelayout.FREE_TEXT_MM
+    limits = [freelayout.pt_to_mm(limit) for limit in LIMITS[TextElement]["size_pt"]]
     row = fine_row(
-        window, _("Size"), mm, 100, lambda v: set_attr(size_pt=freelayout.mm_to_pt(max(0.1, v)))
+        window, _("Size"), mm, limits, lambda v: set_attr(size_pt=freelayout.mm_to_pt(max(0.1, v)))
     )
     row.set_subtitle(_("%(unit)s, the font's height") % {"unit": window.unit.symbol})
     return row

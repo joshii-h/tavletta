@@ -21,10 +21,12 @@ from gi.repository import Adw, Gtk  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from tavletta.model import (  # noqa: E402
+    MAX_SIZE_MM,
     CodeElement,
     ImageElement,
     Label,
     ShapeElement,
+    SymbolElement,
     TextElement,
 )
 from tavletta.render import RenderWarning  # noqa: E402
@@ -275,6 +277,28 @@ def test_border_style_rows(window):
     assert window.label.border_inset_mm == 1
     one(window.label_group, Adw.SpinRow, title="Corner radius").set_value(3)
     assert window.label.border_radius_mm == 3
+
+
+def test_the_fields_offer_what_a_label_file_may_have(window):
+    """Fields with narrower ranges than the model's (500 mm, 200 mm, 100 mm)
+    showed another value than the label has, and the next click set it."""
+    window.label.elements = [
+        TextElement(text="wide", max_width_mm=MAX_SIZE_MM),
+        SymbolElement(name="star", path="M0 0H24V24Z", size_mm=MAX_SIZE_MM),
+        ShapeElement(shape="rectangle", width_mm=MAX_SIZE_MM, height_mm=MAX_SIZE_MM),
+    ]
+    window.rebuild_sidebar()
+    page = open_page(window, "wide", "Spacing and fitting")
+    assert one(page, Adw.SpinRow, title="Wrap width").get_value() == MAX_SIZE_MM
+    symbol, shape = (window.elements_group.rows[i] for i in (1, 2))
+    assert one(symbol, Adw.SpinRow, title="Size").get_value() == MAX_SIZE_MM
+    assert one(shape, Adw.SpinRow, title="Length").get_value() == MAX_SIZE_MM
+    assert one(shape, Adw.SpinRow, title="Height").get_value() == MAX_SIZE_MM
+    window.label.layout = "free"
+    window.label.elements[0].size_pt = 300
+    window.rebuild_sidebar()
+    size = one(element_row(window, "wide"), Adw.SpinRow, title="Size")
+    assert size.get_value() == pytest.approx(300 * 25.4 / 72, abs=0.01)
 
 
 def test_contexts_for_none_and_solid():
