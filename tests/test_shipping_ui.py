@@ -4,9 +4,10 @@ faked file dialog and printer (see conftest.gui_env)."""
 from __future__ import annotations
 
 import base64
+import threading
 
 import pytest
-from gui import drop, find, gtk_available, one, pump, render_now, respond, toast_titles
+from gui import drop, find, gtk_available, idle_for, one, pump, render_now, respond, toast_titles
 from shipping_samples import A4, LABEL, a4_pdf, encode, needs_poppler, page_image
 
 pytestmark = pytest.mark.gui
@@ -487,8 +488,6 @@ def test_closing_the_dialog_frees_the_document(die_cut_window, sample_png):
 @needs_poppler
 def test_page_copy_runs_in_the_background(die_cut_window, sample_pdf, monkeypatch):
     """The dialog does not wait for the copy of a page; Create label does."""
-    import threading
-
     started, release = threading.Event(), threading.Event()
     real = shipping.only_page
 
@@ -503,6 +502,7 @@ def test_page_copy_runs_in_the_background(die_cut_window, sample_pdf, monkeypatc
     assert not dialog.store_note.get_visible()
     dialog.finish()  # the button waits, the main loop does not
     assert dialog.busy.get_visible() and not dialog.done_button.get_sensitive()
+    assert not dialog.crop_view.is_sensitive()  # nor another page, which nothing waits for
     assert not isinstance(die_cut_window.label.elements[0], PageElement)
     # the same page again: no second copy while the first is running
     threads = dict(dialog._storage_threads)
@@ -527,8 +527,6 @@ def test_page_copy_runs_in_the_background(die_cut_window, sample_pdf, monkeypatc
 def test_create_label_does_not_wait_forever(die_cut_window, sample_pdf, monkeypatch):
     """A copy that takes too long: the label keeps the whole document, and
     a message says so."""
-    import threading
-
     release = threading.Event()
 
     def stuck(data, page):
@@ -549,6 +547,34 @@ def test_create_label_does_not_wait_forever(die_cut_window, sample_pdf, monkeypa
     release.set()
     stored(dialog)  # the late copy changes nothing
     assert die_cut_window.label.elements[0].data is data
+
+
+@needs_poppler
+@pytest.mark.parametrize("ends", ["copied", "timeout"])
+def test_closing_the_dialog_cancels_the_label_it_waits_for(
+    die_cut_window, sample_pdf, monkeypatch, ends
+):
+    """Create label waits for the copy of the page; closed meanwhile (Escape),
+    the dialog replaced the open label seconds later all the same."""
+    release = threading.Event()
+
+    def slow(data, page):
+        release.wait(5)
+        return data, page
+
+    monkeypatch.setattr(shipping, "only_page", slow)
+    monkeypatch.setattr(shipping, "STORE_TIMEOUT", 10 if ends == "copied" else 0.3)
+    label = die_cut_window.label
+    dialog = open_dialog(die_cut_window, sample_pdf)
+    dialog.finish()
+    dialog.close()
+    pump()
+    if ends == "timeout":
+        idle_for(0.5)
+    release.set()
+    stored(dialog)
+    assert die_cut_window.label is label
+    assert dialog.store_note.get_label() not in toast_titles(die_cut_window)
 
 
 @needs_poppler

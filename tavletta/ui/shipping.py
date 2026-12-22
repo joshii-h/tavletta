@@ -212,10 +212,10 @@ class ShippingDialog(Adw.Dialog):
         self._stored: dict[int, tuple[str, int]] = {}
         self._storage_threads: dict[int, threading.Thread] = {}
         self._finishing = self._completed = False  # Create label waits for the copy
+        self._store_source = 0  # the timer of that wait
         self._build()
         self._load_page(find=not edit)
-        # the decoded document and its drawings go with the dialog
-        self.connect("closed", lambda _d: clear_caches())
+        self.connect("closed", self._on_closed)
 
     def _tape(self) -> float:
         """Endless tape: the inserted tape, else the tape of the open label."""
@@ -233,9 +233,9 @@ class ShippingDialog(Adw.Dialog):
         header.pack_end(self.done_button)
         self.busy = Gtk.Spinner(visible=False)  # while Create label waits for the copy
         header.pack_end(self.busy)
-        view = Adw.ToolbarView(content=self._body())
-        view.add_top_bar(header)
-        self.set_child(view)
+        self.view = Adw.ToolbarView(content=self._body())
+        self.view.add_top_bar(header)
+        self.set_child(self.view)
 
     def _body(self) -> Gtk.Widget:
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True)
@@ -413,6 +413,16 @@ class ShippingDialog(Adw.Dialog):
         self.element.fit = fit  # type: ignore[assignment]
         self.update_result()
 
+    def _on_closed(self, _dialog) -> None:
+        """Closed while Create label waits for the copy of a page: no label
+        is made any more. The decoded document and its drawings go with the
+        dialog."""
+        self._finishing = False
+        if self._store_source:
+            GLib.source_remove(self._store_source)
+            self._store_source = 0
+        clear_caches()
+
     # --- result ------------------------------------------------------------------
 
     def update_result(self) -> None:
@@ -444,13 +454,16 @@ class ShippingDialog(Adw.Dialog):
             self._complete()
             return
         self._finishing = True
+        self.view.get_content().set_sensitive(False)  # the page that is waited for stays
         self.done_button.set_sensitive(False)
         self.busy.set_visible(True)
         self.busy.start()
-        GLib.timeout_add(round(STORE_TIMEOUT * 1000), self._store_timeout, self.element.page)
+        self._store_source = GLib.timeout_add(round(STORE_TIMEOUT * 1000), self._store_timeout)
 
-    def _store_timeout(self, page: int) -> bool:
-        if self._finishing and page == self.element.page and page not in self._stored:
+    def _store_timeout(self) -> bool:
+        self._store_source = 0
+        page = self.element.page
+        if page not in self._stored:
             self._stored[page] = (self.element.data, page)
             self.window.toast(self.store_note.get_label())
             self._complete()
