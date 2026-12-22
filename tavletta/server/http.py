@@ -58,7 +58,7 @@ log = logging.getLogger(__name__)
 
 PREFIX = "/api/v1"
 WEB_PREFIX = "/ui/"  # the files of the web page; the page itself is /
-# a label with images, or many data rows; JSON takes up to about 30 times
+# a label with images, or many data rows; JSON takes up to about 26 times
 # its size once parsed, so large bodies are parsed two at a time
 MAX_BODY = 4 * 1024 * 1024
 LARGE_BODY = 512 * 1024

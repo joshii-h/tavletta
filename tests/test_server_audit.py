@@ -22,6 +22,7 @@ from tavletta import cli
 from tavletta.model import Label, TextElement, locked
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
+from tavletta.server import main as server_main
 from tavletta.server import service as service_module
 from tavletta.server.config import load_printers
 from tavletta.server.mcp import CAPABILITIES_KEY, MODERN, VERSION_KEY, Mcp
@@ -534,3 +535,37 @@ def test_folders_linked_to_each_other_are_walked_within_a_limit(tmp_path, monkey
     start = time.monotonic()
     assert list(LabelsDir(tmp_path).labels()) == []
     assert time.monotonic() - start < 2
+
+
+# --- B46: --max-body and the memory limit -----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("megabytes", "limit", "warned"),
+    [(4, 2**30, False), (64, 2**30, True), (64, 8 * 2**30, False), (64, None, False)],
+)
+def test_a_body_too_large_for_the_memory_limit_is_warned_about(
+    monkeypatch, caplog, megabytes, limit, warned
+):
+    monkeypatch.setattr(server_main, "memory_limit", lambda: limit)
+    args = SimpleNamespace(max_body=megabytes, trusted_proxy=[])
+    server_main._warn(args, None, None)
+    assert ("--max-body" in caplog.text) is warned
+
+
+def test_the_memory_limit_of_the_control_group(tmp_path):
+    group = tmp_path / "sys" / "a.slice" / "b.service"
+    group.mkdir(parents=True)
+    own = write(tmp_path / "cgroup", "0::/a.slice/b.service\n")
+    root = tmp_path / "sys"
+    assert server_main.memory_limit(own, root) is None  # no such file: not limited
+    write(group / "memory.max", "max\n")
+    assert server_main.memory_limit(own, root) is None
+    write(root / "a.slice" / "memory.max", "2000\n")
+    assert server_main.memory_limit(own, root) == 2000  # a folder above limits it too
+    write(group / "memory.max", "1000\n")
+    assert server_main.memory_limit(own, root) == 1000
+    write(own, "0::/\n")
+    write(root / "memory.max", "500\n")
+    assert server_main.memory_limit(own, root) == 500  # a container
+    assert server_main.memory_limit(tmp_path / "none", root) is None
