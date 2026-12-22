@@ -93,17 +93,33 @@ def test_printer_found_adopts_tape_of_new_label(make_window, gui_env):
     assert win.printer.row.get_subtitle() == "\u206825 mm\u2069 cassette · 4 m of 5 m left"
 
 
-@pytest.mark.parametrize("state", ["dirty", "path", "template"])
+def test_the_adopted_tape_is_no_step_of_undo(make_window, gui_env):
+    """The label starts with the inserted tape: undo went back to the tape
+    before, and after an edit and its undo the label counted as changed."""
+    gui_env.configured = "p"
+    win = make_window()
+    assert win.label.tape_mm == 25
+    assert not win.history.can_undo and not win.lookup_action("undo").get_enabled()
+    win.change(margin_mm=1.0)
+    win.undo()
+    assert win.label.tape_mm == 25 and not win.dirty
+
+
+@pytest.mark.parametrize("state", ["dirty", "path", "template", "undone"])
 def test_printer_found_keeps_changed_or_saved_label(window, tmp_path, state):
     if state == "dirty":
         window.change(margin_mm=1.0)
     elif state == "path":
         window.path = tmp_path / "x.tavletta"
+    elif state == "undone":  # what was undone can still be redone
+        window.change(margin_mm=1.0)
+        window.undo()
     else:  # a template is a new label, but its tape was chosen on purpose
         window.set_label(Label(tape_mm=50), None)
     window.printer.found(PrinterInfo("Wedge", 12, None, None, "IDLE"))
     assert window.label.tape_mm == 50
     assert window.printer.row.get_subtitle() == "\u206812 mm\u2069 cassette"
+    assert window.history.can_redo == (state == "undone")
 
 
 def test_printer_without_cassette(window):

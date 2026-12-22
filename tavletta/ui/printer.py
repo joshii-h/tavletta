@@ -461,13 +461,17 @@ class Printer:
         if window.sheet or window.render_geometry() != window.rendered_geometry:
             window.schedule_render()
         widths = window.backend.capabilities.tape_widths_mm
-        fresh = window.adopts_tape and window.path is None and not window.dirty
+        # nothing was done with the label yet: not even undone
+        fresh = window.adopts_tape and not (window.path or window.dirty or window.history.can_redo)
         tape = self.other_tape()
         if fresh and tape in widths:
-            # take over the inserted tape; the row's handler renders, but
-            # this is no edit by the user
+            # take over the inserted tape; the row's handler renders, but this
+            # is no edit by the user: the label starts with that tape, as a
+            # new one does (Files.new), with nothing to undo
             window.label_group.tape_row.set_selected(widths.index(tape))
             window.dirty = False
+            window.history.reset(window.label)
+            window.update_history_actions()
             window.update_title()
         self._offer_other_media(info)
         return False
