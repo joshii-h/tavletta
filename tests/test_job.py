@@ -3,6 +3,7 @@ copies, progress and results, failures half-way."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -405,6 +406,19 @@ def _info(**fields):
     from tavletta.backends.base import PrinterInfo
 
     return PrinterInfo("Printer", None, None, None, "IDLE", **fields)
+
+
+def test_other_tape_only_on_tape_printers():
+    from tavletta.backends import get_backend
+    from tavletta.job import other_tape
+
+    label = Label(printer="fake-mono", tape_mm=12)
+    inserted = replace(_info(), tape_mm=9)
+    assert other_tape(FakeMono(), label, inserted) == 9
+    assert other_tape(FakeMono(), label, replace(inserted, tape_mm=12)) is None  # the label's
+    assert other_tape(FakeMono(), label, _info()) is None  # no cassette
+    assert other_tape(FakeMono(), label, None) is None  # not connected
+    assert other_tape(get_backend("cab"), _die_cut("cab"), inserted) is None
 
 
 def test_other_labels_by_the_measured_distance():

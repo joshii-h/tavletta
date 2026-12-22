@@ -25,7 +25,7 @@ from tavletta.backends.base import (  # noqa: E402
     Toggle,
 )
 from tavletta.i18n import _, isolate, month_year  # noqa: E402
-from tavletta.job import OtherLabels, other_labels  # noqa: E402
+from tavletta.job import OtherLabels, other_labels, other_tape  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     CONNECTION_ERRORS,
     backend_name,
@@ -496,10 +496,7 @@ class Printer:
 
     def other_tape(self) -> float | None:
         """Tape printers: the inserted tape width if the label has another one."""
-        info, label = self.info, self.window.label
-        if not self.window.backend.capabilities.continuous or not info or not info.tape_mm:
-            return None
-        return info.tape_mm if info.tape_mm != label.tape_mm else None
+        return other_tape(self.window.backend, self.window.label, self.info)
 
     def other_labels(self) -> OtherLabels | None:
         """Die-cut printers: the loaded labels if they are not the label's

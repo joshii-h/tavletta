@@ -78,6 +78,14 @@ def preview_top(rendered: Rendered, image: Image.Image, tape_mm: float, dpi: flo
     return top + max(0, (image.height - rendered.image.height) // 2)
 
 
+def other_tape(backend: Backend, label: Label, info: PrinterInfo | None) -> float | None:
+    """Tape printers: the width of the inserted tape (`info`) if the label
+    has another one."""
+    if not backend.capabilities.continuous or not info or not info.tape_mm:
+        return None
+    return info.tape_mm if info.tape_mm != label.tape_mm else None
+
+
 @dataclass(frozen=True)
 class OtherLabels:
     """Die-cut labels loaded that are not the label's: their size, or the
