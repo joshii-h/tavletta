@@ -86,6 +86,16 @@ def send_all(sock: socket.socket, data: bytes, timeout: float, min_rate: float) 
         sock.settimeout(timeout)
 
 
+def send(connection, data: bytes, timeout: float, min_rate: float) -> None:
+    """All of data on what connect() returned; the timeout counts from the
+    last progress: send_all() on TCP, usb.Connection.sendall() does the same
+    with its own timeout and rate."""
+    if isinstance(connection, socket.socket):
+        send_all(connection, data, timeout, min_rate)
+    else:
+        connection.sendall(data)
+
+
 def _listen(sock: socket.socket) -> bool | None:
     """One read while finishing: True if the printer said something, False
     if not, None once it closed its side. A reset is an error: the printer

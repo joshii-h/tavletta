@@ -12,7 +12,6 @@ printer's 32-byte status before every job.
 from __future__ import annotations
 
 import re
-import socket
 import time
 from abc import abstractmethod
 from contextlib import AbstractContextManager
@@ -55,6 +54,18 @@ from tavletta.backends.base import (
     open_session,
     report_progress,
 )
+from tavletta.backends.brother_status import (
+    COMPLETED,
+    ERROR,
+    PHASE_PRINTING,
+    PHASE_WAITING,
+    REPLY,
+    STATUS_HEAD,
+    STATUS_REQUEST,
+    STATUS_SIZE,
+    TURNED_OFF,
+    BrotherStatus,
+)
 from tavletta.backends.packbits import packbits
 from tavletta.model import Label
 from tavletta.render import DEFAULT_SAFE_MM, mm_to_px
@@ -70,19 +81,12 @@ POLL_INTERVAL = 0.5
 MAX_JUNK = 4096  # bytes before a status packet that are not one
 
 ESC = b"\x1b"
-STATUS_SIZE = 32
-STATUS_HEAD = b"\x80\x20\x42"  # print head mark, size, Brother
-STATUS_REQUEST = ESC + b"iS"
 # NULs clear a half-received command; no ESC @ here, it would stop a print
 QUERY = b"\x00" * 400 + STATUS_REQUEST
 # a QL takes a job on TCP at printing pace (90 bytes a line, hundreds of
 # lines a second); a job that trickles in far slower counts as stalled
 MIN_RATE = 4_000
 
-# status type (byte 18) and phase (byte 19)
-REPLY, COMPLETED, ERROR_OCCURRED, TURNED_OFF = 0x00, 0x01, 0x02, 0x04
-NOTIFICATION, PHASE_CHANGE = 0x05, 0x06
-PHASE_WAITING, PHASE_PRINTING = 0x00, 0x01
 # media type in the print information; the status of the QL-710W, QL-720NW
 # and QL-800 series reports 0x4A and 0x4B instead
 CONTINUOUS_TYPE, DIE_CUT_TYPE = 0x0A, 0x0B
@@ -298,24 +302,12 @@ def die_cut_media(width_mm: float, length_mm: float) -> Media | None:
 # --- status -----------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class Status:
-    model_code: int = 0
-    error1: int = 0
-    error2: int = 0
-    media_width: int = 0
-    media_type: int = 0
-    media_length: int = 0
-    status_type: int = REPLY
-    phase: int = PHASE_WAITING
-    colour: int = 0  # byte 25, reserved in Brother's references
-    raw: bytes = b""
-
+class Status(BrotherStatus):
     @property
     def red_roll_hint(self) -> bool:
         """Bit 7 of byte 25: 0x81 with the red and black roll on a QL-8xx
         [assumed: seen by other projects, not in Brother's references]."""
-        return bool(self.colour & 0x80)
+        return bool(self.raw[25] & 0x80)
 
     @property
     def media(self) -> Media | None:
@@ -334,24 +326,6 @@ class Status:
     def model(self) -> Model | None:
         name = MODEL_CODES.get(self.model_code)
         return MODELS[name] if name else None
-
-
-def parse_status(data: bytes) -> Status:
-    """A 32-byte status packet; PrinterError for anything else."""
-    if len(data) != STATUS_SIZE or not data.startswith(STATUS_HEAD):
-        raise PrinterError("unexpected status answer %s" % data[:STATUS_SIZE].hex())
-    return Status(
-        model_code=data[4],
-        error1=data[8],
-        error2=data[9],
-        media_width=data[10],
-        media_type=data[11],
-        media_length=data[17],
-        status_type=data[18],
-        phase=data[19],
-        colour=data[25],
-        raw=bytes(data),
-    )
 
 
 # (byte, bit) of the error information -> error class; text for bug reports
@@ -383,7 +357,7 @@ def status_error(status: Status) -> PrinterError | None:
             if (byte, bit) == (2, 0x40) and status.continuous:
                 cls, text = OutOfPaper, "end of the continuous roll"
             return cls("status %s: %s" % (status.raw.hex(), text))
-    if status.status_type == ERROR_OCCURRED:
+    if status.status_type == ERROR:
         return PrinterError("status %s: error without a reason" % status.raw.hex())
     if status.status_type == TURNED_OFF:
         return PrinterError("status %s: printer turned off" % status.raw.hex())
@@ -518,12 +492,7 @@ class _Session:
         self.answered = False  # the printer answered a status request
 
     def send(self, data: bytes) -> None:
-        if isinstance(self.link, socket.socket):
-            # the timeout restarts with each bit of progress (a printer whose
-            # buffer is full takes nothing for a while)
-            net.send_all(self.link, data, SOCKET_TIMEOUT, MIN_RATE)
-        else:  # usb.Connection has its own progress-based timeout
-            self.link.sendall(data)
+        net.send(self.link, data, SOCKET_TIMEOUT, MIN_RATE)
 
     def ask(self) -> Status | None:
         """The printer's status; None if it does not answer on the network
@@ -554,7 +523,7 @@ class _Session:
             while True:
                 packet = self._packet()
                 if packet:
-                    return parse_status(packet)
+                    return Status.parse(packet)
                 remaining = deadline - _clock()
                 if remaining <= 0:
                     raise PrinterTimeout("no status within %g s" % timeout)

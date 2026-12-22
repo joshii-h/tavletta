@@ -418,7 +418,7 @@ def test_every_roll_fits_the_print_head():
 
 
 def test_parse_status_fields():
-    status = ql.parse_status(packet(0x38, width=29, kind=0x0B, length=90, status_type=6, phase=1))
+    status = ql.Status.parse(packet(0x38, width=29, kind=0x0B, length=90, status_type=6, phase=1))
     assert (status.model_code, status.media_width, status.media_type) == (0x38, 29, 0x0B)
     assert (status.media_length, status.status_type, status.phase) == (90, 6, 1)
     assert status.media.name == "29x90" and status.model.name == "QL-800"
@@ -431,7 +431,7 @@ def test_parse_status_fields():
 )
 def test_parse_status_refuses_garbage(data):
     with pytest.raises(PrinterError, match="unexpected status"):
-        ql.parse_status(data)
+        ql.Status.parse(data)
 
 
 @pytest.mark.parametrize(
@@ -447,7 +447,7 @@ def test_parse_status_refuses_garbage(data):
     ],
 )
 def test_media_from_status(fields, name):
-    media = ql.parse_status(packet(**fields)).media
+    media = ql.Status.parse(packet(**fields)).media
     assert (media.name if media else None) == name
 
 
@@ -467,17 +467,17 @@ def test_media_from_status(fields, name):
     ],
 )
 def test_status_errors(err1, err2, cls):
-    error = ql.status_error(ql.parse_status(packet(err1=err1, err2=err2)))
+    error = ql.status_error(ql.Status.parse(packet(err1=err1, err2=err2)))
     assert type(error) is cls and error.details.startswith("status 802042")
 
 
 def test_error_packet_without_a_reason_is_still_an_error():
-    error = ql.status_error(ql.parse_status(packet(status_type=0x02)))
+    error = ql.status_error(ql.Status.parse(packet(status_type=0x02)))
     assert type(error) is PrinterError
 
 
 def test_unknown_model_code():
-    assert ql.parse_status(packet(model=0x99)).model is None
+    assert ql.Status.parse(packet(model=0x99)).model is None
 
 
 class Chunks:
@@ -1075,7 +1075,7 @@ def test_both_media_type_codes(kind, name):
     """QL-1100 and the old series report 0x0A/0x0B, the QL-710W, QL-720NW
     and QL-800 series 0x4A/0x4B."""
     length = 29 if kind & 0x0F == 0x0B else 0
-    media = ql.parse_status(packet(kind=kind, length=length)).media
+    media = ql.Status.parse(packet(kind=kind, length=length)).media
     assert (media.name if media else None) == name
 
 
@@ -1175,20 +1175,20 @@ def test_quality_first_not_with_two_colours():
 
 
 def test_end_of_continuous_roll_and_turned_off():
-    end = ql.status_error(ql.parse_status(packet(err2=0x40, kind=0x4A)))
+    end = ql.status_error(ql.Status.parse(packet(err2=0x40, kind=0x4A)))
     assert type(end) is OutOfPaper
-    stuck = ql.status_error(ql.parse_status(packet(err2=0x40, kind=0x4B, length=29)))
+    stuck = ql.status_error(ql.Status.parse(packet(err2=0x40, kind=0x4B, length=29)))
     assert type(stuck) is PaperJam
-    off = ql.status_error(ql.parse_status(packet(status_type=0x04)))
+    off = ql.status_error(ql.Status.parse(packet(status_type=0x04)))
     assert type(off) is PrinterError and "turned off" in off.details
 
 
 def test_shared_model_code_is_the_ql500():
-    assert ql.parse_status(packet(model=0x4F)).model.name == "QL-500"
-    info = BrotherQL().info(ql.MODELS["QL-500"], ql.parse_status(packet(model=0x4F)))
+    assert ql.Status.parse(packet(model=0x4F)).model.name == "QL-500"
+    info = BrotherQL().info(ql.MODELS["QL-500"], ql.Status.parse(packet(model=0x4F)))
     assert BrotherQL().cut_modes(info) == ()  # no cutter: no cut row
     assert BrotherQL().cut_modes(None) == ("full", "end", "none")
-    ql550 = BrotherQL().info(ql.MODELS["QL-550"], ql.parse_status(packet(model=0x4F)))
+    ql550 = BrotherQL().info(ql.MODELS["QL-550"], ql.Status.parse(packet(model=0x4F)))
     assert BrotherQL().cut_modes(ql550) == ("full", "end", "none")
 
 
@@ -1364,7 +1364,7 @@ def test_status_hint_for_the_red_and_black_roll(printer):
     device = printer.device
     device.red_roll, device.colour = True, 0x81
     backend = BrotherQL()
-    assert ql.parse_status(device.status()).red_roll_hint
+    assert ql.Status.parse(device.status()).red_roll_hint
     # the hint only preselects red and black; the dialog's choice wins
     assert [m.id for m in backend.query("ql.local").modes] == ["red", "black"]
     options = PrintOptions(mode="red")

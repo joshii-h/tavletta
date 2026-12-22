@@ -41,12 +41,12 @@ from tavletta.backends.ptouch import (
     TZE_560,
     JobSettings,
     PTouch,
+    Status,
     build_job,
     documented_page,
     model_by_name,
     model_by_usb_id,
     packbits,
-    parse_status,
     print_area,
     status_error,
 )
@@ -411,7 +411,7 @@ def test_brothers_examples():
     assert ESC + b"iK\x0c" in page and ESC + b"id\x0e\x00" in page
     assert (
         ptouch.job_settings(
-            model("PT-P900W"), PrintOptions(feed_mm=1), parse_status(status_frame(width=24))
+            model("PT-P900W"), PrintOptions(feed_mm=1), Status.parse(status_frame(width=24))
         ).feed_dots
         == 14
     )
@@ -638,7 +638,7 @@ def test_cut_modes_and_extras_per_model():
 
 
 def test_job_settings_follow_the_model():
-    status = parse_status(status_frame(width=24, media=0x01))
+    status = Status.parse(status_frame(width=24, media=0x01))
     p750w = model("PT-P750W")
     plain = ptouch.job_settings(p750w, PrintOptions(), status)
     assert plain == JobSettings("full", False, False, 14, 24, 1)
@@ -663,7 +663,7 @@ def test_job_settings_follow_the_model():
         == 3600
     )
     # PT-P900 series: high resolution on laminated tape only; PT-P910BT never
-    tube = parse_status(status_frame(width=12, media=0x11))
+    tube = Status.parse(status_frame(width=12, media=0x11))
     assert not ptouch.job_settings(p900, wanted, tube).high_res
     assert ptouch.job_settings(p750w, wanted, tube).high_res
     assert not ptouch.job_settings(model("PT-P910BT"), wanted, status).high_res
@@ -673,14 +673,14 @@ def test_job_settings_follow_the_model():
 
 
 def test_parse_status():
-    status = parse_status(status_frame(width=4, media=0x11, kind=1, phase=1, code=0x71))
-    assert (status.model_code, status.width, status.media) == (0x71, 4, 0x11)
+    status = Status.parse(status_frame(width=4, media=0x11, kind=1, phase=1, code=0x71))
+    assert (status.model_code, status.media_width, status.media_type) == (0x71, 4, 0x11)
     assert (status.status_type, status.phase, status.tape_mm) == (1, 1, 3.5)
-    assert (status.tape_colour, status.text_colour) == (1, 8)
-    assert parse_status(status_frame(width=0)).tape_mm is None
+    assert status.raw[24:26] == bytes([1, 8])  # the tape's and the text's colour
+    assert Status.parse(status_frame(width=0)).tape_mm is None
     for junk in (b"", status_frame()[:31], b"\x81" + status_frame()[1:], bytes(32)):
         with pytest.raises(PrinterError, match="unexpected status"):
-            parse_status(junk)
+            Status.parse(junk)
 
 
 @pytest.mark.parametrize(
@@ -706,7 +706,7 @@ def test_parse_status():
     ],
 )
 def test_status_errors(err1, err2, code):
-    error = status_error(parse_status(status_frame(err1=err1, err2=err2)))
+    error = status_error(Status.parse(status_frame(err1=err1, err2=err2)))
     assert error is not None and error.code == code
     assert "80 20 42" in error.details  # the raw status for bug reports
 
@@ -725,20 +725,20 @@ def test_extended_errors(extended, code):
     """PT-P900 series: status byte 7; reserved (ignored) on the others."""
     frame = bytearray(status_frame())
     frame[7] = extended
-    error = status_error(parse_status(bytes(frame)), extended=True)
+    error = status_error(Status.parse(bytes(frame)), extended=True)
     assert error is not None and error.code == code
-    assert status_error(parse_status(bytes(frame))) is None
+    assert status_error(Status.parse(bytes(frame))) is None
     p900, p750w = model("PT-P900W"), model("PT-P750W")
-    status = parse_status(bytes(frame))
+    status = Status.parse(bytes(frame))
     assert PTouch().info(p900, status).error == code
     assert PTouch().info(p750w, status).error == ""
 
 
 def test_status_without_error_bits():
-    assert status_error(parse_status(status_frame())) is None
-    assert status_error(parse_status(status_frame(media=0xFF))).code == "bad_cassette"
-    assert status_error(parse_status(status_frame(kind=0x02))).code == "generic"
-    assert status_error(parse_status(status_frame(width=0, media=0))).code == "no_cassette"
+    assert status_error(Status.parse(status_frame())) is None
+    assert status_error(Status.parse(status_frame(media=0xFF))).code == "bad_cassette"
+    assert status_error(Status.parse(status_frame(kind=0x02))).code == "generic"
+    assert status_error(Status.parse(status_frame(width=0, media=0))).code == "no_cassette"
 
 
 def reader(*chunks: bytes) -> ptouch._Session:
@@ -763,7 +763,7 @@ def test_status_in_pieces_and_after_garbage():
     frame = status_frame(width=18)
     # a 16-byte answer some models give, junk, then the status in pieces
     s = reader(b"\x80\x10B0" + bytes(12), b"junk\x80", b"\x20", frame[:5], frame[5:])
-    assert s.read_status().width == 18
+    assert s.read_status().media_width == 18
     # two at once: the second is kept for the next read
     s = reader(frame + status_frame(kind=1))
     assert s.read_status().status_type == 0 and s.read_status().status_type == 1

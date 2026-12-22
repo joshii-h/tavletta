@@ -175,11 +175,7 @@ class Session:
         self.host = host
 
     def send(self, data: bytes) -> None:
-        """All of data; the timeout counts from the last progress."""
-        if isinstance(self.connection, socket.socket):
-            net.send_all(self.connection, data, SOCKET_TIMEOUT, MIN_RATE)
-        else:  # USB: usb.Connection.sendall does the same
-            self.connection.sendall(data)
+        net.send(self.connection, data, SOCKET_TIMEOUT, MIN_RATE)
 
     def finish(self) -> None:
         """After a job: on TCP wait until the printer has taken it, so that

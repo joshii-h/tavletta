@@ -58,6 +58,15 @@ from tavletta.backends.base import (
     open_session,
     report_progress,
 )
+from tavletta.backends.brother_status import (
+    COMPLETED,
+    ERROR,
+    PHASE_PRINTING,
+    STATUS_HEAD,
+    STATUS_REQUEST,
+    STATUS_SIZE,
+    BrotherStatus,
+)
 from tavletta.backends.packbits import packbits
 from tavletta.model import Label
 from tavletta.render import DEFAULT_SAFE_MM
@@ -81,7 +90,6 @@ FEED_MM = (1.0, 127.0, 2.0)
 
 ESC = b"\x1b"
 INIT = ESC + b"@"
-STATUS_REQUEST = ESC + b"iS"
 RASTER_MODE = ESC + b"ia\x01"  # switch to raster mode (Brother reference)
 NOTIFY = ESC + b"i!\x00"  # ESC i !: status notifications while printing on
 GRAPHICS_RASTER = ESC + b"iR\x01"  # older models: select raster graphics transfer
@@ -395,11 +403,6 @@ def print_area(model: Model, width_mm: float, media: int = 0) -> tuple[int, int]
 
 # --- status --------------------------------------------------------------------
 
-STATUS_SIZE = 32
-STATUS_START = b"\x80\x20B"  # print head mark, size 32, "B"rother
-REPLY, COMPLETED, ERROR = 0x00, 0x01, 0x02  # status type
-PHASE_PRINTING = 0x01
-
 # (status byte: error information 1 or 2, bit, class, text for bug
 # reports); the first that is set wins, so the order is what to fix first.
 # Brother's references; 8/0x10 and 8/0x80 are not used there [assumed]
@@ -429,38 +432,10 @@ EXTENDED_ERRORS: dict[int, tuple[type[PrinterError], str]] = {
 }
 
 
-@dataclass(frozen=True)
-class Status:
-    """The 32 bytes the printer sends on ESC i S, on its own after a page,
-    after a phase change and on errors."""
-
-    model_code: int
-    width: int  # mm, 4 for 3.5 mm tape, 0 without tape
-    media: int
-    status_type: int
-    phase: int
-    tape_colour: int
-    text_colour: int
-    raw: bytes
-
+class Status(BrotherStatus):
     @property
     def tape_mm(self) -> float | None:
-        return tape_from_status(self.width) if self.width else None
-
-
-def parse_status(frame: bytes) -> Status:
-    if len(frame) != STATUS_SIZE or not frame.startswith(STATUS_START):
-        raise PrinterError("unexpected status %r" % frame[:STATUS_SIZE])
-    return Status(
-        model_code=frame[4],
-        width=frame[10],
-        media=frame[11],
-        status_type=frame[18],
-        phase=frame[19],
-        tape_colour=frame[24],
-        text_colour=frame[25],
-        raw=bytes(frame),
-    )
+        return tape_from_status(self.media_width) if self.media_width else None
 
 
 def status_error(status: Status, extended: bool = False) -> PrinterError | None:
@@ -474,11 +449,11 @@ def status_error(status: Status, extended: bool = False) -> PrinterError | None:
     if code:
         cls, text = EXTENDED_ERRORS.get(code, (PrinterError, "extended error"))
         return cls("%s: %s" % (text, detail))
-    if status.media == INCOMPATIBLE:
+    if status.media_type == INCOMPATIBLE:
         return BadCassette("incompatible media: " + detail)
     if status.status_type == ERROR:
         return PrinterError("error status: " + detail)
-    if not status.width:
+    if not status.media_width:
         return NoCassette("no tape width: " + detail)
     return None
 
@@ -723,11 +698,11 @@ class _Session:
         """The next status; bytes before it (an answer cut short, 16-byte
         answers of some models) are skipped."""
         while True:
-            begin = self.buffer.find(STATUS_START)
+            begin = self.buffer.find(STATUS_HEAD)
             if begin >= 0 and len(self.buffer) - begin >= STATUS_SIZE:
                 frame = self.buffer[begin : begin + STATUS_SIZE]
                 self.buffer = self.buffer[begin + STATUS_SIZE :]
-                return parse_status(frame)
+                return Status.parse(frame)
             if len(self.buffer) > GARBAGE_LIMIT:
                 raise PrinterError("no status in the answer %r" % self.buffer[:64])
             chunk = self.link.recv(256)
@@ -872,9 +847,9 @@ def identify(
 def _blind_status(tape_mm: float) -> Status:
     """No status over TCP: the label's tape, laminated, as if reported."""
     frame = bytearray(STATUS_SIZE)
-    frame[0:4] = STATUS_START + b"0"
+    frame[0:4] = STATUS_HEAD + b"0"
     frame[10], frame[11] = status_width(tape_mm), LAMINATED
-    return parse_status(bytes(frame))
+    return Status.parse(bytes(frame))
 
 
 class PTouch(Backend):
@@ -946,18 +921,20 @@ class PTouch(Backend):
         error = status_error(status, model.p900_series)
         tape = status.tape_mm
         cassette = None
-        if tape and status.media != INCOMPATIBLE:
-            area = print_area(model, tape, status.media)
+        if tape and status.media_type != INCOMPATIBLE:
+            area = print_area(model, tape, status.media_type)
             cassette = CassetteInfo(
                 printable_mm=round(area[1] / model.dpi * 25.4, 1) if area else None,
-                media=MEDIA.get(status.media, ""),
+                media=MEDIA.get(status.media_type, ""),
             )
         busy = status.phase == PHASE_PRINTING
         state = "ERROR" if error else "BUSY" if busy else "IDLE"
         return PrinterInfo(
             model=model.name,
             # FLe labels are 21 mm, no tape width of their own
-            tape_mm=(round(tape) if status.media == FLE else nearest_tape(tape)) if tape else None,
+            tape_mm=(round(tape) if status.media_type == FLE else nearest_tape(tape))
+            if tape
+            else None,
             remaining_mm=None,
             total_mm=None,
             state=state,
@@ -1068,12 +1045,12 @@ def _check_media(model: Model, status: Status, length_mm: float) -> tuple[int, i
     if error:
         raise error
     tape = status.tape_mm or 0
-    area = print_area(model, tape, status.media)
+    area = print_area(model, tape, status.media_type)
     if area is None:
         raise BadCassette(
-            "%s cannot print on %g mm, media 0x%02x" % (model.name, tape, status.media)
+            "%s cannot print on %g mm, media 0x%02x" % (model.name, tape, status.media_type)
         )
-    if status.media in TUBES and length_mm > MAX_TUBE_MM:
+    if status.media_type in TUBES and length_mm > MAX_TUBE_MM:
         raise LabelTooLong(
             "%.1f mm is longer than %.0f mm of tube" % (length_mm, MAX_TUBE_MM),
             max_mm=MAX_TUBE_MM,
@@ -1107,7 +1084,7 @@ def job_settings(model: Model, options: PrintOptions, status: Status) -> JobSett
     """What the model can do of the options."""
     cuts = _cut_modes(model)
     extras = _extras(model)
-    high_res = _high_res(model, status.media, options.high_res)
+    high_res = _high_res(model, status.media_type, options.high_res)
     low, high, default = FEED_MM
     feed = default if options.feed_mm is None else options.feed_mm
     feed = min(high, max(low, model.min_feed_mm, feed))
@@ -1118,8 +1095,8 @@ def job_settings(model: Model, options: PrintOptions, status: Status) -> JobSett
         chain=options.chain and "chain" in extras,
         high_res=high_res,
         feed_dots=dots,
-        width=status.width,
-        media=status.media,
+        width=status.media_width,
+        media=status.media_type,
     )
 
 

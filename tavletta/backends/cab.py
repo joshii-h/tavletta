@@ -25,7 +25,6 @@ import json
 import logging
 import math
 import re
-import socket
 import time
 from collections.abc import Sequence
 from contextlib import AbstractContextManager, suppress
@@ -561,12 +560,7 @@ class _Session:
         return parse_version(self._read())
 
     def send(self, job: bytes) -> None:
-        """The job; on TCP the timeout restarts with each bit of progress
-        (net.send_all), usb.Connection.sendall does the same on USB."""
-        if isinstance(self.sock, socket.socket):
-            net.send_all(self.sock, job, SOCKET_TIMEOUT, MIN_RATE)
-        else:
-            self.sock.sendall(job)
+        net.send(self.sock, job, SOCKET_TIMEOUT, MIN_RATE)
 
     def cancel(self) -> None:
         """ESC c: drop the running job, so that "try again" does not print
