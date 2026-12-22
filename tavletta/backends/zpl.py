@@ -436,12 +436,6 @@ def media(config: Configuration, status: HostStatus | None, dots_per_mm: int) ->
 
 # --- the backend ------------------------------------------------------------------
 
-# when a printer left ^HH unanswered, by address; of the module, so that a
-# copy of the backend (a dry run, the print server) knows it too
-unanswered: HostMemory[float] = HostMemory()
-# when a printer's ^HH answer was cut short, and what it told, by address
-truncated: HostMemory[tuple[float, Media]] = HostMemory()
-
 
 class Zpl(RawBackend):
     id = "zpl"
@@ -467,6 +461,13 @@ class Zpl(RawBackend):
     # (MEDIA POWER UP NO MOTION, HEAD CLOSE FEED do not measure again)
     pitch_may_be_old = True
     reports_labels = True  # LABEL LENGTH, the label distance measured
+
+    def __init__(self, port: int | None = None):
+        super().__init__(port)
+        # when a printer left ^HH unanswered, by address
+        self.unanswered: HostMemory[float] = HostMemory()
+        # when a printer's ^HH answer was cut short, and what it told, by address
+        self.truncated: HostMemory[tuple[float, Media]] = HostMemory()
 
     def display_name(self, info: PrinterInfo | None) -> str:
         """The model the printer names in ~HI, e.g. "ZD621-203dpi"."""
@@ -522,23 +523,23 @@ class Zpl(RawBackend):
         CONFIGURATION_RETRY seconds; else what ~HS tells."""
         if status is None:
             return Media()
-        asked = unanswered.get(s.host)
+        asked = self.unanswered.get(s.host)
         if status.busy or (asked is not None and 0 <= _clock() - asked < CONFIGURATION_RETRY):
             return Media(method=status.method)
-        cut = truncated.get(s.host)
+        cut = self.truncated.get(s.host)
         if cut is not None and 0 <= _clock() - cut[0] < TRUNCATED_RETRY:
             return replace(cut[1], method=status.method or cut[1].method)
         answer = s.ask(CONFIGURATION, configuration_done, limit=CONFIGURATION_LIMIT)
         if not configuration_answered(answer):
-            unanswered[s.host] = _clock()
+            self.unanswered[s.host] = _clock()
             return Media(method=status.method)
-        unanswered.pop(s.host, None)
+        self.unanswered.pop(s.host, None)
         dpmm = {v: k for k, v in DOTS_PER_MM.items()}.get(identity.dpi, 0)
         loaded = media(parse_configuration(answer), status, dpmm)
         if configuration_done(answer):
-            truncated.pop(s.host, None)
+            self.truncated.pop(s.host, None)
         else:  # part of it: what came, for TRUNCATED_RETRY
-            truncated[s.host] = (_clock(), loaded)
+            self.truncated[s.host] = (_clock(), loaded)
         return loaded
 
     def problem(self, s: Session) -> PrinterError | None:
@@ -556,7 +557,7 @@ class Zpl(RawBackend):
         try:
             return super().print_label(image, host, options, progress)
         finally:
-            truncated.pop(host, None)
+            self.truncated.pop(host, None)
 
     def build_job(self, image: Image.Image, dpi: float, options: PrintOptions, host: str) -> bytes:
         return build_job(

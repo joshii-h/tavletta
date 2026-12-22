@@ -1141,21 +1141,7 @@ def test_zpl_unanswered_configuration_is_not_asked_again_for_a_while(monkeypatch
     assert backend.query("other.invalid").pitch_mm == 52.8  # per printer
     now[0] += 2
     assert backend.query("zebra.invalid").pitch_mm == 52.8  # asked again
-    assert "zebra.invalid" not in zpl.unanswered
-
-
-def test_zpl_unanswered_is_shared_with_copies_of_the_backend(monkeypatch):
-    """A dry run and the print server ask through a copy of the backend
-    (cli._isolated): what it learns of ^HH counts for the backend too."""
-    from tavletta import cli
-
-    backend = zpl.Zpl()
-    printer = _gx420d(monkeypatch, b"")
-    cli._isolated(backend).query("zebra.invalid")
-    assert "zebra.invalid" in zpl.unanswered
-    printer.requests.clear()
-    backend.query("zebra.invalid")
-    assert b"^XA^HH^XZ\n" not in printer.requests
+    assert "zebra.invalid" not in backend.unanswered
 
 
 class _SlowLine:
@@ -1204,9 +1190,10 @@ def test_zpl_configuration_on_a_slow_line(monkeypatch):
     from zebra_gx420d import GX420D_HH
 
     line = _SlowLine(monkeypatch, GX420D_HH, pieces=40, gap=0.1)
-    info = zpl.Zpl().query("zebra.invalid")
+    backend = zpl.Zpl()
+    info = backend.query("zebra.invalid")
     assert (info.pitch_mm, info.media_type) == (52.8, "gap")
-    assert "zebra.invalid" not in zpl.unanswered
+    assert "zebra.invalid" not in backend.unanswered
     assert line.now - 100.0 < zpl.CONFIGURATION_LIMIT
 
 
@@ -1222,14 +1209,14 @@ def test_zpl_configuration_cut_short_is_no_silence(monkeypatch):
     backend = zpl.Zpl()
     info = backend.query("zebra.invalid")
     assert (info.pitch_mm, info.width_mm) == (52.8, 75.0)  # ~HI: 8 dots per mm
-    assert "zebra.invalid" not in zpl.unanswered
+    assert "zebra.invalid" not in backend.unanswered
     line.now += zpl.TRUNCATED_RETRY - 1
     assert backend.query("zebra.invalid").pitch_mm == 52.8  # what came before
     assert line.asked_hh == 1
     line.now += 2
     line.hh = [GX420D_HH]  # the whole answer this time
     assert backend.query("zebra.invalid").pitch_mm == 52.8
-    assert line.asked_hh == 2 and "zebra.invalid" not in zpl.truncated
+    assert line.asked_hh == 2 and "zebra.invalid" not in backend.truncated
 
 
 def test_zpl_configuration_cut_short_with_the_status_of_now(monkeypatch):
@@ -1246,11 +1233,11 @@ def test_zpl_configuration_cut_short_with_the_status_of_now(monkeypatch):
     line.answers[b"~HS\n"] = GX420D_HS.replace(b"000,0,0,0,0,2,4", b"000,0,0,0,1,2,4")
     info = backend.query("zebra.invalid")
     assert (info.pitch_mm, info.print_method) == (52.8, "transfer")
-    assert line.asked_hh == 1 and "zebra.invalid" in zpl.truncated
+    assert line.asked_hh == 1 and "zebra.invalid" in backend.truncated
     line.answers[b"~HS\n"] = GX420D_HS.replace(b"030,0,1,", b"030,0,0,")  # not paused
     image = Image.new("1", (400, 200), 1)
     backend.print_label(image, "zebra.invalid", PrintOptions(settings={"dpi": "203"}))
-    assert "zebra.invalid" not in zpl.truncated
+    assert "zebra.invalid" not in backend.truncated
     backend.query("zebra.invalid")
     assert line.asked_hh == 2  # asked again after the job
 
@@ -1266,9 +1253,10 @@ def test_zpl_configuration_in_another_language(monkeypatch):
     )
     assert not zpl._CONFIG_NAMES.search(foreign) and zpl.configuration_done(foreign)
     line = _SlowLine(monkeypatch, foreign, pieces=1, gap=0.0)
-    info = zpl.Zpl().query("zebra.invalid")
+    backend = zpl.Zpl()
+    info = backend.query("zebra.invalid")
     assert info.pitch_mm is None and info.print_method == "direct"
-    assert "zebra.invalid" not in zpl.unanswered
+    assert "zebra.invalid" not in backend.unanswered
     assert line.now == 100.0  # nothing waited for
 
 
@@ -1278,10 +1266,11 @@ def test_zpl_configuration_not_asked_while_printing(monkeypatch):
     printer = _gx420d(monkeypatch)
     # labels still to print (frame 2, field u)
     printer.answers[b"~HS\n"] = GX420D_HS.replace(b"00000000,1,000", b"00000003,1,000")
-    info = zpl.Zpl().query("zebra.invalid")
+    backend = zpl.Zpl()
+    info = backend.query("zebra.invalid")
     assert info.state == "PAUSED" and info.print_method == "direct"
     assert info.pitch_mm is None and b"^XA^HH^XZ\n" not in printer.requests
-    assert "zebra.invalid" not in zpl.unanswered  # not asked: nothing to remember
+    assert "zebra.invalid" not in backend.unanswered  # not asked: nothing to remember
 
 
 @pytest.mark.parametrize(

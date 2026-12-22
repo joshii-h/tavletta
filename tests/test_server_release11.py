@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 from server_helpers import PRINTERS, call, label_file, wait_for, write
 
-from tavletta import cli, freelayout
+from tavletta import cli, render
 from tavletta.backends import cab, get_backend, niimbot
 from tavletta.backends.base import PrinterInfo, PrintOptions
 from tavletta.job import preview_image
@@ -136,7 +136,7 @@ def cab_600(monkeypatch, server_env):
         return PrinterInfo("EOS2/600", None, None, None, "IDLE", dpi=cab.dpi_for(23.6))
 
     def print_label(image, host, options, progress=None):
-        printed.append((image.info["dots_per_mm"], image.size, host, options))
+        printed.append((image.dpi, image.size, host, options))
 
     monkeypatch.setattr(backend, "query", query)
     monkeypatch.setattr(backend, "print_label", print_label)
@@ -158,8 +158,8 @@ def test_the_first_job_renders_for_the_printer_asked(make_server, cab_600):
     _server, base = make_server(settings={"printers": {"cab": {"host": "cab.local"}}})
     job = _print_and_wait(base, {"label": "cab"})
     assert job["state"] == "done", job
-    dots, size, host, options = cab_600[0]
-    assert dots == 23.6 and size == (1180, 590) and host == "cab.local"
+    dpi, size, host, options = cab_600[0]
+    assert dpi == cab.dpi_for(23.6) and size == (1180, 590) and host == "cab.local"
     assert options.host == "cab.local" and options.info.model == "EOS2/600"
 
 
@@ -170,7 +170,7 @@ def test_a_named_printer_is_asked_through_its_probe(make_server, cab_600, server
     _server, base = make_server(printers=load_printers(path))
     job = _print_and_wait(base, {"label": "cab", "printer": "c"})
     assert job["state"] == "done", job
-    assert cab_600[0][0] == 23.6
+    assert cab_600[0][0] == cab.dpi_for(23.6)
 
 
 def test_a_printer_that_does_not_answer_prints_with_what_is_known(
@@ -182,7 +182,7 @@ def test_a_printer_that_does_not_answer_prints_with_what_is_known(
     monkeypatch.setattr(get_backend("cab"), "query", silent)
     _server, base = make_server(settings={"printers": {"cab": {"host": "cab.local"}}})
     assert _print_and_wait(base, {"label": "cab"})["state"] == "done"
-    assert cab_600[0][0] == 12.0  # the default resolution
+    assert cab_600[0][0] == cab.dpi_for(12.0)  # the default resolution
 
 
 def test_cab_resolutions_are_kept_per_printer():
@@ -267,7 +267,7 @@ def test_cab_prepare_passes_the_label_size(orientation):
     label = Label(printer="cab", auto_length=False, orientation=orientation)
     label.set_media_size(40, 18.6)
     image = cab.Cab().prepare(label, PrintOptions())
-    assert image.size == (480, 223) and image.info["size_mm"] == (40, 18.6)
+    assert image.size == (480, 223) and image.size_mm == (40, 18.6)
 
 
 # --- L5: the web interface is read once per job -------------------------------------
@@ -278,13 +278,14 @@ def test_cab_web_setup_is_kept_for_a_while(monkeypatch):
     now = [100.0]
     monkeypatch.setattr(cab, "_fetch_setup", lambda host: asked.append(host))
     monkeypatch.setattr(cab, "_clock", lambda: now[0])
+    backend = cab.Cab()
     for _n in range(5):
-        cab.web_setup("h")
+        backend.web_setup("h")
     assert asked == ["h"]
-    cab.web_setup("other")
+    backend.web_setup("other")
     now[0] += cab.SETUP_SECONDS + 1
-    cab.web_setup("h")
-    cab.web_setup("h", fresh=True)
+    backend.web_setup("h")
+    backend.web_setup("h", fresh=True)
     assert asked == ["h", "other", "h", "h"]
 
 
@@ -330,7 +331,7 @@ def test_the_docstring_example_of_printers_toml_loads(tmp_path):
 
 def test_free_layout_red_background_defaults_to_white():
     label = Label(tape_mm=12, background="no colour", elements=[])
-    inks = freelayout._inks(label, True, True)
+    inks = render._first_inks(label, True, True)
     assert not inks.behind_red
     assert _color(label.background, "#ffffff") == (255, 255, 255)
 

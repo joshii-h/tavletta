@@ -764,13 +764,6 @@ class _Plan:
     length_mm: int | None = None  # die-cut: as the status reported it
 
 
-# what was learned about a printer, by host, for both backends: the model
-# its network name says, and whether the red and black roll is loaded (the
-# status does not tell; a job of the wrong kind is refused)
-_found_models: HostMemory[Model] = HostMemory()
-_two_color_rolls: HostMemory[bool] = HostMemory()
-
-
 class _BrotherQL(Backend):
     """What both kinds of rolls share: connection, status, the job."""
 
@@ -778,8 +771,15 @@ class _BrotherQL(Backend):
     # one printer, one setup: host, cut, colours and quality for both kinds
     settings_id = "brother_ql"
 
-    def __init__(self, port: int = DEFAULT_PORT):
+    def __init__(self, port: int = DEFAULT_PORT, other: _BrotherQL | None = None):
+        """other: the backend of the other kind of rolls, which knows the
+        same printers: what one learns, by address, holds for both."""
         self.port = port
+        # the model a printer's network name says
+        self.models: HostMemory[Model] = other.models if other else HostMemory()
+        # whether the red and black roll is loaded (the status does not
+        # tell; a job of the wrong kind is refused)
+        self.two_color_rolls: HostMemory[bool] = other.two_color_rolls if other else HostMemory()
 
     # --- the printer ---------------------------------------------------------
 
@@ -793,14 +793,13 @@ class _BrotherQL(Backend):
         model = MODELS.get(info.model) if info else None
         return () if model and not model.cutting else self.capabilities.cut_modes
 
-    @staticmethod
-    def model_for(host: str, status: Status | None) -> Model | None:
+    def model_for(self, host: str, status: Status | None) -> Model | None:
         """From the USB address, the network search, then the status code."""
         if usb.is_usb(host):
             found = model_named(unquote(urlsplit(host).path))
             if found:
                 return found
-        return _found_models.get(host) or (status.model if status else None)
+        return self.models.get(host) or (status.model if status else None)
 
     def discover(self, timeout: float = 3.0) -> list[FoundPrinter]:
         """QL printers on USB, then on the network."""
@@ -817,7 +816,7 @@ class _BrotherQL(Backend):
                 hosts.add(printer.host)
                 model = model_named(printer.name)
                 if model:
-                    _found_models[printer.host] = model
+                    self.models[printer.host] = model
                 found.append(printer)
         return found
 
@@ -838,7 +837,7 @@ class _BrotherQL(Backend):
             None,
             _state(status, error),
             error=error.code if error else "",
-            modes=_modes(model, media, _two_color_rolls.get(host), status.red_roll_hint),
+            modes=_modes(model, media, self.two_color_rolls.get(host), status.red_roll_hint),
             qualities=_qualities(model),
         )
         if status.media and not media:  # the other kind: the other backend fits
@@ -892,7 +891,9 @@ class _BrotherQL(Backend):
         made_for = self.label_media(label)
         media = _roll(made_for, status)
         model = self.model_for(host, status) or (WIDE if media.wide else NARROW)
-        two_color = _two_color_job(model, media, two_color, _two_color_rolls.get(host), options)
+        two_color = _two_color_job(
+            model, media, two_color, self.two_color_rolls.get(host), options
+        )
         high_res = options.quality == "high" and model.high_res and not two_color
         scale = _scale(label)
         printed = self.fit(self.to_printer(label.image), media, scale)
@@ -946,11 +947,11 @@ class _BrotherQL(Backend):
                 try:
                     done = self._send(s, plan, options, progress, retry=True)
                 except WrongMedia:
-                    _two_color_rolls.pop(host, None)  # it was something else
+                    self.two_color_rolls.pop(host, None)  # it was something else
                     raise
         if done and plan.media == RED_ROLL and plan.model.two_color:
             # a label came out: this is what the roll takes
-            _two_color_rolls[host] = plan.two_color
+            self.two_color_rolls[host] = plan.two_color
         return _result(options, plan)
 
     def _send(

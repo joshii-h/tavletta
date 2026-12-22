@@ -204,8 +204,11 @@ extension of the interface first; please open an issue before you start.
      `"feed"` with `capabilities.feed_mm`); they arrive in
      `PrintOptions.chain`, `high_res` and `feed_mm`. See the P-touch
      backend.
-   - One backend instance serves every window: keep no printer state in
-     it. `PrintOptions.info` carries the printer as last asked, for a
+   - One backend instance serves every window and every printer of its
+     kind: keep no printer state in it. What it learns about a printer and
+     needs later (its resolution) goes by address into a `HostMemory` made
+     in `__init__`, never into a variable of the module: a dry run asks a
+     copy of the backend. `PrintOptions.info` carries the printer as last asked, for a
      `prepare()` that depends on the model; `capabilities.default_tape_mm`
      sets the tape of a new label.
    - Override `preview(image, mode)` if a mode changes the result (the

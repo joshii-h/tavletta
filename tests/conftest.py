@@ -58,9 +58,8 @@ from tavletta.backends import (
     serialport,
     usb,
     vc500w,
-    zpl,
 )
-from tavletta.backends.base import CassetteInfo, PrinterInfo, Progress
+from tavletta.backends.base import CassetteInfo, HostMemory, PrinterInfo, Progress
 from tavletta.model import CodeElement, Label, TextElement
 from tavletta.sheets import Sheet
 from tavletta.storage import save_label
@@ -183,10 +182,10 @@ def _no_network(request, monkeypatch):
     monkeypatch.setattr(cab, "_connect", refusal("printer"))
     monkeypatch.setattr(cab, "_fetch_setup", refusal("printer"))  # nor its web interface
     monkeypatch.setattr(cab, "_fetch_counters", refusal("printer"))
-    monkeypatch.setattr(cab, "_setups", cab.HostMemory())  # nor remember one of another test
-    monkeypatch.setattr(cab, "_no_counters", cab.HostMemory())
-    monkeypatch.setattr(zpl, "unanswered", zpl.HostMemory())
-    monkeypatch.setattr(zpl, "truncated", zpl.HostMemory())
+    for backend in backends():  # nor remember one of another test
+        for memory in vars(backend).values():
+            if isinstance(memory, HostMemory):
+                memory.clear()
     monkeypatch.setattr(brother_ql, "_connect", refusal("printer"))
     monkeypatch.setattr(ptouch, "_connect", refusal("printer"))
     monkeypatch.setattr(ptouch, "_browse", refusal("mDNS"))  # nor search the network

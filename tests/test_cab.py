@@ -1549,11 +1549,12 @@ def test_an_error_in_a_job_of_copies_counts_the_copies_before_it(backend, printe
 
 
 def test_the_counter_of_a_printer_without_web_interface_is_not_asked_each_job(printer):
+    backend = Cab()
     for _ in range(3):
-        Cab().print_label(_blank(), "h", PrintOptions())
+        backend.print_label(_blank(), "h", PrintOptions())
     assert printer.device.counted == ["h"]
     printer.now[0] += cab.SETUP_SECONDS
-    Cab().print_label(_blank(), "h", PrintOptions())
+    backend.print_label(_blank(), "h", PrintOptions())
     assert printer.device.counted == ["h", "h"]
 
 

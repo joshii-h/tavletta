@@ -49,12 +49,13 @@ def _load() -> None:
     from tavletta.backends.vc500w import VC500W
     from tavletta.backends.zpl import Zpl
 
+    brother_ql = BrotherQL()
     for backend in (
         VC500W(),
         Cab(),
         PTouch(),
-        BrotherQL(),
-        BrotherQLDieCut(),
+        brother_ql,
+        BrotherQLDieCut(other=brother_ql),
         Niimbot(),
         SystemPrinter(),
         Zpl(),

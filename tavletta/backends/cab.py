@@ -26,7 +26,6 @@ import logging
 import math
 import re
 import socket
-import threading
 import time
 from collections.abc import Sequence
 from contextlib import AbstractContextManager, suppress
@@ -351,25 +350,6 @@ def _fetch(host: str, path: str, limit: int) -> bytes | None:
         return None
 
 
-_setups: HostMemory[tuple[float, Setup]] = HostMemory()  # host -> (when read, setup)
-_setups_lock = threading.Lock()
-
-
-def web_setup(host: str, fresh: bool = False) -> Setup:
-    """The setup of the printer's web interface, read again after
-    SETUP_SECONDS (fresh: now); what told nothing (no answer) is kept as
-    long."""
-    now = _clock()
-    with _setups_lock:
-        cached = _setups.get(host)
-    if not fresh and cached and 0 <= now - cached[0] < SETUP_SECONDS:
-        return cached[1]
-    setup = parse_setup(_fetch_setup(host))
-    with _setups_lock:
-        _setups[host] = (now, setup)
-    return setup
-
-
 @dataclass(frozen=True)
 class Counters:
     """What the web interface's status tells: the labels the printer has
@@ -397,26 +377,6 @@ def parse_counters(data: bytes | None) -> Counters:
     return Counters(
         count, serial if isinstance(serial, str) else "", model if isinstance(model, str) else ""
     )
-
-
-# printers whose web interface did not tell the label counter, by address:
-# when; not asked again for SETUP_SECONDS (each job would wait up to
-# WEB_TIMEOUT where port 80 is filtered)
-_no_counters: HostMemory[float] = HostMemory()
-
-
-def web_counters(host: str) -> Counters:
-    """The web interface's status now; nothing on USB, or for a printer
-    whose web interface did not tell it in the last SETUP_SECONDS."""
-    missed = _no_counters.get(host)
-    if usb.is_usb(host) or (missed is not None and 0 <= _clock() - missed < SETUP_SECONDS):
-        return Counters()
-    counters = parse_counters(_fetch_counters(host))
-    if counters.labels is None:
-        _no_counters[host] = _clock()
-    else:
-        _no_counters.pop(host, None)
-    return counters
 
 
 class _LabelCounter:
@@ -665,6 +625,37 @@ class Cab(Backend):
         self._ended: HostMemory[float] = HostMemory()
         # the serial number the web interface told, by address (_identify())
         self._serials: HostMemory[str] = HostMemory()
+        # the setup the web interface told, by address: (when, the setup)
+        self._setups: HostMemory[tuple[float, Setup]] = HostMemory()
+        # printers whose web interface did not tell the label counter, by
+        # address: when; not asked again for SETUP_SECONDS (each job would
+        # wait up to WEB_TIMEOUT where port 80 is filtered)
+        self._no_counters: HostMemory[float] = HostMemory()
+
+    def web_setup(self, host: str, fresh: bool = False) -> Setup:
+        """The setup of the printer's web interface, read again after
+        SETUP_SECONDS (fresh: now); what told nothing (no answer) is kept as
+        long."""
+        now = _clock()
+        cached = self._setups.get(host)
+        if not fresh and cached and 0 <= now - cached[0] < SETUP_SECONDS:
+            return cached[1]
+        setup = parse_setup(_fetch_setup(host))
+        self._setups[host] = (now, setup)
+        return setup
+
+    def web_counters(self, host: str) -> Counters:
+        """The web interface's status now; nothing on USB, or for a printer
+        whose web interface did not tell it in the last SETUP_SECONDS."""
+        missed = self._no_counters.get(host)
+        if usb.is_usb(host) or (missed is not None and 0 <= _clock() - missed < SETUP_SECONDS):
+            return Counters()
+        counters = parse_counters(_fetch_counters(host))
+        if counters.labels is None:
+            self._no_counters[host] = _clock()
+        else:
+            self._no_counters.pop(host, None)
+        return counters
 
     def _dots(self, host: str) -> float:
         """The resolution this printer reported, else the default (also
@@ -712,7 +703,7 @@ class Cab(Backend):
             pitch_mm=pitch,
             dpi=dpi_for(dots),
             # asked for the printer's state: read now, kept for the print
-            print_method=web_setup(host, fresh=True).method,
+            print_method=self.web_setup(host, fresh=True).method,
         )
 
     def raster(self, tape_mm: float, options: PrintOptions) -> Raster:
@@ -771,7 +762,7 @@ class Cab(Backend):
         total = copies * len(prepared)
         method = str(self.setting(options, "method"))
         # H needs a speed: the printer's own, if its web interface tells it
-        speed = (web_setup(host).speed if method in METHOD_CODES else None) or DEFAULT_SPEED
+        speed = (self.web_setup(host).speed if method in METHOD_CODES else None) or DEFAULT_SPEED
         with session(host, self.port, usb.PRINT_WAIT) as s:
             report_progress(progress, 1, total)
             # a printer with a problem may not answer text commands (see
@@ -782,7 +773,7 @@ class Cab(Backend):
             # label counter is then the start of this job (a label of a job
             # before not counted yet would shift it), its serial number which
             # printer this is
-            counters = web_counters(host) if before.idle else Counters()
+            counters = self.web_counters(host) if before.idle else Counters()
             self._identify(host, counters)
             # the printer may not have been asked yet (switched on later);
             # asked once for the labels of a series
@@ -812,7 +803,7 @@ class Cab(Backend):
             if not idle.idle:  # our job's tail: its last label may not be counted yet
                 counters = Counters()
             elif waited or not before.idle:  # another job printed meanwhile
-                counters = web_counters(host)
+                counters = self.web_counters(host)
             counter = _LabelCounter(host, counters) if counters.labels is not None else None
             tally = _Tally(total, len(images) == 1, counter)
             downloads, labels = _split(job)

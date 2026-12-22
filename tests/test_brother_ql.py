@@ -232,13 +232,6 @@ class FakeLink:
         self.closed = True
 
 
-@pytest.fixture(autouse=True)
-def _forget(monkeypatch):
-    """What the backend learned about printers stays in the test."""
-    monkeypatch.setattr(ql, "_found_models", ql.HostMemory())
-    monkeypatch.setattr(ql, "_two_color_rolls", ql.HostMemory())
-
-
 @pytest.fixture
 def printer(monkeypatch):
     device = FakeQL()
@@ -1200,11 +1193,16 @@ def test_shared_model_code_is_the_ql500():
 
 
 def test_both_backends_share_the_settings_and_the_search(printer, monkeypatch):
+    from tavletta.backends import get_backend
+
     assert BrotherQL().settings_id == BrotherQLDieCut().settings_id == "brother_ql"
     found = [FoundPrinter("Brother QL-720NW", "QL720.local", "192.0.2.5")]
     monkeypatch.setattr(mdns, "browse", lambda service_type, match, timeout: found)
-    BrotherQL().discover(timeout=0.01)
-    assert BrotherQLDieCut().query("QL720.local").model == "QL-720NW"
+    backend = BrotherQL()
+    backend.discover(timeout=0.01)
+    assert BrotherQLDieCut(other=backend).query("QL720.local").model == "QL-720NW"
+    registered, die_cut = get_backend("brother_ql"), get_backend("brother_ql_diecut")
+    assert registered.two_color_rolls is die_cut.two_color_rolls
 
 
 def test_the_other_kind_of_roll_offers_the_other_backend(printer):
@@ -1333,12 +1331,13 @@ def test_retry_with_copies(printer, red_roll, mode, used):
     assert result == PrintResult(mode=used, reason="roll")
     assert device.refused == 3 and device.printed() == 3
     assert [e.copy for e in events] == [1, 2, 3, 3]
-    assert ql._two_color_rolls == {"ql.local": red_roll}
+    assert backend.two_color_rolls == {"ql.local": red_roll}
 
 
 def test_a_retry_refused_too_forgets_the_roll(printer):
     device = printer.device
-    ql._two_color_rolls["ql.local"] = False
+    backend = BrotherQL()
+    backend.two_color_rolls["ql.local"] = False
 
     def refuse(last):
         device.refused += 1
@@ -1346,12 +1345,11 @@ def test_a_retry_refused_too_forgets_the_roll(printer):
         device.out += packet(device.model, 0, 0x01, 62, 0x4A, 0, 0x02)
 
     device._page_done = refuse
-    backend = BrotherQL()
     with pytest.raises(WrongMedia):
         backend.print_label(
             backend.prepare(_continuous(), PrintOptions()), "ql.local", PrintOptions()
         )
-    assert device.refused == 2 and "ql.local" not in ql._two_color_rolls
+    assert device.refused == 2 and "ql.local" not in backend.two_color_rolls
 
 
 def test_the_roll_is_remembered_only_once_a_label_came_out(printer):
@@ -1359,7 +1357,7 @@ def test_the_roll_is_remembered_only_once_a_label_came_out(printer):
     backend = BrotherQL()
     options = PrintOptions(mode="red")
     backend.print_label(backend.prepare(_continuous(), options), "ql.local", options)
-    assert ql._two_color_rolls == {}
+    assert backend.two_color_rolls == {}
 
 
 def test_status_hint_for_the_red_and_black_roll(printer):
@@ -1374,12 +1372,12 @@ def test_status_hint_for_the_red_and_black_roll(printer):
         backend.print_label(backend.prepare(_continuous(), options), "ql.local", options) is None
     )
     assert device.refused == 0
-    ql._two_color_rolls.clear()
+    backend.two_color_rolls.clear()
     options = PrintOptions(mode="black")
     result = backend.print_label(backend.prepare(_continuous(), options), "ql.local", options)
     assert result == PrintResult(mode="red", reason="roll") and device.refused == 1
     # what a printed job showed wins over the hint
-    ql._two_color_rolls["ql.local"] = False
+    backend.two_color_rolls["ql.local"] = False
     assert [m.id for m in backend.query("ql.local").modes] == ["black"]
 
 

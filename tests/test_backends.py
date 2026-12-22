@@ -351,10 +351,42 @@ def test_host_memory_forgets_the_least_recently_used_printer():
     for n in range(HOSTS_REMEMBERED + 10):
         backend.reported["192.0.2.%d" % n] = 12.0
     assert len(backend.reported) == HOSTS_REMEMBERED
-    assert isinstance(cab._setups, HostMemory)
+    assert isinstance(backend._setups, HostMemory)
     assert isinstance(niimbot.Niimbot().models, HostMemory)
     assert isinstance(zpl.Zpl().reported, HostMemory)
-    assert isinstance(brother_ql._found_models, HostMemory)
+    assert isinstance(brother_ql.BrotherQL().models, HostMemory)
+
+
+def _memories(backend) -> dict:
+    from tavletta.backends.base import HostMemory
+
+    return {name: value for name, value in vars(backend).items() if isinstance(value, HostMemory)}
+
+
+def test_an_isolated_copy_keeps_what_it_learns_to_itself():
+    """A dry run asks a copy of the backend (cli._isolated): it knows what
+    the backend knew, what it learns stays its own. No backend keeps such
+    memory in its module, where a copy would share it."""
+    import sys
+
+    from tavletta import cli
+    from tavletta.backends.base import HostMemory
+
+    checked = 0
+    for backend in backends():
+        module = sys.modules[type(backend).__module__]
+        assert not [n for n, value in vars(module).items() if isinstance(value, HostMemory)]
+        known = _memories(backend)
+        for memory in known.values():
+            memory["a"] = "known"
+        copies = _memories(cli._isolated(backend))
+        assert copies.keys() == known.keys()
+        for name, memory in copies.items():
+            assert memory == {"a": "known"}, (backend.id, name)
+            memory["b"] = "learned"
+            assert "b" not in known[name], (backend.id, name)
+            checked += 1
+    assert checked > 10
 
 
 def test_host_memory_methods_keep_the_limit_and_the_order():
