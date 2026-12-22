@@ -1069,4 +1069,6 @@ TRANSLATIONS = {
     "%s was changed while the request was checked – send it again": "अनुरोध की जाँच के दौरान %s बदल गया – इसे फिर से भेजें",
     "Tavletta's web page needs JavaScript. The REST API is at /api/v1.": "Tavletta के वेब पेज को JavaScript चाहिए। REST API /api/v1 पर है।",
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "वेब पेज की फ़ाइलें खराब हैं या मौजूद नहीं हैं (%s): Tavletta को फिर से इंस्टॉल करें, या --no-web-ui के साथ शुरू करें",
+    "expected a web origin such as https://app.example: %s": "https://app.example जैसा वेब ऑरिजिन अपेक्षित है: %s",
+    "The request cannot be read": "अनुरोध पढ़ा नहीं जा सकता",
 }

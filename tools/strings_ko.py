@@ -1069,4 +1069,6 @@ TRANSLATIONS = {
     "%s was changed while the request was checked – send it again": "요청을 확인하는 동안 %s이(가) 변경되었습니다 – 다시 보내십시오",
     "Tavletta's web page needs JavaScript. The REST API is at /api/v1.": "Tavletta 웹 페이지에는 JavaScript가 필요합니다. REST API는 /api/v1에 있습니다.",
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "웹 페이지 파일이 손상되었거나 없습니다(%s). Tavletta를 다시 설치하거나 --no-web-ui로 시작하세요",
+    "expected a web origin such as https://app.example: %s": "https://app.example 같은 웹 출처가 필요함: %s",
+    "The request cannot be read": "요청을 읽을 수 없습니다",
 }
