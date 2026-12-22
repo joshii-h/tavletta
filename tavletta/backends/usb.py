@@ -25,7 +25,7 @@ from tavletta.backends.base import (
     UsbNotFound,
     UsbPermission,
 )
-from tavletta.backends.devfile import claim, device_error, wait_ready
+from tavletta.backends.devfile import claim, close_device, device_error, wait_ready
 
 SYSFS = Path("/sys/class/usbmisc")
 USB_DEVICES = Path("/sys/bus/usb/devices")  # every USB device, also those that are no printer
@@ -241,9 +241,8 @@ class Connection:
         except (OSError, ValueError):
             pass
         finally:
-            os.close(self.fd)
-            self.fd = -1
-            self.lock.release()
+            fd, self.fd = self.fd, -1
+            close_device(fd, self.lock)
 
     def _read(self, size: int) -> bytes:
         return os.read(self.fd, size)

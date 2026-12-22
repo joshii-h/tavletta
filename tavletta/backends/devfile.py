@@ -8,6 +8,7 @@ import os
 import select
 import threading
 import time
+from contextlib import suppress
 from pathlib import Path
 
 from tavletta.backends.base import PrinterBusy, PrinterError, UsbNotFound
@@ -54,7 +55,7 @@ def open_device(device: Path, deadline: float, denied: type[PrinterError]) -> in
 
 
 def claim(device: Path, wait: float, denied: type[PrinterError]) -> tuple[int, threading.Lock]:
-    """The device file opened, and its lock, held: release it after closing.
+    """The device file opened, and its lock, held until close_device().
     One `wait` for both: another session here (the lock), then another
     program (EBUSY)."""
     deadline = time.monotonic() + wait
@@ -66,6 +67,17 @@ def claim(device: Path, wait: float, denied: type[PrinterError]) -> tuple[int, t
     except BaseException:
         lock.release()
         raise
+
+
+def close_device(fd: int, lock: threading.Lock) -> None:
+    """Close a claimed device file and let the next session have it, also
+    when closing fails (EIO of an unplugged printer): Linux has closed the
+    file all the same."""
+    try:
+        with suppress(OSError):
+            os.close(fd)
+    finally:
+        lock.release()
 
 
 def wait_ready(fd: int, device: Path, writing: bool, deadline: float) -> bool:

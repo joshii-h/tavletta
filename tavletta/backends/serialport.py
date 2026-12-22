@@ -28,7 +28,7 @@ from tavletta.backends.base import (
     SerialPermission,
     UsbNotFound,
 )
-from tavletta.backends.devfile import claim, device_error, wait_ready
+from tavletta.backends.devfile import claim, close_device, device_error, wait_ready
 
 SYSFS = Path("/sys/class/tty")
 DEV = Path("/dev")
@@ -222,9 +222,8 @@ class Port:
             try:
                 _ioctl(self.fd, termios.TIOCNXCL)
             finally:
-                os.close(self.fd)
-                self.fd = -1
-                self.lock.release()
+                fd, self.fd = self.fd, -1
+                close_device(fd, self.lock)
 
     def _wait(self, writing: bool, deadline: float) -> bool:
         """Until the port can be written (else PrinterStalled at the

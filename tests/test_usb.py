@@ -3,6 +3,7 @@ used like a socket (a pseudo terminal stands in for /dev/usb/lp0)."""
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import os
 import select
@@ -14,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tavletta.backends import cab, devfile, usb
+from tavletta.backends import cab, devfile, serialport, usb
 from tavletta.backends.base import (
     FoundPrinter,
     PrinterBusy,
@@ -615,6 +616,30 @@ def test_cab_finds_its_printers_on_usb(sysfs, monkeypatch):
     assert cab.Cab().discover(timeout=0.01) == [
         FoundPrinter("cab SQUIX 4/300 (USB)", "usb://cab/SQUIX%204%2F300?serial=9", "/dev/usb/lp0")
     ]
+
+
+@pytest.mark.parametrize(
+    "open_it", [lambda path: usb.Connection(path, 1.0), serialport.Port], ids=["usb", "serial"]
+)
+def test_an_error_on_closing_frees_the_device(device, monkeypatch, open_it):
+    """EIO of an unplugged printer: the next session is not told that
+    another one uses it."""
+    path, _printer = device
+    connection = open_it(path)
+    fd, real = connection.fd, os.close
+
+    def close(descriptor):
+        real(descriptor)
+        if descriptor == fd:
+            raise OSError(errno.EIO, "Input/output error")
+
+    monkeypatch.setattr(os, "close", close)
+    with contextlib.suppress(OSError):
+        connection.close()
+    monkeypatch.undo()
+    if held := device_lock(path).locked():
+        device_lock(path).release()  # the next test may get the same terminal
+    assert not held
 
 
 def test_the_device_wait_is_applied_once(device, monkeypatch):
