@@ -61,6 +61,7 @@ class Window(Adw.ApplicationWindow):
         self.document.on_change.append(self._on_change)  # first: the sidebar's rows
         self.document.on_state.append(self._show_state)
         self.expand_index = -1
+        self._closed = False  # _shut_down()
         # a toast that undoes the last step (offer_undo()), while it is the last
         self._undo_toast: Adw.Toast | None = None
         self._groups: list[Gtk.Widget] = []
@@ -348,7 +349,10 @@ class Window(Adw.ApplicationWindow):
 
     def after_dialogs(self, callback: Callable[[], object]) -> None:
         """callback() now, or once the open dialog and what follows it are
-        closed (a file opened from outside): never behind one."""
+        closed (a file opened from outside): never behind one, nor in a
+        window closed right after it."""
+        if self._closed:
+            return
         dialog = self.get_visible_dialog()
         if dialog is None:
             callback()
@@ -647,6 +651,7 @@ class Window(Adw.ApplicationWindow):
         shown, none starts any more, and the preview's thread ends after
         the render it is in. On close-request (GTK does not always emit
         destroy for a closed window), again on destroy."""
+        self._closed = True
         self.printer.close()
         self.data.close()
         self.renderer.close()

@@ -420,6 +420,16 @@ def test_a_file_opened_from_outside_waits_for_the_dialog(
     assert image.size == win.backend.prepare(label, options).size  # 25 mm, not 19
 
 
+def test_a_file_waiting_for_a_dialog_does_not_open_in_a_closed_window(window):
+    window.alert("Heading", "", {"cancel": "Cancel"})
+    called = []
+    window.after_dialogs(lambda: called.append(1))
+    assert window.emit("close-request") is True  # closes the dialog only
+    assert window.emit("close-request") is False  # and again at once: the window
+    idle_for(0.2)
+    assert window.get_visible_dialog() is None and called == []
+
+
 def test_help_action_opens_the_documentation(make_window, monkeypatch):
     win = make_window()
     opened = []
