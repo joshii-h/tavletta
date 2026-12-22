@@ -291,6 +291,8 @@ def host_name(host: str) -> str | None:
         parts.port  # noqa: B018 - raises for a port that is no number
     except ValueError:
         return None
+    if "://" not in host and parts.netloc.endswith(":"):  # a port left out
+        return None
     name = parts.hostname or ""
     return str(_ipv6(name) or name) or None
 
@@ -423,13 +425,15 @@ DEFAULT_PORTS = {"ipp": 631, "ipps": 631, "http": 80, "https": 443}
 def queue_key(host: str) -> str:
     """The same printer however its address is written: the case of the
     name, a dot at its end, the default port given or not, an IPv6 address
-    with brackets or without, a serial port by its device or udev's name."""
+    with brackets or without, an IPv4 address written as one ("::ffff:
+    10.0.0.1"), a serial port by its device or udev's name."""
     path = "/dev/" + host if _BARE_PORT.match(host) else host
     if _SERIAL_PORT.match(path):
         return os.path.realpath(path)
     parts = _split(host)
     name = (parts.hostname or "").rstrip(".")
-    name = str(_ipv6(name) or name)
+    ip = _ipv6(name)
+    name = str((ip.ipv4_mapped or ip) if ip else name)
     port = parts.port or DEFAULT_PORTS.get(parts.scheme.lower()) or ""
     return "%s:%s%s" % (name, port, parts.path)
 

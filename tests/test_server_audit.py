@@ -31,6 +31,7 @@ from tavletta.server.service import (
     host_allowed,
     host_name,
     pattern_problem,
+    printer_address,
     queue_key,
     with_address,
 )
@@ -98,9 +99,17 @@ def test_ipv6_addresses_need_no_brackets(host, name):
     assert host_name(host) == name
 
 
+@pytest.mark.parametrize("host", ["[::1]:", "10.0.0.1:", "printer.local:", "printer.local:/x"])
+def test_an_address_with_its_port_left_out_is_none(host):
+    assert host_name(host) is None and printer_address(host) is None
+
+
 def test_one_queue_for_each_printer():
     assert queue_key("2001:db8::5") == queue_key("[2001:DB8:0::5]")
     assert queue_key("ipp://[2001:db8::5]/x") == queue_key("ipp://[2001:db8::5]:631/x")
+    for port in ("", ":9100"):
+        mapped = "[::ffff:10.0.0.1]" + port if port else "::ffff:10.0.0.1"
+        assert queue_key(mapped) == queue_key("10.0.0.1" + port)
     assert queue_key("ttyACM0") == queue_key("/dev/ttyACM0")
     assert queue_key("/dev/ttyACM0") != queue_key("/dev/ttyACM1")
 
