@@ -225,6 +225,26 @@ def test_discover_outdated_results_are_dropped(window, gui_env):
     assert window.get_visible_dialog() is None and window.printer.host is None
 
 
+def test_searches_of_a_closed_window_are_dropped(make_window, gui_env, monkeypatch):
+    """Both answers are on their way when the window closes: nothing is
+    chosen, listed, saved or asked for them."""
+    win = make_window()
+    gui_env.found = found("A")
+    gui_env.found_all = [(gui_env.backend, found("B")[0])]
+    finds, known = gui_env.finds, list(win.printer.found_all)
+    win.printer.discover()
+    win.printer.find_all()
+    title = win.printer.row.get_title()
+    win.document.dirty = False
+    assert win.emit("close-request") is False
+    idle_for(0.3)
+    assert gui_env.finds == finds + 1 and gui_env.discovers  # both searched
+    assert win.printer.found_all == known == []
+    assert win.printer.row.get_title() == title and win.printer.host is None
+    assert gui_env.queries == [] and win.toast_log == []
+    assert Settings.load().data.get("printers", {}).get("vc500w", {}).get("host") is None
+
+
 def test_discover_never_opens_two_choosers(window, gui_env):
     window.printer.discovered(found("A", "B"), window.printer.generation)
     first = window.get_visible_dialog()
