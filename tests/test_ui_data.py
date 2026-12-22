@@ -43,6 +43,7 @@ from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
 from tavletta.serial import SeriesProgress  # noqa: E402
 from tavletta.ui import settings as config  # noqa: E402
 from tavletta.ui import texts  # noqa: E402
+from tavletta.ui.i18n import plain  # noqa: E402
 
 # --- serial labels ----------------------------------------------------------------
 
@@ -103,7 +104,8 @@ def test_choose_data_file(window, file_dialog, rows_csv):
     assert row_titles(window) == ["rows.csv", "Columns"]
     file_row = one(window.data_group, Adw.ActionRow, title="rows.csv")
     assert file_row.get_subtitle() == "Rows: 3 · Columns: 2"
-    assert one(window.data_group, Adw.ActionRow, title="Columns").get_subtitle() == "Name, Code"
+    columns = one(window.data_group, Adw.ActionRow, title="Columns").get_subtitle()
+    assert columns == "\u2068Name\u2069, \u2068Code\u2069"  # each in its own direction
 
 
 def test_stepping_through_the_rows(window, rows_csv):
@@ -131,7 +133,7 @@ def test_stepping_through_the_rows(window, rows_csv):
 def test_unknown_columns_are_named_in_the_status(window, rows_csv):
     window.label.elements[0].text = "{Name} {Price} {Price}"
     attach(window, rows_csv)
-    assert window.preview.status.get_text().endswith(" · No such column: {Price}")
+    assert plain(window.preview.status.get_text()).endswith(" · No such column: {Price}")
 
 
 def test_insert_a_column_into_a_text(window, rows_csv):
@@ -175,7 +177,7 @@ def test_many_columns_are_shortened_in_the_group(window, tmp_path):
     path = tmp_path / "wide.csv"
     path.write_text(",".join("C%d" % i for i in range(15)) + "\n" + ",".join("x" * 15) + "\n")
     attach(window, path)
-    columns = one(window.data_group, Adw.ActionRow, title="Columns").get_subtitle()
+    columns = plain(one(window.data_group, Adw.ActionRow, title="Columns").get_subtitle())
     assert columns.startswith("C0, C1,") and columns.endswith("C11, …")
 
 
@@ -494,7 +496,7 @@ def test_column_names_are_shown_as_text(window, tmp_path):
     path.write_text("first_name,A&B,<b>x</b>\n1,2,3\n")
     attach(window, path)
     row = one(window.data_group, Adw.ActionRow, title="Columns")
-    assert shown_subtitle(row) == "first_name, A&B, <b>x</b>"
+    assert plain(shown_subtitle(row)) == "first_name, A&B, <b>x</b>"
     menu = one(window.sidebar, Gtk.MenuButton, tooltip="Insert column").get_menu_model()
     labels = [menu.get_item_attribute_value(i, "label").unpack() for i in range(3)]
     assert labels == ["first__name", "A&B", "<b>x</b>"]
@@ -576,7 +578,7 @@ def test_rows_whose_codes_cannot_be_drawn_are_named_before_printing(ean_series, 
     assert printed(ean_series)
     dialog = ean_series.get_visible_dialog()
     assert dialog.get_heading() == "Rows that cannot be printed"
-    assert dialog.get_body().endswith("\n\nRows: 2, 3")
+    assert plain(dialog.get_body()).endswith("\n\nRows: 2, 3")
     assert gui_env.prints == []  # nothing printed
     respond(dialog, "skip")
     assert printed(ean_series)
@@ -585,13 +587,11 @@ def test_rows_whose_codes_cannot_be_drawn_are_named_before_printing(ean_series, 
 
 
 def test_only_unprintable_rows_offer_no_skipping(ean_series, gui_env, monkeypatch):
-    from tavletta.ui import printing
-
-    monkeypatch.setattr(printing, "ROWS_LISTED", 1)
+    monkeypatch.setattr(texts, "ROWS_LISTED", 1)
     ean_series.print_flow.start_series(PrintOptions(), range(1, 3))
     assert printed(ean_series)
     dialog = ean_series.get_visible_dialog()
-    assert dialog.get_body().endswith("Rows: 2, …")
+    assert plain(dialog.get_body()).endswith("Rows: 2, …")
     assert not dialog.has_response("skip")
     respond(dialog, "cancel")
     assert gui_env.prints == []

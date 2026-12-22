@@ -16,7 +16,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from tavletta.sheets import COMMON_PAPERS, Sheet, search  # noqa: E402
-from tavletta.ui.i18n import _, isolate  # noqa: E402
+from tavletta.ui.i18n import _, list_text  # noqa: E402
 from tavletta.ui.widgets import boxed_list, fill_dialog, spin_row  # noqa: E402
 from tavletta.units import Unit  # noqa: E402
 
@@ -54,7 +54,7 @@ def positions_text(positions: Iterable[int], count: int) -> str:
 
 def numbers_text(positions: Iterable[int]) -> str:
     """Positions for people: "1, 2, 5" (counted from 1)."""
-    return ", ".join(str(p + 1) for p in sorted(positions))
+    return list_text(p + 1 for p in sorted(positions))
 
 
 # --- the sheet as a picture --------------------------------------------------------
@@ -385,6 +385,6 @@ class PositionsDialog:
 
 def margins_note(positions: list[int]) -> str:
     # translators: %s is a list of position numbers on the sheet, e.g. "1, 2, 3"
-    return _("Labels %s reach into the margin the printer cannot print on") % isolate(
-        numbers_text(positions)
+    return _("Labels %s reach into the margin the printer cannot print on") % numbers_text(
+        positions
     )

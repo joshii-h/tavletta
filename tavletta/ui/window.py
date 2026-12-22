@@ -66,8 +66,9 @@ from tavletta.ui.symbols import SymbolChooser  # noqa: E402
 from tavletta.ui.texts import (  # noqa: E402
     error_details,
     image_from_path,
+    unknown_columns_text,
     unknown_file_text,
-    warning_text,
+    warnings_text,
 )
 from tavletta.ui.variables import CounterGroup  # noqa: E402
 from tavletta.units import Unit, unit_for  # noqa: E402
@@ -923,11 +924,9 @@ class Window(Adw.ApplicationWindow):
             parts.append(_("content scaled down to fit"))
         parts.extend(self._limit_texts(rendered))
         if rendered.warnings:
-            problems = "; ".join(warning_text(w) for w in rendered.warnings)
-            parts.append(_("Problem: %s") % problems)
+            parts.append(_("Problem: %s") % warnings_text(rendered.warnings))
         if unknown := unknown_columns(self.label, self.data.columns) if self.data.active else []:
-            names = ", ".join("{%s}" % name for name in unknown)
-            parts.append(_("No such column: %s") % names)
+            parts.append(unknown_columns_text(unknown))
         return " · ".join(parts) + self._sheet_status()
 
     def _sheet_status(self) -> str:

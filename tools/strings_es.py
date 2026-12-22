@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "El token se muestra solo esta vez; %s guarda solo su hash.",
     "Choose a printer by its name": "Elija una impresora por su nombre",
     "This access token may not do this": "Este token de acceso no puede hacer esto",
-    "At most %d copies on this printer": "Como máximo %d copias en esta impresora",
+    "At most %d copy on this printer": (
+        "Como máximo %d copia en esta impresora",
+        "Como máximo %d copias en esta impresora",
+    ),
     "Printers are chosen by name: leave out host": "Las impresoras se eligen por su nombre: omita host",
     "The request took too long": "La solicitud tardó demasiado",
     "Send the header %s with this request": "Envíe la cabecera %s con esta solicitud",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "el mismo token dos veces",
     "%s can be changed by every user of this computer: chmod 600 it": "%s puede ser modificado por cualquier usuario de este equipo: aplíquele chmod 600",
     "%s is in use by another program – try again later": "%s está en uso por otro programa: inténtelo de nuevo más tarde",
-    "At most %d labels in one print job": "Como máximo %d etiquetas en un trabajo de impresión",
+    "At most %d label in one print job": (
+        "Como máximo %d etiqueta en un trabajo de impresión",
+        "Como máximo %d etiquetas en un trabajo de impresión",
+    ),
     "The server is busy – try again later": "El servidor está ocupado: inténtelo de nuevo más tarde",
     "The request has more than one Content-Length": "La solicitud tiene más de un Content-Length",
     "The request body is incomplete": "El cuerpo de la solicitud está incompleto",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "Etiquetas por trabajo",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Etiquetas de una serie enviadas a la impresora como un solo trabajo, que imprime sin detenerse entre ellas. Detener y cancelar surten efecto entre trabajos: un trabajo ya empezado se imprime entero. Redúzcalo si la impresora se queda sin memoria.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "La impresora se ha quedado sin memoria para el trabajo. Reduzca «%s» en los ajustes de la impresora y vuelva a intentarlo.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "El trabajo se envió, pero su resultado es desconocido: %(n)d de %(total)d etiquetas impresas con seguridad, hasta %(most)d puede que sí.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "El trabajo se envió, pero su resultado es desconocido: puede que se hayan impreso hasta %(most)d de %(total)d etiquetas.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "El trabajo se envió, pero su resultado es desconocido: %(n)d de %(total)d etiqueta impresa con seguridad, hasta %(most)d puede que sí.",
+        "El trabajo se envió, pero su resultado es desconocido: %(n)d de %(total)d etiquetas impresas con seguridad, hasta %(most)d puede que sí.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "El trabajo se envió, pero su resultado es desconocido: puede que se haya impreso hasta %(most)d de %(total)d etiqueta.",
+        "El trabajo se envió, pero su resultado es desconocido: puede que se hayan impreso hasta %(most)d de %(total)d etiquetas.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "Puede que la fila %(row)d y las siguientes ya se hayan impreso: si continúa desde ella, puede que se impriman dos veces.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc no está disponible en el Flatpak: para usarlo, instale Tavletta desde el paquete deb o rpm, la imagen de contenedor o con pip",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--oidc con --trusted-proxy necesita public_url en los ajustes de OIDC: la dirección en la que se abre la página web",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Los archivos de la página web están dañados o faltan (%s): reinstale Tavletta o inícielo con --no-web-ui",
     "expected a web origin such as https://app.example: %s": "se esperaba un origen web como https://app.example: %s",
     "The request cannot be read": "No se puede leer la solicitud",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

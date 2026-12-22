@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "टोकन केवल इसी एक बार दिखाया जाता है; %s केवल उसका हैश रखता है।",
     "Choose a printer by its name": "प्रिंटर को उसके नाम से चुनें",
     "This access token may not do this": "यह एक्सेस टोकन ऐसा नहीं कर सकता",
-    "At most %d copies on this printer": "इस प्रिंटर पर अधिकतम %d प्रतियाँ",
+    "At most %d copy on this printer": (
+        "इस प्रिंटर पर अधिकतम %d प्रति",
+        "इस प्रिंटर पर अधिकतम %d प्रतियाँ",
+    ),
     "Printers are chosen by name: leave out host": "प्रिंटर नाम से चुने जाते हैं: host छोड़ दें",
     "The request took too long": "अनुरोध में बहुत अधिक समय लगा",
     "Send the header %s with this request": "इस अनुरोध के साथ हेडर %s भेजें",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "एक ही टोकन दो बार",
     "%s can be changed by every user of this computer: chmod 600 it": "%s को इस कंप्यूटर का हर उपयोगकर्ता बदल सकता है: उस पर chmod 600 चलाएँ",
     "%s is in use by another program – try again later": "%s किसी अन्य प्रोग्राम द्वारा उपयोग में है – बाद में फिर से प्रयास करें",
-    "At most %d labels in one print job": "एक प्रिंट जॉब में अधिकतम %d लेबल",
+    "At most %d label in one print job": (
+        "एक प्रिंट जॉब में अधिकतम %d लेबल",
+        "एक प्रिंट जॉब में अधिकतम %d लेबल",
+    ),
     "The server is busy – try again later": "सर्वर व्यस्त है – बाद में फिर से प्रयास करें",
     "The request has more than one Content-Length": "अनुरोध में एक से अधिक Content-Length है",
     "The request body is incomplete": "अनुरोध बॉडी अधूरी है",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "प्रति जॉब लेबल",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "किसी सीरीज़ के लेबल जो प्रिंटर को एक ही जॉब के रूप में भेजे जाते हैं और बीच में रुके बिना प्रिंट होते हैं। रोकना और रद्द करना जॉब के बीच लागू होता है: शुरू हो चुका जॉब पूरा प्रिंट होता है। प्रिंटर की मेमोरी कम पड़े तो यह मान घटाएँ।",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "इस जॉब के लिए प्रिंटर की मेमोरी कम पड़ गई। प्रिंटर सेटिंग्स में “%s” घटाएँ, फिर दोबारा कोशिश करें।",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "जॉब भेजा गया, लेकिन उसका परिणाम अज्ञात है: %(total)d में से %(n)d लेबल निश्चित रूप से प्रिंट हुए, शायद %(most)d तक।",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "जॉब भेजा गया, लेकिन उसका परिणाम अज्ञात है: %(total)d में से %(most)d तक लेबल प्रिंट हुए हो सकते हैं।",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "जॉब भेजा गया, लेकिन उसका परिणाम अज्ञात है: %(total)d में से %(n)d लेबल निश्चित रूप से प्रिंट हुआ, शायद %(most)d तक।",
+        "जॉब भेजा गया, लेकिन उसका परिणाम अज्ञात है: %(total)d में से %(n)d लेबल निश्चित रूप से प्रिंट हुए, शायद %(most)d तक।",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "जॉब भेजा गया, लेकिन उसका परिणाम अज्ञात है: %(total)d में से %(most)d तक लेबल प्रिंट हुआ हो सकता है।",
+        "जॉब भेजा गया, लेकिन उसका परिणाम अज्ञात है: %(total)d में से %(most)d तक लेबल प्रिंट हुए हो सकते हैं।",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "पंक्ति %(row)d और उसके बाद की पंक्तियाँ शायद पहले ही प्रिंट हो चुकी हैं: वहाँ से जारी रखने पर वे दो बार प्रिंट हो सकती हैं।",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc Flatpak में उपलब्ध नहीं है: इसके लिए Tavletta को deb या rpm पैकेज, कंटेनर इमेज या pip से इंस्टॉल करें",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--trusted-proxy के साथ --oidc को OIDC सेटिंग्स में public_url चाहिए: वह पता जिस पर वेब पेज खोला जाता है",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "वेब पेज की फ़ाइलें खराब हैं या मौजूद नहीं हैं (%s): Tavletta को फिर से इंस्टॉल करें, या --no-web-ui के साथ शुरू करें",
     "expected a web origin such as https://app.example: %s": "https://app.example जैसा वेब ऑरिजिन अपेक्षित है: %s",
     "The request cannot be read": "अनुरोध पढ़ा नहीं जा सकता",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

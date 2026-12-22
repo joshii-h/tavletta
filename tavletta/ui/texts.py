@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import errno
 import io
+from collections.abc import Iterable, Sequence
 from datetime import date
 from pathlib import Path
 
@@ -26,11 +27,12 @@ from tavletta.render import RenderWarning
 from tavletta.shipping.detect import Detection
 from tavletta.shipping.source import SourceError
 from tavletta.shipping.targets import Target
-from tavletta.ui.i18n import _, isolate, month_name, pgettext
+from tavletta.ui.i18n import _, isolate, list_text, month_name, ngettext, pgettext
 from tavletta.units import Unit, unit_for
 
 # cassettes older than this get a hint: old ZINK paper prints paler
 OLD_CASSETTE_DAYS = 2 * 365
+ROWS_LISTED = 20  # rows named in a message; more are "…"
 
 
 # Choices as (key, text), made when they are shown: the print server answers
@@ -580,6 +582,38 @@ def warning_text(warning: RenderWarning) -> str:
     return texts.get(warning.key, warning.key) % warning.params
 
 
+def warnings_text(warnings: Iterable[RenderWarning]) -> str:
+    """Several problems in one line."""
+    # translators: between the sentences of a list of problems
+    return pgettext("list separator", "; ").join(warning_text(w) for w in warnings)
+
+
+def unknown_columns_text(names: Iterable[str]) -> str:
+    """Placeholders of a label the data file has no column for."""
+    return _("No such column: %s") % list_text("{%s}" % name for name in names)
+
+
+def unprintable_rows_text(rows: Sequence[int], separator: str) -> str:
+    """Rows whose codes cannot be drawn, the first ROWS_LISTED by number."""
+    shown = [*rows[:ROWS_LISTED], *(["…"] if len(rows) > ROWS_LISTED else [])]
+    return (
+        _(
+            "The barcode or QR code of these rows cannot be made from their values, for "
+            "example an EAN-13 with letters or an empty cell. Correct the data file and read "
+            "it again, or print without these rows."
+        )
+        + separator
+        + _("Rows: %s") % list_text(shown)
+    )
+
+
+def too_many_labels_text(limit: int) -> str:
+    return (
+        ngettext("At most %d label in one print job", "At most %d labels in one print job", limit)
+        % limit
+    )
+
+
 def printer_error_text(error: Exception, unit: Unit) -> str:
     """What went wrong and what to do, for any error from a backend."""
     if not isinstance(error, PrinterError):
@@ -591,14 +625,20 @@ def printer_error_text(error: Exception, unit: Unit) -> str:
         # the job was sent, but the printer could not tell what it printed
         total = error.params.get("copies", most)
         if printed:
-            done = _(
+            done = ngettext(
+                "The job was sent, but its outcome is unknown: %(n)d of %(total)d label "
+                "printed for certain, up to %(most)d may have.",
                 "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels "
-                "printed for certain, up to %(most)d may have."
+                "printed for certain, up to %(most)d may have.",
+                total,
             )
         else:
-            done = _(
+            done = ngettext(
                 "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d "
-                "labels may have printed."
+                "label may have printed.",
+                "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d "
+                "labels may have printed.",
+                total,
             )
         text += " " + done % {"n": printed, "most": most, "total": total}
     elif printed:  # some of the copies (or sheets) came out before the problem

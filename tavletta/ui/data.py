@@ -18,7 +18,7 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from tavletta.merge import Book, MergeError, read_book  # noqa: E402
 from tavletta.model import Label, data_inside  # noqa: E402
 from tavletta.serial import Cursor, filled, insertable, placeholder  # noqa: E402
-from tavletta.ui.i18n import _  # noqa: E402
+from tavletta.ui.i18n import _, list_text  # noqa: E402
 from tavletta.ui.texts import data_error_text  # noqa: E402
 from tavletta.ui.widgets import file_filters, flat_button, menu_item, pick_local_file  # noqa: E402
 
@@ -280,7 +280,7 @@ class DataGroup(Adw.PreferencesGroup):
                 ["…"] if len(data.columns) > COLUMNS_SHOWN else []
             )
             row = Adw.ActionRow(
-                title=_("Columns"), subtitle=GLib.markup_escape_text(", ".join(columns))
+                title=_("Columns"), subtitle=GLib.markup_escape_text(list_text(columns))
             )
             row.set_subtitle_selectable(True)
             self.add(row)

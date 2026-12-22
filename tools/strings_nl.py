@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "Het token wordt alleen deze ene keer getoond; %s bewaart alleen de hash ervan.",
     "Choose a printer by its name": "Kies een printer op naam",
     "This access token may not do this": "Dit toegangstoken mag dit niet",
-    "At most %d copies on this printer": "Maximaal %d exemplaren op deze printer",
+    "At most %d copy on this printer": (
+        "Maximaal %d exemplaar op deze printer",
+        "Maximaal %d exemplaren op deze printer",
+    ),
     "Printers are chosen by name: leave out host": "Printers worden op naam gekozen: laat host weg",
     "The request took too long": "Het verzoek duurde te lang",
     "Send the header %s with this request": "Stuur de header %s mee met dit verzoek",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "hetzelfde token twee keer",
     "%s can be changed by every user of this computer: chmod 600 it": "%s kan door elke gebruiker van deze computer worden gewijzigd: pas er chmod 600 op toe",
     "%s is in use by another program – try again later": "%s wordt door een ander programma gebruikt – probeer het later opnieuw",
-    "At most %d labels in one print job": "Maximaal %d etiketten in één afdruktaak",
+    "At most %d label in one print job": (
+        "Maximaal %d etiket in één afdruktaak",
+        "Maximaal %d etiketten in één afdruktaak",
+    ),
     "The server is busy – try again later": "De server is bezet – probeer het later opnieuw",
     "The request has more than one Content-Length": "Het verzoek heeft meer dan één Content-Length",
     "The request body is incomplete": "De verzoekinhoud is onvolledig",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "Etiketten per taak",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Etiketten van een reeks die als één taak naar de printer gaan en zonder te stoppen worden afgedrukt. Stoppen en annuleren werken tussen taken: een begonnen taak wordt volledig afgedrukt. Verlaag de waarde als het geheugen van de printer vol raakt.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "Het geheugen van de printer is vol voor deze taak. Verlaag „%s” in de printerinstellingen en probeer het opnieuw.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "De taak is verzonden, maar de uitkomst is onbekend: %(n)d van %(total)d etiketten zeker afgedrukt, mogelijk tot %(most)d.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "De taak is verzonden, maar de uitkomst is onbekend: mogelijk zijn tot %(most)d van %(total)d etiketten afgedrukt.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "De taak is verzonden, maar de uitkomst is onbekend: %(n)d van %(total)d etiket zeker afgedrukt, mogelijk tot %(most)d.",
+        "De taak is verzonden, maar de uitkomst is onbekend: %(n)d van %(total)d etiketten zeker afgedrukt, mogelijk tot %(most)d.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "De taak is verzonden, maar de uitkomst is onbekend: mogelijk is tot %(most)d van %(total)d etiket afgedrukt.",
+        "De taak is verzonden, maar de uitkomst is onbekend: mogelijk zijn tot %(most)d van %(total)d etiketten afgedrukt.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "Rij %(row)d en de rijen erna zijn mogelijk al afgedrukt: als je vanaf die rij verdergaat, worden ze misschien twee keer afgedrukt.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc is niet beschikbaar in de Flatpak: installeer Tavletta daarvoor via het deb- of rpm-pakket, de containerimage of met pip",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--oidc met --trusted-proxy heeft public_url nodig in de OIDC-instellingen: het adres waarop de webpagina wordt geopend",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "De bestanden van de webpagina zijn beschadigd of ontbreken (%s): installeer Tavletta opnieuw of start met --no-web-ui",
     "expected a web origin such as https://app.example: %s": "web-origin verwacht zoals https://app.example: %s",
     "The request cannot be read": "De aanvraag kan niet worden gelezen",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

@@ -59,7 +59,7 @@ from typing import Any
 
 from tavletta.backends import get_backend
 from tavletta.backends.base import Backend, Choice, ColorAdjust, Count, Distance, Level, Toggle
-from tavletta.ui.i18n import _
+from tavletta.ui.i18n import _, list_text, plain
 
 log = logging.getLogger(__name__)
 
@@ -77,9 +77,8 @@ class ConfigError(Exception):
 
 
 def _problem(path: Path, key: str, problem: str) -> ConfigError:
-    return ConfigError(
-        _("%(file)s: %(key)s: %(problem)s") % {"file": path, "key": key, "problem": problem}
-    )
+    text = _("%(file)s: %(key)s: %(problem)s") % {"file": path, "key": key, "problem": problem}
+    return ConfigError(plain(text))  # for the terminal and the log
 
 
 def read_toml(path: Path) -> dict:
@@ -147,7 +146,7 @@ class _Table:
     def choice(self, key: str, allowed: tuple[str, ...]) -> str | None:
         value = self.data.pop(key, None)
         if value is not None and value not in allowed:
-            raise self.fail(key, _("expected one of: %s") % ", ".join(allowed))
+            raise self.fail(key, _("expected one of: %s") % list_text(allowed))
         return value
 
     def done(self) -> None:

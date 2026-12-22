@@ -1,11 +1,11 @@
-"""Translation helpers: the catalogue, plural-free lookups, RTL and documentation links."""
+"""Translation helpers: the catalogue, plurals, lists, RTL and documentation links."""
 
 from __future__ import annotations
 
 import contextlib
 import gettext
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
@@ -47,6 +47,11 @@ def N_(message: str) -> str:  # noqa: N802 (the gettext name)
 def pgettext(context: str, message: str) -> str:
     """A translation with context, for words with several meanings ("May")."""
     return _catalog().pgettext(context, message)
+
+
+def ngettext(singular: str, plural: str, n: int) -> str:
+    """The form for the number n: languages have one to six of them."""
+    return _catalog().ngettext(singular, plural, n)
 
 
 def _quality(params: str) -> float:
@@ -120,6 +125,18 @@ def translation_is_rtl(translation=TRANSLATION) -> bool:
 def isolate(text: str) -> str:
     """Wrap left-to-right content (links, codes) so it stays intact in RTL text."""
     return "\u2068" + text + "\u2069"
+
+
+def plain(text: str) -> str:
+    """Without the marks of isolate(): a terminal may show them as boxes."""
+    return text.replace("\u2068", "").replace("\u2069", "")
+
+
+def list_text(items: Iterable[object]) -> str:
+    """Names or numbers as a list: "1, 2, 5". Each keeps its own direction,
+    the order of the list is the text's (right to left in Arabic)."""
+    # translators: between the items of a list, e.g. "1, 2, 5"
+    return pgettext("list separator", ", ").join(isolate(str(item)) for item in items)
 
 
 DOCS_URL = "https://tavletta.joshuahirsig.xyz"

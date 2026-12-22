@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "Pääsuluba näidatakse ainult seekord; %s hoiab alles ainult selle räsi.",
     "Choose a printer by its name": "Vali printer selle nime järgi",
     "This access token may not do this": "See pääsuluba ei tohi seda teha",
-    "At most %d copies on this printer": "Sellel printeril kuni %d eksemplari",
+    "At most %d copy on this printer": (
+        "Sellel printeril kuni %d eksemplar",
+        "Sellel printeril kuni %d eksemplari",
+    ),
     "Printers are chosen by name: leave out host": "Printerid valitakse nime järgi: jäta host välja",
     "The request took too long": "Päring võttis liiga kaua aega",
     "Send the header %s with this request": "Saada selle päringuga päis %s",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "sama pääsuluba kaks korda",
     "%s can be changed by every user of this computer: chmod 600 it": "%s on selle arvuti kõigi kasutajate poolt muudetav: rakenda sellele chmod 600",
     "%s is in use by another program – try again later": "%s on teise programmi kasutuses – proovi hiljem uuesti",
-    "At most %d labels in one print job": "Ühes prinditöös kuni %d silti",
+    "At most %d label in one print job": (
+        "Ühes prinditöös kuni %d silt",
+        "Ühes prinditöös kuni %d silti",
+    ),
     "The server is busy – try again later": "Server on hõivatud – proovi hiljem uuesti",
     "The request has more than one Content-Length": "Päringul on rohkem kui üks Content-Length",
     "The request body is incomplete": "Päringu sisu on poolik",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "Silte töö kohta",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Seeria sildid, mis saadetakse printerile ühe tööna ja prinditakse vahepeal peatumata. Peatamine ja tühistamine mõjuvad tööde vahel: alustatud töö prinditakse lõpuni. Vähenda väärtust, kui printeri mälu saab otsa.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "Printeri mälu sai töö jaoks otsa. Vähenda printeri seadetes väärtust „%s“ ja proovi uuesti.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "Töö saadeti, kuid selle tulemus on teadmata: %(n)d/%(total)d silti kindlasti prinditud, kuni %(most)d võib-olla.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "Töö saadeti, kuid selle tulemus on teadmata: prinditud võib olla kuni %(most)d/%(total)d silti.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "Töö saadeti, kuid selle tulemus on teadmata: %(n)d/%(total)d silt kindlasti prinditud, kuni %(most)d võib-olla.",
+        "Töö saadeti, kuid selle tulemus on teadmata: %(n)d/%(total)d silti kindlasti prinditud, kuni %(most)d võib-olla.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "Töö saadeti, kuid selle tulemus on teadmata: prinditud võib olla kuni %(most)d/%(total)d silt.",
+        "Töö saadeti, kuid selle tulemus on teadmata: prinditud võib olla kuni %(most)d/%(total)d silti.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "Rida %(row)d ja sellele järgnevad read võivad olla juba prinditud: sealt jätkates võidakse need kaks korda printida.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc pole Flatpakis saadaval: paigalda Tavletta selleks deb- või rpm-paketist, konteineri kujutisest või pip-iga",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--oidc koos --trusted-proxy-ga vajab OIDC seadetes public_url-i: aadressi, millelt veebileht avatakse",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Veebilehe failid on vigased või puuduvad (%s): paigaldage Tavletta uuesti või käivitage see võtmega --no-web-ui",
     "expected a web origin such as https://app.example: %s": "oodati veebipäritolu, nt https://app.example: %s",
     "The request cannot be read": "Päringut ei saa lugeda",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

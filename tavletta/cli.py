@@ -68,7 +68,7 @@ from tavletta.serial import (
 )
 from tavletta.sheets import find as find_sheet
 from tavletta.sheets.layout import MAX_LABELS, SheetJob
-from tavletta.ui.i18n import _
+from tavletta.ui.i18n import _, list_text, plain
 from tavletta.ui.settings import PrinterSettings, Settings
 from tavletta.ui.texts import (
     data_error_text,
@@ -78,6 +78,9 @@ from tavletta.ui.texts import (
     printer_error_text,
     save_error_text,
     series_stop_text,
+    too_many_labels_text,
+    unknown_columns_text,
+    unprintable_rows_text,
     warning_text,
 )
 from tavletta.units import Unit, unit_for
@@ -195,7 +198,7 @@ def parser() -> argparse.ArgumentParser:
         description=_("Print a label file without opening a window."),
     )
     print_.add_argument("file", metavar="FILE", type=Path, help=_("the label (.tavletta)"))
-    ids = ", ".join(b.id for b in backends())
+    ids = plain(list_text(b.id for b in backends()))
     print_.add_argument(
         "--printer", metavar="ID", help=_("printer model, by default the label's: %s") % ids
     )
@@ -643,7 +646,7 @@ def _say(message: str) -> None:
     if stderr is None:
         return
     with contextlib.suppress(OSError, ValueError):
-        stderr.write("tavletta: " + message + "\n")
+        stderr.write("tavletta: " + plain(message) + "\n")
         stderr.flush()
 
 
@@ -969,7 +972,7 @@ def _job(args, settings: Settings | None, now: datetime | None):
     columns = rows[indexes[0]] if rows else None
     sheet = _sheet_job(label, backend, choices, args.copies * max(1, len(indexes)))
     if sheet is not None and sheet.count > MAX_LABELS:  # refused by the job too
-        raise CliError(_("At most %d labels in one print job") % MAX_LABELS, EXIT_USAGE)
+        raise CliError(too_many_labels_text(MAX_LABELS), EXIT_USAGE)
     job = Job(backend, label, options, printer.safe_mm, values, columns, sheet)
     series = None
     if rows:
@@ -1061,20 +1064,9 @@ def _check_rows(series: Series) -> None:
     """Placeholders without a column and codes that cannot be drawn would
     print wrongly: refused, as variables are."""
     if unknown := unknown_columns(series.label, list(series.rows[0])):
-        names = ", ".join("{%s}" % name for name in unknown)
-        raise CliError(_("No such column: %s") % names, EXIT_LABEL)
+        raise CliError(unknown_columns_text(unknown), EXIT_LABEL)
     if bad := unprintable_rows(series.label, series.rows, series.indexes, series.values):
-        shown = ", ".join(str(row) for row in bad[:20]) + (", …" if len(bad) > 20 else "")
-        raise CliError(
-            _(
-                "The barcode or QR code of these rows cannot be made from their values, for "
-                "example an EAN-13 with letters or an empty cell. Correct the data file and read "
-                "it again, or print without these rows."
-            )
-            + " "
-            + _("Rows: %s") % shown,
-            EXIT_LABEL,
-        )
+        raise CliError(unprintable_rows_text(bad, " "), EXIT_LABEL)
 
 
 @contextlib.contextmanager
@@ -1165,8 +1157,7 @@ def _check_labels(job: Job, info: PrinterInfo, settings: Settings, options: Prin
     (job.other_labels()); printed anyway."""
     other = other_labels(job.backend, job.label, info, options.settings)
     if other:
-        text = other_labels_text(other, unit_for(settings.units))
-        _say(text.replace("\u2068", "").replace("\u2069", ""))  # no bidi marks
+        _say(other_labels_text(other, unit_for(settings.units)))
 
 
 QUERY_WAIT = 5.0  # seconds the command line waits for the printer's answer

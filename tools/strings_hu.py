@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "A token csak most, egyetlen alkalommal jelenik meg; a(z) %s csak a hash-ét tárolja.",
     "Choose a printer by its name": "Válasszon nyomtatót a neve alapján",
     "This access token may not do this": "Ez a hozzáférési token ezt nem teheti meg",
-    "At most %d copies on this printer": "Ezen a nyomtatón legfeljebb %d példány",
+    "At most %d copy on this printer": (
+        "Ezen a nyomtatón legfeljebb %d példány",
+        "Ezen a nyomtatón legfeljebb %d példány",
+    ),
     "Printers are chosen by name: leave out host": "A nyomtatókat név szerint kell választani: hagyja el a host mezőt",
     "The request took too long": "A kérés túl sokáig tartott",
     "Send the header %s with this request": "Küldje el a(z) %s fejlécet ezzel a kéréssel",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "ugyanaz a token kétszer",
     "%s can be changed by every user of this computer: chmod 600 it": "%s fájlt a számítógép bármely felhasználója módosíthatja: futtassa rá a chmod 600 parancsot",
     "%s is in use by another program – try again later": "%s fájlt egy másik program használja – próbálja újra később",
-    "At most %d labels in one print job": "Egy nyomtatási feladatban legfeljebb %d címke",
+    "At most %d label in one print job": (
+        "Egy nyomtatási feladatban legfeljebb %d címke",
+        "Egy nyomtatási feladatban legfeljebb %d címke",
+    ),
     "The server is busy – try again later": "A kiszolgáló foglalt – próbálja újra később",
     "The request has more than one Content-Length": "A kérésben több Content-Length is szerepel",
     "The request body is incomplete": "A kérés törzse hiányos",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "Címke feladatonként",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Egy sorozat címkéi, amelyeket egyetlen feladatként kap a nyomtató, és megállás nélkül nyomtat ki. A leállítás és a megszakítás a feladatok között lép életbe: a megkezdett feladat teljesen kinyomtatódik. Csökkentse az értéket, ha elfogy a nyomtató memóriája.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "A nyomtató memóriája nem elég a feladathoz. Csökkentse ezt a nyomtató beállításaiban: „%s”, majd próbálja újra.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "A feladat elküldve, de az eredménye ismeretlen: %(n)d / %(total)d címke biztosan kinyomtatva, legfeljebb %(most)d talán.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "A feladat elküldve, de az eredménye ismeretlen: legfeljebb %(most)d / %(total)d címke nyomtatódhatott ki.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "A feladat elküldve, de az eredménye ismeretlen: %(n)d / %(total)d címke biztosan kinyomtatva, legfeljebb %(most)d talán.",
+        "A feladat elküldve, de az eredménye ismeretlen: %(n)d / %(total)d címke biztosan kinyomtatva, legfeljebb %(most)d talán.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "A feladat elküldve, de az eredménye ismeretlen: legfeljebb %(most)d / %(total)d címke nyomtatódhatott ki.",
+        "A feladat elküldve, de az eredménye ismeretlen: legfeljebb %(most)d / %(total)d címke nyomtatódhatott ki.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "A(z) %(row)d. sor és az utána következők talán már kinyomtatódtak: ha innen folytatja, kétszer nyomtatódhatnak ki.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "Az --oidc nem érhető el a Flatpakban: ehhez telepítse a Tavlettát a deb vagy rpm csomagból, a konténerképből vagy pip-pel",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "Az --oidc a --trusted-proxy kapcsolóval public_url-t igényel az OIDC-beállításokban: azt a címet, ahol a weboldalt megnyitják",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "A weboldal fájljai sérültek vagy hiányoznak (%s): telepítse újra a Tavlettát, vagy indítsa a --no-web-ui kapcsolóval",
     "expected a web origin such as https://app.example: %s": "webes eredet várható, pl. https://app.example: %s",
     "The request cannot be read": "A kérés nem olvasható",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

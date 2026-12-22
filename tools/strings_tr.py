@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "Belirteç yalnızca bu kez gösterilir; %s yalnızca karmasını saklar.",
     "Choose a printer by its name": "Bir yazıcıyı adıyla seçin",
     "This access token may not do this": "Bu erişim belirtecinin buna izni yok",
-    "At most %d copies on this printer": "Bu yazıcıda en fazla %d kopya",
+    "At most %d copy on this printer": (
+        "Bu yazıcıda en fazla %d kopya",
+        "Bu yazıcıda en fazla %d kopya",
+    ),
     "Printers are chosen by name: leave out host": "Yazıcılar adla seçilir: host alanını belirtmeyin",
     "The request took too long": "İstek çok uzun sürdü",
     "Send the header %s with this request": "Bu istekle birlikte %s başlığını gönderin",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "aynı belirteç iki kez",
     "%s can be changed by every user of this computer: chmod 600 it": "%s bu bilgisayarın her kullanıcısı tarafından değiştirilebilir: ona chmod 600 uygulayın",
     "%s is in use by another program – try again later": "%s başka bir program tarafından kullanılıyor – daha sonra yeniden deneyin",
-    "At most %d labels in one print job": "Bir yazdırma işinde en fazla %d etiket",
+    "At most %d label in one print job": (
+        "Bir yazdırma işinde en fazla %d etiket",
+        "Bir yazdırma işinde en fazla %d etiket",
+    ),
     "The server is busy – try again later": "Sunucu meşgul – daha sonra yeniden deneyin",
     "The request has more than one Content-Length": "İstekte birden fazla Content-Length var",
     "The request body is incomplete": "İstek gövdesi eksik",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "İş başına etiket",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Bir serinin yazıcıya tek iş olarak gönderilen ve aralarında durmadan basılan etiketleri. Durdurma ve iptal işler arasında geçerli olur: başlamış bir iş tamamen basılır. Yazıcının belleği yetmezse değeri düşürün.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "Yazıcının belleği bu iş için yetmedi. Yazıcı ayarlarında “%s” değerini düşürüp yeniden deneyin.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "İş gönderildi, ancak sonucu bilinmiyor: %(total)d etiketten %(n)d tanesi kesin olarak yazdırıldı, %(most)d taneye kadar yazdırılmış olabilir.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "İş gönderildi, ancak sonucu bilinmiyor: %(total)d etiketten %(most)d taneye kadar yazdırılmış olabilir.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "İş gönderildi, ancak sonucu bilinmiyor: %(total)d etiketten %(n)d tanesi kesin olarak yazdırıldı, %(most)d taneye kadar yazdırılmış olabilir.",
+        "İş gönderildi, ancak sonucu bilinmiyor: %(total)d etiketten %(n)d tanesi kesin olarak yazdırıldı, %(most)d taneye kadar yazdırılmış olabilir.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "İş gönderildi, ancak sonucu bilinmiyor: %(total)d etiketten %(most)d taneye kadar yazdırılmış olabilir.",
+        "İş gönderildi, ancak sonucu bilinmiyor: %(total)d etiketten %(most)d taneye kadar yazdırılmış olabilir.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "%(row)d. satır ve sonrakiler zaten yazdırılmış olabilir: oradan devam etmek onları iki kez yazdırabilir.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc Flatpak içinde kullanılamaz: bunun için Tavletta'yı deb veya rpm paketinden, kapsayıcı görüntüsünden ya da pip ile kurun",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--trusted-proxy ile --oidc, OIDC ayarlarında public_url gerektirir: web sayfasının açıldığı adres",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Web sayfasının dosyaları bozuk veya eksik (%s): Tavletta’yı yeniden kurun ya da --no-web-ui ile başlatın",
     "expected a web origin such as https://app.example: %s": "https://app.example gibi bir web kaynağı (origin) bekleniyordu: %s",
     "The request cannot be read": "İstek okunamıyor",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

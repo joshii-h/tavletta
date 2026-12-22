@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "Token visas bara denna enda gång; %s sparar bara dess hash.",
     "Choose a printer by its name": "Välj en skrivare efter dess namn",
     "This access token may not do this": "Denna åtkomsttoken får inte göra detta",
-    "At most %d copies on this printer": "Högst %d kopior på denna skrivare",
+    "At most %d copy on this printer": (
+        "Högst %d kopia på denna skrivare",
+        "Högst %d kopior på denna skrivare",
+    ),
     "Printers are chosen by name: leave out host": "Skrivare väljs efter namn: utelämna host",
     "The request took too long": "Förfrågan tog för lång tid",
     "Send the header %s with this request": "Skicka huvudet %s med denna förfrågan",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "samma token två gånger",
     "%s can be changed by every user of this computer: chmod 600 it": "%s kan ändras av alla användare på den här datorn: kör chmod 600 på den",
     "%s is in use by another program – try again later": "%s används av ett annat program – försök igen senare",
-    "At most %d labels in one print job": "Högst %d etiketter i ett utskriftsjobb",
+    "At most %d label in one print job": (
+        "Högst %d etikett i ett utskriftsjobb",
+        "Högst %d etiketter i ett utskriftsjobb",
+    ),
     "The server is busy – try again later": "Servern är upptagen – försök igen senare",
     "The request has more than one Content-Length": "Förfrågan har mer än en Content-Length",
     "The request body is incomplete": "Förfrågningsinnehållet är ofullständigt",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "Etiketter per jobb",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Etiketter i en serie som skickas till skrivaren som ett jobb och skrivs ut utan uppehåll mellan dem. Stoppa och avbryt verkar mellan jobben: ett påbörjat jobb skrivs ut helt. Sänk värdet om skrivarens minne tar slut.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "Skrivarens minne räckte inte till jobbet. Sänk ”%s” i skrivarinställningarna och försök igen.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "Jobbet skickades, men resultatet är okänt: %(n)d av %(total)d etiketter säkert utskrivna, upp till %(most)d kanske.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "Jobbet skickades, men resultatet är okänt: upp till %(most)d av %(total)d etiketter kan ha skrivits ut.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "Jobbet skickades, men resultatet är okänt: %(n)d av %(total)d etikett säkert utskriven, upp till %(most)d kanske.",
+        "Jobbet skickades, men resultatet är okänt: %(n)d av %(total)d etiketter säkert utskrivna, upp till %(most)d kanske.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "Jobbet skickades, men resultatet är okänt: upp till %(most)d av %(total)d etikett kan ha skrivits ut.",
+        "Jobbet skickades, men resultatet är okänt: upp till %(most)d av %(total)d etiketter kan ha skrivits ut.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "Rad %(row)d och raderna efter den kan redan ha skrivits ut: om du fortsätter från den kan de skrivas ut två gånger.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc finns inte i Flatpak: installera Tavletta från deb- eller rpm-paketet, containeravbildningen eller med pip för det",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--oidc med --trusted-proxy behöver public_url i OIDC-inställningarna: adressen där webbsidan öppnas",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Webbsidans filer är skadade eller saknas (%s): installera om Tavletta eller starta med --no-web-ui",
     "expected a web origin such as https://app.example: %s": "förväntade ett webbursprung som https://app.example: %s",
     "The request cannot be read": "Begäran kan inte läsas",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

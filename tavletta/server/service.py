@@ -93,7 +93,7 @@ from tavletta.server.requests import (
 )
 from tavletta.sheets.layout import MAX_LABELS, SheetJob
 from tavletta.typeset import font_installed
-from tavletta.ui.i18n import _
+from tavletta.ui.i18n import _, ngettext
 from tavletta.ui.settings import PrinterSettings, Settings
 from tavletta.ui.texts import (
     OTHER_LABELS,
@@ -106,6 +106,8 @@ from tavletta.ui.texts import (
     printer_error_text,
     save_error_text,
     series_stop_text,
+    too_many_labels_text,
+    unknown_columns_text,
     warning_text,
 )
 from tavletta.units import unit_for
@@ -1197,8 +1199,7 @@ class Service:
         warnings += self._loaded_warnings(prepared)
         texts = [_warning(w.key, warning_text(w)) for w in warnings]
         if prepared.rows and (unknown := unknown_columns(prepared.label, list(prepared.rows[0]))):
-            names = ", ".join("{%s}" % name for name in unknown)
-            texts.append(_warning("unknown_column", _("No such column: %s") % names))
+            texts.append(_warning("unknown_column", unknown_columns_text(unknown)))
         return Preview(buffer.getvalue(), image.width, image.height, texts, geometry)
 
     @contextlib.contextmanager
@@ -1324,11 +1325,7 @@ class Service:
         # a job of label sheets takes no more than MAX_LABELS (TooManyLabels)
         limit = min(self.max_labels, MAX_LABELS) if prepared.sheet else self.max_labels
         if total > limit:
-            raise ApiError(
-                413,
-                "too_many_labels",
-                _("At most %d labels in one print job") % limit,
-            )
+            raise ApiError(413, "too_many_labels", too_many_labels_text(limit))
         with self._rendering(prepared):
             warnings = self._check(prepared) + font_warnings(prepared.label)
         save = self._saves(prepared, request.no_save_counter)
@@ -1910,9 +1907,11 @@ def _default_printer(usable: list[NamedPrinter]) -> NamedPrinter | None:
 def _check_copies(prepared: Prepared, copies: int) -> None:
     named = prepared.named
     if named and copies > named.max_copies:
-        raise bad_request(
-            _("At most %d copies on this printer") % named.max_copies, "too_many_copies"
+        most = named.max_copies
+        text = ngettext(
+            "At most %d copy on this printer", "At most %d copies on this printer", most
         )
+        raise bad_request(text % most, "too_many_copies")
 
 
 def _host_given() -> ApiError:

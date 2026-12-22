@@ -942,7 +942,7 @@ def test_serial_ctrl_c_saves_the_counter(mono, label_file, rows_csv, monkeypatch
 def test_serial_problems_are_refused(mono, label_file, rows_csv, tmp_path, capsys):
     path = label_file(CodeElement(data="{EAN}", symbology="ean13"), TextElement(text="{Name}"))
     assert run("print", path, "--host", "h", "--data", rows_csv) == cli.EXIT_LABEL
-    assert err(capsys).endswith("Rows: 3\n")
+    assert err(capsys).endswith("Rows: 3\n")  # no marks of isolate() for the terminal
     assert run("print", path, "--host", "h", "--data", rows_csv, "--rows", "1-2") == 0
     capsys.readouterr()  # the fake's low resolution: a warning that the EAN may not scan
     path = label_file(TextElement(text="{Price}"))

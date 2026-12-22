@@ -16,7 +16,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from tavletta import __version__  # noqa: E402
 from tavletta.backends.base import PrinterInfo  # noqa: E402
-from tavletta.ui.i18n import _, translation_is_rtl  # noqa: E402
+from tavletta.ui.i18n import _, list_text, translation_is_rtl  # noqa: E402
 from tavletta.ui.window import Window  # noqa: E402
 
 APP_ID = "xyz.joshuahirsig.Tavletta"
@@ -249,7 +249,7 @@ class App(Adw.Application):
                     "From %(projects)s and the manufacturers' manuals, written anew without "
                     "their code; see THIRD_PARTY_NOTICES.md"
                 )
-                % {"projects": ", ".join(PROTOCOL_SOURCES)}
+                % {"projects": list_text(PROTOCOL_SOURCES)}
             ),
         )
         about.present(self.get_active_window())

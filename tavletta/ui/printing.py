@@ -48,6 +48,8 @@ from tavletta.ui.texts import (
     quality_name,
     series_stop_text,
     stage_text,
+    too_many_labels_text,
+    unprintable_rows_text,
     warning_text,
 )
 from tavletta.ui.widgets import boxed_list, combo_row, length_row, spin_row
@@ -58,7 +60,6 @@ if TYPE_CHECKING:
 
 # render warnings about codes that may not scan, or do not fit
 CODE_WARNINGS = ("code_too_big", "code_quiet", "code_thin")
-ROWS_LISTED = 20  # rows named in a message; more are "…"
 
 
 REFUSED_CODES = frozenset({"code128_long"})
@@ -479,7 +480,7 @@ class PrintFlow:
             if job:  # a position for each label of each row
                 job = replace(job, count=len(indexes) * options.copies)
                 if job.count > MAX_LABELS:  # one job of sheets takes no more
-                    window.toast(_("At most %d labels in one print job") % MAX_LABELS)
+                    window.toast(too_many_labels_text(MAX_LABELS))
                     return
 
             def series(sheet: SheetJob | None = None) -> None:
@@ -539,7 +540,7 @@ class PrintFlow:
                 "labels %(positions)s reaches into that margin and would be cut off. "
                 "Increase the safety margin, or leave these positions out."
             )
-            % {"positions": isolate(numbers_text(cut))},
+            % {"positions": numbers_text(cut)},
             "print",
             _("Print anyway"),
             lambda: start(job),
@@ -694,18 +695,7 @@ class PrintFlow:
         file first."""
         self._finish()
         bad = set(error.rows)
-        shown = ", ".join(str(row) for row in error.rows[:ROWS_LISTED])
-        if len(error.rows) > ROWS_LISTED:
-            shown += ", …"
-        body = (
-            _(
-                "The barcode or QR code of these rows cannot be made from their values, for "
-                "example an EAN-13 with letters or an empty cell. Correct the data file and read "
-                "it again, or print without these rows."
-            )
-            + "\n\n"
-            + _("Rows: %s") % shown
-        )
+        body = unprintable_rows_text(error.rows, "\n\n")
         others = [index for index in indexes if index + 1 not in bad]
         answers = {"cancel": _("Cancel")}
         if others:

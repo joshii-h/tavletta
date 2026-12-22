@@ -530,7 +530,7 @@ Thai (`th`), Vietnamese (`vi`), Indonesian (`id`), Malay (`ms`), Korean
 - After changing strings:
 
   ```sh
-  xgettext --language=Python --keyword=_ --keyword=N_ --keyword=pgettext:1c,2 --add-comments=translators: --from-code=UTF-8 \
+  xgettext --language=Python --keyword=_ --keyword=N_ --keyword=pgettext:1c,2 --keyword=ngettext:1,2 --add-comments=translators: --from-code=UTF-8 \
       --package-name=tavletta -o po/tavletta.pot tavletta/*.py tavletta/ui/*.py \
       tavletta/backends/*.py tavletta/merge/*.py tavletta/sheets/*.py \
       tavletta/shipping/*.py tavletta/symbols/*.py tavletta/server/*.py
@@ -544,7 +544,9 @@ Thai (`th`), Vietnamese (`vi`), Indonesian (`id`), Malay (`ms`), Korean
 
   then add the translations to `tools/strings_<lang>.py` and run
   `python3 tools/fill_po.py` (all languages, or name some: `de fr`).
-  Missing strings are listed.
+  Missing strings are listed. A text for a number (`ngettext`) has one form
+  for each of the language's, as a tuple under the singular:
+  `"At most %d label …": ("Höchstens %d Etikett …", "Höchstens %d Etiketten …")`.
 - New languages are welcome: add `tools/strings_<lang>.py`, the plural rule
   in `tools/fill_po.py`, and the language to the desktop file
   (`GenericName`, `Comment`, `Keywords`) and to every text and the

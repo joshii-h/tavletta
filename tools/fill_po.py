@@ -4,7 +4,9 @@ python3 tools/fill_po.py          # all languages in PLURALS
 python3 tools/fill_po.py de fr   # only these
 
 Strings with a context (pgettext("month name", "May")) are keyed
-"month name\x04May" in strings_<lang>.py, as gettext stores them.
+"month name\x04May" in strings_<lang>.py, as gettext stores them. Texts for
+a number (ngettext) are keyed by the singular; their translation is a tuple
+with one form for each of the language's (nplurals in PLURALS).
 """
 
 import importlib.util
@@ -59,8 +61,38 @@ def unquote(lines):
     return raw.encode().decode("unicode_escape").encode("latin-1").decode("utf-8")
 
 
+def entries(pot):
+    """The texts of the template: (key, block, the lines before msgstr,
+    whether it has plural forms)."""
+    for block in pot.split("\n\n")[1:]:
+        m = re.search(
+            r'(?:msgctxt ((?:".*"\n?)+))?msgid ((?:".*"\n?)+)(msgid_plural (?:".*"\n?)+)?msgstr',
+            block,
+        )
+        if m:
+            key = unquote(m[2])
+            if m[1]:
+                key = unquote(m[1]) + "\x04" + key
+            yield key, block, m[0].removesuffix("msgstr"), bool(m[3])
+
+
+def quote(text):
+    return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def msgstr(translation, plural, forms):
+    """The msgstr lines; None without a translation or with another number
+    of forms than the language has."""
+    if not plural:
+        return "msgstr %s\n" % quote(translation) if isinstance(translation, str) else None
+    if not isinstance(translation, tuple) or len(translation) != forms:
+        return None
+    return "".join("msgstr[%d] %s\n" % (i, quote(t)) for i, t in enumerate(translation))
+
+
 def build(lang):
     table = load(lang)
+    forms = int(re.match(r"nplurals=(\d)", PLURALS[lang]).group(1))
     pot = (ROOT / "po" / "tavletta.pot").read_text(encoding="utf-8")
     date = re.search(r'"POT-Creation-Date: (.*?)\\n"', pot).group(1)
     out = [
@@ -71,21 +103,13 @@ def build(lang):
         % (date, table.get("translator-credits", ""), lang, lang, PLURALS[lang])
     ]
     missing = []
-    for block in pot.split("\n\n")[1:]:
-        m = re.search(r'msgid ((?:".*"\n?)+)msgstr', block)
-        if not m:
-            continue
-        context = re.search(r'msgctxt ((?:".*"\n?)+)msgid', block)
-        key = unquote(m.group(1))
-        ctxt_line = ""
-        if context:
-            key = unquote(context.group(1)) + "\x04" + key
-            ctxt_line = "msgctxt " + context.group(1)
-        if key not in table:
+    for key, block, source, plural in entries(pot):
+        translated = msgstr(table.get(key), plural, forms)
+        if translated is None:
             missing.append(key)
-        esc = table.get(key, "").replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+            translated = msgstr(("",) * forms if plural else "", plural, forms)
         comments = "\n".join(line for line in block.splitlines() if line.startswith("#"))
-        out.append('%s\n%smsgid %smsgstr "%s"\n' % (comments, ctxt_line, m.group(1), esc))
+        out.append("%s\n%s%s" % (comments, source, translated))
     (ROOT / "po" / ("%s.po" % lang)).write_text("\n".join(out), encoding="utf-8")
     return missing
 

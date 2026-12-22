@@ -768,7 +768,10 @@ TRANSLATIONS = {
     "The token is shown only this once; %s keeps only its hash.": "Tunnus näytetään vain tämän kerran; %s säilyttää vain sen tiivisteen.",
     "Choose a printer by its name": "Valitse tulostin sen nimen mukaan",
     "This access token may not do this": "Tämä pääsytunnus ei saa tehdä tätä",
-    "At most %d copies on this printer": "Tällä tulostimella enintään %d kopiota",
+    "At most %d copy on this printer": (
+        "Tällä tulostimella enintään %d kopio",
+        "Tällä tulostimella enintään %d kopiota",
+    ),
     "Printers are chosen by name: leave out host": "Tulostimet valitaan nimen mukaan: jätä host pois",
     "The request took too long": "Pyyntö kesti liian kauan",
     "Send the header %s with this request": "Lähetä otsake %s tämän pyynnön mukana",
@@ -781,7 +784,10 @@ TRANSLATIONS = {
     "the same token twice": "sama pääsytunnus kahdesti",
     "%s can be changed by every user of this computer: chmod 600 it": "kuka tahansa tämän tietokoneen käyttäjä voi muuttaa tiedostoa %s: suorita sille chmod 600",
     "%s is in use by another program – try again later": "%s on toisen ohjelman käytössä – yritä myöhemmin uudelleen",
-    "At most %d labels in one print job": "Yhdessä tulostustyössä enintään %d tarraa",
+    "At most %d label in one print job": (
+        "Yhdessä tulostustyössä enintään %d tarra",
+        "Yhdessä tulostustyössä enintään %d tarraa",
+    ),
     "The server is busy – try again later": "Palvelin on varattu – yritä myöhemmin uudelleen",
     "The request has more than one Content-Length": "Pyynnössä on useampi kuin yksi Content-Length",
     "The request body is incomplete": "Pyynnön runko on vajaa",
@@ -1058,8 +1064,14 @@ TRANSLATIONS = {
     "Labels per job": "Tarroja työtä kohden",
     "Labels of a series sent to the printer as one job, which it prints without stopping between them. Stop and cancel take effect between jobs: a job that has started is printed in full. Lower it if the printer runs out of memory.": "Sarjan tarrat, jotka lähetetään tulostimelle yhtenä työnä ja tulostetaan pysähtymättä niiden välillä. Pysäytys ja peruutus tulevat voimaan töiden välillä: aloitettu työ tulostetaan kokonaan. Pienennä arvoa, jos tulostimen muisti loppuu.",
     "The printer ran out of memory for the job. Lower “%s” in the printer settings, then try again.": "Tulostimen muisti loppui työn aikana. Pienennä kohtaa ”%s” tulostimen asetuksissa ja yritä uudelleen.",
-    "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels printed for certain, up to %(most)d may have.": "Työ lähetettiin, mutta sen lopputulos on tuntematon: %(n)d/%(total)d tarraa tulostettu varmasti, enintään %(most)d mahdollisesti.",
-    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d labels may have printed.": "Työ lähetettiin, mutta sen lopputulos on tuntematon: enintään %(most)d/%(total)d tarraa on voitu tulostaa.",
+    "The job was sent, but its outcome is unknown: %(n)d of %(total)d label printed for certain, up to %(most)d may have.": (
+        "Työ lähetettiin, mutta sen lopputulos on tuntematon: %(n)d/%(total)d tarra tulostettu varmasti, enintään %(most)d mahdollisesti.",
+        "Työ lähetettiin, mutta sen lopputulos on tuntematon: %(n)d/%(total)d tarraa tulostettu varmasti, enintään %(most)d mahdollisesti.",
+    ),
+    "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d label may have printed.": (
+        "Työ lähetettiin, mutta sen lopputulos on tuntematon: enintään %(most)d/%(total)d tarra on voitu tulostaa.",
+        "Työ lähetettiin, mutta sen lopputulos on tuntematon: enintään %(most)d/%(total)d tarraa on voitu tulostaa.",
+    ),
     "Row %(row)d and the rows after it may have printed already: going on from it may print them twice.": "Rivi %(row)d ja sitä seuraavat rivit on ehkä jo tulostettu: jos jatkat siitä, ne voivat tulostua kahdesti.",
     "--oidc is not available in the Flatpak: install Tavletta from the deb or rpm package, the container image or with pip for it": "--oidc ei ole käytettävissä Flatpakissa: asenna Tavletta sitä varten deb- tai rpm-paketista, konttikuvasta tai pipillä",
     "--oidc with --trusted-proxy needs public_url in the OIDC settings: the address people open the web page at": "--oidc yhdessä --trusted-proxy-valitsimen kanssa vaatii public_url-arvon OIDC-asetuksiin: osoitteen, josta verkkosivu avataan",
@@ -1071,4 +1083,6 @@ TRANSLATIONS = {
     "The web page's files are damaged or missing (%s): reinstall Tavletta, or start with --no-web-ui": "Verkkosivun tiedostot ovat vioittuneet tai puuttuvat (%s): asenna Tavletta uudelleen tai käynnistä se valitsimella --no-web-ui",
     "expected a web origin such as https://app.example: %s": "odotettiin verkkoalkuperää, esim. https://app.example: %s",
     "The request cannot be read": "Pyyntöä ei voi lukea",
+    "list separator\x04, ": ", ",
+    "list separator\x04; ": "; ",
 }

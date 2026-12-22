@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tavletta\n"
-"PO-Revision-Date: 2026-12-22 11:56+0100\n"
+"PO-Revision-Date: 2026-12-22 12:49+0100\n"
 "Last-Translator: Tavletta contributors\n"
 "Language-Team: fi\n"
 "Language: fi\n"
@@ -10,11 +10,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: tavletta/app.py:150 tavletta/ui/styles.py:183
+#: tavletta/app.py:150 tavletta/ui/styles.py:192
 msgid "Box and frame"
 msgstr "Laatikko ja kehys"
 
-#: tavletta/app.py:224 tavletta/cli.py:186
+#: tavletta/app.py:224 tavletta/cli.py:190
 msgid "Design and print labels"
 msgstr "Suunnittele ja tulosta tarroja"
 
@@ -44,75 +44,75 @@ msgid ""
 "code; see THIRD_PARTY_NOTICES.md"
 msgstr "Lähteistä %(projects)s ja valmistajien käyttöoppaista, kirjoitettu uudelleen ilman niiden koodia; katso THIRD_PARTY_NOTICES.md"
 
-#: tavletta/cli.py:110
+#: tavletta/cli.py:114
 #, python-format
 msgid "%(name)s is filled from the data rows ({%(name)s}) and cannot be set"
 msgstr "%(name)s täytetään datariveiltä ({%(name)s}), eikä sitä voi asettaa"
 
-#: tavletta/cli.py:112
+#: tavletta/cli.py:116
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – give a data file with --data"
 msgstr "%(name)s on datasarake ({%(name)s}) – anna datatiedosto valitsimella --data"
 
-#: tavletta/cli.py:130
+#: tavletta/cli.py:134
 #, python-format
 msgid "expected NAME=VALUE: %s"
 msgstr "odotettiin NAME=VALUE: %s"
 
-#: tavletta/cli.py:146
+#: tavletta/cli.py:150
 #, python-format
 msgid "expected a whole number from %(min)d to %(max)d: %(value)s"
 msgstr "odotettiin kokonaislukua väliltä %(min)d–%(max)d: %(value)s"
 
-#: tavletta/cli.py:180
+#: tavletta/cli.py:184
 #, python-format
 msgid "expected rows such as 3-10, 5 or 7-: %s"
 msgstr "odotettiin rivejä, esim. 3-10, 5 tai 7-: %s"
 
-#: tavletta/cli.py:187
+#: tavletta/cli.py:191
 msgid "Without a command the application starts; label files given open in it."
 msgstr "Ilman komentoa sovellus käynnistyy; annetut tarratiedostot avataan siinä."
 
-#: tavletta/cli.py:193
+#: tavletta/cli.py:197
 msgid "print a label file without opening a window"
 msgstr "tulostaa tarratiedoston avaamatta ikkunaa"
 
-#: tavletta/cli.py:194
+#: tavletta/cli.py:198
 msgid "Print a label file without opening a window."
 msgstr "Tulostaa tarratiedoston avaamatta ikkunaa."
 
-#: tavletta/cli.py:196
+#: tavletta/cli.py:200
 msgid "the label (.tavletta)"
 msgstr "tarra (.tavletta)"
 
-#: tavletta/cli.py:199
+#: tavletta/cli.py:203
 #, python-format
 msgid "printer model, by default the label's: %s"
 msgstr "tulostinmalli, oletuksena tarran malli: %s"
 
-#: tavletta/cli.py:202
+#: tavletta/cli.py:206
 msgid "printer address, by default the one set in the app"
 msgstr "tulostimen osoite, oletuksena sovellukseen asetettu osoite"
 
-#: tavletta/cli.py:205
+#: tavletta/cli.py:209
 msgid "number of copies"
 msgstr "kopioiden määrä"
 
-#: tavletta/cli.py:215
+#: tavletta/cli.py:219
 msgid ""
 "text of the element NAME, or value of the variable {=NAME}; variables in a "
 "text are filled in; repeatable"
 msgstr "elementin NAME teksti tai muuttujan {=NAME} arvo; tekstin muuttujat täytetään; voi toistaa"
 
-#: tavletta/cli.py:225
+#: tavletta/cli.py:229
 msgid "like --set, but the value is used as it is: braces are no variables"
 msgstr "kuten --set, mutta arvoa käytetään sellaisenaan: aaltosulkeet eivät ole muuttujia"
 
-#: tavletta/cli.py:231
+#: tavletta/cli.py:235
 msgid "counter of the first label, instead of the one saved in the label"
 msgstr "ensimmäisen tarran laskuri tarraan tallennetun sijaan"
 
-#: tavletta/cli.py:237
+#: tavletta/cli.py:241
 msgid ""
 "print with the printer model's defaults instead of the cut, colours, "
 "quality, extras (chain printing, high resolution, tape feed), printer "
@@ -120,7 +120,7 @@ msgid ""
 "the safety margin stay"
 msgstr "tulosta tulostinmallin oletuksilla sovelluksessa viimeksi valittujen leikkauksen, värien, laadun, lisävalintojen (ketjutulostus, suuri tarkkuus, nauhan syöttö), tulostinasetusten ja tarra-arkkien ääriviivojen sijaan; osoite ja turvamarginaali säilyvät"
 
-#: tavletta/cli.py:246
+#: tavletta/cli.py:250
 msgid ""
 "print method of a thermal printer that has the setting: printer (as set on "
 "the printer), transfer (with a ribbon) or direct (thermal direct, no "
@@ -128,371 +128,338 @@ msgid ""
 "one set on the printer"
 msgstr "lämpötulostimen tulostustapa, jos tulostimessa on tämä asetus: printer (tulostimen asetusten mukaan), transfer (värinauhalla) tai direct (suoralämpö, ilman värinauhaa); oletuksena sovelluksessa valittu, valitsimella --printer-defaults tulostimeen asetettu"
 
-#: tavletta/cli.py:255
+#: tavletta/cli.py:259
 msgid ""
 "do not ask the printer before rendering (its model, tape and resolution)"
 msgstr "älä kysy tulostimelta ennen piirtämistä (malli, nauha ja tarkkuus)"
 
-#: tavletta/cli.py:261
+#: tavletta/cli.py:265
 msgid ""
 "do not save the next counter value in the label (a read-only file); the next "
 "print starts from the same number"
 msgstr "älä tallenna laskurin seuraavaa arvoa tarraan (vain luku -tiedosto); seuraava tulostus alkaa samasta numerosta"
 
-#: tavletta/cli.py:270
+#: tavletta/cli.py:274
 msgid ""
 "serial labels: one label for each row of this CSV, ODS or XLSX file; by "
 "default the data file of the label"
 msgstr "sarjatarrat: yksi tarra tämän CSV-, ODS- tai XLSX-tiedoston jokaiselle riville; oletuksena tarran datatiedosto"
 
-#: tavletta/cli.py:275
+#: tavletta/cli.py:279
 msgid "the sheet of the data file, by default the first"
 msgstr "datatiedoston taulukko, oletuksena ensimmäinen"
 
-#: tavletta/cli.py:281
+#: tavletta/cli.py:285
 msgid "only these rows of the data file, e.g. 3-10, 5 or 7- (counted from 1)"
 msgstr "vain nämä datatiedoston rivit, esim. 3-10, 5 tai 7- (laskettuna 1:stä)"
 
-#: tavletta/cli.py:284
+#: tavletta/cli.py:288
 msgid "check and render only, do not print"
 msgstr "vain tarkista ja renderöi, älä tulosta"
 
-#: tavletta/cli.py:290
+#: tavletta/cli.py:294
 msgid ""
 "with --dry-run: save each label as PNG as the window exports it, at most 600 "
 "dpi (- for stdout: the first only)"
 msgstr "valitsimen --dry-run kanssa: tallentaa jokaisen tarran PNG-muodossa niin kuin ikkuna sen vie, enintään 600 dpi (- stdout: vain ensimmäinen)"
 
-#: tavletta/cli.py:296
+#: tavletta/cli.py:300
 msgid "list the printers found on the network"
 msgstr "luettelee verkosta löytyvät tulostimet"
 
-#: tavletta/cli.py:297
+#: tavletta/cli.py:301
 msgid "List the printers found on the network: model, address, name."
 msgstr "Luettelee verkosta löytyvät tulostimet: malli, osoite, nimi."
 
-#: tavletta/cli.py:299
+#: tavletta/cli.py:303
 #, python-format
 msgid "only this printer model: %s"
 msgstr "vain tämä tulostinmalli: %s"
 
-#: tavletta/cli.py:311
+#: tavletta/cli.py:315
 #, python-format
 msgid "expected an address or network such as 172.16.0.0/12: %s"
 msgstr "odotettiin osoitetta tai verkkoa, esim. 172.16.0.0/12: %s"
 
-#: tavletta/cli.py:335
+#: tavletta/cli.py:339
 #, python-format
 msgid "expected a web origin such as https://app.example: %s"
 msgstr "odotettiin verkkoalkuperää, esim. https://app.example: %s"
 
-#: tavletta/cli.py:345
+#: tavletta/cli.py:349
 msgid "the folder with the label files the server may use"
 msgstr "kansio, jossa ovat palvelimen käytettävissä olevat tarratiedostot"
 
-#: tavletta/cli.py:352
+#: tavletta/cli.py:356
 msgid "only print on this printer address (* matches anything); repeatable"
 msgstr "tulosta vain tähän tulostimen osoitteeseen (* vastaa mitä tahansa); voi toistaa"
 
-#: tavletta/cli.py:358
+#: tavletta/cli.py:362
 msgid "printers.toml: the printers clients may use, by name"
 msgstr "printers.toml: tulostimet, joita asiakkaat saavat käyttää, nimen mukaan"
 
-#: tavletta/cli.py:365
+#: tavletta/cli.py:369
 msgid "most labels in one print job, copies times rows (default 10000)"
 msgstr "enintään näin monta tarraa yhdessä tulostustyössä, kopiot kertaa rivit (oletus 10000)"
 
-#: tavletta/cli.py:370
+#: tavletta/cli.py:374
 msgid "search the network for printers (off by default)"
 msgstr "etsi tulostimia verkosta (oletuksena pois päältä)"
 
-#: tavletta/cli.py:376
+#: tavletta/cli.py:380
 msgid ""
 "allow document pages (PDF, images) in labels sent with the request; PDFs are "
 "then drawn in a separate process with limits (off by default)"
 msgstr "salli asiakirjasivut (PDF, kuvat) pyynnön mukana lähetetyissä tarroissa; PDF:t piirretään silloin erillisessä prosessissa rajoituksin (oletuksena pois)"
 
-#: tavletta/cli.py:385
+#: tavletta/cli.py:389
 msgid "run a print server with a REST API"
 msgstr "käynnistää tulostuspalvelimen, jossa on REST API"
 
-#: tavletta/cli.py:386
+#: tavletta/cli.py:390
 msgid "Run a print server: a REST API and, with --mcp, MCP for AI clients."
 msgstr "Käynnistää tulostuspalvelimen: REST API ja --mcp-valitsimella MCP tekoälyasiakkaille."
 
-#: tavletta/cli.py:389
+#: tavletta/cli.py:393
 msgid "address to listen on (default 127.0.0.1)"
 msgstr "kuunneltava osoite (oletus 127.0.0.1)"
 
-#: tavletta/cli.py:395
+#: tavletta/cli.py:399
 #, python-format
 msgid "port to listen on (default %d)"
 msgstr "kuunneltava portti (oletus %d)"
 
-#: tavletta/cli.py:401
+#: tavletta/cli.py:405
 msgid ""
 "file with the access token; else the environment variable TAVLETTA_TOKEN"
 msgstr "tiedosto, jossa on pääsytunnus; muuten ympäristömuuttuja TAVLETTA_TOKEN"
 
-#: tavletta/cli.py:407
+#: tavletta/cli.py:411
 msgid "tokens.toml: named access tokens with roles"
 msgstr "tokens.toml: nimetyt pääsytunnukset rooleineen"
 
-#: tavletta/cli.py:413
+#: tavletta/cli.py:417
 msgid "oidc.toml: people sign in to the web page with OpenID Connect"
 msgstr "oidc.toml: kirjautuminen verkkosivulle OpenID Connectilla"
 
-#: tavletta/cli.py:415
+#: tavletta/cli.py:419
 msgid "also serve MCP at /mcp"
 msgstr "tarjoa MCP myös osoitteessa /mcp"
 
-#: tavletta/cli.py:419
+#: tavletta/cli.py:423
 msgid "do not serve the web page at /: only the REST API (and MCP)"
 msgstr "älä tarjoa verkkosivua osoitteessa /: vain REST API (ja MCP)"
 
-#: tavletta/cli.py:426
+#: tavletta/cli.py:430
 msgid "largest request body in MB (default 4)"
 msgstr "pyynnön rungon enimmäiskoko megatavuina, MB (oletus 4)"
 
-#: tavletta/cli.py:435
+#: tavletta/cli.py:439
 msgid ""
 "a reverse proxy whose X-Forwarded-For header names the client, e.g. "
 "172.16.0.0/12; repeatable"
 msgstr "käänteinen välityspalvelin, jonka X-Forwarded-For-otsake nimeää asiakkaan, esim. 172.16.0.0/12; voi toistaa"
 
-#: tavletta/cli.py:445
+#: tavletta/cli.py:449
 msgid "allow requests from web pages of this origin; repeatable"
 msgstr "salli pyynnöt tämän alkuperän verkkosivuilta; voi toistaa"
 
-#: tavletta/cli.py:450
+#: tavletta/cli.py:454
 msgid "serve MCP on standard input and output"
 msgstr "tarjoaa MCP:n vakiosyötteessä ja -tulosteessa"
 
-#: tavletta/cli.py:452
+#: tavletta/cli.py:456
 msgid ""
 "Serve MCP on standard input and output, for AI clients such as Claude "
 "Desktop."
 msgstr "Tarjoaa MCP:n vakiosyötteessä ja -tulosteessa tekoälyasiakkaille, kuten Claude Desktop -sovellukselle."
 
-#: tavletta/cli.py:462
+#: tavletta/cli.py:466
 msgid "manage the access tokens of the print server"
 msgstr "hallitsee tulostuspalvelimen pääsytunnuksia"
 
-#: tavletta/cli.py:463
+#: tavletta/cli.py:467
 msgid "Manage the access tokens of the print server."
 msgstr "Hallitsee tulostuspalvelimen pääsytunnuksia."
 
-#: tavletta/cli.py:468
+#: tavletta/cli.py:472
 msgid "make a token and add its hash to tokens.toml"
 msgstr "luo pääsytunnuksen ja lisää sen tiivisteen tiedostoon tokens.toml"
 
-#: tavletta/cli.py:469
+#: tavletta/cli.py:473
 msgid "Make a token, add its hash to tokens.toml and show the token once."
 msgstr "Luo pääsytunnuksen, lisää sen tiivisteen tiedostoon tokens.toml ja näyttää tunnuksen kerran."
 
-#: tavletta/cli.py:471
+#: tavletta/cli.py:475
 msgid "name of the token, e.g. the device"
 msgstr "tunnuksen nimi, esim. laite"
 
-#: tavletta/cli.py:476
+#: tavletta/cli.py:480
 msgid "preview: look only; print: also print; admin: also all jobs"
 msgstr "preview: vain katselu; print: myös tulostus; admin: myös kaikki työt"
 
-#: tavletta/cli.py:478
+#: tavletta/cli.py:482
 msgid "tokens.toml to add it to"
 msgstr "tokens.toml, johon se lisätään"
 
-#: tavletta/cli.py:484
+#: tavletta/cli.py:488
 msgid "only this printer of printers.toml; repeatable"
 msgstr "vain tämä tulostin tiedostosta printers.toml; voi toistaa"
 
-#: tavletta/cli.py:487
+#: tavletta/cli.py:491
 msgid "printers.toml, to check --printer"
 msgstr "printers.toml, valitsimen --printer tarkistamiseen"
 
-#: tavletta/cli.py:489
+#: tavletta/cli.py:493
 msgid "valid until, e.g. 2027-12-31"
 msgstr "voimassa saakka, esim. 2027-12-31"
 
-#: tavletta/cli.py:490
+#: tavletta/cli.py:494
 msgid "a note for people"
 msgstr "huomautus ihmisille"
 
-#: tavletta/cli.py:492
+#: tavletta/cli.py:496
 msgid "store the hash with scrypt instead of SHA-256"
 msgstr "tallenna tiiviste algoritmilla scrypt eikä SHA-256"
 
-#: tavletta/cli.py:498
+#: tavletta/cli.py:502
 msgid ""
 "take a token you chose from standard input (stored with scrypt) instead of "
 "making one"
 msgstr "ota itse valitsemasi pääsytunnus vakiosyötteestä (tallennetaan algoritmilla scrypt) uuden luomisen sijaan"
 
-#: tavletta/cli.py:518 tavletta/server/config.py:224
-#: tavletta/server/service.py:696
+#: tavletta/cli.py:522 tavletta/server/config.py:223
+#: tavletta/server/service.py:699
 #, python-format
 msgid "Unknown printer model: %s"
 msgstr "Tuntematon tulostinmalli: %s"
 
-#: tavletta/cli.py:525 tavletta/ui/files.py:84 tavletta/ui/files.py:137
-#: tavletta/ui/texts.py:351 tavletta/ui/texts.py:754
-#: tavletta/server/service.py:1039
+#: tavletta/cli.py:529 tavletta/ui/files.py:71 tavletta/ui/files.py:98
+#: tavletta/ui/texts.py:433 tavletta/ui/texts.py:880
+#: tavletta/server/service.py:1042
 #, python-format
 msgid "Cannot open %s"
 msgstr "Kohdetta %s ei voi avata"
 
-#: tavletta/cli.py:547 tavletta/server/main.py:404
+#: tavletta/cli.py:548 tavletta/server/main.py:404
 #, python-format
 msgid "%s is not a date, expected e.g. 2026-12-31 or 2026-12-31T08:30"
 msgstr "%s ei ole päivämäärä, odotettiin esim. 2026-12-31 tai 2026-12-31T08:30"
 
-#: tavletta/cli.py:595
+#: tavletta/cli.py:596
 #, python-format
 msgid "{=%s} is filled in when printing and cannot be set"
 msgstr "{=%s} täytetään tulostettaessa, eikä sitä voi asettaa"
 
-#: tavletta/cli.py:601
+#: tavletta/cli.py:602
 #, python-format
 msgid "The label has no element or variable named %s"
 msgstr "Tarrassa ei ole elementtiä tai muuttujaa nimeltä %s"
 
-#: tavletta/cli.py:630 tavletta/ui/printing.py:123
-#: tavletta/server/service.py:1448
+#: tavletta/cli.py:631 tavletta/ui/printing.py:123
+#: tavletta/server/service.py:1438
 msgid "The label is empty"
 msgstr "Tarra on tyhjä"
 
-#: tavletta/cli.py:667
+#: tavletta/cli.py:668
 msgid "Cannot write the output"
 msgstr "Tulostetta ei voi kirjoittaa"
 
-#: tavletta/cli.py:698
+#: tavletta/cli.py:699
 msgid "--output writes PNG images: give a name ending in .png"
 msgstr "--output kirjoittaa PNG-kuvia: anna nimi, joka päättyy .png"
 
-#: tavletta/cli.py:723 tavletta/cli.py:932 tavletta/ui/printing.py:582
-#: tavletta/ui/printing.py:749 tavletta/server/service.py:1291
-#: tavletta/server/service.py:1314 tavletta/server/service.py:1651
-#: tavletta/server/service.py:1955
+#: tavletta/cli.py:724 tavletta/cli.py:924 tavletta/ui/printing.py:571
+#: tavletta/ui/printing.py:589 tavletta/ui/printing.py:746
+#: tavletta/server/service.py:1285 tavletta/server/service.py:1308
+#: tavletta/server/service.py:1641 tavletta/server/service.py:1942
 msgid "The label cannot be prepared for printing."
 msgstr "Tarraa ei voi valmistella tulostusta varten."
 
-#: tavletta/cli.py:810
+#: tavletta/cli.py:802
 msgid "No printer found – give its address with --host"
 msgstr "Tulostinta ei löytynyt – anna sen osoite valitsimella --host"
 
-#: tavletta/cli.py:812
+#: tavletta/cli.py:804
 msgid ""
 "Several printers found – choose one with --host (tavletta list-printers)"
 msgstr "Löytyi useita tulostimia – valitse yksi valitsimella --host (tavletta list-printers)"
 
-#: tavletta/cli.py:823 tavletta/ui/texts.py:806 tavletta/server/service.py:1945
+#: tavletta/cli.py:815 tavletta/ui/texts.py:932 tavletta/server/service.py:1932
 #, python-format
 msgid "Cannot save %s"
 msgstr "Kohdetta %s ei voi tallentaa"
 
-#: tavletta/cli.py:825 tavletta/server/service.py:1948
+#: tavletta/cli.py:817 tavletta/server/service.py:1935
 msgid "the labels were printed, but the next counter value was not saved"
 msgstr "tarrat tulostettiin, mutta seuraavaa laskurin arvoa ei tallennettu"
 
-#: tavletta/cli.py:840 tavletta/server/service.py:1477
+#: tavletta/cli.py:832 tavletta/server/service.py:1467
 msgid "nothing was printed: the next counter value could not be saved"
 msgstr "mitään ei tulostettu: seuraavaa laskurin arvoa ei voitaisi tallentaa"
 
-#: tavletta/cli.py:900 tavletta/cli.py:927 tavletta/cli.py:1288
+#: tavletta/cli.py:892 tavletta/cli.py:919 tavletta/cli.py:1257
 msgid "Interrupted"
 msgstr "Keskeytetty"
 
-#: tavletta/cli.py:983 tavletta/ui/printing.py:488
-#: tavletta/server/service.py:1337
-#, python-format
-msgid "At most %d labels in one print job"
-msgstr "Yhdessä tulostustyössä enintään %d tarraa"
-
-#: tavletta/cli.py:1002
+#: tavletta/cli.py:994
 #, python-format
 msgid "--print-method: this printer model has no print method setting: %s"
 msgstr "--print-method: tässä tulostinmallissa ei ole tulostustavan asetusta: %s"
 
-#: tavletta/cli.py:1044
+#: tavletta/cli.py:1036
 msgid "--sheet and --rows need a data file (--data)"
 msgstr "--sheet ja --rows vaativat datatiedoston (--data)"
 
-#: tavletta/cli.py:1053 tavletta/ui/printing.py:616
-#: tavletta/server/service.py:1151
+#: tavletta/cli.py:1047 tavletta/ui/printing.py:621
+#: tavletta/server/service.py:1155
 msgid "No rows to print"
 msgstr "Ei tulostettavia rivejä"
 
-#: tavletta/cli.py:1063
+#: tavletta/cli.py:1057
 msgid "The label uses a data file outside its folder: give it with --data"
 msgstr "Tarra käyttää kansionsa ulkopuolista datatiedostoa: anna se valitsimella --data"
 
-#: tavletta/cli.py:1087 tavletta/ui/window.py:922
-#: tavletta/server/service.py:1208
-#, python-format
-msgid "No such column: %s"
-msgstr "Tuntematon sarake: %s"
-
-#: tavletta/cli.py:1092 tavletta/ui/printing.py:698
-msgid ""
-"The barcode or QR code of these rows cannot be made from their values, for "
-"example an EAN-13 with letters or an empty cell. Correct the data file and "
-"read it again, or print without these rows."
-msgstr "Näiden rivien viivakoodia tai QR-koodia ei voi muodostaa niiden arvoista, esimerkiksi EAN-13, jossa on kirjaimia, tai tyhjä solu. Korjaa datatiedosto ja lue se uudelleen, tai tulosta ilman näitä rivejä."
-
-#: tavletta/cli.py:1097 tavletta/ui/printing.py:703
-#, python-format
-msgid "Rows: %s"
-msgstr "Rivit: %s"
-
-#: tavletta/cli.py:1105
+#: tavletta/cli.py:1075
 #, python-format
 msgid "Waiting for another print of %s to finish…"
 msgstr "Odotetaan, että toinen tiedoston %s tulostus päättyy…"
 
-#: tavletta/cli.py:1112 tavletta/server/service.py:894
-#: tavletta/server/service.py:1645
+#: tavletta/cli.py:1082 tavletta/server/service.py:897
+#: tavletta/server/service.py:1635
 #, python-format
 msgid "%s is still locked by another print – try again later"
 msgstr "%s on yhä toisen tulostuksen lukitsema – yritä myöhemmin uudelleen"
 
-#: tavletta/cli.py:1118
+#: tavletta/cli.py:1088
 msgid "--output needs --dry-run"
 msgstr "--output vaatii --dry-run"
 
-#: tavletta/cli.py:1135
+#: tavletta/cli.py:1105
 msgid "The next counter value is not saved: the next print repeats the numbers"
 msgstr "Laskurin seuraavaa arvoa ei tallenneta: seuraava tulostus toistaa numerot"
 
-#: tavletta/cli.py:1231
+#: tavletta/cli.py:1200
 msgid "Waiting for the printer's answer…"
 msgstr "Odotetaan tulostimen vastausta…"
 
-#: tavletta/cli.py:1259 tavletta/ui/printer.py:356
+#: tavletta/cli.py:1228 tavletta/ui/printer.py:356
 msgid "No printer found"
 msgstr "Tulostinta ei löytynyt"
 
-#: tavletta/ui/data.py:91
+#: tavletta/ui/data.py:92
 msgid "Tables (CSV, ODS, XLSX)"
 msgstr "Taulukot (CSV, ODS, XLSX)"
 
-#: tavletta/ui/data.py:98
+#: tavletta/ui/data.py:93
 msgid "Choose data file"
 msgstr "Valitse tietotiedosto"
 
-#: tavletta/ui/data.py:108 tavletta/ui/files.py:104 tavletta/ui/files.py:126
-#: tavletta/ui/files.py:207 tavletta/ui/texts.py:224
-msgid "Only local files can be used"
-msgstr "Vain paikallisia tiedostoja voi käyttää"
-
-#: tavletta/ui/data.py:167
+#: tavletta/ui/data.py:151
 msgid "Tavletta asks again before reading data files outside a label's folder"
 msgstr "Tavletta kysyy taas ennen kuin se lukee tarran kansion ulkopuolisia datatiedostoja"
 
-#: tavletta/ui/data.py:179
-msgid "Read the data file?"
-msgstr "Luetaanko datatiedosto?"
-
-#: tavletta/ui/data.py:181
+#: tavletta/ui/data.py:174
 #, python-format
 msgid ""
 "This label uses a data file outside its folder:\n"
@@ -502,71 +469,75 @@ msgid ""
 "Read it only if you know where the label comes from."
 msgstr "Tämä tarra käyttää kansionsa ulkopuolella olevaa datatiedostoa:\n\n%s\n\nLue se vain, jos tiedät, mistä tarra on peräisin."
 
-#: tavletta/ui/data.py:186
+#: tavletta/ui/data.py:179
 msgid "Not now"
 msgstr "Ei nyt"
 
-#: tavletta/ui/data.py:187
+#: tavletta/ui/data.py:179
 msgid "Read data file"
 msgstr "Lue datatiedosto"
 
-#: tavletta/ui/data.py:265
+#: tavletta/ui/data.py:180
+msgid "Read the data file?"
+msgstr "Luetaanko datatiedosto?"
+
+#: tavletta/ui/data.py:244
 msgid "Reading…"
 msgstr "Luetaan…"
 
-#: tavletta/ui/data.py:267
+#: tavletta/ui/data.py:246
 msgid "Not read: outside the label's folder"
 msgstr "Ei luettu: tarran kansion ulkopuolella"
 
-#: tavletta/ui/data.py:270
+#: tavletta/ui/data.py:249
 #, python-format
 msgid "Rows: %(rows)d · Columns: %(columns)d"
 msgstr "Rivejä: %(rows)d · Sarakkeita: %(columns)d"
 
-#: tavletta/ui/data.py:281 tavletta/ui/shortcuts.py:90
+#: tavletta/ui/data.py:260 tavletta/ui/shortcuts.py:90
 msgid "Serial labels"
 msgstr "Sarjatarrat"
 
-#: tavletta/ui/data.py:283
+#: tavletta/ui/data.py:262
 msgid ""
 "One label for each row of a table. Insert columns into texts and codes; each "
 "label shows the values of its row."
 msgstr "Yksi tarra taulukon jokaista riviä kohden. Lisää sarakkeita teksteihin ja koodeihin; jokainen tarra näyttää oman rivinsä arvot."
 
-#: tavletta/ui/data.py:290
+#: tavletta/ui/data.py:269
 msgid "No data file"
 msgstr "Ei tietotiedostoa"
 
-#: tavletta/ui/data.py:290
+#: tavletta/ui/data.py:269
 msgid "CSV, ODS or XLSX"
 msgstr "CSV, ODS tai XLSX"
 
-#: tavletta/ui/data.py:291 tavletta/ui/elements.py:355
-#: tavletta/ui/elements.py:373 tavletta/ui/elements.py:386
+#: tavletta/ui/data.py:270 tavletta/ui/elements.py:357
+#: tavletta/ui/elements.py:375 tavletta/ui/elements.py:388
 msgid "Choose…"
 msgstr "Valitse…"
 
-#: tavletta/ui/data.py:304
+#: tavletta/ui/data.py:283
 msgid "Columns"
 msgstr "Sarakkeet"
 
-#: tavletta/ui/data.py:320
+#: tavletta/ui/data.py:299
 msgid "Read again"
 msgstr "Lue uudelleen"
 
-#: tavletta/ui/data.py:324
+#: tavletta/ui/data.py:303
 msgid "Choose another file"
 msgstr "Valitse toinen tiedosto"
 
-#: tavletta/ui/data.py:326
+#: tavletta/ui/data.py:305
 msgid "Remove data file"
 msgstr "Poista tietotiedosto"
 
-#: tavletta/ui/data.py:337 tavletta/server/web/batch.js:404
+#: tavletta/ui/data.py:316 tavletta/server/web/batch.js:404
 msgid "Sheet"
 msgstr "Taulukko"
 
-#: tavletta/ui/data.py:357
+#: tavletta/ui/data.py:333
 msgid "Insert column"
 msgstr "Lisää sarake"
 
@@ -576,7 +547,7 @@ msgid "Elements removed: %d"
 msgstr "Poistetut elementit: %d"
 
 #: tavletta/ui/editor.py:738 tavletta/ui/shortcuts.py:53
-#: tavletta/ui/window.py:187 tavletta/ui/window.py:987
+#: tavletta/ui/window.py:191 tavletta/ui/window.py:1021
 msgid "Undo"
 msgstr "Kumoa"
 
@@ -610,29 +581,29 @@ msgstr "Järjestä"
 msgid "Align, distribute and snap the selected elements"
 msgstr "Tasaa, jaa ja kohdista valitut elementit"
 
-#: tavletta/ui/editor.py:900 tavletta/ui/image_crop.py:82
-#: tavletta/ui/texts.py:124
+#: tavletta/ui/editor.py:900 tavletta/ui/image_crop.py:72
+#: tavletta/ui/texts.py:174
 msgid "Left"
 msgstr "Vasen"
 
-#: tavletta/ui/editor.py:901 tavletta/ui/texts.py:76 tavletta/ui/texts.py:124
+#: tavletta/ui/editor.py:901 tavletta/ui/texts.py:107 tavletta/ui/texts.py:174
 msgid "Centre"
 msgstr "Keskellä"
 
-#: tavletta/ui/editor.py:902 tavletta/ui/texts.py:124
+#: tavletta/ui/editor.py:902 tavletta/ui/texts.py:174
 msgid "Right"
 msgstr "Oikea"
 
-#: tavletta/ui/editor.py:903 tavletta/ui/image_crop.py:82
-#: tavletta/ui/texts.py:175
+#: tavletta/ui/editor.py:903 tavletta/ui/image_crop.py:72
+#: tavletta/ui/texts.py:244
 msgid "Top"
 msgstr "Yläreuna"
 
-#: tavletta/ui/editor.py:904 tavletta/ui/texts.py:175
+#: tavletta/ui/editor.py:904 tavletta/ui/texts.py:244
 msgid "Middle"
 msgstr "Keskellä"
 
-#: tavletta/ui/editor.py:905 tavletta/ui/texts.py:175
+#: tavletta/ui/editor.py:905 tavletta/ui/texts.py:244
 msgid "Bottom"
 msgstr "Alareuna"
 
@@ -669,57 +640,57 @@ msgstr "Kohdistus"
 msgid "Grid of %s"
 msgstr "Ruudukko %s"
 
-#: tavletta/ui/elements.py:83 tavletta/ui/shortcuts.py:58
+#: tavletta/ui/elements.py:84 tavletta/ui/shortcuts.py:58
 msgid "Content"
 msgstr "Sisältö"
 
-#: tavletta/ui/elements.py:93
+#: tavletta/ui/elements.py:94
 msgid "No content yet"
 msgstr "Ei vielä sisältöä"
 
-#: tavletta/ui/elements.py:93
+#: tavletta/ui/elements.py:94
 msgid "Add text, an image, a symbol or a code"
 msgstr "Lisää tekstiä, kuva, symboli tai koodi"
 
-#: tavletta/ui/elements.py:105 tavletta/ui/texts.py:291
-#: tavletta/ui/window.py:1040 tavletta/server/web/ui.js:66
+#: tavletta/ui/elements.py:106 tavletta/ui/texts.py:373
+#: tavletta/ui/window.py:1074 tavletta/server/web/ui.js:66
 msgid "Text"
 msgstr "Teksti"
 
-#: tavletta/ui/elements.py:106
+#: tavletta/ui/elements.py:107
 msgid "Image…"
 msgstr "Kuva…"
 
-#: tavletta/ui/elements.py:107
+#: tavletta/ui/elements.py:108
 msgid "Symbol…"
 msgstr "Symboli…"
 
-#: tavletta/ui/elements.py:108
+#: tavletta/ui/elements.py:109
 msgid "QR code / barcode"
 msgstr "QR-koodi / viivakoodi"
 
-#: tavletta/ui/elements.py:109
+#: tavletta/ui/elements.py:110
 msgid "Line or shape"
 msgstr "Viiva tai muoto"
 
-#: tavletta/ui/elements.py:111
+#: tavletta/ui/elements.py:112
 msgid "Add"
 msgstr "Lisää"
 
-#: tavletta/ui/elements.py:243 tavletta/ui/label_group.py:145
+#: tavletta/ui/elements.py:244 tavletta/ui/label_group.py:144
 msgid "Remove"
 msgstr "Poista"
 
-#: tavletta/ui/elements.py:246
+#: tavletta/ui/elements.py:247
 msgid "Move down"
 msgstr "Siirrä taaksepäin"
 
-#: tavletta/ui/elements.py:247
+#: tavletta/ui/elements.py:248
 msgid "Move up"
 msgstr "Siirrä eteenpäin"
 
-#: tavletta/ui/elements.py:265 tavletta/ui/elements.py:402
-#: tavletta/ui/freelayout.py:190
+#: tavletta/ui/elements.py:266 tavletta/ui/elements.py:404
+#: tavletta/ui/freelayout.py:197
 msgid "Size"
 msgstr "Koko"
 
@@ -727,338 +698,344 @@ msgstr "Koko"
 msgid "pt, 0 = fill tape height"
 msgstr "pt, 0 = täytä nauhan korkeus"
 
-#: tavletta/ui/elements.py:277
+#: tavletta/ui/elements.py:278
 msgid "Line alignment"
 msgstr "Rivien tasaus"
 
-#: tavletta/ui/elements.py:285
+#: tavletta/ui/elements.py:287
 msgid "Name for the command line"
 msgstr "Nimi komentoriville"
 
-#: tavletta/ui/elements.py:324
+#: tavletta/ui/elements.py:326
 msgid "Font"
 msgstr "Fontti"
 
-#: tavletta/ui/elements.py:341 tavletta/ui/freelayout.py:214
+#: tavletta/ui/elements.py:343 tavletta/ui/freelayout.py:221
 msgid "Bold"
 msgstr "Lihavointi"
 
-#: tavletta/ui/elements.py:343
+#: tavletta/ui/elements.py:345
 msgid "Italic"
 msgstr "Kursivointi"
 
-#: tavletta/ui/elements.py:344
+#: tavletta/ui/elements.py:346
 msgid "Underline"
 msgstr "Alleviivaus"
 
-#: tavletta/ui/elements.py:345
+#: tavletta/ui/elements.py:347
 msgid "Strikethrough"
 msgstr "Yliviivaus"
 
-#: tavletta/ui/elements.py:353
+#: tavletta/ui/elements.py:355
 msgid "Image file"
 msgstr "Kuvatiedosto"
 
-#: tavletta/ui/elements.py:354 tavletta/ui/elements.py:385
-#: tavletta/ui/label_group.py:133
+#: tavletta/ui/elements.py:356 tavletta/ui/elements.py:387
+#: tavletta/ui/label_group.py:132
 msgid "None"
 msgstr "Ei mitään"
 
-#: tavletta/ui/elements.py:363
+#: tavletta/ui/elements.py:365
 msgid "Crop, turn and adjustments reset for the new image"
 msgstr "Rajaus, kääntö ja säädöt nollattiin uutta kuvaa varten"
 
-#: tavletta/ui/elements.py:371
+#: tavletta/ui/elements.py:373
 msgid "Area"
 msgstr "Alue"
 
-#: tavletta/ui/elements.py:377 tavletta/ui/shipping.py:295
+#: tavletta/ui/elements.py:379 tavletta/ui/shipping.py:295
 msgid "Scale"
 msgstr "Skaalaus"
 
-#: tavletta/ui/elements.py:383 tavletta/ui/texts.py:295
+#: tavletta/ui/elements.py:385 tavletta/ui/texts.py:377
 msgid "Symbol"
 msgstr "Symboli"
 
-#: tavletta/ui/elements.py:408 tavletta/ui/styles.py:513
+#: tavletta/ui/elements.py:409 tavletta/ui/styles.py:512
 #, python-format
 msgid "%(unit)s, 0 = fill tape height"
 msgstr "%(unit)s, 0 = täytä nauhan korkeus"
 
-#: tavletta/ui/elements.py:413
+#: tavletta/ui/elements.py:414
 msgid ""
 "Black-and-white printers print symbols in black, or in white if the colour "
 "is light"
 msgstr "Mustavalkotulostimet tulostavat symbolit mustina, tai valkoisina, jos väri on vaalea"
 
-#: tavletta/ui/elements.py:420 tavletta/ui/freelayout.py:166
-#: tavletta/ui/styles.py:113
+#: tavletta/ui/elements.py:421 tavletta/ui/freelayout.py:172
+#: tavletta/ui/styles.py:121
 msgid "Rotation"
 msgstr "Kierto"
 
-#: tavletta/ui/elements.py:433
+#: tavletta/ui/elements.py:434
 msgid "Type"
 msgstr "Tyyppi"
 
-#: tavletta/ui/elements.py:437
+#: tavletta/ui/elements.py:438
 msgid "Content (link, text, number)"
 msgstr "Sisältö (linkki, teksti, numero)"
 
-#: tavletta/ui/elements.py:447 tavletta/ui/styles.py:548
+#: tavletta/ui/elements.py:448 tavletta/ui/styles.py:550
 msgid "Colour"
 msgstr "Väri"
 
-#: tavletta/ui/files.py:50
+#: tavletta/ui/files.py:45
 msgid "Tavletta labels"
 msgstr "Tavletta-tarrat"
 
-#: tavletta/ui/files.py:55
+#: tavletta/ui/files.py:50
 msgid "Images"
 msgstr "Kuvat"
 
-#: tavletta/ui/files.py:60 tavletta/ui/label_group.py:138
+#: tavletta/ui/files.py:58 tavletta/ui/label_group.py:137
 msgid "Choose image"
 msgstr "Valitse kuva"
 
-#: tavletta/ui/files.py:80
+#: tavletta/ui/files.py:67
 #, python-format
 msgid "Cannot open template %(name)s"
 msgstr "Mallia %(name)s ei voi avata"
 
-#: tavletta/ui/files.py:94
+#: tavletta/ui/files.py:81
 msgid "Open label"
 msgstr "Avaa tarra"
 
-#: tavletta/ui/files.py:111
+#: tavletta/ui/files.py:87
 msgid "PDF documents and images"
 msgstr "PDF-asiakirjat ja kuvat"
 
-#: tavletta/ui/files.py:116
+#: tavletta/ui/files.py:88
 msgid "Open shipping label"
 msgstr "Avaa lähetystarra"
 
-#: tavletta/ui/files.py:181
+#: tavletta/ui/files.py:142
 msgid "label"
 msgstr "tarra"
 
-#: tavletta/ui/files.py:225
+#: tavletta/ui/files.py:179
 msgid "Save label"
 msgstr "Tallenna tarra"
 
-#: tavletta/ui/files.py:233 tavletta/ui/window.py:210
+#: tavletta/ui/files.py:187 tavletta/ui/window.py:214
 msgid "Save as template…"
 msgstr "Tallenna mallina…"
 
-#: tavletta/ui/files.py:242 tavletta/ui/files.py:255
+#: tavletta/ui/files.py:196 tavletta/ui/files.py:209
 #, python-format
 msgid "Saved %s"
 msgstr "Tallennettu: %s"
 
-#: tavletta/ui/files.py:268
+#: tavletta/ui/files.py:222
 msgid "Export PNG"
 msgstr "Vie PNG-kuvaksi"
 
-#: tavletta/ui/files.py:276 tavletta/ui/window.py:947
+#: tavletta/ui/files.py:230 tavletta/ui/window.py:954
 msgid "The preview cannot be drawn"
 msgstr "Esikatselua ei voi piirtää"
 
-#: tavletta/ui/files.py:278
+#: tavletta/ui/files.py:232
 msgid "Exported"
 msgstr "Viety"
 
-#: tavletta/ui/files.py:288
+#: tavletta/ui/files.py:242
 msgid "No templates yet – use “Save as template…”"
 msgstr "Ei vielä malleja – käytä ”Tallenna mallina…”"
 
-#: tavletta/ui/files.py:315 tavletta/ui/label_group.py:67
-#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:82
-#: tavletta/ui/window.py:237
+#: tavletta/ui/files.py:265 tavletta/ui/label_group.py:68
+#: tavletta/ui/shortcuts.py:46 tavletta/ui/window.py:83
+#: tavletta/ui/window.py:241
 msgid "Label"
 msgstr "Tarra"
 
-#: tavletta/ui/files.py:325
+#: tavletta/ui/files.py:275
 msgid "Discard changes?"
 msgstr "Hylätäänkö muutokset?"
 
-#: tavletta/ui/files.py:326
+#: tavletta/ui/files.py:276
 msgid "The current label has unsaved changes."
 msgstr "Nykyisessä tarrassa on tallentamattomia muutoksia."
 
-#: tavletta/ui/files.py:328
+#: tavletta/ui/files.py:278
 msgid "Discard"
 msgstr "Hylkää"
 
-#: tavletta/ui/freelayout.py:36
-msgid "One after another"
-msgstr "Peräkkäin"
-
-#: tavletta/ui/freelayout.py:36
-msgid "Free"
-msgstr "Vapaa"
-
-#: tavletta/ui/freelayout.py:48
+#: tavletta/ui/freelayout.py:47
 msgid "Each element at its own position, from the label's top left corner"
 msgstr "Jokainen elementti omassa kohdassaan, tarran vasemmasta yläkulmasta"
 
-#: tavletta/ui/freelayout.py:49
+#: tavletta/ui/freelayout.py:48
 msgid "Elements are placed one after another along the tape"
 msgstr "Elementit sijoitetaan peräkkäin nauhan suuntaisesti"
 
-#: tavletta/ui/freelayout.py:53
+#: tavletta/ui/freelayout.py:52
+msgid "One after another"
+msgstr "Peräkkäin"
+
+#: tavletta/ui/freelayout.py:52
+msgid "Free"
+msgstr "Vapaa"
+
+#: tavletta/ui/freelayout.py:57
 msgid "Layout"
 msgstr "Asettelu"
 
-#: tavletta/ui/freelayout.py:107
+#: tavletta/ui/freelayout.py:113
 msgid "Position and size"
 msgstr "Sijainti ja koko"
 
-#: tavletta/ui/freelayout.py:108
+#: tavletta/ui/freelayout.py:114
 msgid "From the label's top left corner"
 msgstr "Tarran vasemmasta yläkulmasta"
 
-#: tavletta/ui/freelayout.py:115
+#: tavletta/ui/freelayout.py:121
 msgid "To the top left corner of the letters' ink"
 msgstr "Kirjainten musteen vasempaan yläkulmaan"
 
-#: tavletta/ui/freelayout.py:116
+#: tavletta/ui/freelayout.py:122
 msgid "To the top left corner of the first module, without the quiet zone"
 msgstr "Ensimmäisen moduulin vasempaan yläkulmaan, ilman hiljaista aluetta"
 
-#: tavletta/ui/freelayout.py:130 tavletta/ui/image_crop.py:82
+#: tavletta/ui/freelayout.py:136 tavletta/ui/image_crop.py:72
 #: tavletta/ui/label_group.py:335 tavletta/ui/styles.py:507
 msgid "Height"
 msgstr "Korkeus"
 
-#: tavletta/ui/freelayout.py:143
+#: tavletta/ui/freelayout.py:149
 msgid "Module size"
 msgstr "Moduulin koko"
 
-#: tavletta/ui/freelayout.py:149
+#: tavletta/ui/freelayout.py:155
 #, python-format
 msgid "%(unit)s, rounded to whole printer dots"
 msgstr "%(unit)s, pyöristetty kokonaisiin tulostuspisteisiin"
 
-#: tavletta/ui/freelayout.py:156
+#: tavletta/ui/freelayout.py:162
 msgid "Bar height"
 msgstr "Viivojen korkeus"
 
-#: tavletta/ui/freelayout.py:192
+#: tavletta/ui/freelayout.py:199
 #, python-format
 msgid "%(unit)s, the font's height"
 msgstr "%(unit)s, fontin korkeus (em)"
 
-#: tavletta/ui/freelayout.py:214
+#: tavletta/ui/freelayout.py:221
 msgid "Regular"
 msgstr "Normaali"
 
-#: tavletta/ui/freelayout.py:223
+#: tavletta/ui/freelayout.py:230
 msgid "Weight"
 msgstr "Paksuus"
 
-#: tavletta/ui/freelayout.py:235
+#: tavletta/ui/freelayout.py:242
 msgid "As the bold button sets it"
 msgstr "Kuten lihavointipainike sen asettaa"
 
-#: tavletta/ui/freelayout.py:258
+#: tavletta/ui/freelayout.py:265
 msgid "Standard (medium)"
 msgstr "Vakio (keskitaso)"
 
 #. translators: the share of a QR code that may be damaged and still read
-#: tavletta/ui/freelayout.py:260
+#: tavletta/ui/freelayout.py:267
 #, python-format
 msgid "Low (%d %%)"
 msgstr "Matala (%d %%)"
 
-#: tavletta/ui/freelayout.py:261
+#: tavletta/ui/freelayout.py:268
 #, python-format
 msgid "Medium (%d %%)"
 msgstr "Keskitaso (%d %%)"
 
-#: tavletta/ui/freelayout.py:262
+#: tavletta/ui/freelayout.py:269
 #, python-format
 msgid "Quartile (%d %%)"
 msgstr "Neljännes (%d %%)"
 
-#: tavletta/ui/freelayout.py:263
+#: tavletta/ui/freelayout.py:270
 #, python-format
 msgid "High (%d %%)"
 msgstr "Korkea (%d %%)"
 
-#: tavletta/ui/freelayout.py:266
+#: tavletta/ui/freelayout.py:273
 msgid "Error correction"
 msgstr "Virheenkorjaus"
 
-#: tavletta/ui/freelayout.py:271
+#: tavletta/ui/freelayout.py:278
 msgid "How much of the code may be damaged and still be read"
 msgstr "Kuinka suuri osa koodista saa olla vahingoittunut ja silti luettavissa"
 
+#. translators: between the items of a list, e.g. "1, 2, 5"
+#: tavletta/ui/i18n.py:139
+msgctxt "list separator"
+msgid ", "
+msgstr ", "
+
 #. translators: a month and a year, e.g. "May 2018"; reorder as your language needs
-#: tavletta/ui/i18n.py:195
+#: tavletta/ui/i18n.py:212
 #, python-format
 msgid "%(month)s %(year)d"
 msgstr "%(month)s %(year)d"
 
-#: tavletta/ui/i18n.py:200
+#: tavletta/ui/i18n.py:217
 msgctxt "month name"
 msgid "January"
 msgstr "tammikuu"
 
-#: tavletta/ui/i18n.py:201
+#: tavletta/ui/i18n.py:218
 msgctxt "month name"
 msgid "February"
 msgstr "helmikuu"
 
-#: tavletta/ui/i18n.py:202
+#: tavletta/ui/i18n.py:219
 msgctxt "month name"
 msgid "March"
 msgstr "maaliskuu"
 
-#: tavletta/ui/i18n.py:203
+#: tavletta/ui/i18n.py:220
 msgctxt "month name"
 msgid "April"
 msgstr "huhtikuu"
 
-#: tavletta/ui/i18n.py:204
+#: tavletta/ui/i18n.py:221
 msgctxt "month name"
 msgid "May"
 msgstr "toukokuu"
 
-#: tavletta/ui/i18n.py:205
+#: tavletta/ui/i18n.py:222
 msgctxt "month name"
 msgid "June"
 msgstr "kesäkuu"
 
-#: tavletta/ui/i18n.py:206
+#: tavletta/ui/i18n.py:223
 msgctxt "month name"
 msgid "July"
 msgstr "heinäkuu"
 
-#: tavletta/ui/i18n.py:207
+#: tavletta/ui/i18n.py:224
 msgctxt "month name"
 msgid "August"
 msgstr "elokuu"
 
-#: tavletta/ui/i18n.py:208
+#: tavletta/ui/i18n.py:225
 msgctxt "month name"
 msgid "September"
 msgstr "syyskuu"
 
-#: tavletta/ui/i18n.py:209
+#: tavletta/ui/i18n.py:226
 msgctxt "month name"
 msgid "October"
 msgstr "lokakuu"
 
-#: tavletta/ui/i18n.py:210
+#: tavletta/ui/i18n.py:227
 msgctxt "month name"
 msgid "November"
 msgstr "marraskuu"
 
-#: tavletta/ui/i18n.py:211
+#: tavletta/ui/i18n.py:228
 msgctxt "month name"
 msgid "December"
 msgstr "joulukuu"
 
-#: tavletta/ui/image_crop.py:32 tavletta/ui/styles.py:396
+#: tavletta/ui/image_crop.py:32 tavletta/ui/styles.py:395
 msgid "Whole image"
 msgstr "Koko kuva"
 
@@ -1075,28 +1052,20 @@ msgstr "Rajaa kuva"
 msgid "Drag to choose the part of the image to keep"
 msgstr "Valitse säilytettävä kuvan osa vetämällä"
 
-#: tavletta/ui/image_crop.py:64 tavletta/ui/printer.py:390
-#: tavletta/ui/printing.py:187 tavletta/ui/printing.py:454
-#: tavletta/ui/printing.py:707 tavletta/ui/sheets.py:206
-#: tavletta/ui/sheets.py:365 tavletta/ui/symbols.py:79
-#: tavletta/ui/window.py:964 tavletta/server/web/ui.js:223
-msgid "Cancel"
-msgstr "Peru"
-
-#: tavletta/ui/image_crop.py:67 tavletta/ui/sheets.py:366
+#: tavletta/ui/image_crop.py:69 tavletta/ui/sheets.py:350
 #: tavletta/ui/shipping.py:230
 msgid "Apply"
 msgstr "Ota käyttöön"
 
-#: tavletta/ui/image_crop.py:82 tavletta/ui/label_group.py:326
+#: tavletta/ui/image_crop.py:72 tavletta/ui/label_group.py:326
 msgid "Width"
 msgstr "Leveys"
 
-#: tavletta/ui/label_group.py:93
+#: tavletta/ui/label_group.py:94
 msgid "Tape width"
 msgstr "Nauhan leveys"
 
-#: tavletta/ui/label_group.py:105
+#: tavletta/ui/label_group.py:106
 msgid "Spacing"
 msgstr "Väli"
 
@@ -1109,76 +1078,76 @@ msgstr "Päissä ja elementtien välissä (%(unit)s)"
 msgid "Edge spacing"
 msgstr "Reunaväli"
 
-#: tavletta/ui/label_group.py:122
+#: tavletta/ui/label_group.py:121
 #, python-format
 msgid "extra %(unit)s along the tape edges"
 msgstr "Lisätilaa nauhan reunoilla (%(unit)s)"
 
-#: tavletta/ui/label_group.py:128
+#: tavletta/ui/label_group.py:127
 msgid "Background colour"
 msgstr "Taustaväri"
 
-#: tavletta/ui/label_group.py:132
+#: tavletta/ui/label_group.py:131
 msgid "Background image"
 msgstr "Taustakuva"
 
-#: tavletta/ui/label_group.py:158 tavletta/ui/styles.py:455
+#: tavletta/ui/label_group.py:157 tavletta/ui/styles.py:451
 msgid "Border"
 msgstr "Reunus"
 
-#: tavletta/ui/label_group.py:164 tavletta/ui/styles.py:310
-#: tavletta/ui/styles.py:340 tavletta/ui/styles.py:461
+#: tavletta/ui/label_group.py:162 tavletta/ui/styles.py:310
+#: tavletta/ui/styles.py:339 tavletta/ui/styles.py:456
 #, python-format
 msgid "%(unit)s, 0 = none"
 msgstr "%(unit)s, 0 = ei reunusta"
 
-#: tavletta/ui/label_group.py:168
+#: tavletta/ui/label_group.py:166
 msgid "Border style"
 msgstr "Reunuksen tyyli"
 
-#: tavletta/ui/label_group.py:168 tavletta/ui/label_group.py:206
+#: tavletta/ui/label_group.py:166 tavletta/ui/label_group.py:202
 msgid "Corners, line and distance from the edge"
 msgstr "Kulmat, viiva ja etäisyys reunasta"
 
-#: tavletta/ui/label_group.py:171 tavletta/ui/styles.py:288
-#: tavletta/ui/styles.py:445 tavletta/ui/styles.py:521
+#: tavletta/ui/label_group.py:169 tavletta/ui/styles.py:291
+#: tavletta/ui/styles.py:442 tavletta/ui/styles.py:525
 msgid "Corner radius"
 msgstr "Kulman säde"
 
-#: tavletta/ui/label_group.py:181 tavletta/ui/styles.py:516
+#: tavletta/ui/label_group.py:178 tavletta/ui/styles.py:515
 msgid "Line style"
 msgstr "Viivan tyyli"
 
-#: tavletta/ui/label_group.py:189
+#: tavletta/ui/label_group.py:186
 msgid "Inset"
 msgstr "Sisennys"
 
-#: tavletta/ui/label_group.py:195
+#: tavletta/ui/label_group.py:191
 #, python-format
 msgid "extra %(unit)s inside the safety margin"
 msgstr "lisäksi turvamarginaalin sisäpuolella (%(unit)s)"
 
-#: tavletta/ui/label_group.py:208
+#: tavletta/ui/label_group.py:204
 msgid "Set a border width first"
 msgstr "Aseta ensin reunuksen leveys"
 
-#: tavletta/ui/label_group.py:215
+#: tavletta/ui/label_group.py:211
 msgid "Automatic length"
 msgstr "Automaattinen pituus"
 
-#: tavletta/ui/label_group.py:215
+#: tavletta/ui/label_group.py:211
 msgid "As long as the content"
 msgstr "Sisällön pituinen"
 
-#: tavletta/ui/label_group.py:224 tavletta/ui/styles.py:503
+#: tavletta/ui/label_group.py:220 tavletta/ui/styles.py:499
 msgid "Length"
 msgstr "Pituus"
 
-#: tavletta/ui/label_group.py:226 tavletta/ui/label_group.py:255
+#: tavletta/ui/label_group.py:223 tavletta/ui/label_group.py:254
 msgid "Alignment"
 msgstr "Tasaus"
 
-#: tavletta/ui/label_group.py:250
+#: tavletta/ui/label_group.py:248
 msgid "Print on"
 msgstr "Tulostusmateriaali"
 
@@ -1194,7 +1163,7 @@ msgstr "Tarran koko"
 msgid "Not in the list of sheets of this version"
 msgstr "Ei tämän version arkkiluettelossa"
 
-#: tavletta/ui/label_group.py:306 tavletta/ui/sheets.py:358
+#: tavletta/ui/label_group.py:306 tavletta/ui/sheets.py:345
 msgid "Positions"
 msgstr "Paikat"
 
@@ -1220,7 +1189,7 @@ msgstr "%(unit)s rullan suunnassa"
 msgid "Gap"
 msgstr "Rako"
 
-#: tavletta/ui/label_group.py:356
+#: tavletta/ui/label_group.py:355
 #, python-format
 msgid "%(unit)s between two labels on the roll"
 msgstr "%(unit)s kahden tarran välillä rullalla"
@@ -1314,11 +1283,11 @@ msgstr "Löydetyt"
 msgid "All models"
 msgstr "Kaikki mallit"
 
-#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:530
+#: tavletta/ui/printer.py:298 tavletta/ui/printer.py:535
 msgid "Searching…"
 msgstr "Etsitään…"
 
-#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:637
+#: tavletta/ui/printer.py:301 tavletta/ui/printer.py:643
 msgid "Printer details"
 msgstr "Tulostimen tiedot"
 
@@ -1345,128 +1314,135 @@ msgstr "Varmista, että tulostin on päällä ja samassa verkossa, tai syötä s
 msgid "Found %s"
 msgstr "Löytyi: %s"
 
-#: tavletta/ui/printer.py:372 tavletta/ui/printer.py:386
+#: tavletta/ui/printer.py:372 tavletta/ui/printer.py:387
 msgid "Choose a printer"
 msgstr "Valitse tulostin"
 
-#: tavletta/ui/printer.py:424
+#: tavletta/ui/printer.py:386 tavletta/ui/printing.py:193
+#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:700
+#: tavletta/ui/sheets.py:350 tavletta/ui/widgets.py:145
+#: tavletta/ui/window.py:999 tavletta/server/web/ui.js:223
+msgid "Cancel"
+msgstr "Peru"
+
+#: tavletta/ui/printer.py:425
 msgid "Connecting…"
 msgstr "Yhdistetään…"
 
-#: tavletta/ui/printer.py:485
+#: tavletta/ui/printer.py:490
 #, python-format
 msgid "The loaded roll is for “%s”"
 msgstr "Asetettu rulla sopii kohteeseen ”%s”"
 
-#: tavletta/ui/printer.py:486
+#: tavletta/ui/printer.py:491
 msgid "Switch"
 msgstr "Vaihda"
 
-#: tavletta/ui/printer.py:512
+#: tavletta/ui/printer.py:517
 msgid "Printer not reachable"
 msgstr "Tulostimeen ei saada yhteyttä"
 
-#: tavletta/ui/printer.py:514 tavletta/ui/printer.py:528
+#: tavletta/ui/printer.py:519 tavletta/ui/printer.py:533
 msgid "Printer needs attention"
 msgstr "Tulostin tarvitsee huomiota"
 
-#: tavletta/ui/printer.py:543
+#: tavletta/ui/printer.py:548
 #, python-format
 msgid "%(left)s of %(total)s left"
 msgstr "Jäljellä %(left)s / %(total)s"
 
-#: tavletta/ui/printer.py:554
+#: tavletta/ui/printer.py:559
 msgid "Reachable · the printer reports no status"
 msgstr "Tavoitettavissa · tulostin ei ilmoita tilaa"
 
-#: tavletta/ui/printer.py:557 tavletta/server/web/ui.js:385
+#: tavletta/ui/printer.py:562 tavletta/server/web/ui.js:385
 msgid "Printing"
 msgstr "Tulostetaan"
 
-#: tavletta/ui/printer.py:559
+#: tavletta/ui/printer.py:564
 #, python-format
 msgid "Ready · a label every %s"
 msgstr "Valmis · tarra %s välein"
 
-#: tavletta/ui/printer.py:560 tavletta/server/web/ui.js:47
+#: tavletta/ui/printer.py:565 tavletta/server/web/ui.js:47
 msgid "Ready"
 msgstr "Valmis"
 
-#: tavletta/ui/printer.py:563
+#: tavletta/ui/printer.py:568
 msgid "No roll loaded"
 msgstr "Rullaa ei ole asetettu"
 
-#: tavletta/ui/printer.py:563
+#: tavletta/ui/printer.py:568
 msgid "No cassette inserted"
 msgstr "Kasettia ei ole asetettu"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:570
 #, python-format
 msgid "%s roll"
 msgstr "%s rulla"
 
-#: tavletta/ui/printer.py:565
+#: tavletta/ui/printer.py:570
 #, python-format
 msgid "%s cassette"
 msgstr "Kasetti: %s"
 
-#: tavletta/ui/printer.py:584
+#: tavletta/ui/printer.py:589
 msgid "Model"
 msgstr "Malli"
 
-#: tavletta/ui/printer.py:585
+#: tavletta/ui/printer.py:590
 msgid "Address"
 msgstr "Osoite"
 
-#: tavletta/ui/printer.py:586
+#: tavletta/ui/printer.py:591
 msgid "Firmware"
 msgstr "Laiteohjelmisto"
 
-#: tavletta/ui/printer.py:588
+#: tavletta/ui/printer.py:593
 msgid "Label distance"
 msgstr "Tarrojen etäisyys"
 
-#: tavletta/ui/printer.py:591
+#: tavletta/ui/printer.py:596
 msgid "Print width set on the printer"
 msgstr "Tulostimeen asetettu tulostusleveys"
 
-#: tavletta/ui/printer.py:596
+#: tavletta/ui/printer.py:601
 msgid "Print method set on the printer"
 msgstr "Tulostimeen asetettu tulostustapa"
 
-#: tavletta/ui/printer.py:599
+#: tavletta/ui/printer.py:604
 msgid "Remaining tape"
 msgstr "Nauhaa jäljellä"
 
-#: tavletta/ui/printer.py:606 tavletta/ui/printer.py:609
+#: tavletta/ui/printer.py:611 tavletta/ui/printer.py:614
 msgid "Roll"
 msgstr "Rulla"
 
-#: tavletta/ui/printer.py:610
+#: tavletta/ui/printer.py:615
 msgid "Cassette"
 msgstr "Kasetti"
 
-#: tavletta/ui/printer.py:619
+#: tavletta/ui/printer.py:624
 msgid "Tape type"
 msgstr "Nauhan tyyppi"
 
-#: tavletta/ui/printer.py:620
+#: tavletta/ui/printer.py:625
 msgid "Printable width"
 msgstr "Tulostusleveys"
 
-#: tavletta/ui/printer.py:621
+#: tavletta/ui/printer.py:626
 msgid "Lot number"
 msgstr "Eränumero"
 
-#: tavletta/ui/printer.py:622
+#: tavletta/ui/printer.py:627
 msgid "Serial number"
 msgstr "Sarjanumero"
 
-#: tavletta/ui/printer.py:624
+#: tavletta/ui/printer.py:629
 msgid "Probably made"
 msgstr "Arvioitu valmistusaika"
 
-#: tavletta/ui/printer.py:638 tavletta/ui/printing.py:805
+#: tavletta/ui/printer.py:642 tavletta/ui/printing.py:802
 msgid "Close"
 msgstr "Sulje"
 
@@ -1478,8 +1454,8 @@ msgstr "Tämä versio ei tunne tätä tarra-arkkia – valitse toinen"
 msgid "The data file is still being read. Try again in a moment."
 msgstr "Tietotiedostoa luetaan vielä. Yritä hetken kuluttua uudelleen."
 
-#: tavletta/ui/printing.py:148 tavletta/ui/printing.py:188
-#: tavletta/ui/printing.py:525 tavletta/ui/printing.py:550
+#: tavletta/ui/printing.py:148 tavletta/ui/printing.py:193
+#: tavletta/ui/printing.py:520 tavletta/ui/printing.py:545
 #: tavletta/server/web/ui.js:265
 msgid "Print anyway"
 msgstr "Tulosta silti"
@@ -1510,114 +1486,114 @@ msgstr "Tarra on suunniteltu nauhalle %(label)s, mutta asetettu kasetti on %(tap
 msgid "Different labels loaded"
 msgstr "Eri tarrat asetettu"
 
-#: tavletta/ui/printing.py:189
+#: tavletta/ui/printing.py:194
 msgid "Use loaded labels"
 msgstr "Käytä asetettuja tarroja"
 
-#: tavletta/ui/printing.py:216
+#: tavletta/ui/printing.py:209
 msgid ""
 "Label adapted to the loaded labels. Some elements reach beyond its edge."
 msgstr "Tarra sovitettiin asetettuihin tarroihin. Osa elementeistä ulottuu sen reunan yli."
 
-#: tavletta/ui/printing.py:218
+#: tavletta/ui/printing.py:211
 msgid "Label adapted to the loaded labels"
 msgstr "Tarra sovitettiin asetettuihin tarroihin"
 
-#: tavletta/ui/printing.py:268
+#: tavletta/ui/printing.py:261
 msgid "Labels"
 msgstr "Tarrat"
 
-#: tavletta/ui/printing.py:280
+#: tavletta/ui/printing.py:273
 msgid "Print outlines"
 msgstr "Tulosta ääriviivat"
 
-#: tavletta/ui/printing.py:280
+#: tavletta/ui/printing.py:273
 msgid "To test on plain paper"
 msgstr "Testaukseen tavalliselle paperille"
 
-#: tavletta/ui/printing.py:307
+#: tavletta/ui/printing.py:300
 #, python-format
 msgid "Sheets: %d"
 msgstr "Arkkeja: %d"
 
-#: tavletta/ui/printing.py:328 tavletta/server/web/batch.js:789
+#: tavletta/ui/printing.py:321 tavletta/server/web/batch.js:789
 msgid "Copies of each label"
 msgstr "Kopiot kustakin tarrasta"
 
-#: tavletta/ui/printing.py:328 tavletta/server/web/print.js:150
+#: tavletta/ui/printing.py:321 tavletta/server/web/print.js:150
 msgid "Copies"
 msgstr "Kopiot"
 
-#: tavletta/ui/printing.py:339
+#: tavletta/ui/printing.py:332
 msgid "Cut"
 msgstr "Leikkaus"
 
-#: tavletta/ui/printing.py:345
+#: tavletta/ui/printing.py:338
 msgid "Colours"
 msgstr "Värit"
 
-#: tavletta/ui/printing.py:353
+#: tavletta/ui/printing.py:346
 msgid "Quality"
 msgstr "Laatu"
 
-#: tavletta/ui/printing.py:364
+#: tavletta/ui/printing.py:357
 msgid "From row"
 msgstr "Alkaen rivistä"
 
-#: tavletta/ui/printing.py:365
+#: tavletta/ui/printing.py:358
 msgid "To row"
 msgstr "Päättyen riviin"
 
-#: tavletta/ui/printing.py:396
+#: tavletta/ui/printing.py:389
 msgid "Tape feed"
 msgstr "Nauhan syöttö"
 
-#: tavletta/ui/printing.py:402
+#: tavletta/ui/printing.py:395
 #, python-format
 msgid "%(unit)s of blank tape before and after each label"
 msgstr "%(unit)s tyhjää nauhaa ennen jokaista tarraa ja sen jälkeen"
 
-#: tavletta/ui/printing.py:409
+#: tavletta/ui/printing.py:402
 msgid "Colour adjustment"
 msgstr "Värien säätö"
 
-#: tavletta/ui/printing.py:412
+#: tavletta/ui/printing.py:405
 msgid "Reset"
 msgstr "Palauta"
 
-#: tavletta/ui/printing.py:438
+#: tavletta/ui/printing.py:431
 msgid "Not adjusted"
 msgstr "Ei säädetty"
 
-#: tavletta/ui/printing.py:438
+#: tavletta/ui/printing.py:431
 msgid "Adjusted"
 msgstr "Säädetty"
 
-#: tavletta/ui/printing.py:451
+#: tavletta/ui/printing.py:444
 msgid "Print serial labels"
 msgstr "Tulosta sarjatarrat"
 
-#: tavletta/ui/printing.py:451
+#: tavletta/ui/printing.py:444
 msgid "Print label"
 msgstr "Tulosta tarra"
 
-#: tavletta/ui/printing.py:455 tavletta/ui/printing.py:792
-#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:198
+#: tavletta/ui/printing.py:449 tavletta/ui/printing.py:787
+#: tavletta/ui/shortcuts.py:52 tavletta/ui/window.py:202
 #: tavletta/server/web/app.js:384 tavletta/server/web/batch.js:56
 #: tavletta/server/web/batch.js:121 tavletta/server/web/batch.js:942
 #: tavletta/server/web/print.js:151 tavletta/server/web/ui.js:62
 msgid "Print"
 msgstr "Tulosta"
 
-#: tavletta/ui/printing.py:522
+#: tavletta/ui/printing.py:517
 msgid "Codes may not scan"
 msgstr "Koodit eivät ehkä skannaudu"
 
-#: tavletta/ui/printing.py:542
+#: tavletta/ui/printing.py:537
 msgid "Labels in the printer's margin"
 msgstr "Tarroja tulostimen marginaalissa"
 
-#: tavletta/ui/printing.py:544
+#: tavletta/ui/printing.py:539
 #, python-format
 msgid ""
 "The printer cannot print near the edges of the paper. The content of labels "
@@ -1625,65 +1601,65 @@ msgid ""
 "safety margin, or leave these positions out."
 msgstr "Tulostin ei voi tulostaa lähelle paperin reunoja. Tarrojen %(positions)s sisältö ulottuu tähän marginaaliin ja leikkautuisi pois. Suurenna turvamarginaalia tai jätä nämä paikat pois."
 
-#: tavletta/ui/printing.py:562
+#: tavletta/ui/printing.py:560
 msgid "No printer yet – search for one or enter its address"
 msgstr "Ei vielä tulostinta – etsi tulostin tai syötä sen osoite"
 
-#: tavletta/ui/printing.py:566
+#: tavletta/ui/printing.py:564
 msgid "Printing…"
 msgstr "Tulostetaan…"
 
-#: tavletta/ui/printing.py:635 tavletta/ui/printing.py:677
+#: tavletta/ui/printing.py:641 tavletta/ui/printing.py:682
 msgid "Printing serial labels"
 msgstr "Tulostetaan sarjatarroja"
 
-#: tavletta/ui/printing.py:636
+#: tavletta/ui/printing.py:642
 msgid "Stop"
 msgstr "Pysäytä"
 
-#: tavletta/ui/printing.py:666 tavletta/server/web/ui.js:433
+#: tavletta/ui/printing.py:671 tavletta/server/web/ui.js:433
 msgid "Stopping after the labels already sent to the printer…"
 msgstr "Pysäytetään tulostimelle jo lähetettyjen tarrojen jälkeen…"
 
-#: tavletta/ui/printing.py:674 tavletta/ui/printing.py:760
+#: tavletta/ui/printing.py:679 tavletta/ui/printing.py:757
 #, python-format
 msgid "Printing %(n)d/%(total)d…"
 msgstr "Tulostetaan %(n)d/%(total)d…"
 
-#: tavletta/ui/printing.py:706
-msgid "Rows that cannot be printed"
-msgstr "Rivit, joita ei voi tulostaa"
-
-#: tavletta/ui/printing.py:709
+#: tavletta/ui/printing.py:702
 msgid "Print without these rows"
 msgstr "Tulosta ilman näitä rivejä"
 
-#: tavletta/ui/printing.py:734
+#: tavletta/ui/printing.py:708
+msgid "Rows that cannot be printed"
+msgstr "Rivit, joita ei voi tulostaa"
+
+#: tavletta/ui/printing.py:731
 #, python-format
 msgid "Stopped after row %(row)d"
 msgstr "Pysäytetty rivin %(row)d jälkeen"
 
-#: tavletta/ui/printing.py:739
+#: tavletta/ui/printing.py:736
 #, python-format
 msgid "Printed row %(row)d"
 msgstr "Rivi %(row)d tulostettu"
 
-#: tavletta/ui/printing.py:741
+#: tavletta/ui/printing.py:738
 #, python-format
 msgid "Printed rows %(first)d to %(last)d"
 msgstr "Rivit %(first)d–%(last)d tulostettu"
 
-#: tavletta/ui/printing.py:800
-msgid "Printing failed"
-msgstr "Tulostus epäonnistui"
-
-#: tavletta/ui/printing.py:801 tavletta/server/web/ui.js:125
+#: tavletta/ui/printing.py:795 tavletta/server/web/ui.js:125
 msgid "Details"
 msgstr "Tiedot"
 
-#: tavletta/ui/printing.py:804 tavletta/ui/window.py:993
+#: tavletta/ui/printing.py:802 tavletta/ui/window.py:1027
 msgid "Report"
 msgstr "Ilmoita"
+
+#: tavletta/ui/printing.py:803
+msgid "Printing failed"
+msgstr "Tulostus epäonnistui"
 
 #: tavletta/ui/sheets.py:38
 #, python-format
@@ -1713,52 +1689,52 @@ msgstr "Tarra-arkit"
 msgid "Use sheet"
 msgstr "Käytä arkkia"
 
-#: tavletta/ui/sheets.py:222
+#: tavletta/ui/sheets.py:212
 msgid "Brand, part number or size, e.g. 70x37"
 msgstr "Merkki, tuotenumero tai koko, esim. 70x37"
 
-#: tavletta/ui/sheets.py:226
+#: tavletta/ui/sheets.py:216
 msgid "All paper sizes"
 msgstr "Kaikki paperikoot"
 
-#: tavletta/ui/sheets.py:226
+#: tavletta/ui/sheets.py:216
 msgid "Other paper sizes"
 msgstr "Muut paperikoot"
 
-#: tavletta/ui/sheets.py:273
+#: tavletta/ui/sheets.py:263
 #, python-format
 msgid "%(shown)d of %(total)d sheets shown – refine the search"
 msgstr "Näytetään %(shown)d/%(total)d arkkia – tarkenna hakua"
 
-#: tavletta/ui/sheets.py:280
+#: tavletta/ui/sheets.py:270
 msgid "No sheet found"
 msgstr "Arkkia ei löytynyt"
 
-#: tavletta/ui/sheets.py:340
+#: tavletta/ui/sheets.py:330
 msgid "Start at position"
 msgstr "Aloituspaikka"
 
-#: tavletta/ui/sheets.py:347
+#: tavletta/ui/sheets.py:334
 msgid "Select all"
 msgstr "Valitse kaikki"
 
-#: tavletta/ui/sheets.py:348
+#: tavletta/ui/sheets.py:335
 msgid "Select none"
 msgstr "Poista valinnat"
 
-#: tavletta/ui/sheets.py:360
+#: tavletta/ui/sheets.py:347
 msgid ""
 "Click a label to leave it out or to print on it again. Only the first sheet "
 "is affected: the sheets after it are filled completely."
 msgstr "Napsauta tarraa jättääksesi sen pois tai tulostaaksesi siihen taas. Vain ensimmäinen arkki muuttuu: sen jälkeiset arkit täytetään kokonaan."
 
 #. translators: %s is a list of position numbers on the sheet, e.g. "1, 2, 3"
-#: tavletta/ui/sheets.py:405
+#: tavletta/ui/sheets.py:388
 #, python-format
 msgid "Labels %s reach into the margin the printer cannot print on"
 msgstr "Tarrat %s ulottuvat marginaaliin, johon tulostin ei voi tulostaa"
 
-#: tavletta/ui/shipping.py:199 tavletta/ui/texts.py:308
+#: tavletta/ui/shipping.py:199 tavletta/ui/texts.py:390
 msgid "Shipping label"
 msgstr "Lähetystarra"
 
@@ -1794,23 +1770,23 @@ msgstr "Seuraava ehdotus"
 msgid "Page"
 msgstr "Sivu"
 
-#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:207
+#: tavletta/ui/shortcuts.py:48 tavletta/ui/window.py:211
 msgid "New label"
 msgstr "Uusi tarra"
 
-#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:169
+#: tavletta/ui/shortcuts.py:49 tavletta/ui/window.py:173
 msgid "Open"
 msgstr "Avaa"
 
-#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:182
+#: tavletta/ui/shortcuts.py:50 tavletta/ui/window.py:186
 msgid "Save"
 msgstr "Tallenna"
 
-#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:209
+#: tavletta/ui/shortcuts.py:51 tavletta/ui/window.py:213
 msgid "Save as…"
 msgstr "Tallenna nimellä…"
 
-#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:188
+#: tavletta/ui/shortcuts.py:54 tavletta/ui/window.py:192
 msgid "Redo"
 msgstr "Tee uudelleen"
 
@@ -1895,130 +1871,130 @@ msgstr "Vetäminen: ilman kohdistusta"
 msgid "General"
 msgstr "Yleiset"
 
-#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:215
+#: tavletta/ui/shortcuts.py:101 tavletta/ui/window.py:219
 msgid "Keyboard shortcuts"
 msgstr "Pikanäppäimet"
 
-#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:216
+#: tavletta/ui/shortcuts.py:102 tavletta/ui/window.py:220
 msgid "Help"
 msgstr "Ohje"
 
-#: tavletta/ui/styles.py:134
+#: tavletta/ui/styles.py:142
 msgid "Position"
 msgstr "Sijainti"
 
-#: tavletta/ui/styles.py:135
+#: tavletta/ui/styles.py:143
 msgid "Across the tape and the space after it"
 msgstr "Nauhan poikki ja sen jälkeinen väli"
 
-#: tavletta/ui/styles.py:143
+#: tavletta/ui/styles.py:152
 msgid "Vertical alignment"
 msgstr "Pystytasaus"
 
-#: tavletta/ui/styles.py:147
+#: tavletta/ui/styles.py:157
 msgid "Space after it"
 msgstr "Väli sen jälkeen"
 
-#: tavletta/ui/styles.py:164
+#: tavletta/ui/styles.py:173
 msgid "Own spacing"
 msgstr "Oma väli"
 
-#: tavletta/ui/styles.py:167
+#: tavletta/ui/styles.py:176
 msgid "Instead of the label's spacing between elements"
 msgstr "Tarran elementtien välisen välin sijaan"
 
-#: tavletta/ui/styles.py:179
+#: tavletta/ui/styles.py:188
 msgid "Spacing and fitting"
 msgstr "Välit ja sovitus"
 
-#: tavletta/ui/styles.py:180
+#: tavletta/ui/styles.py:189
 msgid "Letter and line spacing, shrinking, wrapping, rotation"
 msgstr "Merkki- ja riviväli, kutistus, rivitys, kierto"
 
-#: tavletta/ui/styles.py:183
+#: tavletta/ui/styles.py:192
 msgid "White on black, a box behind the text, a frame"
 msgstr "Valkoinen mustalla, laatikko tekstin takana, kehys"
 
-#: tavletta/ui/styles.py:185
+#: tavletta/ui/styles.py:194
 msgid "Outline and shadow"
 msgstr "Ääriviiva ja varjo"
 
-#: tavletta/ui/styles.py:186
+#: tavletta/ui/styles.py:195
 msgid ""
 "At least one printer dot; black-and-white printers print the shadow solid"
 msgstr "Vähintään yksi tulostuspiste; mustavalkotulostimet tulostavat varjon yhtenäisenä"
 
-#: tavletta/ui/styles.py:204
+#: tavletta/ui/styles.py:213
 msgid "Letter spacing"
 msgstr "Merkkiväli"
 
-#: tavletta/ui/styles.py:211
+#: tavletta/ui/styles.py:219
 msgid "percent of the font size"
 msgstr "prosenttia fonttikoosta"
 
-#: tavletta/ui/styles.py:216
+#: tavletta/ui/styles.py:224
 msgid "Line spacing"
 msgstr "Riviväli"
 
-#: tavletta/ui/styles.py:223
+#: tavletta/ui/styles.py:230
 msgid "times the normal line height"
 msgstr "kertaa normaali rivikorkeus"
 
-#: tavletta/ui/styles.py:228
+#: tavletta/ui/styles.py:235
 msgid "Shrink to fit"
 msgstr "Kutista sopivaksi"
 
-#: tavletta/ui/styles.py:231
+#: tavletta/ui/styles.py:238
 msgid "Smaller until it fits the tape height and the label length"
 msgstr "Pienempi, kunnes mahtuu nauhan korkeuteen ja tarran pituuteen"
 
-#: tavletta/ui/styles.py:235
+#: tavletta/ui/styles.py:242
 msgid "Smallest size"
 msgstr "Pienin koko"
 
-#: tavletta/ui/styles.py:242
+#: tavletta/ui/styles.py:248
 msgid "pt, when shrinking"
 msgstr "pt, kutistettaessa"
 
-#: tavletta/ui/styles.py:248
+#: tavletta/ui/styles.py:254
 msgid "Wrap width"
 msgstr "Rivityksen leveys"
 
-#: tavletta/ui/styles.py:254
+#: tavletta/ui/styles.py:259
 #, python-format
 msgid "%(unit)s, 0 = only at line breaks"
 msgstr "%(unit)s, 0 = vain rivinvaihdoissa"
 
-#: tavletta/ui/styles.py:264
+#: tavletta/ui/styles.py:269
 msgid "White on black"
 msgstr "Valkoinen mustalla"
 
-#: tavletta/ui/styles.py:267
+#: tavletta/ui/styles.py:272
 msgid "The text cut out of a box in the text colour"
 msgstr "Teksti leikattuna tekstin värisestä laatikosta"
 
-#: tavletta/ui/styles.py:270 tavletta/ui/styles.py:275
+#: tavletta/ui/styles.py:275 tavletta/ui/styles.py:280
 msgid "Background box"
 msgstr "Taustalaatikko"
 
-#: tavletta/ui/styles.py:270
+#: tavletta/ui/styles.py:275
 msgid "A box behind the text"
 msgstr "Laatikko tekstin takana"
 
-#: tavletta/ui/styles.py:272
+#: tavletta/ui/styles.py:277
 msgid "Colour of the background box"
 msgstr "Taustalaatikon väri"
 
-#: tavletta/ui/styles.py:287
+#: tavletta/ui/styles.py:291
 msgid "Padding"
 msgstr "Täyte"
 
-#: tavletta/ui/styles.py:298
+#: tavletta/ui/styles.py:299
 #, python-format
 msgid "%(unit)s, with a box or frame"
 msgstr "%(unit)s, laatikon tai kehyksen kanssa"
 
-#: tavletta/ui/styles.py:304
+#: tavletta/ui/styles.py:305
 msgid "Frame"
 msgstr "Kehys"
 
@@ -2030,7 +2006,7 @@ msgstr "Ääriviiva"
 msgid "Colour of the outline"
 msgstr "Ääriviivan väri"
 
-#: tavletta/ui/styles.py:322 tavletta/ui/styles.py:466
+#: tavletta/ui/styles.py:322 tavletta/ui/styles.py:461
 msgid "Choose a width first"
 msgstr "Aseta ensin leveys"
 
@@ -2046,934 +2022,976 @@ msgstr "Varjon väri"
 msgid "Choose an offset first"
 msgstr "Aseta ensin siirtymä"
 
-#: tavletta/ui/styles.py:355
+#: tavletta/ui/styles.py:354
 msgid "Adjust"
 msgstr "Säädä"
 
-#: tavletta/ui/styles.py:355
+#: tavletta/ui/styles.py:354
 msgid "Brightness, contrast, turning and mirroring"
 msgstr "Kirkkaus, kontrasti, kääntö ja peilaus"
 
-#: tavletta/ui/styles.py:356
+#: tavletta/ui/styles.py:355
 msgid "Black and white"
 msgstr "Mustavalkoinen"
 
-#: tavletta/ui/styles.py:356
+#: tavletta/ui/styles.py:355
 msgid "How black-and-white printers print the image"
 msgstr "Miten mustavalkotulostimet tulostavat kuvan"
 
-#: tavletta/ui/styles.py:358
+#: tavletta/ui/styles.py:357
 msgid "Corners and border"
 msgstr "Kulmat ja reunus"
 
-#: tavletta/ui/styles.py:359
+#: tavletta/ui/styles.py:358
 msgid "Rounded corners and a border around the image"
 msgstr "Pyöristetyt kulmat ja reunus kuvan ympärillä"
 
-#: tavletta/ui/styles.py:377
+#: tavletta/ui/styles.py:376
 msgid "Crop"
 msgstr "Rajaus"
 
-#: tavletta/ui/styles.py:387
+#: tavletta/ui/styles.py:386
 msgid "The image cannot be read"
 msgstr "Kuvaa ei voi lukea"
 
-#: tavletta/ui/styles.py:391
+#: tavletta/ui/styles.py:390
 msgid "Crop…"
 msgstr "Rajaa…"
 
-#: tavletta/ui/styles.py:403 tavletta/ui/texts.py:71
+#: tavletta/ui/styles.py:402 tavletta/ui/texts.py:99
 msgid "Brightness"
 msgstr "Kirkkaus"
 
-#: tavletta/ui/styles.py:404
+#: tavletta/ui/styles.py:403
 msgid "Contrast"
 msgstr "Kontrasti"
 
-#: tavletta/ui/styles.py:405
+#: tavletta/ui/styles.py:404
 msgid "Gamma"
 msgstr "Gamma"
 
-#: tavletta/ui/styles.py:418
+#: tavletta/ui/styles.py:416
 msgid "Invert"
 msgstr "Käänteiset värit"
 
-#: tavletta/ui/styles.py:421
+#: tavletta/ui/styles.py:419
 msgid "Mirror"
 msgstr "Peilaa"
 
-#: tavletta/ui/styles.py:421
+#: tavletta/ui/styles.py:419
 msgid "Left and right"
 msgstr "Vasen ja oikea"
 
-#: tavletta/ui/styles.py:423
+#: tavletta/ui/styles.py:421
 msgid "Flip"
 msgstr "Käännä ylösalaisin"
 
-#: tavletta/ui/styles.py:423
+#: tavletta/ui/styles.py:421
 msgid "Top and bottom"
 msgstr "Ylös ja alas"
 
-#: tavletta/ui/styles.py:428
+#: tavletta/ui/styles.py:426
 msgid "Threshold"
 msgstr "Kynnys"
 
-#: tavletta/ui/styles.py:435
+#: tavletta/ui/styles.py:432
 msgid "Lighter pixels print white"
 msgstr "Vaaleammat pikselit tulostuvat valkoisina"
 
-#: tavletta/ui/styles.py:437
+#: tavletta/ui/styles.py:434
 msgid "Method"
 msgstr "Menetelmä"
 
-#: tavletta/ui/styles.py:438
+#: tavletta/ui/styles.py:435
 msgid "Only for the method Threshold"
 msgstr "Vain menetelmälle Kynnys"
 
-#: tavletta/ui/styles.py:466
+#: tavletta/ui/styles.py:461
 msgid "Colour of the border"
 msgstr "Reunuksen väri"
 
-#: tavletta/ui/styles.py:500
+#: tavletta/ui/styles.py:495
 msgid "Direction"
 msgstr "Suunta"
 
-#: tavletta/ui/styles.py:518
+#: tavletta/ui/styles.py:521
 msgid "Arrows"
 msgstr "Nuolet"
 
-#: tavletta/ui/styles.py:528
+#: tavletta/ui/styles.py:531
 msgid "Fill"
 msgstr "Täyttö"
 
-#: tavletta/ui/styles.py:537
+#: tavletta/ui/styles.py:540
 msgid "Shape"
 msgstr "Muoto"
 
-#: tavletta/ui/styles.py:540
+#: tavletta/ui/styles.py:543
 msgid "Line width"
 msgstr "Viivan leveys"
 
-#: tavletta/ui/styles.py:546
+#: tavletta/ui/styles.py:548
 #, python-format
 msgid "%(unit)s, at least one printer dot"
 msgstr "%(unit)s, vähintään yksi tulostuspiste"
 
-#: tavletta/ui/symbols.py:74
+#: tavletta/ui/symbols.py:75
 msgid "Symbols"
 msgstr "Symbolit"
 
-#: tavletta/ui/symbols.py:76
+#: tavletta/ui/symbols.py:77
 msgid "Use symbol"
 msgstr "Käytä symbolia"
 
-#: tavletta/ui/symbols.py:97
+#: tavletta/ui/symbols.py:88
 msgid "Search in English, e.g. arrow or recycle"
 msgstr "Hae englanniksi, esim. arrow tai recycle"
 
-#: tavletta/ui/symbols.py:102
+#: tavletta/ui/symbols.py:93
 msgid "All symbols"
 msgstr "Kaikki symbolit"
 
-#: tavletta/ui/symbols.py:102
+#: tavletta/ui/symbols.py:93
 msgid "Recently used"
 msgstr "Viimeksi käytetyt"
 
-#: tavletta/ui/symbols.py:123
+#: tavletta/ui/symbols.py:114
 msgid "No symbol found"
 msgstr "Symbolia ei löytynyt"
 
-#: tavletta/ui/texts.py:36
+#: tavletta/ui/texts.py:45
 msgid "Full cut"
 msgstr "Täysleikkaus"
 
-#: tavletta/ui/texts.py:37
+#: tavletta/ui/texts.py:46
 msgid "Half cut"
 msgstr "Puolileikkaus"
 
-#: tavletta/ui/texts.py:38
+#: tavletta/ui/texts.py:47
 msgid "Cut after the last label"
 msgstr "Leikkaus viimeisen tarran jälkeen"
 
-#: tavletta/ui/texts.py:39
+#: tavletta/ui/texts.py:48
 msgid "No cut"
 msgstr "Ei leikkausta"
 
-#: tavletta/ui/texts.py:45
+#: tavletta/ui/texts.py:57
 msgid "Chain printing"
 msgstr "Ketjutulostus"
 
-#: tavletta/ui/texts.py:46
+#: tavletta/ui/texts.py:58
 msgid "Saves tape: the last label stays in the printer until the next print"
 msgstr "Säästää nauhaa: viimeinen tarra jää tulostimeen seuraavaan tulostukseen asti"
 
-#: tavletta/ui/texts.py:48
+#: tavletta/ui/texts.py:60
 msgid "High resolution"
 msgstr "Korkea tarkkuus"
 
-#: tavletta/ui/texts.py:48
+#: tavletta/ui/texts.py:60
 msgid "Twice as fine along the tape, prints more slowly"
 msgstr "Kaksi kertaa tarkempi nauhan suunnassa, tulostaa hitaammin"
 
-#: tavletta/ui/texts.py:52
+#: tavletta/ui/texts.py:67
 msgid "Laminated tape"
 msgstr "Laminoitu nauha"
 
-#: tavletta/ui/texts.py:53
+#: tavletta/ui/texts.py:68
 msgid "Non-laminated tape"
 msgstr "Laminoimaton nauha"
 
-#: tavletta/ui/texts.py:54
+#: tavletta/ui/texts.py:69
 msgid "Fabric tape"
 msgstr "Kangasnauha"
 
-#: tavletta/ui/texts.py:55
+#: tavletta/ui/texts.py:70
 msgid "FLe tape"
 msgstr "FLe-nauha"
 
-#: tavletta/ui/texts.py:56
+#: tavletta/ui/texts.py:71
 msgid "Flexible ID tape"
 msgstr "Joustava ID-nauha"
 
-#: tavletta/ui/texts.py:57
+#: tavletta/ui/texts.py:72
 msgid "Satin tape"
 msgstr "Satiininauha"
 
-#: tavletta/ui/texts.py:58
+#: tavletta/ui/texts.py:73
 msgid "Heat-shrink tube 2:1"
 msgstr "Kutisteletku 2:1"
 
-#: tavletta/ui/texts.py:59
+#: tavletta/ui/texts.py:74
 msgid "Heat-shrink tube 3:1"
 msgstr "Kutisteletku 3:1"
 
-#: tavletta/ui/texts.py:63
+#: tavletta/ui/texts.py:82
 msgid "Vivid"
 msgstr "Eloisa"
 
-#: tavletta/ui/texts.py:64
+#: tavletta/ui/texts.py:83
 msgid "Normal"
 msgstr "Normaali"
 
-#: tavletta/ui/texts.py:65
+#: tavletta/ui/texts.py:84
 msgid "Black and white (sharper)"
 msgstr "Mustavalkoinen (terävämpi)"
 
-#: tavletta/ui/texts.py:66
+#: tavletta/ui/texts.py:85
 msgid "Black"
 msgstr "Musta"
 
-#: tavletta/ui/texts.py:67
+#: tavletta/ui/texts.py:86
 msgid "Red and black"
 msgstr "Punainen ja musta"
 
-#: tavletta/ui/texts.py:69
+#: tavletta/ui/texts.py:93
 msgid "Standard"
 msgstr "Vakio"
 
-#: tavletta/ui/texts.py:69
+#: tavletta/ui/texts.py:93
 msgid "High resolution (600 dpi)"
 msgstr "Suuri tarkkuus (600 dpi)"
 
-#: tavletta/ui/texts.py:72
+#: tavletta/ui/texts.py:100
 msgid "Red"
 msgstr "Punainen"
 
-#: tavletta/ui/texts.py:73
+#: tavletta/ui/texts.py:101
 msgid "Green"
 msgstr "Vihreä"
 
-#: tavletta/ui/texts.py:74
+#: tavletta/ui/texts.py:102
 msgid "Blue"
 msgstr "Sininen"
 
-#: tavletta/ui/texts.py:76
+#: tavletta/ui/texts.py:107
 msgid "Start"
 msgstr "Alku"
 
-#: tavletta/ui/texts.py:76
+#: tavletta/ui/texts.py:107
 msgid "End"
 msgstr "Loppu"
 
-#: tavletta/ui/texts.py:77
+#: tavletta/ui/texts.py:111
 msgid "Across the roll"
 msgstr "Rullan poikki"
 
-#: tavletta/ui/texts.py:77
+#: tavletta/ui/texts.py:111
 msgid "Along the roll"
 msgstr "Rullan suunnassa"
 
-#: tavletta/ui/texts.py:79
+#: tavletta/ui/texts.py:116
 msgid "Single label"
 msgstr "Yksittäinen tarra"
 
-#: tavletta/ui/texts.py:79
+#: tavletta/ui/texts.py:116
 msgid "Label sheet"
 msgstr "Tarra-arkki"
 
-#: tavletta/ui/texts.py:82
+#: tavletta/ui/texts.py:122
 msgid "Resolution"
 msgstr "Tarkkuus"
 
-#: tavletta/ui/texts.py:83
+#: tavletta/ui/texts.py:123
 msgid "Label sensor"
 msgstr "Tarra-anturi"
 
-#: tavletta/ui/texts.py:84
+#: tavletta/ui/texts.py:124
 msgid "After printing"
 msgstr "Tulostuksen jälkeen"
 
-#: tavletta/ui/texts.py:85
+#: tavletta/ui/texts.py:125
 msgid "Darkness"
 msgstr "Tummuus"
 
-#: tavletta/ui/texts.py:86
+#: tavletta/ui/texts.py:126
 msgid "Print density"
 msgstr "Tulostustummuus"
 
-#: tavletta/ui/texts.py:87
+#: tavletta/ui/texts.py:127
 msgid "Speed"
 msgstr "Nopeus"
 
-#: tavletta/ui/texts.py:88
+#: tavletta/ui/texts.py:128
 msgid "Print upside down"
 msgstr "Tulosta ylösalaisin"
 
-#: tavletta/ui/texts.py:89
+#: tavletta/ui/texts.py:129
 msgid "Print method"
 msgstr "Tulostustapa"
 
-#: tavletta/ui/texts.py:90
+#: tavletta/ui/texts.py:130
 msgid "Print offset"
 msgstr "Tulosteen siirto"
 
-#: tavletta/ui/texts.py:91
+#: tavletta/ui/texts.py:131
 msgid "Labels per job"
 msgstr "Tarroja työtä kohden"
 
-#: tavletta/ui/texts.py:96
+#: tavletta/ui/texts.py:140
 #, python-format
 msgid ""
 "%(unit)s the print is moved along the feed, for a printer that prints off "
 "the label's place; positive moves it down on labels across the roll"
 msgstr "%(unit)s, jonka verran tulostetta siirretään syöttösuunnassa tulostimelle, joka tulostaa tarran kohdan ohi; positiivinen arvo siirtää sitä alaspäin rullan poikki olevissa tarroissa"
 
-#: tavletta/ui/texts.py:99
+#: tavletta/ui/texts.py:143
 msgid ""
 "Labels of a series sent to the printer as one job, which it prints without "
 "stopping between them. Stop and cancel take effect between jobs: a job that "
 "has started is printed in full. Lower it if the printer runs out of memory."
 msgstr "Sarjan tarrat, jotka lähetetään tulostimelle yhtenä työnä ja tulostetaan pysähtymättä niiden välillä. Pysäytys ja peruutus tulevat voimaan töiden välillä: aloitettu työ tulostetaan kokonaan. Pienennä arvoa, jos tulostimen muisti loppuu."
 
-#: tavletta/ui/texts.py:104
+#: tavletta/ui/texts.py:152
 msgid "As reported by the printer"
 msgstr "Tulostimen ilmoittama"
 
-#: tavletta/ui/texts.py:105
+#: tavletta/ui/texts.py:153
 msgid "As set on the printer"
 msgstr "Tulostimen asetusten mukaan"
 
-#: tavletta/ui/texts.py:106
+#: tavletta/ui/texts.py:154
 msgid "Gap between labels"
 msgstr "Rako tarrojen välissä"
 
-#: tavletta/ui/texts.py:107
+#: tavletta/ui/texts.py:155
 msgid "Black mark"
 msgstr "Musta merkki"
 
-#: tavletta/ui/texts.py:108
+#: tavletta/ui/texts.py:156
 msgid "Continuous media"
 msgstr "Jatkuva materiaali"
 
-#: tavletta/ui/texts.py:109
+#: tavletta/ui/texts.py:157
 msgid "Transparent labels"
 msgstr "Läpinäkyvät tarrat"
 
-#: tavletta/ui/texts.py:110
+#: tavletta/ui/texts.py:158
 msgid "Tear off"
 msgstr "Repäisy"
 
-#: tavletta/ui/texts.py:111
+#: tavletta/ui/texts.py:159
 msgid "Peel off"
 msgstr "Irrotus"
 
-#: tavletta/ui/texts.py:112
+#: tavletta/ui/texts.py:160
 msgid "Cut off"
 msgstr "Leikkaus"
 
-#: tavletta/ui/texts.py:113
+#: tavletta/ui/texts.py:161
 msgid "Thermal transfer (ribbon)"
 msgstr "Lämpösiirto (värinauha)"
 
-#: tavletta/ui/texts.py:114
+#: tavletta/ui/texts.py:162
 msgid "Thermal direct"
 msgstr "Suoralämpö"
 
-#: tavletta/ui/texts.py:129
+#: tavletta/ui/texts.py:182
 msgid "2D codes"
 msgstr "2D-koodit"
 
-#: tavletta/ui/texts.py:131
+#: tavletta/ui/texts.py:184
 msgid "QR code"
 msgstr "QR-koodi"
 
-#: tavletta/ui/texts.py:138
+#: tavletta/ui/texts.py:191
 msgid "Linear barcodes"
 msgstr "Lineaariset viivakoodit"
 
-#: tavletta/ui/texts.py:153
+#: tavletta/ui/texts.py:213
 msgid ""
 "Application identifiers in brackets, e.g. "
 "(01)09501101530003(17)261231(10)AB12"
 msgstr "Sovellustunnukset sulkeissa, esim. (01)09501101530003(17)261231(10)AB12"
 
-#: tavletta/ui/texts.py:156
+#: tavletta/ui/texts.py:215
 msgid "Links, text, Wi-Fi access; phones read it"
 msgstr "Linkit, teksti, Wi-Fi-yhteys; puhelimet lukevat sen"
 
-#: tavletta/ui/texts.py:157
+#: tavletta/ui/texts.py:216
 msgid "Text or numbers in little space, e.g. on small parts"
 msgstr "Tekstiä tai numeroita pieneen tilaan, esim. pieniin osiin"
 
-#: tavletta/ui/texts.py:158
+#: tavletta/ui/texts.py:217
 msgid "Much text, e.g. an address or a document number"
 msgstr "Paljon tekstiä, esim. osoite tai asiakirjan numero"
 
-#: tavletta/ui/texts.py:159
+#: tavletta/ui/texts.py:218
 msgid "Text or numbers; needs no blank margin, e.g. on tickets"
 msgstr "Tekstiä tai numeroita; ei tarvitse tyhjää marginaalia, esim. lipuissa"
 
-#: tavletta/ui/texts.py:160
+#: tavletta/ui/texts.py:219
 msgid "Latin letters, digits and punctuation"
 msgstr "Latinalaiset kirjaimet, numerot ja välimerkit"
 
-#: tavletta/ui/texts.py:161
+#: tavletta/ui/texts.py:220
 msgid "Capital letters, digits, spaces and - . $ / + %"
 msgstr "Isot kirjaimet, numerot, välilyönnit ja - . $ / + %"
 
-#: tavletta/ui/texts.py:162
+#: tavletta/ui/texts.py:221
 msgid "Latin letters, digits and punctuation; shorter than Code 39"
 msgstr "Latinalaiset kirjaimet, numerot ja välimerkit; lyhyempi kuin Code 39"
 
-#: tavletta/ui/texts.py:163
+#: tavletta/ui/texts.py:222
 msgid "12 digits, the check digit is added (or 13 with it)"
 msgstr "12 numeroa, tarkistusnumero lisätään (tai 13 sen kanssa)"
 
-#: tavletta/ui/texts.py:164
+#: tavletta/ui/texts.py:223
 msgid "7 digits, the check digit is added (or 8 with it)"
 msgstr "7 numeroa, tarkistusnumero lisätään (tai 8 sen kanssa)"
 
-#: tavletta/ui/texts.py:165
+#: tavletta/ui/texts.py:224
 msgid "11 digits, the check digit is added (or 12 with it)"
 msgstr "11 numeroa, tarkistusnumero lisätään (tai 12 sen kanssa)"
 
-#: tavletta/ui/texts.py:166
+#: tavletta/ui/texts.py:225
 msgid "7 digits starting with 0 or 1, the check digit is added (or 8 with it)"
 msgstr "7 numeroa, alussa 0 tai 1, tarkistusnumero lisätään (tai 8 sen kanssa)"
 
-#: tavletta/ui/texts.py:167
+#: tavletta/ui/texts.py:227
 msgid ""
 "13 digits of a shipping carton's GTIN, the check digit is added (or 14 with "
 "it)"
 msgstr "13 numeroa kuljetuslaatikon GTIN-koodista, tarkistusnumero lisätään (tai 14 sen kanssa)"
 
-#: tavletta/ui/texts.py:173
+#: tavletta/ui/texts.py:240
 msgid "Whole area, centred"
 msgstr "Koko alue, keskitetty"
 
-#: tavletta/ui/texts.py:173
+#: tavletta/ui/texts.py:240
 msgid "Fill the label, edges cut off"
 msgstr "Täytä tarra, reunat leikataan"
 
-#: tavletta/ui/texts.py:177
+#: tavletta/ui/texts.py:249
 msgid "Automatic"
 msgstr "Automaattinen"
 
-#: tavletta/ui/texts.py:178
+#: tavletta/ui/texts.py:250
 msgid "Threshold (drawings, logos)"
 msgstr "Kynnys (piirrokset, logot)"
 
-#: tavletta/ui/texts.py:179
+#: tavletta/ui/texts.py:251
 msgid "Dithering (photos)"
 msgstr "Rasterointi (valokuvat)"
 
-#: tavletta/ui/texts.py:180
+#: tavletta/ui/texts.py:252
 msgid "Ordered pattern"
 msgstr "Järjestetty kuvio"
 
-#: tavletta/ui/texts.py:183
+#: tavletta/ui/texts.py:258
 msgctxt "line style"
 msgid "Solid"
 msgstr "Yhtenäinen"
 
-#: tavletta/ui/texts.py:184
+#: tavletta/ui/texts.py:259
 msgid "Dashed"
 msgstr "Katkoviiva"
 
-#: tavletta/ui/texts.py:185 tavletta/ui/texts.py:210
+#: tavletta/ui/texts.py:260 tavletta/ui/texts.py:300
 msgid "Dotted"
 msgstr "Pilkullinen"
 
-#: tavletta/ui/texts.py:187
+#: tavletta/ui/texts.py:265
 msgid "Double"
 msgstr "Kaksoisviiva"
 
-#: tavletta/ui/texts.py:189
+#: tavletta/ui/texts.py:270
 msgid "Line"
 msgstr "Viiva"
 
-#: tavletta/ui/texts.py:190
+#: tavletta/ui/texts.py:271
 msgid "Rectangle"
 msgstr "Suorakulmio"
 
-#: tavletta/ui/texts.py:191
+#: tavletta/ui/texts.py:272
 msgid "Ellipse"
 msgstr "Ellipsi"
 
-#: tavletta/ui/texts.py:192
+#: tavletta/ui/texts.py:273
 msgid "Separator"
 msgstr "Erotin"
 
-#: tavletta/ui/texts.py:195
+#: tavletta/ui/texts.py:279
 msgid "Horizontal"
 msgstr "Vaakasuora"
 
-#: tavletta/ui/texts.py:196
+#: tavletta/ui/texts.py:280
 msgid "Vertical"
 msgstr "Pystysuora"
 
-#: tavletta/ui/texts.py:197
+#: tavletta/ui/texts.py:281
 msgid "Diagonal, rising"
 msgstr "Vino, nouseva"
 
-#: tavletta/ui/texts.py:198
+#: tavletta/ui/texts.py:282
 msgid "Diagonal, falling"
 msgstr "Vino, laskeva"
 
-#: tavletta/ui/texts.py:201
+#: tavletta/ui/texts.py:288
 msgctxt "arrows"
 msgid "None"
 msgstr "Ei mitään"
 
-#: tavletta/ui/texts.py:202
+#: tavletta/ui/texts.py:289
 msgid "At the start"
 msgstr "Alussa"
 
-#: tavletta/ui/texts.py:203
+#: tavletta/ui/texts.py:290
 msgid "At the end"
 msgstr "Lopussa"
 
-#: tavletta/ui/texts.py:204
+#: tavletta/ui/texts.py:291
 msgid "At both ends"
 msgstr "Molemmissa päissä"
 
-#: tavletta/ui/texts.py:207
+#: tavletta/ui/texts.py:297
 msgctxt "fill"
 msgid "None"
 msgstr "Ei mitään"
 
-#: tavletta/ui/texts.py:208
+#: tavletta/ui/texts.py:298
 msgctxt "fill"
 msgid "Solid"
 msgstr "Täysi"
 
-#: tavletta/ui/texts.py:209
+#: tavletta/ui/texts.py:299
 msgid "Hatched"
 msgstr "Vinoviivoitettu"
 
-#: tavletta/ui/texts.py:211
+#: tavletta/ui/texts.py:301
 msgid "Grid"
 msgstr "Ruudukko"
 
-#: tavletta/ui/texts.py:243
+#: tavletta/ui/texts.py:316 tavletta/ui/widgets.py:195
+msgid "Only local files can be used"
+msgstr "Vain paikallisia tiedostoja voi käyttää"
+
+#: tavletta/ui/texts.py:335
 #, python-format
 msgid "%(name)s is too large to put on a label: at most %(size)d MB."
 msgstr "%(name)s on liian suuri tarraan: enintään %(size)d Mt."
 
 #. translators: %(formats)s is a list of file formats: PNG, JPEG, …
-#: tavletta/ui/texts.py:251
+#: tavletta/ui/texts.py:343
 #, python-format
 msgid ""
 "%(name)s is not an image Tavletta can use. Images in %(formats)s can be used."
 msgstr "%(name)s ei ole kuva, jota Tavletta voi käyttää. Käytettävissä ovat kuvat muodoissa %(formats)s."
 
-#: tavletta/ui/texts.py:259
+#: tavletta/ui/texts.py:351
 #, python-format
 msgid "%(name)s is not a label, an image or a data file"
 msgstr "%(name)s ei ole tarra, kuva eikä tietotiedosto"
 
 #. translators: the print density a NIIMBOT model uses by default
-#: tavletta/ui/texts.py:277
+#: tavletta/ui/texts.py:359
 msgctxt "print density"
 msgid "Default"
 msgstr "Oletus"
 
-#: tavletta/ui/texts.py:281
+#: tavletta/ui/texts.py:363
 #, python-format
 msgid "%d %%"
 msgstr "%d %%"
 
 #. translators: print speed in inches per second, as label printers state it
-#: tavletta/ui/texts.py:284
+#: tavletta/ui/texts.py:366
 #, python-format
 msgid "%d in/s"
 msgstr "%d tuumaa/s"
 
-#: tavletta/ui/texts.py:293 tavletta/server/web/ui.js:66
+#: tavletta/ui/texts.py:375 tavletta/server/web/ui.js:66
 msgid "Image"
 msgstr "Kuva"
 
-#: tavletta/ui/texts.py:328
+#: tavletta/ui/texts.py:410
 #, python-format
 msgid "Endless, %(width)s wide"
 msgstr "Jatkuva, leveys %(width)s"
 
-#: tavletta/ui/texts.py:338
+#: tavletta/ui/texts.py:420
 msgid ""
 "Check that all of the label is inside the selection. Drag to move it or its "
 "edges, or draw a new one."
 msgstr "Tarkista, että koko tarra on valinnan sisällä. Siirrä valintaa tai sen reunoja vetämällä tai piirrä uusi."
 
-#: tavletta/ui/texts.py:342
+#: tavletta/ui/texts.py:424
 msgid ""
 "Several areas could be the label. Check the selection or try the next one."
 msgstr "Useampi alue voi olla tarra. Tarkista valinta tai kokeile seuraavaa."
 
-#: tavletta/ui/texts.py:344
+#: tavletta/ui/texts.py:426
 msgid "Everything printed on the page is selected. Drag to choose the label."
 msgstr "Kaikki sivulle tulostettu on valittuna. Valitse tarra vetämällä."
 
-#: tavletta/ui/texts.py:345
+#: tavletta/ui/texts.py:427
 msgid "Nothing is printed on this page."
 msgstr "Tällä sivulla ei ole mitään tulostettua."
 
-#: tavletta/ui/texts.py:350
+#: tavletta/ui/texts.py:432
 msgid "PDF files need Poppler (poppler-glib), which is not installed"
 msgstr "PDF-tiedostot tarvitsevat Popplerin (poppler-glib), jota ei ole asennettu"
 
-#: tavletta/ui/texts.py:361
+#: tavletta/ui/texts.py:443
 msgid "System printer (CUPS, IPP)"
 msgstr "Järjestelmän tulostin (CUPS, IPP)"
 
-#: tavletta/ui/texts.py:362
+#: tavletta/ui/texts.py:444
 msgid "Receipt printer (ESC/POS)"
 msgstr "Kuittitulostin (ESC/POS)"
 
 #. translators: %s is a printer model, e.g. "Brother QL"
-#: tavletta/ui/texts.py:364
+#: tavletta/ui/texts.py:446
 #, python-format
 msgid "%s, continuous rolls"
 msgstr "%s, jatkuvat rullat"
 
 #. translators: %s is a printer model, e.g. "Brother QL"
-#: tavletta/ui/texts.py:366
+#: tavletta/ui/texts.py:448
 #, python-format
 msgid "%s, die-cut labels"
 msgstr "%s, stanssatut tarrat"
 
-#: tavletta/ui/texts.py:389
+#: tavletta/ui/texts.py:471
 #, python-format
 msgid "Element %(n)d: the code is empty"
 msgstr "Elementti %(n)d: koodi on tyhjä"
 
-#: tavletta/ui/texts.py:390
+#: tavletta/ui/texts.py:472
 #, python-format
 msgid "Element %(n)d: EAN-13 needs exactly 12 digits"
 msgstr "Elementti %(n)d: EAN-13 vaatii täsmälleen 12 numeroa"
 
-#: tavletta/ui/texts.py:391
+#: tavletta/ui/texts.py:473
 #, python-format
 msgid "Element %(n)d: the EAN-13 check digit is wrong"
 msgstr "Elementti %(n)d: EAN-13-tarkistusnumero on väärä"
 
-#: tavletta/ui/texts.py:392
+#: tavletta/ui/texts.py:474
 #, python-format
 msgid "Element %(n)d: Code 128 holds at most %(max)d characters"
 msgstr "Elementti %(n)d: Code 128 voi sisältää enintään %(max)d merkkiä"
 
-#: tavletta/ui/texts.py:394
+#: tavletta/ui/texts.py:476
 #, python-format
 msgid ""
 "Element %(n)d: the bars are too thin to scan reliably – use a longer or "
 "larger label, or shorter content"
 msgstr "Elementti %(n)d: viivat ovat liian ohuita luotettavaan lukemiseen – käytä pidempää tai suurempaa tarraa tai lyhyempää sisältöä"
 
-#: tavletta/ui/texts.py:398
+#: tavletta/ui/texts.py:480
 #, python-format
 msgid ""
 "Element %(n)d: Code 128 only accepts Latin letters, digits and punctuation"
 msgstr "Elementti %(n)d: Code 128 hyväksyy vain latinalaiset kirjaimet, numerot ja välimerkit"
 
-#: tavletta/ui/texts.py:400
+#: tavletta/ui/texts.py:482
 #, python-format
 msgid "Element %(n)d: EAN-8 needs 7 digits, or 8 with the check digit"
 msgstr "Elementti %(n)d: EAN-8 vaatii 7 numeroa tai 8 tarkistusnumeron kanssa"
 
-#: tavletta/ui/texts.py:401
+#: tavletta/ui/texts.py:483
 #, python-format
 msgid "Element %(n)d: UPC-A needs 11 digits, or 12 with the check digit"
 msgstr "Elementti %(n)d: UPC-A vaatii 11 numeroa tai 12 tarkistusnumeron kanssa"
 
-#: tavletta/ui/texts.py:403
+#: tavletta/ui/texts.py:485
 #, python-format
 msgid ""
 "Element %(n)d: UPC-E needs 7 digits starting with 0 or 1, or 8 with the "
 "check digit"
 msgstr "Elementti %(n)d: UPC-E vaatii 7 numeroa, joiden alussa on 0 tai 1, tai 8 tarkistusnumeron kanssa"
 
-#: tavletta/ui/texts.py:405
+#: tavletta/ui/texts.py:487
 #, python-format
 msgid "Element %(n)d: ITF-14 needs 13 digits, or 14 with the check digit"
 msgstr "Elementti %(n)d: ITF-14 vaatii 13 numeroa tai 14 tarkistusnumeron kanssa"
 
-#: tavletta/ui/texts.py:406
+#: tavletta/ui/texts.py:488
 #, python-format
 msgid "Element %(n)d: the check digit is wrong"
 msgstr "Elementti %(n)d: tarkistusnumero on väärä"
 
-#: tavletta/ui/texts.py:408
+#: tavletta/ui/texts.py:490
 #, python-format
 msgid ""
 "Element %(n)d: Code 39 only accepts capital letters, digits, spaces and - . "
 "$ / + %%"
 msgstr "Elementti %(n)d: Code 39 hyväksyy vain isot kirjaimet, numerot, välilyönnit ja - . $ / + %%"
 
-#: tavletta/ui/texts.py:411
+#: tavletta/ui/texts.py:493
 #, python-format
 msgid ""
 "Element %(n)d: Code 93 only accepts Latin letters, digits and punctuation"
 msgstr "Elementti %(n)d: Code 93 hyväksyy vain latinalaiset kirjaimet, numerot ja välimerkit"
 
-#: tavletta/ui/texts.py:414
+#: tavletta/ui/texts.py:496
 #, python-format
 msgid ""
 "Element %(n)d: GS1 data only accepts Latin letters, digits and punctuation"
 msgstr "Elementti %(n)d: GS1-tiedot hyväksyvät vain latinalaiset kirjaimet, numerot ja välimerkit"
 
-#: tavletta/ui/texts.py:417
+#: tavletta/ui/texts.py:499
 #, python-format
 msgid ""
 "Element %(n)d: GS1 data must be application identifiers in brackets, each "
 "followed by its value, e.g. (01)09501101530003(10)AB12"
 msgstr "Elementti %(n)d: GS1-tietojen on oltava sulkeissa olevia sovellustunnuksia, joista kutakin seuraa sen arvo, esim. (01)09501101530003(10)AB12"
 
-#: tavletta/ui/texts.py:420
+#: tavletta/ui/texts.py:502
 #, python-format
 msgid "Element %(n)d: (%(ai)s) is not a GS1 application identifier"
 msgstr "Elementti %(n)d: (%(ai)s) ei ole GS1-sovellustunnus"
 
-#: tavletta/ui/texts.py:422
+#: tavletta/ui/texts.py:504
 #, python-format
 msgid ""
 "Element %(n)d: the value of application identifier (%(ai)s) has the wrong "
 "length"
 msgstr "Elementti %(n)d: sovellustunnuksen (%(ai)s) arvon pituus on väärä"
 
-#: tavletta/ui/texts.py:425
+#: tavletta/ui/texts.py:507
 #, python-format
 msgid ""
 "Element %(n)d: the check digit of application identifier (%(ai)s) is wrong"
 msgstr "Elementti %(n)d: sovellustunnuksen (%(ai)s) tarkistusnumero on väärä"
 
-#: tavletta/ui/texts.py:428
+#: tavletta/ui/texts.py:510
 #, python-format
 msgid ""
 "Element %(n)d: the value of application identifier (%(ai)s) is not valid: a "
 "date, number or character it does not allow"
 msgstr "Elementti %(n)d: sovellustunnuksen (%(ai)s) arvo ei kelpaa: päivämäärä, luku tai merkki, jota se ei salli"
 
-#: tavletta/ui/texts.py:432
+#: tavletta/ui/texts.py:514
 #, python-format
 msgid ""
 "Element %(n)d: no UPC-A number shortens to these UPC-E digits – check them "
 "or use UPC-A"
 msgstr "Elementti %(n)d: mikään UPC-A-numero ei lyhene näiksi UPC-E-numeroiksi – tarkista ne tai käytä UPC-A:ta"
 
-#: tavletta/ui/texts.py:436
+#: tavletta/ui/texts.py:518
 #, python-format
 msgid ""
 "Element %(n)d: scanners set to Full ASCII read a $, /, + or %% before a "
 "capital letter as another character"
 msgstr "Elementti %(n)d: Full ASCII -tilaan asetetut lukijat lukevat isoa kirjainta edeltävän $-, /-, +- tai %%-merkin toisena merkkinä"
 
-#: tavletta/ui/texts.py:439
+#: tavletta/ui/texts.py:521
 #, python-format
 msgid "Element %(n)d: the content is too long for this type of code"
 msgstr "Elementti %(n)d: sisältö on liian pitkä tälle koodityypille"
 
-#: tavletta/ui/texts.py:440
+#: tavletta/ui/texts.py:522
 #, python-format
 msgid "Element %(n)d: the content cannot be encoded in this type of code"
 msgstr "Elementti %(n)d: sisältöä ei voi koodata tähän koodityyppiin"
 
-#: tavletta/ui/texts.py:442
+#: tavletta/ui/texts.py:524
 #, python-format
 msgid ""
 "Element %(n)d: this type of code needs the Zint library (zint-bindings), "
 "which is not installed"
 msgstr "Elementti %(n)d: tämä koodityyppi vaatii Zint-kirjaston (zint-bindings), jota ei ole asennettu"
 
-#: tavletta/ui/texts.py:445
+#: tavletta/ui/texts.py:527
 #, python-format
 msgid "Element %(n)d: the image cannot be read"
 msgstr "Elementti %(n)d: kuvaa ei voi lukea"
 
-#: tavletta/ui/texts.py:446
+#: tavletta/ui/texts.py:528
 #, python-format
 msgid "Element %(n)d: this symbol is not in the symbol library"
 msgstr "Elementti %(n)d: tätä symbolia ei ole symbolikirjastossa"
 
-#: tavletta/ui/texts.py:447
+#: tavletta/ui/texts.py:529
 #, python-format
 msgid "Element %(n)d: the document cannot be read"
 msgstr "Elementti %(n)d: asiakirjaa ei voi lukea"
 
-#: tavletta/ui/texts.py:449
+#: tavletta/ui/texts.py:531
 #, python-format
 msgid ""
 "Element %(n)d: PDF files need Poppler (poppler-glib), which is not installed"
 msgstr "Elementti %(n)d: PDF-tiedostot tarvitsevat Popplerin (poppler-glib), jota ei ole asennettu"
 
-#: tavletta/ui/texts.py:451
+#: tavletta/ui/texts.py:533
 #, python-format
 msgid "Element %(n)d cannot be drawn"
 msgstr "Elementtiä %(n)d ei voi piirtää"
 
-#: tavletta/ui/texts.py:453
+#: tavletta/ui/texts.py:535
 #, python-format
 msgid ""
 "Element %(n)d: the text is too long to be drawn in one line – break it into "
 "lines or shorten it"
 msgstr "Elementti %(n)d: teksti on liian pitkä piirrettäväksi yhdelle riville – jaa se riveihin tai lyhennä sitä"
 
-#: tavletta/ui/texts.py:457
+#: tavletta/ui/texts.py:539
 #, python-format
 msgid ""
 "Element %(n)d: the text is too tall to be drawn – use fewer lines or a "
 "smaller size"
 msgstr "Elementti %(n)d: teksti on liian korkea piirrettäväksi – käytä vähemmän rivejä tai pienempää kokoa"
 
-#: tavletta/ui/texts.py:460
+#: tavletta/ui/texts.py:542
 #, python-format
 msgid ""
 "Element %(n)d: the font %(font)s is not installed – another font is used"
 msgstr "Elementti %(n)d: fonttia %(font)s ei ole asennettu – käytetään toista fonttia"
 
-#: tavletta/ui/texts.py:463
+#: tavletta/ui/texts.py:545
 msgid ""
 "Safety margin, border, its inset and edge spacing leave no room – reduce them"
 msgstr "Turvamarginaali, reunus, sen sisennys ja reunaväli eivät jätä tilaa – pienennä niitä"
 
-#: tavletta/ui/texts.py:465
+#: tavletta/ui/texts.py:547
 msgid "The fixed length is shorter than the spacing – increase it"
 msgstr "Kiinteä pituus on lyhyempi kuin väli – kasvata sitä"
 
-#: tavletta/ui/texts.py:466
+#: tavletta/ui/texts.py:548
 msgid "The background image cannot be read"
 msgstr "Taustakuvaa ei voi lukea"
 
-#: tavletta/ui/texts.py:468
+#: tavletta/ui/texts.py:550
 #, python-format
 msgid ""
 "Element %(n)d: the code's modules are only one printer dot wide and may not "
 "scan – make the code larger"
 msgstr "Elementti %(n)d: koodin moduulit ovat vain yhden tulostuspisteen levyisiä eivätkä ehkä skannaudu – suurenna koodia"
 
-#: tavletta/ui/texts.py:472
+#: tavletta/ui/texts.py:554
 #, python-format
 msgid ""
 "Element %(n)d: the blank space the code needs around it does not fit – make "
 "the code larger"
 msgstr "Elementti %(n)d: koodin ympärilleen tarvitsema tyhjä tila ei mahdu – suurenna koodia"
 
-#: tavletta/ui/texts.py:476
+#: tavletta/ui/texts.py:558
 #, python-format
 msgid ""
 "Element %(n)d: the code does not fit in its space, even at one printer dot "
 "per module – make the label larger or the content shorter"
 msgstr "Elementti %(n)d: koodi ei mahdu paikkaansa edes yhdellä tulostuspisteellä moduulia kohden – suurenna tarraa tai lyhennä sisältöä"
 
-#: tavletta/ui/texts.py:479
+#: tavletta/ui/texts.py:561
 #, python-format
 msgid "Element %(n)d: %(name)s is not a known variable"
 msgstr "Elementti %(n)d: %(name)s ei ole tunnettu muuttuja"
 
-#: tavletta/ui/texts.py:481
+#: tavletta/ui/texts.py:563
 #, python-format
 msgid "Element %(n)d: the date of %(name)s is before the year 1 or after 9999"
 msgstr "Elementti %(n)d: muuttujan %(name)s päivämäärä on ennen vuotta 1 tai vuoden 9999 jälkeen"
 
-#: tavletta/ui/texts.py:484
+#: tavletta/ui/texts.py:566
 #, python-format
 msgid "Element %(n)d: the variable %(name)s… is not closed – end it with }"
 msgstr "Elementti %(n)d: muuttujaa %(name)s… ei ole suljettu – lopeta se merkillä }"
 
-#: tavletta/ui/texts.py:487
+#: tavletta/ui/texts.py:569
 #, python-format
 msgid ""
 "Element %(n)d: on a black-and-white printer it hardly stands out from what "
 "lies behind it, as a whole or in part – choose another colour or move it"
 msgstr "Elementti %(n)d: mustavalkotulostimella se tuskin erottuu takanaan olevasta, kokonaan tai osittain – valitse toinen väri tai siirrä sitä"
 
-#: tavletta/ui/texts.py:490
+#: tavletta/ui/texts.py:572
 #, python-format
 msgid "Element %(n)d: the shape has neither a line nor a fill"
 msgstr "Elementti %(n)d: muodolla ei ole viivaa eikä täyttöä"
 
-#: tavletta/ui/texts.py:492
+#: tavletta/ui/texts.py:574
 #, python-format
 msgid ""
 "Element %(n)d reaches beyond the edge of the label and is cut off there – "
 "move it or make it smaller"
 msgstr "Elementti %(n)d ulottuu tarran reunan yli ja leikkautuu siinä pois – siirrä sitä tai pienennä sitä"
 
-#: tavletta/ui/texts.py:496
+#: tavletta/ui/texts.py:578
 #, python-format
 msgid ""
 "Element %(n)d: the padding, frame, outline or shadow leave no room for the "
 "text – make them smaller"
 msgstr "Elementti %(n)d: täyte, kehys, ääriviiva tai varjo eivät jätä tilaa tekstille – pienennä niitä"
 
-#: tavletta/ui/texts.py:515
+#. translators: between the sentences of a list of problems
+#: tavletta/ui/texts.py:588
+msgctxt "list separator"
+msgid "; "
+msgstr "; "
+
+#: tavletta/ui/texts.py:593
+#, python-format
+msgid "No such column: %s"
+msgstr "Tuntematon sarake: %s"
+
+#: tavletta/ui/texts.py:601
+msgid ""
+"The barcode or QR code of these rows cannot be made from their values, for "
+"example an EAN-13 with letters or an empty cell. Correct the data file and "
+"read it again, or print without these rows."
+msgstr "Näiden rivien viivakoodia tai QR-koodia ei voi muodostaa niiden arvoista, esimerkiksi EAN-13, jossa on kirjaimia, tai tyhjä solu. Korjaa datatiedosto ja lue se uudelleen, tai tulosta ilman näitä rivejä."
+
+#: tavletta/ui/texts.py:606
+#, python-format
+msgid "Rows: %s"
+msgstr "Rivit: %s"
+
+#: tavletta/ui/texts.py:612
+#, python-format
+msgid "At most %d label in one print job"
+msgid_plural "At most %d labels in one print job"
+msgstr[0] "Yhdessä tulostustyössä enintään %d tarra"
+msgstr[1] "Yhdessä tulostustyössä enintään %d tarraa"
+
+#: tavletta/ui/texts.py:629
 #, python-format
 msgid ""
+"The job was sent, but its outcome is unknown: %(n)d of %(total)d label "
+"printed for certain, up to %(most)d may have."
+msgid_plural ""
 "The job was sent, but its outcome is unknown: %(n)d of %(total)d labels "
 "printed for certain, up to %(most)d may have."
-msgstr "Työ lähetettiin, mutta sen lopputulos on tuntematon: %(n)d/%(total)d tarraa tulostettu varmasti, enintään %(most)d mahdollisesti."
+msgstr[0] "Työ lähetettiin, mutta sen lopputulos on tuntematon: %(n)d/%(total)d tarra tulostettu varmasti, enintään %(most)d mahdollisesti."
+msgstr[1] "Työ lähetettiin, mutta sen lopputulos on tuntematon: %(n)d/%(total)d tarraa tulostettu varmasti, enintään %(most)d mahdollisesti."
 
-#: tavletta/ui/texts.py:520
+#: tavletta/ui/texts.py:637
 #, python-format
 msgid ""
 "The job was sent, but its outcome is unknown: up to %(most)d of %(total)d "
+"label may have printed."
+msgid_plural ""
+"The job was sent, but its outcome is unknown: up to %(most)d of %(total)d "
 "labels may have printed."
-msgstr "Työ lähetettiin, mutta sen lopputulos on tuntematon: enintään %(most)d/%(total)d tarraa on voitu tulostaa."
+msgstr[0] "Työ lähetettiin, mutta sen lopputulos on tuntematon: enintään %(most)d/%(total)d tarra on voitu tulostaa."
+msgstr[1] "Työ lähetettiin, mutta sen lopputulos on tuntematon: enintään %(most)d/%(total)d tarraa on voitu tulostaa."
 
-#: tavletta/ui/texts.py:526
+#: tavletta/ui/texts.py:646
 #, python-format
 msgid "Sheets already printed: %(n)d of %(total)d."
 msgstr "Jo tulostetut arkit: %(n)d/%(total)d."
 
-#: tavletta/ui/texts.py:528
+#: tavletta/ui/texts.py:648
 #, python-format
 msgid "Labels already printed: %(n)d of %(total)d."
 msgstr "Jo tulostetut tarrat: %(n)d/%(total)d."
 
-#: tavletta/ui/texts.py:532
+#: tavletta/ui/texts.py:652
 msgid "The sheets still waiting in the queue were canceled."
 msgstr "Jonossa vielä odottaneet arkit peruttiin."
 
-#: tavletta/ui/texts.py:534
+#: tavletta/ui/texts.py:654
 msgid "The labels still waiting in the queue were canceled."
 msgstr "Jonossa vielä odottaneet tarrat peruttiin."
 
-#: tavletta/ui/texts.py:545
+#: tavletta/ui/texts.py:665
 #, python-format
 msgid ""
 "The label is %(size)s, but labels of %(loaded)s are loaded. Check the label "
 "size, or load the matching roll."
 msgstr "Tarran koko on %(size)s, mutta asetetut tarrat ovat %(loaded)s. Tarkista tarran koko tai aseta sopiva rulla."
 
-#: tavletta/ui/texts.py:553
+#: tavletta/ui/texts.py:673
 #, python-format
 msgid ""
 "The label is %(size)s with a gap of %(gap)s, so a new one starts every "
@@ -2981,7 +2999,7 @@ msgid ""
 "size and the gap, or calibrate the printer."
 msgstr "Tarran koko on %(size)s ja rako %(gap)s, joten uusi tarra alkaa %(pitch)s välein. Tulostin mittasi tarran %(measured)s välein. Tarkista tarran koko ja rako tai kalibroi tulostin."
 
-#: tavletta/ui/texts.py:559
+#: tavletta/ui/texts.py:679
 #, python-format
 msgid ""
 "The label is %(size)s with a gap of %(gap)s, so a new one starts every "
@@ -2989,92 +3007,92 @@ msgid ""
 "size and the gap."
 msgstr "Tarran koko on %(size)s ja rako %(gap)s, joten uusi tarra alkaa %(pitch)s välein. Tulostin mittasi tarran %(measured)s välein. Tarkista tarran koko ja rako."
 
-#: tavletta/ui/texts.py:576
+#: tavletta/ui/texts.py:702
 msgid ""
 "The printer cannot be found. Check that it is switched on and in the same "
 "network, or enter its IP address."
 msgstr "Tulostinta ei löydy. Varmista, että se on päällä ja samassa verkossa, tai syötä sen IP-osoite."
 
-#: tavletta/ui/texts.py:580
+#: tavletta/ui/texts.py:706
 msgid ""
 "The printer cannot be found on USB. Check the cable and that the printer is "
 "switched on and awake, then search again."
 msgstr "Tulostinta ei löydy USB:n kautta. Tarkista kaapeli ja että tulostin on päällä eikä lepotilassa, ja hae sitten uudelleen."
 
-#: tavletta/ui/texts.py:583
+#: tavletta/ui/texts.py:709
 msgid "The printer does not answer. Check that it is switched on and awake."
 msgstr "Tulostin ei vastaa. Varmista, että se on päällä eikä lepotilassa."
 
-#: tavletta/ui/texts.py:585
+#: tavletta/ui/texts.py:711
 msgid ""
 "The printer stopped taking data. Check whether it shows a problem, such as "
 "no labels or an open cover, then try again."
 msgstr "Tulostin lakkasi vastaanottamasta tietoja. Tarkista, näyttääkö se ongelmaa, kuten tarrojen loppumista tai avointa kantta, ja yritä sitten uudelleen."
 
-#: tavletta/ui/texts.py:589
+#: tavletta/ui/texts.py:715
 msgid ""
 "The printer refuses the connection. Switch it off and on again. If its web "
 "interface offers a “Port 9100” option, turn it on."
 msgstr "Tulostin torjuu yhteyden. Sammuta se ja käynnistä uudelleen. Jos sen verkkoliittymässä on ”Port 9100” -asetus, ota se käyttöön."
 
-#: tavletta/ui/texts.py:592
+#: tavletta/ui/texts.py:718
 msgid "No cassette is inserted. Insert one and try again."
 msgstr "Kasettia ei ole asetettu. Aseta kasetti ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:593
+#: tavletta/ui/texts.py:719
 msgid "The printer's cover is open. Close it and try again."
 msgstr "Tulostimen kansi on auki. Sulje se ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:594
+#: tavletta/ui/texts.py:720
 msgid "The label is jammed. Open the cover, remove it and try again."
 msgstr "Tarra on juuttunut. Avaa kansi, poista tarra ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:595
+#: tavletta/ui/texts.py:721
 msgid "The cassette is not recognised. Insert it again or try another one."
 msgstr "Kasettia ei tunnisteta. Aseta se uudelleen tai kokeile toista."
 
-#: tavletta/ui/texts.py:596
+#: tavletta/ui/texts.py:722
 msgid "The printer is busy. Wait a moment and try again."
 msgstr "Tulostin on varattu. Odota hetki ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:597
+#: tavletta/ui/texts.py:723
 #, python-format
 msgid "The label is too long for this printer: at most %(max)s."
 msgstr "Tarra on liian pitkä tälle tulostimelle: enintään %(max)s."
 
-#: tavletta/ui/texts.py:598
+#: tavletta/ui/texts.py:724
 #, python-format
 msgid "The label is too wide for this printer: at most %(max)s."
 msgstr "Tarra on liian leveä tälle tulostimelle: enintään %(max)s."
 
-#: tavletta/ui/texts.py:599
+#: tavletta/ui/texts.py:725
 msgid "The printer is out of labels. Load a new roll and try again."
 msgstr "Tulostimesta ovat tarrat loppu. Aseta uusi rulla ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:600
+#: tavletta/ui/texts.py:726
 msgid "The print head is open. Close it and try again."
 msgstr "Tulostuspää on auki. Sulje se ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:602
+#: tavletta/ui/texts.py:728
 msgid ""
 "The printer cannot find the next label. Check that the labels are loaded "
 "correctly and run through the label sensor."
 msgstr "Tulostin ei löydä seuraavaa tarraa. Tarkista, että tarrat on asetettu oikein ja kulkevat tarra-anturin kautta."
 
-#: tavletta/ui/texts.py:606
+#: tavletta/ui/texts.py:732
 msgid ""
 "There is a problem with the ribbon. Check that it is inserted correctly and "
 "matches the print method set on the printer."
 msgstr "Värinauhassa on ongelma. Tarkista, että se on asetettu oikein ja vastaa tulostimeen asetettua tulostustapaa."
 
-#: tavletta/ui/texts.py:612
+#: tavletta/ui/texts.py:738
 #, python-format
 msgid ""
 "The printer finds no ribbon. Load a ribbon and try again. Labels that print "
 "without one need “%(direct)s” under “%(method)s”."
 msgstr "Tulostin ei löydä värinauhaa. Aseta värinauha ja yritä uudelleen. Ilman värinauhaa tulostuvat tarrat tarvitsevat asetuksen ”%(direct)s” kohdassa ”%(method)s”."
 
-#: tavletta/ui/texts.py:619
+#: tavletta/ui/texts.py:745
 #, python-format
 msgid ""
 "A ribbon is loaded, but the printer prints without it (thermal direct). For "
@@ -3082,253 +3100,253 @@ msgid ""
 "remove the ribbon."
 msgstr "Värinauha on asetettu, mutta tulostin tulostaa ilman sitä (suoralämpö). Valitse värinauhaa tarvitseville tarroille ”%(transfer)s” kohdassa ”%(method)s” tai poista värinauha."
 
-#: tavletta/ui/texts.py:624
+#: tavletta/ui/texts.py:750
 msgid "The printer is paused. Resume it on its display and try again."
 msgstr "Tulostin on tauolla. Jatka sen näytöltä ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:627
+#: tavletta/ui/texts.py:753
 #, python-format
 msgid ""
 "The printer ran out of memory for the job. Lower “%s” in the printer "
 "settings, then try again."
 msgstr "Tulostimen muisti loppui työn aikana. Pienennä kohtaa ”%s” tulostimen asetuksissa ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:631
+#: tavletta/ui/texts.py:757
 msgid "The printer is out of paper. Load paper and try again."
 msgstr "Tulostimesta on paperi loppu. Lisää paperia ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:633
+#: tavletta/ui/texts.py:759
 msgid ""
 "The paper is jammed. Remove it as the printer's display shows and try again."
 msgstr "Paperi on jumissa. Poista se tulostimen näytön ohjeen mukaan ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:635
+#: tavletta/ui/texts.py:761
 msgid "The printer is out of toner or ink. Replace it and try again."
 msgstr "Tulostimesta on väriaine tai muste loppu. Vaihda se ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:636
+#: tavletta/ui/texts.py:762
 msgid "The printer cannot print this size. Choose a paper size it offers."
 msgstr "Tulostin ei voi tulostaa tätä kokoa. Valitse paperikoko, jota se tukee."
 
-#: tavletta/ui/texts.py:638
+#: tavletta/ui/texts.py:764
 msgid ""
 "The printer takes none of the formats Tavletta can send (PDF, PWG Raster, "
 "JPEG)."
 msgstr "Tulostin ei hyväksy mitään muotoa, jonka Tavletta voi lähettää (PDF, PWG Raster, JPEG)."
 
-#: tavletta/ui/texts.py:641
+#: tavletta/ui/texts.py:767
 msgid ""
 "The printer's queue is paused. Resume it in the system's printer settings "
 "and try again."
 msgstr "Tulostimen jono on tauolla. Jatka sitä järjestelmän tulostinasetuksissa ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:645
+#: tavletta/ui/texts.py:771
 msgid ""
 "The print job was held in the queue, for example until it is released or a "
 "password is entered. Check the queue in the system's printer settings and "
 "try again."
 msgstr "Tulostustyö pidätettiin jonossa, esimerkiksi kunnes se vapautetaan tai salasana annetaan. Tarkista jono järjestelmän tulostinasetuksissa ja yritä uudelleen."
 
-#: tavletta/ui/texts.py:649
+#: tavletta/ui/texts.py:775
 msgid "The print job was canceled at the printer or in the queue."
 msgstr "Tulostustyö peruttiin tulostimessa tai jonossa."
 
-#: tavletta/ui/texts.py:650
+#: tavletta/ui/texts.py:776
 #, python-format
 msgid ""
 "The printer did not report its resolution in time. Choose it under “%s”."
 msgstr "Tulostin ei ilmoittanut tarkkuuttaan ajoissa. Valitse se kohdassa ”%s”."
 
-#: tavletta/ui/texts.py:653
+#: tavletta/ui/texts.py:779
 msgid ""
 "The loaded roll does not match the label. Load a matching roll, or choose "
 "the label size or printer model of the roll that is loaded."
 msgstr "Asetettu rulla ei sovi tarraan. Aseta sopiva rulla tai valitse asetetun rullan tarrakoko tai tulostimen malli."
 
-#: tavletta/ui/texts.py:656
+#: tavletta/ui/texts.py:782
 msgid "The printer's battery is low – charge it or connect the power adapter."
 msgstr "Tulostimen akku on vähissä – lataa se tai kytke virtalähde."
 
-#: tavletta/ui/texts.py:657
+#: tavletta/ui/texts.py:783
 msgid ""
 "The print head is too hot. Wait until it has cooled down, then try again."
 msgstr "Tulostuspää on liian kuuma. Odota, kunnes se on jäähtynyt, ja yritä sitten uudelleen."
 
-#: tavletta/ui/texts.py:659
+#: tavletta/ui/texts.py:785
 msgid ""
 "Tavletta cannot print on this printer model: it does not take the raster "
 "images Tavletta sends."
 msgstr "Tavletta ei voi tulostaa tällä tulostinmallilla: se ei ota vastaan Tavletan lähettämiä rasterikuvia."
 
-#: tavletta/ui/texts.py:663
+#: tavletta/ui/texts.py:789
 msgid "Tavletta does not know this printer model and cannot print on it yet."
 msgstr "Tavletta ei tunne tätä tulostinmallia eikä voi vielä tulostaa sillä."
 
-#: tavletta/ui/texts.py:666
+#: tavletta/ui/texts.py:792
 msgid ""
 "The printer is in Editor Lite mode and shows up as a USB drive. Switch "
 "Editor Lite off on the printer (its lamp goes out), then search again."
 msgstr "Tulostin on Editor Lite -tilassa ja näkyy USB-asemana. Kytke Editor Lite pois päältä tulostimesta (sen merkkivalo sammuu) ja hae sitten uudelleen."
 
-#: tavletta/ui/texts.py:670
+#: tavletta/ui/texts.py:796
 msgid ""
 "Tavletta is not allowed to use the printer's USB port. Add your user to the "
 "group “lp” (sudo usermod -aG lp $USER), then log out and in again."
 msgstr "Tavletta ei saa käyttää tulostimen USB-porttia. Lisää käyttäjäsi ryhmään ”lp” (sudo usermod -aG lp $USER) ja kirjaudu sitten ulos ja takaisin sisään."
 
-#: tavletta/ui/texts.py:674
+#: tavletta/ui/texts.py:800
 msgid ""
 "The page is too large to make at the resolution the printer takes. Choose a "
 "smaller paper size, or print on a printer that takes PDF."
 msgstr "Sivu on liian suuri tehtäväksi tulostimen hyväksymällä tarkkuudella. Valitse pienempi paperikoko tai tulosta tulostimella, joka hyväksyy PDF:n."
 
-#: tavletta/ui/texts.py:678
+#: tavletta/ui/texts.py:804
 msgid ""
 "A code does not fit on the label at this printer's resolution and would be "
 "cut off. Make the label larger or the code's content shorter."
 msgstr "Koodi ei mahdu tarraan tämän tulostimen tarkkuudella ja leikkautuisi. Suurenna tarraa tai lyhennä koodin sisältöä."
 
-#: tavletta/ui/texts.py:682
+#: tavletta/ui/texts.py:808
 msgid ""
 "Tavletta is not allowed to use the printer's serial port. Add your user to "
 "the group “dialout” (sudo usermod -aG dialout $USER; on Arch Linux the group "
 "is “uucp”), then log out and in again."
 msgstr "Tavletta ei saa käyttää tulostimen sarjaporttia. Lisää käyttäjäsi ryhmään ”dialout” (sudo usermod -aG dialout $USER; Arch Linuxissa ryhmän nimi on ”uucp”) ja kirjaudu sitten ulos ja takaisin sisään."
 
-#: tavletta/ui/texts.py:687
+#: tavletta/ui/texts.py:813
 msgid ""
 "The printer reported a problem. Switch it off and on again, then try once "
 "more."
 msgstr "Tulostin ilmoitti ongelmasta. Sammuta se ja käynnistä uudelleen, ja yritä sitten vielä kerran."
 
-#: tavletta/ui/texts.py:698 tavletta/server/web/ui.js:452
+#: tavletta/ui/texts.py:824 tavletta/server/web/ui.js:452
 msgid "Printed"
 msgstr "Tulostettu"
 
-#: tavletta/ui/texts.py:704
+#: tavletta/ui/texts.py:830
 msgid "Sent to the printer – it prints when its turn comes"
 msgstr "Lähetetty tulostimelle – tulostuu, kun on sen vuoro"
 
-#: tavletta/ui/texts.py:706
+#: tavletta/ui/texts.py:832
 msgid "Sent to the printer – it did not confirm printing"
 msgstr "Lähetetty tulostimelle – se ei vahvistanut tulostusta"
 
-#: tavletta/ui/texts.py:710
+#: tavletta/ui/texts.py:836
 #, python-format
 msgid "Printed with “%(used)s”, as the loaded roll needs it"
 msgstr "Tulostettiin tilassa ”%(used)s”, koska asetettu rulla vaatii sen"
 
-#: tavletta/ui/texts.py:714
+#: tavletta/ui/texts.py:840
 #, python-format
 msgid ""
 "Colour mode “%(wanted)s” is not available on this printer, printed with "
 "“%(used)s”"
 msgstr "Väritila ”%(wanted)s” ei ole käytettävissä tässä tulostimessa, tulostettiin tilassa ”%(used)s”"
 
-#: tavletta/ui/texts.py:724
+#: tavletta/ui/texts.py:850
 msgid "Warming up…"
 msgstr "Lämmitetään…"
 
-#: tavletta/ui/texts.py:725
+#: tavletta/ui/texts.py:851
 msgid "Cooling down…"
 msgstr "Jäähdytetään…"
 
-#: tavletta/ui/texts.py:726
+#: tavletta/ui/texts.py:852
 msgid "Cleaning…"
 msgstr "Puhdistetaan…"
 
-#: tavletta/ui/texts.py:727
+#: tavletta/ui/texts.py:853
 msgid "Swipe the printer's panel to cut the label"
 msgstr "Leikkaa tarra pyyhkäisemällä tulostimen paneelia"
 
-#: tavletta/ui/texts.py:729
+#: tavletta/ui/texts.py:855
 msgid "Out of paper – load paper to continue"
 msgstr "Paperi loppu – jatka lisäämällä paperia"
 
-#: tavletta/ui/texts.py:730
+#: tavletta/ui/texts.py:856
 msgid "Cover open – close it to continue"
 msgstr "Kansi auki – jatka sulkemalla se"
 
-#: tavletta/ui/texts.py:731
+#: tavletta/ui/texts.py:857
 msgid "Paper jammed – remove it to continue"
 msgstr "Paperi jumissa – jatka poistamalla se"
 
-#: tavletta/ui/texts.py:742
+#: tavletta/ui/texts.py:868
 msgid "This label needs a newer version of Tavletta"
 msgstr "Tämä tarra vaatii uudemman Tavletta-version"
 
-#: tavletta/ui/texts.py:744
+#: tavletta/ui/texts.py:870
 #, python-format
 msgid "%s is not a Tavletta label"
 msgstr "%s ei ole Tavletta-tarra"
 
-#: tavletta/ui/texts.py:745 tavletta/ui/texts.py:765
-#: tavletta/server/service.py:1050
+#: tavletta/ui/texts.py:871 tavletta/ui/texts.py:891
+#: tavletta/server/service.py:1053
 #, python-format
 msgid "The file is damaged: %s"
 msgstr "Tiedosto on vioittunut: %s"
 
-#: tavletta/ui/texts.py:752
+#: tavletta/ui/texts.py:878
 #, python-format
 msgid "The data file %s is not there any more. Choose it again or remove it."
 msgstr "Tietotiedostoa %s ei ole enää olemassa. Valitse se uudelleen tai poista se."
 
-#: tavletta/ui/texts.py:756
+#: tavletta/ui/texts.py:882
 #, python-format
 msgid "%(file)s has no sheet named %(sheet)s"
 msgstr "Tiedostossa %(file)s ei ole taulukkoa nimeltä %(sheet)s"
 
-#: tavletta/ui/texts.py:758
+#: tavletta/ui/texts.py:884
 #, python-format
 msgid "%s is not a table. Use a CSV, ODS or XLSX file."
 msgstr "%s ei ole taulukko. Käytä CSV-, ODS- tai XLSX-tiedostoa."
 
-#: tavletta/ui/texts.py:760
+#: tavletta/ui/texts.py:886
 #, python-format
 msgid ""
 "%s is too large for serial labels. Split it into smaller files or remove "
 "rows and columns that are not needed."
 msgstr "%s on liian suuri sarjatarroille. Jaa se pienempiin tiedostoihin tai poista rivit ja sarakkeet, joita ei tarvita."
 
-#: tavletta/ui/texts.py:763
+#: tavletta/ui/texts.py:889
 #, python-format
 msgid "%s contains no data."
 msgstr "%s ei sisällä tietoja."
 
-#: tavletta/ui/texts.py:778
+#: tavletta/ui/texts.py:904
 #, python-format
 msgid ""
 "Printing stopped at row %(row)d. To continue, print again from row %(row)d."
 msgstr "Tulostus pysähtyi riville %(row)d. Jatka tulostamalla uudelleen riviltä %(row)d alkaen."
 
-#: tavletta/ui/texts.py:783
+#: tavletta/ui/texts.py:909
 #, python-format
 msgid ""
 "Row %(row)d and the rows after it may have printed already: going on from it "
 "may print them twice."
 msgstr "Rivi %(row)d ja sitä seuraavat rivit on ehkä jo tulostettu: jos jatkat siitä, ne voivat tulostua kahdesti."
 
-#: tavletta/ui/texts.py:787
+#: tavletta/ui/texts.py:913
 #, python-format
 msgid "Copies of row %(row)d already printed: %(copies)d."
 msgstr "Rivin %(row)d jo tulostetut kopiot: %(copies)d."
 
-#: tavletta/ui/texts.py:792
+#: tavletta/ui/texts.py:918
 #, python-format
 msgid "Row %(row)d goes at position %(position)d of sheet %(sheet)d."
 msgstr "Rivi %(row)d tulee arkin %(sheet)d paikkaan %(position)d."
 
-#: tavletta/ui/texts.py:803
+#: tavletta/ui/texts.py:929
 #, python-format
 msgid "Cannot save %s: no permission to write there"
 msgstr "Kohdetta %s ei voi tallentaa: ei kirjoitusoikeutta"
 
-#: tavletta/ui/texts.py:805
+#: tavletta/ui/texts.py:931
 #, python-format
 msgid "Cannot save %s: the disk is full"
 msgstr "Kohdetta %s ei voi tallentaa: levy on täynnä"
 
-#: tavletta/ui/texts.py:815
+#: tavletta/ui/texts.py:941
 #, python-format
 msgid ""
 "This cassette seems to be from %(month)s %(year)d. Old ZINK paper prints "
@@ -3394,173 +3412,173 @@ msgstr "Seuraava numero"
 msgid "Step"
 msgstr "Askel"
 
-#: tavletta/ui/window.py:176 tavletta/server/web/app.js:49
+#: tavletta/ui/window.py:180 tavletta/server/web/app.js:49
 #: tavletta/server/web/app.js:342
 msgid "Templates"
 msgstr "Mallit"
 
-#: tavletta/ui/window.py:208
+#: tavletta/ui/window.py:212
 msgid "Shipping label…"
 msgstr "Lähetystarra…"
 
-#: tavletta/ui/window.py:211
+#: tavletta/ui/window.py:215
 msgid "Data for serial labels…"
 msgstr "Sarjatarrojen tiedot…"
 
-#: tavletta/ui/window.py:212
+#: tavletta/ui/window.py:216
 msgid "Forget allowed data files"
 msgstr "Unohda sallitut datatiedostot"
 
-#: tavletta/ui/window.py:213
+#: tavletta/ui/window.py:217
 msgid "Export PNG…"
 msgstr "Vie PNG-kuvaksi…"
 
-#: tavletta/ui/window.py:217
+#: tavletta/ui/window.py:221
 msgid "Report a problem…"
 msgstr "Ilmoita ongelmasta…"
 
-#: tavletta/ui/window.py:218
+#: tavletta/ui/window.py:222
 msgid "About Tavletta"
 msgstr "Tietoja: Tavletta"
 
-#: tavletta/ui/window.py:743
+#: tavletta/ui/window.py:747
 msgid "Unsaved label"
 msgstr "Tallentamaton tarra"
 
-#: tavletta/ui/window.py:915
+#: tavletta/ui/window.py:924
 msgid "content scaled down to fit"
 msgstr "sisältöä pienennetty, jotta se mahtuu"
 
-#: tavletta/ui/window.py:919
+#: tavletta/ui/window.py:927
 #, python-format
 msgid "Problem: %s"
 msgstr "Ongelma: %s"
 
-#: tavletta/ui/window.py:938
+#: tavletta/ui/window.py:945
 #, python-format
 msgid "Too long for this printer: at most %s"
 msgstr "Liian pitkä tälle tulostimelle: enintään %s"
 
-#: tavletta/ui/window.py:942
+#: tavletta/ui/window.py:949
 #, python-format
 msgid "Too wide for this printer: at most %s"
 msgstr "Liian leveä tälle tulostimelle: enintään %s"
 
-#: tavletta/ui/window.py:1020
+#: tavletta/ui/window.py:1054
 msgid "The browser cannot be opened"
 msgstr "Selainta ei voi avata"
 
-#: tavletta/ui/window.py:1022
+#: tavletta/ui/window.py:1056
 msgid "Copy link"
 msgstr "Kopioi linkki"
 
-#: tavletta/ui/window.py:1094
+#: tavletta/ui/window.py:1127
 msgid "Only local files can be dropped"
 msgstr "Vain paikallisia tiedostoja voi pudottaa"
 
-#: tavletta/ui/window.py:1147
+#: tavletta/ui/window.py:1180
 msgid "Please wait until printing has finished"
 msgstr "Odota, kunnes tulostus on valmis"
 
-#: tavletta/server/config.py:81
+#: tavletta/server/config.py:80
 #, python-format
 msgid "%(file)s: %(key)s: %(problem)s"
 msgstr "%(file)s: %(key)s: %(problem)s"
 
-#: tavletta/server/config.py:91 tavletta/server/config.py:95
-#: tavletta/server/config.py:101 tavletta/server/main.py:486
+#: tavletta/server/config.py:90 tavletta/server/config.py:94
+#: tavletta/server/config.py:100 tavletta/server/main.py:486
 #, python-format
 msgid "Cannot read %(file)s: %(reason)s"
 msgstr "Tiedostoa %(file)s ei voi lukea: %(reason)s"
 
-#: tavletta/server/config.py:111
+#: tavletta/server/config.py:110
 msgid "expected a table"
 msgstr "odotettiin taulukkoa"
 
-#: tavletta/server/config.py:121 tavletta/server/config.py:460
+#: tavletta/server/config.py:120 tavletta/server/config.py:459
 #: tavletta/server/oidc.py:226 tavletta/server/oidc.py:318
 msgid "missing"
 msgstr "puuttuu"
 
-#: tavletta/server/config.py:124
+#: tavletta/server/config.py:123
 msgid "expected text"
 msgstr "odotettiin tekstiä"
 
-#: tavletta/server/config.py:126
+#: tavletta/server/config.py:125
 msgid "control characters are not allowed"
 msgstr "ohjausmerkit eivät ole sallittuja"
 
-#: tavletta/server/config.py:132
+#: tavletta/server/config.py:131
 msgid "expected true or false"
 msgstr "odotettiin true tai false"
 
-#: tavletta/server/config.py:143
+#: tavletta/server/config.py:142
 #, python-format
 msgid "expected a number from %(min)s to %(max)s"
 msgstr "odotettiin lukua väliltä %(min)s–%(max)s"
 
-#: tavletta/server/config.py:150
+#: tavletta/server/config.py:149
 #, python-format
 msgid "expected one of: %s"
 msgstr "odotettiin jotakin näistä: %s"
 
-#: tavletta/server/config.py:155 tavletta/server/config.py:161
+#: tavletta/server/config.py:154 tavletta/server/config.py:160
 #: tavletta/server/oidc.py:287
 msgid "unknown key"
 msgstr "tuntematon avain"
 
-#: tavletta/server/config.py:164
+#: tavletta/server/config.py:163
 msgid "nothing defined"
 msgstr "mitään ei ole määritetty"
 
-#: tavletta/server/config.py:170
+#: tavletta/server/config.py:169
 msgid "not a valid name: letters, digits, . _ - (up to 64)"
 msgstr "ei kelvollinen nimi: kirjaimet, numerot, . _ - (enintään 64)"
 
-#: tavletta/server/config.py:213
+#: tavletta/server/config.py:212
 msgid "only one printer can be the default"
 msgstr "vain yksi tulostin voi olla oletus"
 
-#: tavletta/server/config.py:227
+#: tavletta/server/config.py:226
 msgid "not a valid printer address"
 msgstr "ei kelvollinen tulostimen osoite"
 
-#: tavletta/server/config.py:249
+#: tavletta/server/config.py:248
 msgid "this printer model does not cut"
 msgstr "tämä tulostimen malli ei leikkaa"
 
-#: tavletta/server/config.py:251
+#: tavletta/server/config.py:250
 msgid "this printer model has no colour settings"
 msgstr "tässä tulostimen mallissa ei ole väriasetuksia"
 
-#: tavletta/server/config.py:415
+#: tavletta/server/config.py:414
 msgid "expected a date such as 2027-12-31"
 msgstr "odotettiin päivämäärää, esim. 2027-12-31"
 
-#: tavletta/server/config.py:434
+#: tavletta/server/config.py:433
 msgid "the same token twice"
 msgstr "sama pääsytunnus kahdesti"
 
-#: tavletta/server/config.py:447
+#: tavletta/server/config.py:446
 #, python-format
 msgid "%s can be changed by every user of this computer: chmod 600 it"
 msgstr "kuka tahansa tämän tietokoneen käyttäjä voi muuttaa tiedostoa %s: suorita sille chmod 600"
 
-#: tavletta/server/config.py:457
+#: tavletta/server/config.py:456
 msgid "not a token hash: expected sha256:… or scrypt:…"
 msgstr "ei tunnuksen tiiviste: odotettiin sha256:… tai scrypt:…"
 
-#: tavletta/server/config.py:483
+#: tavletta/server/config.py:482
 msgid "expected a list of printer names"
 msgstr "odotettiin luetteloa tulostinten nimistä"
 
-#: tavletta/server/config.py:487 tavletta/server/main.py:512
+#: tavletta/server/config.py:486 tavletta/server/main.py:512
 #: tavletta/server/oidc.py:242 tavletta/server/oidc.py:279
 msgid "printers can only be limited with --printers"
 msgstr "tulostimia voi rajata vain valitsimella --printers"
 
-#: tavletta/server/config.py:489 tavletta/server/oidc.py:251
-#: tavletta/server/service.py:635
+#: tavletta/server/config.py:488 tavletta/server/oidc.py:251
+#: tavletta/server/service.py:638
 #, python-format
 msgid "Unknown printer: %s"
 msgstr "Tuntematon tulostin: %s"
@@ -3574,7 +3592,7 @@ msgstr "Virheellinen arvo kohteelle %s"
 msgid "The request took too long"
 msgstr "Pyyntö kesti liian kauan"
 
-#: tavletta/server/http.py:556 tavletta/server/service.py:1866
+#: tavletta/server/http.py:556 tavletta/server/service.py:1856
 msgid "The server is busy – try again later"
 msgstr "Palvelin on varattu – yritä myöhemmin uudelleen"
 
@@ -3627,7 +3645,7 @@ msgstr "Pyynnössä on oltava Content-Length"
 msgid "The request has more than one Content-Length"
 msgstr "Pyynnössä on useampi kuin yksi Content-Length"
 
-#: tavletta/server/http.py:811 tavletta/server/service.py:955
+#: tavletta/server/http.py:811 tavletta/server/service.py:958
 msgid "The request is too large"
 msgstr "Pyyntö on liian suuri"
 
@@ -3639,8 +3657,8 @@ msgstr "Pyynnön runko on vajaa"
 msgid "Send the request as application/json"
 msgstr "Lähetä pyyntö muodossa application/json"
 
-#: tavletta/server/http.py:933 tavletta/server/service.py:711
-#: tavletta/server/service.py:1839
+#: tavletta/server/http.py:933 tavletta/server/service.py:714
+#: tavletta/server/service.py:1829
 msgid "This access token may not do this"
 msgstr "Tämä pääsytunnus ei saa tehdä tätä"
 
@@ -3782,8 +3800,8 @@ msgstr "liitä vähintään yksi rooli"
 msgid "use either printers_claim or [oidc.printers]"
 msgstr "käytä joko printers_claim- tai [oidc.printers]-asetusta"
 
-#: tavletta/server/paths.py:48 tavletta/server/service.py:928
-#: tavletta/server/service.py:1368
+#: tavletta/server/paths.py:48 tavletta/server/service.py:931
+#: tavletta/server/service.py:1358
 #, python-format
 msgid "No such label: %s"
 msgstr "Tarraa ei ole: %s"
@@ -3820,104 +3838,106 @@ msgstr "Liikaa tietorivejä: enintään %d"
 msgid "Too many columns: at most %d"
 msgstr "Liikaa sarakkeita: enintään %d"
 
-#: tavletta/server/requests.py:240 tavletta/server/service.py:953
+#: tavletta/server/requests.py:240 tavletta/server/service.py:956
 #, python-format
 msgid "Too many cells: at most %d"
 msgstr "Liikaa soluja: enintään %d"
 
-#: tavletta/server/service.py:647
+#: tavletta/server/service.py:650
 msgid "Choose a printer by its name"
 msgstr "Valitse tulostin sen nimen mukaan"
 
-#: tavletta/server/service.py:769
+#: tavletta/server/service.py:772
 msgid "No printer address: give it as host"
 msgstr "Ei tulostimen osoitetta: anna se kentässä host"
 
-#: tavletta/server/service.py:779
+#: tavletta/server/service.py:782
 #, python-format
 msgid "This printer address is not allowed: %s"
 msgstr "Tämä tulostimen osoite ei ole sallittu: %s"
 
-#: tavletta/server/service.py:863 tavletta/server/service.py:1058
+#: tavletta/server/service.py:866 tavletta/server/service.py:1061
 msgid "Document pages in label_content are not allowed (--allow-pdf-pages)"
 msgstr "Asiakirjasivut eivät ole sallittuja label_content-kentässä (--allow-pdf-pages)"
 
-#: tavletta/server/service.py:899
+#: tavletta/server/service.py:902
 #, python-format
 msgid "%s has print jobs waiting or printing – try again when they are done"
 msgstr "Kohteella %s on odottavia tai tulostuvia tulostustöitä – yritä uudelleen, kun ne ovat valmiita"
 
-#: tavletta/server/service.py:946
+#: tavletta/server/service.py:949
 msgid "Reading the file takes too long – send a smaller one"
 msgstr "Tiedoston lukeminen kestää liian kauan – lähetä pienempi tiedosto"
 
-#: tavletta/server/service.py:1095
+#: tavletta/server/service.py:1098
 #, python-format
 msgid "%(name)s is a data column ({%(name)s}) – send it in data_rows"
 msgstr "%(name)s on datasarake ({%(name)s}) – lähetä se kentässä data_rows"
 
-#: tavletta/server/service.py:1159
+#: tavletta/server/service.py:1163
 msgid "A sheet needs a data file"
 msgstr "Taulukko tarvitsee tietotiedoston"
 
-#: tavletta/server/service.py:1165
+#: tavletta/server/service.py:1169
 msgid ""
 "The label uses a data file outside the labels folder: send its rows along"
 msgstr "Tarra käyttää tietotiedostoa tarrakansion ulkopuolelta: lähetä sen rivit mukana"
 
-#: tavletta/server/service.py:1373
+#: tavletta/server/service.py:1363
 #, python-format
 msgid "%s was changed while the request was checked – send it again"
 msgstr "%s muuttui pyyntöä tarkistettaessa – lähetä se uudelleen"
 
-#: tavletta/server/service.py:1379
+#: tavletta/server/service.py:1369
 msgid "Too many print jobs are waiting – try again later"
 msgstr "Liian monta tulostustyötä odottaa – yritä myöhemmin uudelleen"
 
-#: tavletta/server/service.py:1667
+#: tavletta/server/service.py:1657
 #, python-format
 msgid "No such print job: %s"
 msgstr "Tulostustyötä ei ole: %s"
 
-#: tavletta/server/service.py:1679
+#: tavletta/server/service.py:1669
 msgid "The print job has already finished"
 msgstr "Tulostustyö on jo valmis"
 
-#: tavletta/server/service.py:1751
+#: tavletta/server/service.py:1741
 #, python-format
 msgid "A label named %s exists already"
 msgstr "Tarra nimeltä %s on jo olemassa"
 
-#: tavletta/server/service.py:1801
+#: tavletta/server/service.py:1791
 msgid "The label could not be deleted from the labels folder"
 msgstr "Tarraa ei voitu poistaa tarrakansiosta"
 
-#: tavletta/server/service.py:1812
+#: tavletta/server/service.py:1802
 msgid "The label could not be saved in the labels folder"
 msgstr "Tarraa ei voitu tallentaa tarrakansioon"
 
-#: tavletta/server/service.py:1870
+#: tavletta/server/service.py:1860
 msgid "The label is too large to render"
 msgstr "Tarra on liian suuri hahmonnettavaksi"
 
-#: tavletta/server/service.py:1884
+#: tavletta/server/service.py:1874
 #, python-format
 msgid "The label is too large: at most %d images and codes"
 msgstr "Tarra on liian suuri: enintään %d kuvaa ja koodia"
 
-#: tavletta/server/service.py:1907
+#: tavletta/server/service.py:1892
 #, python-format
 msgid ""
 "The label is too large: at most %(elements)d elements and %(chars)d "
 "characters in a text"
 msgstr "Tarra on liian suuri: enintään %(elements)d elementtiä ja %(chars)d merkkiä tekstissä"
 
-#: tavletta/server/service.py:1926
+#: tavletta/server/service.py:1912
 #, python-format
-msgid "At most %d copies on this printer"
-msgstr "Tällä tulostimella enintään %d kopiota"
+msgid "At most %d copy on this printer"
+msgid_plural "At most %d copies on this printer"
+msgstr[0] "Tällä tulostimella enintään %d kopio"
+msgstr[1] "Tällä tulostimella enintään %d kopiota"
 
-#: tavletta/server/service.py:1931
+#: tavletta/server/service.py:1918
 msgid "Printers are chosen by name: leave out host"
 msgstr "Tulostimet valitaan nimen mukaan: jätä host pois"
 

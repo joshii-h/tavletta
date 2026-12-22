@@ -37,6 +37,7 @@ from tavletta.model import Label, ShapeElement, SheetChoice, TextElement  # noqa
 from tavletta.sheets import find as find_sheet  # noqa: E402
 from tavletta.sheets import search  # noqa: E402
 from tavletta.ui import sheets as ui_sheets  # noqa: E402
+from tavletta.ui.i18n import plain  # noqa: E402
 from tavletta.ui.settings import Settings  # noqa: E402
 from tavletta.units import MILLIMETRES  # noqa: E402
 
@@ -308,7 +309,7 @@ def test_positions_texts():
     assert ui_sheets.positions_text([7, 8, 9], 10) == "From position 8 of 10"
     assert ui_sheets.positions_text([1, 5], 10) == "2 of 10 positions"
     assert ui_sheets.positions_text([], 10) == "0 of 10 positions"
-    assert ui_sheets.numbers_text([4, 0, 2]) == "1, 3, 5"
+    assert plain(ui_sheets.numbers_text([4, 0, 2])) == "1, 3, 5"
 
 
 def test_a_click_on_the_sheet_finds_the_label(office):
@@ -358,7 +359,7 @@ def test_labels_in_the_printers_margin_are_shown(office, system_env):
     _use_sheet(win, "Zweckform 3475")  # 3 × 8 from the very edge of the paper
     render_now(win)
     status = win.preview.status.get_text()
-    assert "Labels \u20681, 2, 3, 4, 6, 7, 9," in status
+    assert "Labels 1, 2, 3, 4, 6, 7, 9," in plain(status)
     assert "reach into the margin the printer cannot print on" in status
     win.printer.info = None  # not connected: unknown
     assert win.positions_in_margins() == []
@@ -405,7 +406,7 @@ def test_printing_into_the_margin_asks_first(office, system_env, answer, prints)
     respond(win.last_dialog, "print")
     dialog = win.get_visible_dialog()
     assert dialog.get_heading() == "Labels in the printer's margin"
-    assert "labels \u20681, 2, 3, 4, 6, 7, 9," in dialog.get_body()
+    assert "labels 1, 2, 3, 4, 6, 7, 9," in plain(dialog.get_body())
     respond(dialog, answer)
     assert printed(win)
     assert len(system_env.pages) == prints
