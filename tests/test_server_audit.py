@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import http.client
 import json
+import logging
 import socket
 import time
 from pathlib import Path
@@ -13,7 +14,7 @@ from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
-from test_server import TOKEN, call, label_file
+from test_server import ASK, TOKEN, call, label_file, wait_for
 from test_server_config import write
 
 from tavletta.model import Label, TextElement
@@ -213,6 +214,55 @@ def test_a_data_file_named_through_a_link_to_the_folder(tmp_path):
     assert service.describe("names")["data_file"] == "names.csv"
     assert LabelsDir(link).name_of(link / "sub" / ".." / "names.csv") == "names.csv"
     service.close(timeout=1)
+
+
+# --- B21, B22, B44: requests that cannot be read ------------------------------------------------
+
+
+def test_too_many_query_fields_are_a_bad_request(api, caplog):
+    query = "&".join("a%d=1" % n for n in range(30))
+    status, _r, answer = call(api.base, "GET", "/api/v1/printers?" + query, headers=ASK)
+    assert (status, answer["error"]["code"]) == (400, "bad_request")
+    assert "Traceback" not in caplog.text
+
+
+def test_an_address_that_is_none_is_answered(api, caplog):
+    answer = raw_request(api.base, b"GET http://[x/ HTTP/1.1\r\nHost: localhost\r\n\r\n")
+    assert answer.split()[1] == b"404", answer
+
+
+def test_control_characters_do_not_reach_the_log(api, caplog):
+    caplog.set_level(logging.DEBUG, logger="tavletta.server.http")
+    raw_request(api.base, b"GET /\x1b[31mred\x9b2J\\x HTTP/1.1\r\nHost: localhost\r\n\r\n")
+    raw_request(api.base, b"G\x1bT /x HTTP/1.1\r\nHost: localhost\r\n\r\n")
+    wait_for(lambda: " 501" in caplog.text)
+    logged = "".join(r.getMessage() for r in caplog.records)
+    assert "\x1b" not in logged and "\x9b" not in logged
+    assert "/\\x1b[31mred\\x9b2J\\\\x" in logged and "G\\x1bT" in logged
+
+
+@pytest.mark.parametrize(
+    ("line", "status", "code"),
+    [
+        (b"BREW / HTTP/1.1", b"501", "method_not_allowed"),
+        (b"GET / HTTP/one", b"400", "bad_request"),
+        (b"GET /" + b"a" * 70000 + b" HTTP/1.1", b"414", "bad_request"),
+        (b"GET / HTTP/1.1\r\nX: " + b"a" * 70000, b"431", "bad_request"),
+    ],
+)
+def test_http_servers_own_answers_are_json(api, line, status, code):
+    answer = raw_request(api.base, line + b"\r\nAccept-Language: de\r\n\r\n")
+    head, _sep, body = answer.partition(b"\r\n\r\n")
+    assert head.split()[1] == status, answer
+    assert b"application/json" in head
+    assert json.loads(body)["error"]["code"] == code
+
+
+def test_a_row_without_data_rows_is_refused(api):
+    status, _r, _b = call(api.base, "POST", "/api/v1/preview", body={"label": "box", "row": 1})
+    assert status == 200  # the label itself is the first
+    status, _r, answer = call(api.base, "POST", "/api/v1/preview", body={"label": "box", "row": 2})
+    assert (status, answer["error"]["code"]) == (400, "invalid_field")
 
 
 # --- B43: folders linked within the labels folder ---------------------------------------------------

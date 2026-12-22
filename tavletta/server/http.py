@@ -79,6 +79,7 @@ LINGER_BYTES = 64 * 1024 * 1024
 # <img src=...>: requests that contact printers need this header then,
 # which a page cannot send to another site without CORS permission
 CLIENT_HEADER = "X-Tavletta-Request"
+MAX_QUERY = 20  # fields of a query: no request has as many
 CORS_HEADERS = (
     "Authorization, Content-Type, Accept, Accept-Language, Mcp-Session-Id, "
     "MCP-Protocol-Version, Mcp-Method, Mcp-Name, " + CLIENT_HEADER
@@ -763,10 +764,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def _path(self) -> str:
         # also for a request line that could not be read (no path then)
-        return urlsplit(getattr(self, "path", "") or "").path
+        try:
+            return urlsplit(getattr(self, "path", "") or "").path
+        except ValueError:  # "http://[x/": no address, so no path of ours
+            return ""
 
     def _query(self) -> dict[str, list[str]]:
-        return parse_qs(urlsplit(self.path).query, max_num_fields=20)
+        try:
+            return parse_qs(urlsplit(self.path).query, max_num_fields=MAX_QUERY)
+        except ValueError:  # more fields than any request has
+            raise bad_request(_("The request cannot be read")) from None
 
     def _body(self) -> bytes:
         if self.headers.get("Transfer-Encoding"):
@@ -1052,12 +1059,21 @@ class Handler(BaseHTTPRequestHandler):
         self, code: int, message: str | None = None, explain: str | None = None
     ) -> None:
         """http.server's own answers (a request line or header it cannot
-        read, a method it does not know) with a status line on every Python:
-        before 3.14 a request line it cannot read is answered as HTTP/0.9,
-        the body alone. (Ours: _error.)"""
+        read, a method it does not know) as the API's errors, with a status
+        line on every Python: before 3.14 a request line it cannot read is
+        answered as HTTP/0.9, the body alone. `message` and `explain` are
+        English and go to the log."""
         if getattr(self, "request_version", "") == "HTTP/0.9":
             self.request_version = ""
-        super().send_error(code, message, explain)
+        self.close_connection = True
+        self.log_error("%d %s", code, message or "")
+        headers = getattr(self, "headers", None)
+        with language(headers.get("Accept-Language") if headers is not None else None):
+            if code == HTTPStatus.NOT_IMPLEMENTED:
+                error = ApiError(501, "method_not_allowed", _("Method not allowed"))
+            else:
+                error = ApiError(int(code), "bad_request", _("The request cannot be read"))
+            self._error(error)
 
     def version_string(self) -> str:
         return self.server_version
@@ -1067,15 +1083,23 @@ class Handler(BaseHTTPRequestHandler):
         log.info(
             "%s %s %s %s %s",
             self.client() if hasattr(self, "headers") else _peer(self.client_address[0]),
-            getattr(self, "who", "-"),
-            getattr(self, "command", None) or "-",
-            self._path() or "-",
+            _printable(getattr(self, "who", "-")),
+            _printable(getattr(self, "command", None) or "-"),
+            _printable(self._path() or "-"),
             status,
         )
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002 - http.server's name
         client = self.client() if hasattr(self, "headers") else _peer(self.client_address[0])
-        log.debug("%s " + format, client, *args)
+        log.debug("%s %s", client, _printable(format % args))
+
+
+def _printable(text: str) -> str:
+    """Text of a request for the log: control characters (a terminal would
+    obey them, a line break would fake a line) and backslashes escaped."""
+    return "".join(
+        c if c.isprintable() and c != "\\" else c.encode("unicode_escape").decode() for c in text
+    )
 
 
 def _last(lines: list[str] | None) -> str:

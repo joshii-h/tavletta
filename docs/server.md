@@ -453,10 +453,12 @@ Fields of `POST /preview` and `POST /print` (unknown fields are refused):
 | `counter_start` | counter of the first label |
 | `data_rows` | serial labels: `[{"Column": "value"}, …]`; numbers and `null` are taken as text and an empty cell |
 | `data_file`, `sheet` | or a CSV, ODS or XLSX file in the labels folder. Without both, the label's own data file is used if it lies beside the label in the labels folder |
-| `row` | preview only: the data row shown, from 1 |
+| `row` | preview only: the data row shown, from 1; more than there are is 400 `invalid_field` (without data rows only 1) |
 | `host`, `copies`, `rows`, `no_save_counter`, `wait` | print only: address, only without `printers.toml` (default: set in the app, else with `--discover` the only printer found), copies of each label (1–9999, or the printer's `max_copies`), data rows (`3-10`, `5`, `7-`, `-4`), do not save the counter, seconds to wait for the job (0–300) |
 
-Errors are `{"error": {"code": "…", "message": "…"}}`. The code is stable
+Errors are `{"error": {"code": "…", "message": "…"}}`, also for a request
+line or header that cannot be read (400, 414, 431: `bad_request`) and a
+method the server does not know (501 `method_not_allowed`). The code is stable
 (`label_not_found`, `invalid_field`, `label_unprintable`, `printer_jam`, …);
 the message is translated into the language of `Accept-Language` (the
 first one there is a catalog for; English ends the list). A failed job
@@ -959,7 +961,7 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
 - **Logs** (stderr, the journal): client address, token name (`-` before
   a token was accepted; `oidc:<user>` for someone signed in to the page),
   method, path without the query (`-` for both if
-  the request line could not be read), status; for each job its id, token name, label,
+  the request line could not be read; control characters escaped: `\x1b`), status; for each job its id, token name, label,
   printer and outcome; sign ins and outs, and why a sign in failed. Never
   headers, tokens, cookies, codes or label content.
 - No shell is run and no path from a request is used outside the labels

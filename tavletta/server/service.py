@@ -1178,7 +1178,7 @@ class Service:
     def preview(self, request: PreviewRequest, caller: Caller = LOCAL) -> Preview:
         prepared = self.prepare(request, caller=caller)
         index = request.row - 1
-        if prepared.rows and index >= len(prepared.rows):
+        if index >= max(1, len(prepared.rows)):  # without data the label itself is row 1
             raise invalid_field("row")
         job = prepared.job(index=index if prepared.rows else None)
         geometry = None
