@@ -25,6 +25,7 @@ from tavletta.model import (
     TextElement,
 )
 from tavletta.render import RenderWarning, render
+from tavletta.storage import load_label, save_label
 from tavletta.variables import Values, expand_label
 
 DPI = 12 * 25.4  # a cab printer at 300 dpi: 12 dots per mm
@@ -93,12 +94,12 @@ def test_free_fields_round_trip(tmp_path):
         ShapeElement(width_mm=5, height_mm=2, y_mm=1),
     )
     path = tmp_path / "free.tavletta"
-    label.save(path)
+    save_label(label, path)
     stored = json.loads(path.read_text())
     assert stored["layout"] == "free" and "free_layout" in stored["features"]
     assert stored["elements"][0]["weight"] == 600
     assert stored["elements"][1]["error_correction"] == "L"
-    assert Label.load(path) == label
+    assert load_label(path) == label
 
 
 def test_flow_files_stay_as_they_were():
@@ -554,7 +555,7 @@ def test_the_command_line_prints_the_free_layout(tmp_path, capsys):
         counter_next=100001,
     )
     path = tmp_path / "free.tavletta"
-    label.save(path)
+    save_label(label, path)
     out = tmp_path / "out.png"
     code = cli.main(
         ["print", str(path), "--dry-run", "--no-query", "--no-save-counter", "--output", str(out)]

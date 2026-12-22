@@ -18,6 +18,7 @@ from server_helpers import JSON, TOKEN, call, label_file, wait_for
 from tavletta.model import Label, PageElement, TextElement
 from tavletta.server import config as cfg
 from tavletta.server import service as service_module
+from tavletta.storage import load_label, save_label, store_counter
 
 ADMIN, PRINTER, VIEWER = "admin-token-" * 2, "print-token-" * 2, "preview-token-" * 2
 
@@ -205,7 +206,7 @@ def test_admin_uploads_a_label(base, server_env):
     assert body["name"] == "Inventar (v2).tavletta" and body["bytes"] > 0
     assert response.getheader("Location") == "/api/v1/labels/Inventar%20%28v2%29.tavletta"
     saved = server_env.labels / "Inventar (v2).tavletta"
-    assert Label.load(saved).elements[0].text == "Asset {Number}"
+    assert load_label(saved).elements[0].text == "Asset {Number}"
     names = [
         entry["name"] for entry in call(base, "GET", "/api/v1/labels", token=VIEWER)[2]["labels"]
     ]
@@ -218,10 +219,10 @@ def test_an_existing_label_is_replaced_only_when_asked(base, server_env):
     status, _response, body = put(base, "box.tavletta", label_json())
     assert status == 409 and body["error"]["code"] == "label_exists"
     assert "box.tavletta" in body["error"]["message"]
-    assert Label.load(server_env.labels / "box.tavletta").elements[0].text == "Box {=counter}"
+    assert load_label(server_env.labels / "box.tavletta").elements[0].text == "Box {=counter}"
     status, _response, body = put(base, "box", label_json(), query="?replace=true")
     assert status == 200 and body["name"] == "box.tavletta"
-    assert Label.load(server_env.labels / "box.tavletta").elements[0].text == "Asset {Number}"
+    assert load_label(server_env.labels / "box.tavletta").elements[0].text == "Asset {Number}"
 
 
 def test_a_folder_or_link_of_the_name_is_not_replaced(base, server_env, tmp_path):
@@ -333,7 +334,7 @@ def test_admin_deletes_a_label(base, server_env):
 
 def test_a_link_out_of_the_folder_is_not_deleted(base, server_env, tmp_path):
     outside = tmp_path / "keep.tavletta"
-    Label(printer="fake-mono", tape_mm=12).save(outside)
+    save_label(Label(printer="fake-mono", tape_mm=12), outside)
     (server_env.labels / "link.tavletta").symlink_to(outside)
     status, _response, body = call(base, "DELETE", "/api/v1/labels/link", token=ADMIN)
     assert status == 404
@@ -372,7 +373,7 @@ def test_a_label_being_printed_is_not_replaced_or_deleted(base, server_env, monk
 
 
 def test_a_label_another_program_prints_is_locked(base, server_env, monkeypatch):
-    from tavletta.model import LockTimeout
+    from tavletta.storage import LockTimeout
 
     def locked(path, waiting=None, timeout=60.0):
         raise LockTimeout(11, "locked")
@@ -411,10 +412,10 @@ def test_no_job_is_queued_for_a_label_replaced_after_its_check(server_env):
     service = _service(server_env)
     path = server_env.labels / "box.tavletta"
     checked = service.check_print(PrintRequest(label="box"))
-    Label.store_counter(path, 41)
+    store_counter(path, 41)
     assert service.queue_print(checked).done.wait(10)
     checked = service.check_print(PrintRequest(label="box"))
-    changed = Label.load(path)
+    changed = load_label(path)
     changed.elements[0].text = "Crate {=counter}"
     service.save_label("box", json.dumps(changed.to_dict()).encode(), replace_it=True)
     with pytest.raises(ApiError) as refused:
@@ -434,8 +435,10 @@ def test_only_a_print_request_keeps_how_its_label_file_was(server_env, monkeypat
     checked = service.check_print(PrintRequest(label="box"))
     assert checked.prepared.source is not None
     loads = []
-    real = Label.load
-    monkeypatch.setattr(Label, "load", staticmethod(lambda path: loads.append(path) or real(path)))
+    real = load_label
+    monkeypatch.setattr(
+        service_module, "load_label", lambda path: loads.append(path) or real(path)
+    )
     assert service.queue_print(checked).done.wait(10)
     assert loads == []  # the same file: not read again
 
@@ -496,7 +499,7 @@ def test_a_file_system_without_hard_links(base, server_env, monkeypatch):
 
     monkeypatch.setattr(service_module.os, "link", refuse)
     assert put(base, "new", label_json())[0] == 201
-    assert Label.load(server_env.labels / "new.tavletta").elements[0].text == "Asset {Number}"
+    assert load_label(server_env.labels / "new.tavletta").elements[0].text == "Asset {Number}"
     assert put(base, "new", label_json())[0] == 409
 
 
@@ -618,7 +621,7 @@ def test_an_upload_is_found_by_the_name_it_was_given(base, server_env):
 
 def test_a_label_another_program_prints_is_not_replaced(base, server_env, monkeypatch):
     """The file lock of the window and the command line counts too."""
-    from tavletta.model import LockTimeout
+    from tavletta.storage import LockTimeout
 
     monkeypatch.setattr(service_module, "LABEL_FREE_SECONDS", 0.2)
 

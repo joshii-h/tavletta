@@ -34,6 +34,7 @@ from tavletta.server.mcp import (
 )
 from tavletta.server.service import Service
 from tavletta.settings import Settings
+from tavletta.storage import save_label
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -237,7 +238,7 @@ def test_stdio_limits_and_internal_errors(mcp, monkeypatch):
 def test_stdio_subprocess(tmp_path):
     labels = tmp_path / "labels"
     labels.mkdir()
-    Label(elements=[TextElement(text="Hi", name="t")]).save(labels / "hello.tavletta")
+    save_label(Label(elements=[TextElement(text="Hi", name="t")]), labels / "hello.tavletta")
     env = dict(os.environ, XDG_CONFIG_HOME=str(tmp_path / "config"), PYTHONPATH=str(ROOT))
     messages = [
         request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}}, 1),

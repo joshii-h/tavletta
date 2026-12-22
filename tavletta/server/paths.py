@@ -5,7 +5,7 @@ It is refused unless it stays inside the folder: no absolute path, no "..",
 no hidden file or folder (".ssh"), no NUL, and after following symbolic
 links the file must still lie inside the folder (os.path.realpath), so a
 link to /etc/passwd placed in the folder is refused too. Label files end
-in .tavletta, data files are tables (model.TABLE_SUFFIXES).
+in .tavletta, data files are tables (storage.TABLE_SUFFIXES).
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
 from tavletta.i18n import _
-from tavletta.model import TABLE_SUFFIXES
 from tavletta.server.errors import ApiError, invalid_field, not_found
+from tavletta.storage import TABLE_SUFFIXES
 
 LABEL_SUFFIX = ".tavletta"
 MAX_NAME = 1024  # characters of a name in a request

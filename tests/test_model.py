@@ -7,7 +7,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from tavletta import model
+from tavletta import model, storage
 from tavletta.model import (
     FORMAT_VERSION,
     CodeElement,
@@ -20,6 +20,7 @@ from tavletta.model import (
     element_id,
     validate_element,
 )
+from tavletta.storage import load_label, save_label, store_counter
 
 
 def test_roundtrip(tmp_path, png_b64):
@@ -49,8 +50,8 @@ def test_roundtrip(tmp_path, png_b64):
         ],
     )
     path = tmp_path / "a.tavletta"
-    label.save(path)
-    assert Label.load(path) == label
+    save_label(label, path)
+    assert load_label(path) == label
     assert [p.name for p in tmp_path.iterdir()] == ["a.tavletta"]  # no temporary file left
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["version"] == 1 and "features" not in data  # opens in every version
@@ -59,7 +60,7 @@ def test_roundtrip(tmp_path, png_b64):
 
 def test_save_keeps_umlauts_readable(tmp_path):
     path = tmp_path / "u.tavletta"
-    Label(elements=[TextElement(text="Grüße")]).save(path)
+    save_label(Label(elements=[TextElement(text="Grüße")]), path)
     assert "Grüße" in path.read_text(encoding="utf-8")
 
 
@@ -72,9 +73,9 @@ def test_save_is_atomic(tmp_path, monkeypatch):
         written.append(Path(source).read_text(encoding="utf-8"))
         raise OSError("disk full")
 
-    monkeypatch.setattr(model.os, "replace", broken_replace)
+    monkeypatch.setattr(storage.os, "replace", broken_replace)
     with pytest.raises(OSError):
-        Label(tape_mm=12).save(path)
+        save_label(Label(tape_mm=12), path)
     assert path.read_text() == "old content"
     assert json.loads(written[0])["tape_mm"] == 12  # went to the temporary file
     assert [p.name for p in tmp_path.iterdir()] == ["a.tavletta"]  # and that is gone
@@ -251,11 +252,11 @@ def test_error_codes(data, code):
 def test_printer_field(tmp_path):
     assert Label().printer == "vc500w"
     path = tmp_path / "p.tavletta"
-    Label(tape_mm=12).save(path)
+    save_label(Label(tape_mm=12), path)
     assert json.loads(path.read_text())["printer"] == "vc500w"
     # files of Tavletta 0.1 have no printer: they are for the VC-500W
     path.write_text(json.dumps({"version": 1, "tape_mm": 19, "elements": []}))
-    assert Label.load(path).printer == "vc500w"
+    assert load_label(path).printer == "vc500w"
 
 
 def test_tape_widths_come_from_the_printer(monkeypatch):
@@ -346,13 +347,13 @@ def test_load_rejects_what_is_not_a_label(tmp_path, content):
     path = tmp_path / "bad.tavletta"
     path.write_bytes(content)
     with pytest.raises(LabelError) as info:
-        Label.load(path)
+        load_label(path)
     assert info.value.code == "not_label"
 
 
 def test_load_missing_file_is_an_os_error(tmp_path):
     with pytest.raises(OSError):
-        Label.load(tmp_path / "missing.tavletta")
+        load_label(tmp_path / "missing.tavletta")
 
 
 def test_image_from_file_and_raw(tmp_path):
@@ -385,8 +386,8 @@ def test_die_cut_label_round_trip(tmp_path):
     label = Label(printer="cab", orientation="across", auto_length=False, gap_mm=2)
     label.set_media_size(57.5, 32)
     path = tmp_path / "die-cut.tavletta"
-    label.save(path)
-    loaded = Label.load(path)
+    save_label(label, path)
+    loaded = load_label(path)
     assert loaded.media_size() == (57.5, 32) and loaded.gap_mm == 2
     assert loaded.orientation == "across" and not loaded.auto_length
 
@@ -477,7 +478,7 @@ def test_a_huge_file_is_refused_before_reading(tmp_path, monkeypatch):
     path.write_text("{}")
     monkeypatch.setattr(model, "MAX_FILE_BYTES", 1)
     with pytest.raises(LabelError) as info:
-        Label.load(path)
+        load_label(path)
     assert info.value.code == "damaged" and "larger" in str(info.value)
 
 
@@ -485,7 +486,7 @@ def test_absurdly_nested_json_is_no_label(tmp_path):
     path = tmp_path / "deep.tavletta"
     path.write_text("[" * 100_000 + "]" * 100_000)
     with pytest.raises(LabelError) as info:
-        Label.load(path)
+        load_label(path)
     assert info.value.code == "not_label"
 
 
@@ -498,10 +499,10 @@ def test_a_label_sheet_is_saved_with_its_positions(tmp_path):
     label.use_sheet_size()
     assert label.media_size() == (63.994, 38.1)
     path = tmp_path / "sheet.tavletta"
-    label.save(path)
+    save_label(label, path)
     saved = json.loads(path.read_text())
     assert saved["sheet"] == {"id": "Avery L7160", "positions": [3, 4, 5], "rotated": False}
-    loaded = Label.load(path)
+    loaded = load_label(path)
     assert loaded.sheet == label.sheet and loaded.media_size() == (63.994, 38.1)
     assert Label.from_dict({"printer": "system"}).sheet is None  # older files
 
@@ -560,11 +561,11 @@ def test_a_broken_sheet_is_damaged(sheet):
 def test_data_file_beside_the_label_is_stored_relative(tmp_path):
     (tmp_path / "data").mkdir()
     label = Label(tape_mm=25, data_file=str(tmp_path / "data" / "rows.csv"), data_sheet="Mai")
-    label.save(tmp_path / "a.tavletta")
+    save_label(label, tmp_path / "a.tavletta")
     stored = json.loads((tmp_path / "a.tavletta").read_text(encoding="utf-8"))
     assert (stored["data_file"], stored["data_sheet"]) == ("data/rows.csv", "Mai")
     assert label.data_file == str(tmp_path / "data" / "rows.csv")  # saving changes nothing
-    loaded = Label.load(tmp_path / "a.tavletta")
+    loaded = load_label(tmp_path / "a.tavletta")
     assert loaded.data_file == str(tmp_path / "data" / "rows.csv")
     assert loaded.data_sheet == "Mai"
 
@@ -572,9 +573,9 @@ def test_data_file_beside_the_label_is_stored_relative(tmp_path):
 def test_moving_label_and_data_together_keeps_the_link(tmp_path):
     (tmp_path / "old").mkdir()
     label = Label(tape_mm=25, data_file=str(tmp_path / "old" / "rows.csv"))
-    label.save(tmp_path / "old" / "a.tavletta")
+    save_label(label, tmp_path / "old" / "a.tavletta")
     (tmp_path / "old").rename(tmp_path / "new")
-    loaded = Label.load(tmp_path / "new" / "a.tavletta")
+    loaded = load_label(tmp_path / "new" / "a.tavletta")
     assert loaded.data_file == str(tmp_path / "new" / "rows.csv")
 
 
@@ -582,17 +583,17 @@ def test_data_file_elsewhere_is_stored_absolute(tmp_path):
     (tmp_path / "labels").mkdir()
     data_file = str(tmp_path / "rows.csv")
     label = Label(tape_mm=25, data_file=data_file)
-    label.save(tmp_path / "labels" / "a.tavletta")
+    save_label(label, tmp_path / "labels" / "a.tavletta")
     stored = json.loads((tmp_path / "labels" / "a.tavletta").read_text(encoding="utf-8"))
     assert stored["data_file"] == data_file
-    assert Label.load(tmp_path / "labels" / "a.tavletta").data_file == data_file
+    assert load_label(tmp_path / "labels" / "a.tavletta").data_file == data_file
 
 
 def test_without_data_file(tmp_path):
-    Label(tape_mm=25).save(tmp_path / "a.tavletta")
+    save_label(Label(tape_mm=25), tmp_path / "a.tavletta")
     stored = json.loads((tmp_path / "a.tavletta").read_text(encoding="utf-8"))
     assert (stored["data_file"], stored["data_sheet"]) == ("", "")
-    assert Label.load(tmp_path / "a.tavletta").data_file == ""
+    assert load_label(tmp_path / "a.tavletta").data_file == ""
 
 
 def test_data_file_written_by_hand(tmp_path):
@@ -600,19 +601,19 @@ def test_data_file_written_by_hand(tmp_path):
     path = tmp_path / "labels" / "a.tavletta"
     path.parent.mkdir()
     path.write_text(json.dumps({"tape_mm": 25, "data_file": "../shared/./rows.csv"}))
-    assert Label.load(path).data_file == str(tmp_path / "shared" / "rows.csv")
-    assert model.stored_data_path("", tmp_path) == ""
-    assert model.resolved_data_path("", tmp_path) == ""
+    assert load_label(path).data_file == str(tmp_path / "shared" / "rows.csv")
+    assert storage.stored_data_path("", tmp_path) == ""
+    assert storage.resolved_data_path("", tmp_path) == ""
 
 
 def test_a_data_file_is_a_feature_older_versions_refuse(tmp_path):
     """Version 1 readers refuse version 2 ("newer") instead of printing
     "{Name}" as it is; newer readers refuse features they do not know."""
     path = tmp_path / "a.tavletta"
-    Label(tape_mm=25, data_file=str(tmp_path / "rows.csv")).save(path)
+    save_label(Label(tape_mm=25, data_file=str(tmp_path / "rows.csv")), path)
     stored = json.loads(path.read_text(encoding="utf-8"))
     assert (stored["version"], stored["features"]) == (FORMAT_VERSION, ["serial"])
-    assert Label.load(path).data_file == str(tmp_path / "rows.csv")
+    assert load_label(path).data_file == str(tmp_path / "rows.csv")
     with pytest.raises(LabelError) as info:
         Label.from_dict({"version": 2, "features": ["serial", "teleport"]})
     assert info.value.code == "newer" and "teleport" in str(info.value)
@@ -635,19 +636,19 @@ def test_version_2_is_never_written_without_features(data_file, sheet):
 def test_data_inside_the_label_folder(tmp_path):
     label_file = tmp_path / "labels" / "a.tavletta"
     (tmp_path / "labels" / "data").mkdir(parents=True)
-    assert model.data_inside(str(tmp_path / "labels" / "data" / "rows.csv"), label_file)
-    assert model.data_inside(str(tmp_path / "labels" / "rows.csv"), label_file)
-    assert not model.data_inside(str(tmp_path / "rows.csv"), label_file)
-    assert not model.data_inside("/etc/passwd", label_file)
-    assert not model.data_inside("", label_file)
-    assert not model.data_inside(str(tmp_path / "labels" / "rows.csv"), None)
+    assert storage.data_inside(str(tmp_path / "labels" / "data" / "rows.csv"), label_file)
+    assert storage.data_inside(str(tmp_path / "labels" / "rows.csv"), label_file)
+    assert not storage.data_inside(str(tmp_path / "rows.csv"), label_file)
+    assert not storage.data_inside("/etc/passwd", label_file)
+    assert not storage.data_inside("", label_file)
+    assert not storage.data_inside(str(tmp_path / "labels" / "rows.csv"), None)
     # a link inside the folder that leads out of it
     (tmp_path / "labels" / "out").symlink_to(tmp_path, target_is_directory=True)
-    assert not model.data_inside(str(tmp_path / "labels" / "out" / "rows.csv"), label_file)
+    assert not storage.data_inside(str(tmp_path / "labels" / "out" / "rows.csv"), label_file)
     # no hidden folders, only tables
-    assert not model.data_inside(str(tmp_path / "labels" / ".ssh" / "id.csv"), label_file)
-    assert not model.data_inside(str(tmp_path / "labels" / "id_rsa"), label_file)
-    assert model.data_inside(str(tmp_path / "labels" / "data" / "Rows.XLSX"), label_file)
+    assert not storage.data_inside(str(tmp_path / "labels" / ".ssh" / "id.csv"), label_file)
+    assert not storage.data_inside(str(tmp_path / "labels" / "id_rsa"), label_file)
+    assert storage.data_inside(str(tmp_path / "labels" / "data" / "Rows.XLSX"), label_file)
 
 
 def test_files_of_older_versions_have_no_data_file():
@@ -662,11 +663,11 @@ def test_a_label_with_both_features(tmp_path):
         elements=[TextElement(text="{Name} {=date}")],
         data_file=str(tmp_path / "rows.csv"),
     )
-    label.save(path)
+    save_label(label, path)
     stored = json.loads(path.read_text(encoding="utf-8"))
     assert (stored["version"], stored["features"]) == (2, ["serial", "variables"])
-    assert Label.load(path) == label
-    Label.store_counter(path, 9)  # the command line keeps what it does not change
+    assert load_label(path) == label
+    store_counter(path, 9)  # the command line keeps what it does not change
     stored = json.loads(path.read_text(encoding="utf-8"))
     assert stored["features"] == ["serial", "variables"] and stored["counter_next"] == 9
     assert {

@@ -39,23 +39,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import IO, NamedTuple
 
-from tavletta import __version__
+from tavletta import __version__, storage
 from tavletta.backends import backends, get_backend
 from tavletta.backends.base import Backend, PrinterError, PrinterInfo, PrintOptions
 from tavletta.backends.cab import METHODS  # the choices of the printer setting "method"
 from tavletta.i18n import _, list_text, plain
 from tavletta.job import Job, PrepareFailed, other_labels
 from tavletta.merge import MergeError
-from tavletta.model import (
-    CodeElement,
-    Label,
-    LabelError,
-    LockTimeout,
-    TextElement,
-    data_inside,
-    locked,
-    writable,
-)
+from tavletta.model import CodeElement, Label, LabelError, TextElement
 from tavletta.serial import (
     Series,
     SeriesError,
@@ -524,7 +515,7 @@ def _backend(backend_id: str) -> Backend:
 
 def load_label(path: Path) -> Label:
     try:
-        return Label.load(path)
+        return storage.load_label(path)
     except OSError:
         raise CliError(_("Cannot open %s") % _name(path), EXIT_FILE) from None
     except LabelError as e:
@@ -809,7 +800,7 @@ def _save_counter(path: Path, counter: int | None, printed: int) -> int:
     if counter is None or not printed:
         return EXIT_OK
     try:
-        Label.store_counter(path, counter)
+        storage.store_counter(path, counter)
     except (OSError, ValueError) as e:
         name = _name(path)
         reason = save_error_text(e, name) if isinstance(e, OSError) else _("Cannot save %s") % name
@@ -823,7 +814,7 @@ def _save_counter(path: Path, counter: int | None, printed: int) -> int:
 def _check_writable(path: Path, job: Job) -> None:
     """A label with a counter: refuse to print if the next counter value
     could not be saved afterwards (a read-only file or folder)."""
-    if job.next_counter() is None or writable(path):
+    if job.next_counter() is None or storage.writable(path):
         return
     error = PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
     raise CliError(
@@ -1052,7 +1043,7 @@ def _data_path(args, label: Label) -> Path | None:
     """--data, else the label's own data file if it lies in its folder."""
     if args.data is not None or not label.data_file:
         return args.data
-    if not data_inside(label.data_file, args.file):
+    if not storage.data_inside(label.data_file, args.file):
         raise CliError(
             _("The label uses a data file outside its folder: give it with --data"),
             EXIT_USAGE,
@@ -1075,9 +1066,9 @@ def _locked(path: Path) -> Iterator[None]:
         _say(_("Waiting for another print of %s to finish…") % _name(path))
 
     try:
-        with locked(path, waiting):
+        with storage.locked(path, waiting):
             yield
-    except LockTimeout:
+    except storage.LockTimeout:
         raise CliError(
             _("%s is still locked by another print – try again later") % _name(path), EXIT_FILE
         ) from None

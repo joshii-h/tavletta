@@ -21,8 +21,10 @@ from tavletta.model import CodeElement, Label, TextElement
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
 from tavletta.server import main as server_main
+from tavletta.server import service as service_module
 from tavletta.server.http import _host_name, _matches, binds_loopback, is_loopback
 from tavletta.server.openapi import spec
+from tavletta.storage import saved_counter
 
 # --- health, OpenAPI, routes --------------------------------------------------------
 
@@ -689,7 +691,7 @@ def test_print_and_follow_the_job(api, server_env):
     assert job["host"] == "mono.local" and job["label"] == "box.tavletta"
     assert [entry[1] for entry in server_env.printer.jobs] == ["mono.local", "mono.local"]
     # each copy has its own number, the next is saved
-    assert Label.saved_counter(server_env.labels / "box.tavletta") == 3
+    assert saved_counter(server_env.labels / "box.tavletta") == 3
     status, _r, again = call(api.base, "GET", "/api/v1/jobs/" + job["id"])
     assert status == 200 and again["state"] == "done" and again["finished"]
     status, _r, body = call(api.base, "DELETE", "/api/v1/jobs/" + job["id"])
@@ -708,18 +710,18 @@ def test_the_counter_goes_on_from_job_to_job(api, server_env):
     for _n in range(3):
         call(api.base, "POST", "/api/v1/print", body={"label": "box", "wait": 10})
     assert len(server_env.printer.jobs) == 3
-    assert Label.saved_counter(server_env.labels / "box.tavletta") == 4
+    assert saved_counter(server_env.labels / "box.tavletta") == 4
 
 
 def test_print_options(api, server_env):
     body = {"label": "box", "counter_start": 50, "no_save_counter": True, "wait": 10}
     status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
     assert job["state"] == "done"
-    assert Label.saved_counter(server_env.labels / "box.tavletta") == 1
+    assert saved_counter(server_env.labels / "box.tavletta") == 1
     body = {"label": "box", "counter_start": 50, "host": "elsewhere.local", "wait": 10}
     status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
     assert job["host"] == "elsewhere.local"
-    assert Label.saved_counter(server_env.labels / "box.tavletta") == 51
+    assert saved_counter(server_env.labels / "box.tavletta") == 51
 
 
 def test_print_inline_label_does_not_save(api, server_env):
@@ -816,7 +818,7 @@ def test_a_failing_print_still_saves_the_counter(api, server_env, monkeypatch):
     body = {"label": "count", "copies": 3, "wait": 10}
     _status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
     assert job["state"] == "failed" and job["printed"] == 1
-    assert Label.saved_counter(server_env.labels / "count.tavletta") == 2
+    assert saved_counter(server_env.labels / "count.tavletta") == 2
 
 
 def test_prepare_failure_fails_the_job(api, server_env, monkeypatch):
@@ -833,7 +835,7 @@ def test_counter_save_failure_after_printing(api, server_env, monkeypatch):
     def refuse(path, counter):
         raise PermissionError(13, "denied", str(path))
 
-    monkeypatch.setattr(Label, "store_counter", staticmethod(refuse))
+    monkeypatch.setattr(service_module, "store_counter", refuse)
     _status, _r, job = call(api.base, "POST", "/api/v1/print", body={"label": "box", "wait": 10})
     assert job["state"] == "failed" and job["error"]["code"] == "counter_not_saved"
     assert job["printed"] == 1 and "box.tavletta" in job["error"]["message"]
@@ -841,14 +843,13 @@ def test_counter_save_failure_after_printing(api, server_env, monkeypatch):
     def broken(path, counter):
         raise ValueError("not a label any more")
 
-    monkeypatch.setattr(Label, "store_counter", staticmethod(broken))
+    monkeypatch.setattr(service_module, "store_counter", broken)
     _status, _r, job = call(api.base, "POST", "/api/v1/print", body={"label": "box", "wait": 10})
     assert job["error"]["code"] == "counter_not_saved"
 
 
 def test_a_locked_label_fails_the_job(api, server_env, monkeypatch):
-    from tavletta.model import LockTimeout
-    from tavletta.server import service as service_module
+    from tavletta.storage import LockTimeout
 
     def locked(path, waiting=None, timeout=60.0, stopped=None):
         raise LockTimeout(11, "locked")
@@ -872,7 +873,7 @@ def test_print_data_rows_inline(api, server_env):
     _status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
     assert job["state"] == "done" and job["total"] == 4 and job["printed"] == 4
     assert job["rows_printed"] == 2
-    assert Label.saved_counter(server_env.labels / "named.tavletta") == 5
+    assert saved_counter(server_env.labels / "named.tavletta") == 5
 
 
 def test_print_the_labels_own_data_file(api, server_env):
@@ -960,7 +961,7 @@ def test_serial_printer_failure_of_unknown_outcome(api, server_env, monkeypatch)
     assert (job["printed"], job["printed_max"], job["rows_printed"]) == (1, 2, 1)
     assert "outcome is unknown" in job["error"]["message"]
     assert "may print them twice" in job["error"]["message"]
-    assert Label.saved_counter(server_env.labels / "named.tavletta") == 3
+    assert saved_counter(server_env.labels / "named.tavletta") == 3
     sent.clear()
     monkeypatch.setattr(server_env.printer, "print_label", lambda *a, **k: None)
     _status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
@@ -1020,7 +1021,7 @@ def test_cancel_between_copies(api, server_env, monkeypatch):
     wait_for(lambda: call(api.base, "GET", "/api/v1/jobs/" + job["id"])[2]["state"] == "canceled")
     final = call(api.base, "GET", "/api/v1/jobs/" + job["id"])[2]
     assert final["printed"] == 1 and final["total"] == 5
-    assert Label.saved_counter(server_env.labels / "box.tavletta") == 2
+    assert saved_counter(server_env.labels / "box.tavletta") == 2
 
 
 def test_cancel_between_rows(api, server_env):

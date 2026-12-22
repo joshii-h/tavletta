@@ -36,6 +36,8 @@ from tavletta.backends.base import (  # noqa: E402
     PrintOptions,
 )
 from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
+from tavletta.storage import load_label, saved_counter, store_counter  # noqa: E402
+from tavletta.ui import window as window_module  # noqa: E402
 
 # --- variables -------------------------------------------------------------------------
 
@@ -189,12 +191,12 @@ def test_printing_goes_on_from_a_counter_the_command_line_moved_on(ready, gui_en
     ready.label.elements[0].text = "{=counter}"
     ready.label.counter_next = 5
     ready.files.write(path)
-    Label.store_counter(path, 20)  # `tavletta print` printed 5 to 19 meanwhile
+    store_counter(path, 20)  # `tavletta print` printed 5 to 19 meanwhile
     ready.print_flow.start(PrintOptions(copies=2))
     assert printed(ready)
     assert ready.label.counter_next == 22
     ready.files.write(path)
-    assert Label.load(path).counter_next == 22
+    assert load_label(path).counter_next == 22
 
 
 def test_a_counter_set_back_on_purpose_stays(ready, gui_env, tmp_path):
@@ -207,21 +209,21 @@ def test_a_counter_set_back_on_purpose_stays(ready, gui_env, tmp_path):
     assert printed(ready)
     assert ready.label.counter_next == 2
     ready.files.write(path)
-    assert Label.load(path).counter_next == 2
+    assert load_label(path).counter_next == 2
 
 
 def test_saving_keeps_a_counter_the_command_line_moved_on(window, tmp_path):
     path = tmp_path / "serial.tavletta"
     window.label.elements[0].text = "{=counter}"
     window.files.write(path)
-    Label.store_counter(path, 9)
+    store_counter(path, 9)
     window.change(margin_mm=3.0)
     window.files.write(path)
-    assert Label.load(path).counter_next == 9 and window.label.counter_next == 9
+    assert load_label(path).counter_next == 9 and window.label.counter_next == 9
     other = tmp_path / "copy.tavletta"
-    Label.store_counter(path, 30)
+    store_counter(path, 30)
     window.files.write(other)  # another file: nothing to go on from
-    assert Label.load(other).counter_next == 9
+    assert load_label(other).counter_next == 9
     window.set_counter_next(10**20)
     assert window.label.counter_next == model.MAX_COUNTER
 
@@ -243,12 +245,12 @@ def test_a_next_number_typed_in_wins_over_the_file(ready, gui_env, tmp_path, mon
     ready.files.write(path)
     one(ready.counter_group, Adw.SpinRow, title="Next number").set_value(3)
     assert ready.counter_edited
-    Label.store_counter(path, 20)  # the command line printed meanwhile
+    store_counter(path, 20)  # the command line printed meanwhile
     ready.print_flow.start(PrintOptions())
     assert printed(ready)
     assert ready.label.counter_next == 4  # printed 3, as typed in
     ready.files.write(path)
-    assert not ready.counter_edited and Label.load(path).counter_next == 4
+    assert not ready.counter_edited and load_label(path).counter_next == 4
 
 
 def test_the_file_is_read_only_when_it_changed(window, tmp_path, monkeypatch):
@@ -256,11 +258,11 @@ def test_the_file_is_read_only_when_it_changed(window, tmp_path, monkeypatch):
     window.label.elements[0].text = "{=counter}"
     window.files.write(path)
     reads = []
-    real = Label.saved_counter
-    monkeypatch.setattr(Label, "saved_counter", staticmethod(lambda p: reads.append(p) or real(p)))
+    real = saved_counter
+    monkeypatch.setattr(window_module, "saved_counter", lambda p: reads.append(p) or real(p))
     window.sync_counter()
     assert reads == []  # unchanged: not read
-    Label.store_counter(path, 12)
+    store_counter(path, 12)
     window.sync_counter()
     window.sync_counter()
     assert len(reads) == 1 and window.label.counter_next == 12
@@ -277,6 +279,6 @@ def test_a_read_only_label_is_not_saved_over(window, tmp_path):
         window.files.write(path)
         assert window.dirty
         assert toast_titles(window)[-1].startswith("Cannot save locked.tavletta")
-        assert Label.load(path).margin_mm == 2.0
+        assert load_label(path).margin_mm == 2.0
         window.files.write(tmp_path / "copy.tavletta")  # Save as: works
         assert not window.dirty and window.path == tmp_path / "copy.tavletta"

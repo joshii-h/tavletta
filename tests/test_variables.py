@@ -13,6 +13,7 @@ import pytest
 
 from tavletta.model import CodeElement, ImageElement, Label, LabelError, TextElement
 from tavletta.render import RenderWarning
+from tavletta.storage import load_label, save_label, store_counter
 from tavletta.variables import (
     ID_ALPHABET,
     Values,
@@ -260,8 +261,8 @@ def test_counter_and_names_are_saved(tmp_path):
         counter_step=3,
     )
     path = tmp_path / "a.tavletta"
-    label.save(path)
-    loaded = Label.load(path)
+    save_label(label, path)
+    loaded = load_label(path)
     assert (loaded.counter_next, loaded.counter_step) == (17, 3)
     assert [e.name for e in loaded.elements] == ["serial", "link"]
 
@@ -299,16 +300,16 @@ def test_element_name_must_be_text():
 
 def test_store_counter_changes_only_the_counter(tmp_path):
     path = tmp_path / "a.tavletta"
-    Label(elements=[TextElement(text="{=counter}")], counter_next=5).save(path)
+    save_label(Label(elements=[TextElement(text="{=counter}")], counter_next=5), path)
     before = json.loads(path.read_text())
-    Label.store_counter(path, 9)
+    store_counter(path, 9)
     after = json.loads(path.read_text())
     assert after.pop("counter_next") == 9
     before.pop("counter_next")
     assert after == before
     path.write_text("[]")
     with pytest.raises(LabelError):
-        Label.store_counter(path, 1)
+        store_counter(path, 1)
 
 
 # --- review fixes ----------------------------------------------------------------

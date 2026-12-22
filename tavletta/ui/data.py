@@ -17,8 +17,9 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from tavletta.i18n import _, list_text  # noqa: E402
 from tavletta.merge import Book, MergeError, read_book  # noqa: E402
-from tavletta.model import Label, data_inside  # noqa: E402
+from tavletta.model import Label  # noqa: E402
 from tavletta.serial import Cursor, filled, insertable, placeholder  # noqa: E402
+from tavletta.storage import data_inside  # noqa: E402
 from tavletta.texts import data_error_text  # noqa: E402
 from tavletta.ui.widgets import file_filters, flat_button, menu_item, pick_local_file  # noqa: E402
 
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
     from tavletta.ui.window import Window
 
 # what the open dialog offers and a drop takes as data; the content decides,
-# not the suffix. A label may also name a ".txt" table (model.TABLE_SUFFIXES),
+# not the suffix. A label may also name a ".txt" table (storage.TABLE_SUFFIXES),
 # but a dropped text file is not taken for data.
 DATA_SUFFIXES = (".csv", ".tsv", ".ods", ".xlsx")
 DATA_TYPES = (

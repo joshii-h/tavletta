@@ -15,6 +15,7 @@ from tavletta.backends import get_backend
 from tavletta.backends.base import PrintOptions
 from tavletta.model import CodeElement, Label, LabelError, SymbolElement
 from tavletta.render import mm_to_px, render, render_symbol
+from tavletta.storage import load_label, save_label
 from tavletta.symbols import find
 
 SQUARE = "M0,0H24V24H0Z"  # fills the whole symbol
@@ -147,7 +148,7 @@ def test_unknown_or_damaged_symbols_warn():
 def test_symbols_are_saved_and_loaded(tmp_path):
     label = Label(tape_mm=25, elements=[printer_symbol(size_mm=12.5, rotation=90)])
     path = tmp_path / "label.tavletta"
-    label.save(path)
+    save_label(label, path)
     data = json.loads(path.read_text())
     # older versions refuse it: by the feature, or before it by the unknown kind
     assert data["version"] == 2 and data["features"] == ["symbols"]
@@ -159,7 +160,7 @@ def test_symbols_are_saved_and_loaded(tmp_path):
         "color": "#000000",
         "kind": "symbol",
     }
-    assert Label.load(path) == label
+    assert load_label(path) == label
 
 
 def test_symbol_fields_are_checked():

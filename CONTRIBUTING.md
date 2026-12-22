@@ -468,7 +468,8 @@ defensively: within size limits, and every malformed file raises one
 exception type with a code (the interface turns the code into a translated
 text), never a raw `KeyError`, `zipfile` or XML error.
 
-- `tavletta/model.py`: `.tavletta` label files, `LabelError`.
+- `tavletta/model.py`: `.tavletta` label files, `LabelError`; read, saved
+  and locked on the disk by `tavletta/storage.py`.
 - `tavletta/merge/`: data rows for serial labels from CSV, ODS and XLSX
   files (`read_table()`, `read_book()` with the sheet names), and the
   `{column}` placeholders in label texts (`fill()`, which never uses

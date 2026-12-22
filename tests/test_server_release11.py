@@ -26,6 +26,7 @@ from tavletta.server.requests import LabelRequest
 from tavletta.server.service import Service
 from tavletta.settings import Settings
 from tavletta.shipping import source
+from tavletta.storage import load_label, save_label
 
 
 def _png(color, size=(40, 10)) -> str:
@@ -57,7 +58,7 @@ def test_default_preview_is_the_one_render_path(make_server, server_env):
     # rendered in black and white, as printed: the text does not show
     assert "no_contrast" in [w["code"] for w in body["warnings"]]
     image = Image.open(io.BytesIO(base64.b64decode(body["png"])))
-    label = Label.load(server_env.labels / "dark.tavletta")
+    label = load_label(server_env.labels / "dark.tavletta")
     printer = server_env.printer
     options = Settings({}).printer(printer).options(None, 1, label.gap_mm)
     _rendered, expected, _dpi = preview_image(printer, label, options)
@@ -141,7 +142,7 @@ def cab_600(monkeypatch, server_env):
     monkeypatch.setattr(backend, "print_label", print_label)
     label = Label(printer="cab", auto_length=False, elements=[TextElement(text="x")])
     label.set_media_size(50, 25)
-    label.save(server_env.labels / "cab.tavletta")
+    save_label(label, server_env.labels / "cab.tavletta")
     return printed
 
 

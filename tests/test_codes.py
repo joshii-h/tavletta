@@ -14,6 +14,7 @@ from tavletta import codes
 from tavletta import render as render_module
 from tavletta.model import BARCODES, SYMBOLOGIES, CodeElement, Label, LabelError
 from tavletta.render import RenderWarning, mm_to_px, render
+from tavletta.storage import load_label, save_label
 
 # symbology: (content, what a scanner reads; a tuple: any of these forms of it)
 SAMPLES = {
@@ -347,10 +348,10 @@ def test_new_types_are_saved_as_a_feature(tmp_path):
 
     label = Label(elements=[CodeElement(SAMPLES[s][0], symbology=s) for s in SYMBOLOGIES])
     path = tmp_path / "codes.tavletta"
-    label.save(path)
+    save_label(label, path)
     data = json.loads(path.read_text(encoding="utf-8"))
     assert (data["version"], data["features"]) == (2, ["barcodes"])
-    assert Label.load(path) == label
+    assert load_label(path) == label
     for symbology in BARCODES:  # each one alone makes the file need the feature
         assert Label(elements=[CodeElement("1", symbology)]).features() == ["barcodes"]
     assert Label(elements=[CodeElement("1", "ean13")]).to_dict()["version"] == 1

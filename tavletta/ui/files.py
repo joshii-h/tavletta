@@ -15,6 +15,7 @@ from tavletta.i18n import _
 from tavletta.model import Label, LabelError, PageElement, TextElement
 from tavletta.shipping.source import SourceError, page_info
 from tavletta.shipping.targets import Target, make_label
+from tavletta.storage import load_label, save_label
 from tavletta.texts import (
     error_details,
     image_from_path,
@@ -61,7 +62,7 @@ class Files:
     def _load(self, path: Path, template: bool = False) -> Label | None:
         """The label in a file, or None after telling the user why not."""
         try:
-            return Label.load(path)
+            return load_label(path)
         except (OSError, LabelError) as e:
             if template:
                 text = _("Cannot open template %(name)s") % {"name": path.stem}
@@ -193,7 +194,7 @@ class Files:
 
     def _save_template(self, path: Path) -> bool:
         label = dataclasses.replace(self.window.label, data_file="", data_sheet="")
-        return self._save(label.save, path, _("Saved %s") % path.name)
+        return self._save(lambda p: save_label(label, p), path, _("Saved %s") % path.name)
 
     def _save(self, save, path: Path, done: str) -> bool:
         """save(path), then the toast `done`; or tell the user why it failed."""
@@ -206,7 +207,8 @@ class Files:
         return True
 
     def _save_label(self, path: Path) -> bool:
-        return self._save(self.window.label.save, path, _("Saved %s") % path.name)
+        label = self.window.label
+        return self._save(lambda p: save_label(label, p), path, _("Saved %s") % path.name)
 
     def write(self, path: Path) -> None:
         window = self.window

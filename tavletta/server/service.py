@@ -56,19 +56,7 @@ from tavletta.editing import Geometry
 from tavletta.i18n import _, ngettext
 from tavletta.job import Job, PrepareFailed, labels_reported, other_labels, preview_image
 from tavletta.merge import MergeError, limits, read_book_data, without_header
-from tavletta.model import (
-    CodeElement,
-    ImageElement,
-    Label,
-    LabelError,
-    LockStopped,
-    LockTimeout,
-    PageElement,
-    TextElement,
-    data_inside,
-    locked,
-    writable,
-)
+from tavletta.model import CodeElement, ImageElement, Label, LabelError, PageElement, TextElement
 from tavletta.render import RenderTooLarge, RenderWarning, limited
 from tavletta.serial import (
     Series,
@@ -94,6 +82,16 @@ from tavletta.server.requests import (
 )
 from tavletta.settings import PrinterSettings, Settings
 from tavletta.sheets.layout import MAX_LABELS, SheetJob
+from tavletta.storage import (
+    LockStopped,
+    LockTimeout,
+    data_inside,
+    load_label,
+    locked,
+    saved_counter,
+    store_counter,
+    writable,
+)
 from tavletta.texts import (
     OTHER_LABELS,
     backend_name,
@@ -817,7 +815,7 @@ class Service:
         self, name: object, content: bytes, replace_it: bool = False, caller: Caller = LOCAL
     ) -> tuple[dict, bool]:
         """Put an uploaded label file into the folder (admin only): checked
-        as the app opens a file (Label.load() of the very bytes, in a
+        as the app opens a file (storage.load_label() of the very bytes, in a
         hidden file beside it), held to the limits of a label sent with a
         request, then moved into place in one step. An existing file only
         with `replace_it`. Returns the file as GET /labels lists it and
@@ -1037,7 +1035,7 @@ class Service:
     def _load(self, path: Path, name: str | None = None) -> Label:
         name = name or self.labels.name_of(path)
         try:
-            return Label.load(path)
+            return load_label(path)
         except OSError:
             raise ApiError(422, "file_problem", _("Cannot open %s") % name) from None
         except LabelError as e:
@@ -1546,7 +1544,7 @@ class Service:
         if not prepared.fixed_time:
             values = replace(values, now=self._clock())
         if save and prepared.path and not prepared.fixed_counter:
-            saved = Label.saved_counter(prepared.path)
+            saved = saved_counter(prepared.path)
             if saved is not None:
                 values = replace(values, counter=saved)
         return values
@@ -1616,7 +1614,7 @@ class Service:
         if counter is None or not labels or prepared.path is None:
             return
         try:
-            Label.store_counter(prepared.path, counter)
+            store_counter(prepared.path, counter)
         except (OSError, ValueError) as e:
             log.warning("cannot save the counter of %s: %s", prepared.path.name, e)
             if fail:
@@ -1752,7 +1750,7 @@ def _file_id(path: Path) -> tuple[int, int, int] | None:
 
 def _layout(label: Label) -> bytes:
     """The SHA-256 of a label's content but its counter, which a print
-    saves into the file (Label.store_counter())."""
+    saves into the file (storage.store_counter())."""
     data = label.to_dict()
     data.pop("counter_next", None)
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).digest()
@@ -1774,7 +1772,7 @@ class _FileState:
         if file_id == self.file_id:
             return self
         try:
-            return _FileState(file_id, _layout(Label.load(path)))
+            return _FileState(file_id, _layout(load_label(path)))
         except (OSError, LabelError):
             return None
 

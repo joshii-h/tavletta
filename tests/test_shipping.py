@@ -44,6 +44,7 @@ from tavletta.render import Inks, mm_to_px, render
 from tavletta.shipping import crop as cropping
 from tavletta.shipping import detect, source, targets
 from tavletta.shipping.source import SourceError
+from tavletta.storage import load_label, save_label
 
 pytest.importorskip("cairo")
 
@@ -1285,8 +1286,8 @@ def test_page_element_roundtrip(tmp_path):
     element = page_element(crop=(0.1, 0.2, 0.3, 0.4), rotation=270)
     element.fit = "fill"
     label = Label(printer="cab", elements=[element])
-    label.save(tmp_path / "x.tavletta")
-    loaded = Label.load(tmp_path / "x.tavletta").elements[0]
+    save_label(label, tmp_path / "x.tavletta")
+    loaded = load_label(tmp_path / "x.tavletta").elements[0]
     assert loaded == element
 
 

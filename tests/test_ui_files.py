@@ -33,6 +33,7 @@ from tavletta.backends.base import (  # noqa: E402
 )
 from tavletta.model import Label, TextElement  # noqa: E402
 from tavletta.settings import Settings  # noqa: E402
+from tavletta.storage import load_label, save_label  # noqa: E402
 
 
 def test_settings_roundtrip(gui_env):
@@ -135,7 +136,7 @@ def test_save_and_save_as(window, file_dialog, tmp_path):
     window.change(tape_mm=9)
     window.files.save()  # known path: no dialog
     assert len(file_dialog.instances) == 4
-    assert Label.load(tmp_path / "neu.tavletta").tape_mm == 9
+    assert load_label(tmp_path / "neu.tavletta").tape_mm == 9
     file_dialog.result = cancelled()
     window.activate_action("win.save-as", None)
     assert file_dialog.instances[-1].initial_name == "neu.tavletta"
@@ -180,7 +181,7 @@ def test_save_template(window, file_dialog, gui_env):
     assert file_dialog.instances[-1].kwargs["title"] == "Save as template…"
     file_dialog.result = config.TEMPLATE_DIR / "Kabel"
     window.files.save_template()
-    assert Label.load(config.TEMPLATE_DIR / "Kabel.tavletta").tape_mm == 12
+    assert load_label(config.TEMPLATE_DIR / "Kabel.tavletta").tape_mm == 12
     assert toast_titles(window) == ["Saved Kabel.tavletta"]
     assert window.path is None and window.dirty  # the open label is unchanged
     file_dialog.result = gui_env.tmp / "missing" / "x.tavletta"
@@ -223,7 +224,7 @@ def test_templates_menu(window, gui_env):
     assert label.startswith("No templates yet")
     config.TEMPLATE_DIR.mkdir(parents=True)
     for name in ("b_2", "a"):
-        Label(tape_mm=9).save(config.TEMPLATE_DIR / ("%s.tavletta" % name))
+        save_label(Label(tape_mm=9), config.TEMPLATE_DIR / ("%s.tavletta" % name))
     (config.TEMPLATE_DIR / "ignored.txt").write_text("")
     templates = [b for b in find(window, Gtk.MenuButton) if b.get_tooltip_text() == "Templates"]
     templates[0].set_active(True)  # opening the menu fills it
@@ -240,7 +241,7 @@ def test_templates_menu(window, gui_env):
 
 def test_open_template_starts_unsaved_label(window, gui_env, tmp_path):
     path = tmp_path / "t.tavletta"
-    Label(tape_mm=9, elements=[TextElement(text="Vorlage")]).save(path)
+    save_label(Label(tape_mm=9, elements=[TextElement(text="Vorlage")]), path)
     window.path = tmp_path / "current.tavletta"
     window.activate_action("win.open-template", GLib.Variant.new_string(str(path)))
     assert window.label.tape_mm == 9 and window.path is None and not window.dirty

@@ -20,6 +20,7 @@ from tavletta.backends import cab, get_backend
 from tavletta.backends.base import Distance, PrinterInfo, PrintOptions, shift_along
 from tavletta.model import CodeElement, Label, TextElement
 from tavletta.render import mm_to_px
+from tavletta.storage import load_label, save_label
 
 DOTS = 12.0  # an EOS2/300: 12 dots per mm
 
@@ -145,7 +146,7 @@ def cab_server(make_server, server_env, monkeypatch):
 
     info = PrinterInfo("EOS2/300", None, None, None, "IDLE", dpi=304.8, pitch_mm=20.0)
     monkeypatch.setattr(get_backend("cab"), "query", lambda host: info)
-    tag().save(server_env.labels / "tag.tavletta")
+    save_label(tag(), server_env.labels / "tag.tavletta")
     text = (
         '[printers.moved]\nbackend = "cab"\nhost = "cab.example.com"\n'
         "[printers.moved.settings]\nupside_down = true\noffset_mm = 1.25\n"
@@ -243,7 +244,7 @@ def test_the_command_lines_output_shows_the_label(server_env, tmp_path, monkeypa
     from tavletta import settings as config
 
     path = tmp_path / "tag.tavletta"
-    tag().save(path)
+    save_label(tag(), path)
     data = tmp_path / "numbers.csv"
     data.write_text("Number\n100001\n", encoding="utf-8")
     outputs = []
@@ -296,9 +297,9 @@ def test_printers_toml_takes_the_offset_within_its_range(server_env):
 
 def test_the_label_file_is_not_changed_by_the_offset(tmp_path):
     path = tmp_path / "tag.tavletta"
-    tag().save(path)
+    save_label(tag(), path)
     before = json.loads(path.read_text())
-    get_backend("cab").prepare(filled(Label.load(path)), options(1.25))
+    get_backend("cab").prepare(filled(load_label(path)), options(1.25))
     assert json.loads(path.read_text()) == before
 
 

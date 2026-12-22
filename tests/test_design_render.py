@@ -22,6 +22,7 @@ from tavletta.model import (
     TextElement,
 )
 from tavletta.render import mm_to_px, render, render_image, render_text
+from tavletta.storage import load_label
 
 WHITE = (255, 255, 255)
 SQUARE = "M0,0H24V24H0Z"
@@ -1336,7 +1337,7 @@ def test_local_inks_and_lost_share_edge_cases():
 def example(name: str) -> Label:
     from pathlib import Path
 
-    return Label.load(Path(__file__).parent.parent / "docs" / "examples" / (name + ".tavletta"))
+    return load_label(Path(__file__).parent.parent / "docs" / "examples" / (name + ".tavletta"))
 
 
 def test_photos_and_gradients_are_no_drawings():

@@ -409,8 +409,8 @@ def token_new(args) -> int:
     """Make a token (or take one from standard input), add its hash to
     tokens.toml, show the token once. The file is locked meanwhile: two
     at once do not lose one."""
-    from tavletta.model import LockTimeout, locked
     from tavletta.server.config import NAME, new_token
+    from tavletta.storage import LockTimeout, locked
 
     if not NAME.match(args.name):
         raise CliError(_("Not a valid name: letters, digits, . _ - (up to 64)"), EXIT_USAGE)
@@ -488,8 +488,8 @@ def _unreadable(path: Path, error: Exception) -> CliError:
 
 
 def _add(args, path: Path, printers, token: str, ident: str) -> None:
-    from tavletta.model import write_file
     from tavletta.server.config import hash_token, token_entry
+    from tavletta.storage import write_file
 
     try:
         old = path.read_text(encoding="utf-8")

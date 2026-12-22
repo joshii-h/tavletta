@@ -49,6 +49,7 @@ from tavletta.backends.ptouch import (
     status_error,
 )
 from tavletta.model import Label, TextElement
+from tavletta.storage import load_label, save_label
 
 REAL_CONNECT = ptouch._connect  # before conftest's guard replaces it
 ESC = b"\x1b"
@@ -1456,8 +1457,8 @@ def test_tests_never_reach_the_network():
 def test_label_files_with_small_tape(tmp_path):
     lab = Label.new_for("ptouch", 3.5)
     assert lab.tape_mm == 3.5
-    lab.save(tmp_path / "small.tavletta")
-    assert Label.load(tmp_path / "small.tavletta").tape_mm == 3.5
+    save_label(lab, tmp_path / "small.tavletta")
+    assert load_label(tmp_path / "small.tavletta").tape_mm == 3.5
     # nothing inserted: 12 mm, the most common tape (not the widest)
     assert Label.new_for("ptouch").tape_mm == 12
     assert isinstance(Label.new_for("ptouch").tape_mm, int)

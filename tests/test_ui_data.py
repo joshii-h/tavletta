@@ -44,6 +44,7 @@ from tavletta.backends.base import (  # noqa: E402
 from tavletta.i18n import plain  # noqa: E402
 from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
 from tavletta.serial import SeriesProgress  # noqa: E402
+from tavletta.storage import save_label  # noqa: E402
 
 # --- serial labels ----------------------------------------------------------------
 
@@ -615,7 +616,7 @@ def test_only_tables_in_visible_folders_are_read_without_asking(window, tmp_path
     label = Label(elements=[TextElement(text="{Name}")])
     for name, state in (("ok.txt", "ready"), (".hidden/a.csv", "unread"), ("notes.md", "unread")):
         label.data_file = str(folder / name)
-        label.save(folder / "x.tavletta")
+        save_label(label, folder / "x.tavletta")
         window.files.open_file(folder / "x.tavletta")
         assert loaded(window) and window.data.state == state, name
 
@@ -627,7 +628,7 @@ def test_a_link_shows_where_it_leads(window, tmp_path):
     folder.mkdir()
     (folder / "data.csv").symlink_to(secret)
     label = Label(elements=[TextElement(text="{Name}")], data_file=str(folder / "data.csv"))
-    label.save(folder / "x.tavletta")
+    save_label(label, folder / "x.tavletta")
     window.files.open_file(folder / "x.tavletta")
     assert window.data.state == "unread"
     assert "%s\n→ %s" % (folder / "data.csv", secret) in window.last_dialog.get_body()

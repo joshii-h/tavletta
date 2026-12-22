@@ -12,7 +12,7 @@ import stat
 import pytest
 from conftest import read_only
 
-from tavletta import model
+from tavletta import model, storage
 from tavletta.model import (
     FORMAT_VERSION,
     CodeElement,
@@ -22,6 +22,7 @@ from tavletta.model import (
     PageElement,
     TextElement,
 )
+from tavletta.storage import load_label, save_label, saved_counter, store_counter
 
 
 def test_save_through_a_symbolic_link_replaces_the_file_it_points_to(tmp_path):
@@ -30,29 +31,29 @@ def test_save_through_a_symbolic_link_replaces_the_file_it_points_to(tmp_path):
     (real / "a.tavletta").write_text("{}")
     link = tmp_path / "link.tavletta"
     link.symlink_to(real / "a.tavletta")
-    Label(tape_mm=12).save(link)
+    save_label(Label(tape_mm=12), link)
     assert link.is_symlink()
-    assert Label.load(real / "a.tavletta").tape_mm == 12
-    Label.store_counter(link, 9)
-    assert link.is_symlink() and Label.load(real / "a.tavletta").counter_next == 9
+    assert load_label(real / "a.tavletta").tape_mm == 12
+    store_counter(link, 9)
+    assert link.is_symlink() and load_label(real / "a.tavletta").counter_next == 9
     assert sorted(p.name for p in real.iterdir()) == ["a.tavletta"]
 
 
 def test_save_keeps_the_permissions(tmp_path):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     path.chmod(0o600)
-    Label(tape_mm=12).save(path)
+    save_label(Label(tape_mm=12), path)
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     path.chmod(0o640)
-    Label.store_counter(path, 3)
+    store_counter(path, 3)
     assert stat.S_IMODE(path.stat().st_mode) == 0o640
 
 
 def test_a_new_file_gets_the_usual_permissions(tmp_path):
     old = os.umask(0o022)
     try:
-        Label().save(tmp_path / "new.tavletta")
+        save_label(Label(), tmp_path / "new.tavletta")
     finally:
         os.umask(old)
     assert stat.S_IMODE((tmp_path / "new.tavletta").stat().st_mode) == 0o644
@@ -60,11 +61,11 @@ def test_a_new_file_gets_the_usual_permissions(tmp_path):
 
 def test_the_owner_is_kept_where_allowed(tmp_path, monkeypatch):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     calls = []
-    monkeypatch.setattr(model.os, "getuid", lambda: os.stat(path).st_uid + 1)  # someone else's
-    monkeypatch.setattr(model.os, "fchown", lambda fd, uid, gid: calls.append((uid, gid)))
-    Label(tape_mm=12).save(path)
+    monkeypatch.setattr(storage.os, "getuid", lambda: os.stat(path).st_uid + 1)  # someone else's
+    monkeypatch.setattr(storage.os, "fchown", lambda fd, uid, gid: calls.append((uid, gid)))
+    save_label(Label(tape_mm=12), path)
     owner = os.stat(path)
     assert calls[0] == (owner.st_uid, owner.st_gid)
 
@@ -73,35 +74,35 @@ def test_a_planted_link_at_a_temporary_name_is_not_followed(tmp_path, monkeypatc
     victim = tmp_path / "victim.txt"
     victim.write_text("precious")
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     (tmp_path / "a.tavletta.tmp").symlink_to(victim)  # the name earlier versions used
-    Label(tape_mm=12).save(path)
-    Label.store_counter(path, 5)
+    save_label(Label(tape_mm=12), path)
+    store_counter(path, 5)
     assert victim.read_text() == "precious"
-    assert Label.load(path).counter_next == 5
+    assert load_label(path).counter_next == 5
     # even a link at the random name itself is not followed: a new name is drawn
     names = iter(["planted", "fresh"])
-    monkeypatch.setattr(model.secrets, "token_hex", lambda _n: next(names))
+    monkeypatch.setattr(storage.secrets, "token_hex", lambda _n: next(names))
     (tmp_path / ".a.tavletta.planted.tmp").symlink_to(victim)
-    Label(tape_mm=25).save(path)
+    save_label(Label(tape_mm=25), path)
     assert victim.read_text() == "precious"
-    assert Label.load(path).tape_mm == 25
+    assert load_label(path).tape_mm == 25
 
 
 def test_store_counter_clamps_and_marks_the_version(tmp_path):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
-    Label.store_counter(path, model.MAX_COUNTER + 10)
+    save_label(Label(), path)
+    store_counter(path, model.MAX_COUNTER + 10)
     data = json.loads(path.read_text())
     assert data["counter_next"] == model.MAX_COUNTER and data["version"] == 2
-    assert Label.saved_counter(path) == model.MAX_COUNTER
-    assert Label.saved_counter(tmp_path / "missing") is None
+    assert saved_counter(path) == model.MAX_COUNTER
+    assert saved_counter(tmp_path / "missing") is None
     path.write_text('{"counter_next": "x"}')
-    assert Label.saved_counter(path) is None
+    assert saved_counter(path) is None
     path.write_text("[]")
-    assert Label.saved_counter(path) is None
+    assert saved_counter(path) is None
     with pytest.raises(LabelError):
-        Label.store_counter(path, 1)
+        store_counter(path, 1)
 
 
 @pytest.mark.parametrize(
@@ -124,7 +125,7 @@ def test_reading_stops_at_the_size_limit(tmp_path, monkeypatch):
     path = tmp_path / "big.tavletta"
     path.write_text("x" * 11)
     with pytest.raises(LabelError) as e:
-        Label.load(path)
+        load_label(path)
     assert e.value.code == "damaged"
 
 
@@ -175,35 +176,35 @@ def test_only_regular_files_are_read(tmp_path, special):
     elif special == "dir":
         special = tmp_path
     try:
-        Label.load(special)
+        load_label(special)
     except LabelError as e:
         assert e.code == "not_label"
     except IsADirectoryError:
         assert special == tmp_path
     else:
         raise AssertionError("read %s" % special)
-    with model.locked(special):  # nothing to lock
+    with storage.locked(special):  # nothing to lock
         pass
 
 
 def test_a_lock_on_the_label_file(tmp_path):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
-    with model.locked(path):
+    save_label(Label(), path)
+    with storage.locked(path):
         fd = os.open(path, os.O_RDONLY)
         try:
             with pytest.raises(BlockingIOError):  # another process has to wait
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         finally:
             os.close(fd)
-        Label.store_counter(path, 2)  # replaces the file under the lock
-    with model.locked(tmp_path / "missing"):  # nothing to lock: goes on
+        store_counter(path, 2)  # replaces the file under the lock
+    with storage.locked(tmp_path / "missing"):  # nothing to lock: goes on
         pass
 
 
 def test_a_waiting_lock_follows_the_replaced_file(tmp_path, monkeypatch):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     real_flock = fcntl.flock
     calls = []
 
@@ -211,10 +212,10 @@ def test_a_waiting_lock_follows_the_replaced_file(tmp_path, monkeypatch):
         calls.append(fd)
         real_flock(fd, operation)
         if len(calls) == 1:  # meanwhile another process saved the label
-            Label(tape_mm=12).save(path)
+            save_label(Label(tape_mm=12), path)
 
-    monkeypatch.setattr(model.fcntl, "flock", flock)
-    with model.locked(path):
+    monkeypatch.setattr(storage.fcntl, "flock", flock)
+    with storage.locked(path):
         pass
     assert len(calls) == 2  # locked again, the new file
 
@@ -222,7 +223,7 @@ def test_a_waiting_lock_follows_the_replaced_file(tmp_path, monkeypatch):
 def _opened_for_lock(monkeypatch) -> list[tuple[int, tuple[int, int]]]:
     """The descriptors locked() opens, each with its file (device, inode)."""
     opened = []
-    real = model._open_for_lock
+    real = storage._open_for_lock
 
     def recording(target):
         fd = real(target)
@@ -231,7 +232,7 @@ def _opened_for_lock(monkeypatch) -> list[tuple[int, tuple[int, int]]]:
             opened.append((fd, (info.st_dev, info.st_ino)))
         return fd
 
-    monkeypatch.setattr(model, "_open_for_lock", recording)
+    monkeypatch.setattr(storage, "_open_for_lock", recording)
     return opened
 
 
@@ -247,34 +248,34 @@ def _still_open(fd: int, file: tuple[int, int]) -> bool:
 
 def test_without_flock_it_goes_on(tmp_path, monkeypatch):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     tried, inside = [], []
 
     def unsupported(*args):
         tried.append(args[1])
         raise OSError("not supported")
 
-    monkeypatch.setattr(model.fcntl, "flock", unsupported)
+    monkeypatch.setattr(storage.fcntl, "flock", unsupported)
     opened = _opened_for_lock(monkeypatch)
-    with model.locked(path):
+    with storage.locked(path):
         inside.extend(_still_open(*each) for each in opened)
     assert tried and len(opened) == 1 and inside == [False]  # went on unlocked, closed at once
 
 
 def test_a_read_only_file_is_not_replaced(tmp_path):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     with read_only(path):
-        assert not model.writable(path)
+        assert not storage.writable(path)
         with pytest.raises(PermissionError):
-            Label(tape_mm=12).save(path)
-    assert Label.load(path).tape_mm == 50
-    assert model.writable(path) and model.writable(tmp_path / "new.tavletta")
+            save_label(Label(tape_mm=12), path)
+    assert load_label(path).tape_mm == 50
+    assert storage.writable(path) and storage.writable(tmp_path / "new.tavletta")
 
 
 def test_a_lock_on_a_file_removed_meanwhile(tmp_path, monkeypatch):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     real_flock = fcntl.flock
 
     def flock(fd, operation):
@@ -288,9 +289,9 @@ def test_a_lock_on_a_file_removed_meanwhile(tmp_path, monkeypatch):
         locks.append(fd)
         flock(fd, operation)
 
-    monkeypatch.setattr(model.fcntl, "flock", counting)
+    monkeypatch.setattr(storage.fcntl, "flock", counting)
     opened = _opened_for_lock(monkeypatch)
-    with model.locked(path):
+    with storage.locked(path):
         inside = [_still_open(*each) for each in opened]
     assert len(locks) == 1 and not path.exists()  # locked once, then the file was gone
     assert len(opened) == 1 and inside == [False]  # nothing left open
@@ -312,19 +313,19 @@ def test_the_file_lists_the_features_it_needs(tmp_path):
     path = tmp_path / "a.tavletta"
     path.write_text('{"version": 1, "features": ["other"]}')
     with pytest.raises(LabelError):  # an unknown feature is refused in any version
-        Label.load(path)
+        load_label(path)
     path.write_text('{"version": 1, "tape_mm": 12, "printer": "vc500w"}')
-    Label.store_counter(path, 7)
+    store_counter(path, 7)
     data = json.loads(path.read_text())
     assert (data["version"], data["features"], data["counter_next"]) == (2, ["variables"], 7)
-    Label.store_counter(path, 8)
+    store_counter(path, 8)
     assert json.loads(path.read_text())["features"] == ["variables"]
 
 
 def test_mode_and_fsync_are_best_effort(tmp_path, monkeypatch):
     """vfat or NTFS: fixed owner and mode, fsync maybe refused; saving works."""
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
 
     def refuse(*_args):
         raise PermissionError("operation not permitted")
@@ -332,16 +333,16 @@ def test_mode_and_fsync_are_best_effort(tmp_path, monkeypatch):
     def unsupported(*_args):
         raise OSError(22, "invalid argument")
 
-    monkeypatch.setattr(model.os, "fchmod", refuse)
-    monkeypatch.setattr(model.os, "fsync", unsupported)
-    Label(tape_mm=12).save(path)
-    Label.store_counter(path, 4)
-    assert Label.load(path).counter_next == 4
+    monkeypatch.setattr(storage.os, "fchmod", refuse)
+    monkeypatch.setattr(storage.os, "fsync", unsupported)
+    save_label(Label(tape_mm=12), path)
+    store_counter(path, 4)
+    assert load_label(path).counter_next == 4
 
 
 def test_the_lock_opens_for_writing_where_it_can(tmp_path, monkeypatch):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     opened = []
     real_open = os.open
 
@@ -349,14 +350,14 @@ def test_the_lock_opens_for_writing_where_it_can(tmp_path, monkeypatch):
         opened.append(flags & (os.O_RDWR | os.O_WRONLY))
         return real_open(target, flags, *args)
 
-    monkeypatch.setattr(model.os, "open", record)
-    with model.locked(path):
+    monkeypatch.setattr(storage.os, "open", record)
+    with storage.locked(path):
         pass
     assert opened == [os.O_RDWR]
     path.chmod(0o444)
     try:
         opened.clear()
-        with model.locked(path):
+        with storage.locked(path):
             pass
     finally:
         path.chmod(0o644)
@@ -365,13 +366,13 @@ def test_the_lock_opens_for_writing_where_it_can(tmp_path, monkeypatch):
 
 def test_the_lock_gives_up_after_the_timeout(tmp_path, monkeypatch):
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     waited = []
-    monkeypatch.setattr(model.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(storage.time, "sleep", lambda _s: None)
     with (
-        model.locked(path),
-        pytest.raises(model.LockTimeout),
-        model.locked(path, lambda: waited.append(1), timeout=0),
+        storage.locked(path),
+        pytest.raises(storage.LockTimeout),
+        storage.locked(path, lambda: waited.append(1), timeout=0),
     ):
         pass
     assert waited == [1]
@@ -381,7 +382,7 @@ def test_reading_a_folder_leaves_no_open_file(tmp_path):
     before = len(os.listdir("/proc/self/fd"))
     for _n in range(5):
         with pytest.raises(LabelError):
-            Label.load(tmp_path)
+            load_label(tmp_path)
     assert len(os.listdir("/proc/self/fd")) == before
 
 
@@ -389,7 +390,7 @@ def test_a_read_only_file_system_is_locked_for_reading(tmp_path, monkeypatch):
     import errno
 
     path = tmp_path / "a.tavletta"
-    Label().save(path)
+    save_label(Label(), path)
     real_open = os.open
     opened = []
 
@@ -399,6 +400,6 @@ def test_a_read_only_file_system_is_locked_for_reading(tmp_path, monkeypatch):
         opened.append(flags)
         return real_open(target, flags, *args)
 
-    monkeypatch.setattr(model.os, "open", read_only_fs)
-    with model.locked(path):
+    monkeypatch.setattr(storage.os, "open", read_only_fs)
+    with storage.locked(path):
         assert len(opened) == 1  # locked, opened for reading

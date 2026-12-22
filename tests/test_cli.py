@@ -18,7 +18,7 @@ from conftest import read_only, run
 from fake_backends import FakeMono
 from PIL import Image
 
-from tavletta import __version__, cli
+from tavletta import __version__, cli, storage
 from tavletta import settings as config
 from tavletta.backends import register, unregister
 from tavletta.backends.base import (
@@ -31,6 +31,7 @@ from tavletta.backends.base import (
 )
 from tavletta.model import CodeElement, Label, TextElement
 from tavletta.settings import Settings
+from tavletta.storage import load_label, save_label, store_counter
 
 NOW = datetime(2026, 3, 1, 9, 30)
 
@@ -69,7 +70,7 @@ def label_file(tmp_path):
         fields.setdefault("printer", "fake-mono")
         fields.setdefault("tape_mm", 12)
         path = tmp_path / "label.tavletta"
-        Label(elements=list(elements), **fields).save(path)
+        save_label(Label(elements=list(elements), **fields), path)
         return path
 
     return write
@@ -228,8 +229,8 @@ def test_a_render_that_fails(mono, label_file, monkeypatch, capsys):
 def test_dry_run_without_a_display(tmp_path):
     """Printing never needs GTK: the render path runs without any display."""
     path = tmp_path / "plain.tavletta"
-    Label(tape_mm=25, elements=[TextElement(text="Lot {=counter:0001}")], counter_next=3).save(
-        path
+    save_label(
+        Label(tape_mm=25, elements=[TextElement(text="Lot {=counter:0001}")], counter_next=3), path
     )
     out = tmp_path / "plain.png"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path)}
@@ -261,13 +262,13 @@ def test_print_moves_the_counter_on_in_the_file(mono, label_file, capsys):
     assert run("print", path, "--host", "mono.local", "--copies", "3") == 0
     assert contents(mono) == [["5"], ["15"], ["25"]]
     assert {host for _image, host, _options in mono.jobs} == {"mono.local"}
-    assert Label.load(path).counter_next == 35
+    assert load_label(path).counter_next == 35
     assert capsys.readouterr() == ("", "")  # quiet on success
     assert run("print", path, "--host", "mono.local") == 0
     assert contents(mono)[-1] == ["35"]
     assert run("print", path, "--host", "mono.local", "--counter-start", "100") == 0
     assert contents(mono)[-1] == ["100"]
-    assert Label.load(path).counter_next == 110
+    assert load_label(path).counter_next == 110
 
 
 def test_set_replaces_named_elements_and_custom_variables(mono, label_file):
@@ -294,7 +295,7 @@ def test_set_replaces_named_elements_and_custom_variables(mono, label_file):
         == 0
     )
     assert contents(mono) == [["New 1", "Lot A12, 04.05.2027 08:15", "https://example.org"]]
-    saved = Label.load(path)
+    saved = load_label(path)
     assert saved.elements[0].text == "old"  # overrides are never saved
 
 
@@ -382,7 +383,7 @@ def test_printer_errors(mono, label_file, capsys):
     assert err(capsys) == (
         "tavletta: The label is jammed. Open the cover, remove it and try again.\n"
     )
-    assert Label.load(path).counter_next == 1
+    assert load_label(path).counter_next == 1
 
 
 def test_a_failure_after_some_copies_saves_the_used_numbers(mono, label_file, monkeypatch, capsys):
@@ -398,7 +399,7 @@ def test_a_failure_after_some_copies_saves_the_used_numbers(mono, label_file, mo
 
     monkeypatch.setattr(mono, "print_label", second_fails)
     assert run("print", path, "--host", "h", "--copies", "3") == cli.EXIT_PRINTER
-    assert Label.load(path).counter_next == 2
+    assert load_label(path).counter_next == 2
     assert err(capsys).startswith("tavletta: The printer reported a problem.")
 
 
@@ -408,13 +409,13 @@ def test_the_counter_cannot_be_saved(mono, label_file, monkeypatch, capsys):
     def refuse(*_args):
         raise PermissionError("read-only")
 
-    monkeypatch.setattr(Label, "store_counter", staticmethod(refuse))
+    monkeypatch.setattr(storage, "store_counter", refuse)
     assert run("print", path, "--host", "h") == cli.EXIT_COUNTER
     assert err(capsys) == (
         "tavletta: Cannot save label.tavletta: no permission to write there – the labels "
         "were printed, but the next counter value was not saved\n"
     )
-    monkeypatch.setattr(Label, "store_counter", staticmethod(lambda *_a: json.loads("[")))
+    monkeypatch.setattr(storage, "store_counter", lambda *_a: json.loads("["))
     assert run("print", path, "--host", "h") == cli.EXIT_COUNTER
     assert err(capsys).startswith("tavletta: Cannot save label.tavletta – ")
 
@@ -552,7 +553,7 @@ def test_ctrl_c_while_printing_saves_the_counter(mono, label_file, monkeypatch, 
     interrupt_at(mono, monkeypatch, 3, ctrl_c)
     assert run("print", path, "--host", "h", "--copies", "5") == cli.EXIT_INTERRUPTED == 130
     assert err(capsys) == "tavletta: Interrupted\n"  # no traceback
-    assert Label.load(path).counter_next == 4  # two printed, the third maybe
+    assert load_label(path).counter_next == 4  # two printed, the third maybe
 
 
 def test_sigterm_while_printing_saves_the_counter(mono, label_file, monkeypatch, capsys):
@@ -564,7 +565,7 @@ def test_sigterm_while_printing_saves_the_counter(mono, label_file, monkeypatch,
     before = signal.getsignal(signal.SIGTERM)
     assert run("print", path, "--host", "h", "--copies", "5") == cli.EXIT_INTERRUPTED
     assert err(capsys) == "tavletta: Interrupted\n"
-    assert Label.load(path).counter_next == 3
+    assert load_label(path).counter_next == 3
     assert signal.getsignal(signal.SIGTERM) is before  # handler given back
 
 
@@ -573,15 +574,15 @@ def test_signals_wait_until_the_counter_is_saved(mono, label_file, monkeypatch, 
     import signal
 
     path = label_file(TextElement(text="{=counter}"), counter_next=1)
-    real = Label.store_counter
+    real = store_counter
 
     def store(p, counter):
         os.kill(os.getpid(), signal.SIGINT)  # Ctrl+C while saving: waits
         real(p, counter)
 
-    monkeypatch.setattr(Label, "store_counter", staticmethod(store))
+    monkeypatch.setattr(storage, "store_counter", store)
     assert run("print", path, "--host", "h", "--copies", "2") == cli.EXIT_INTERRUPTED
-    assert Label.load(path).counter_next == 3
+    assert load_label(path).counter_next == 3
 
 
 def test_ctrl_c_before_printing(mono, label_file, monkeypatch, capsys):
@@ -618,10 +619,9 @@ def test_the_label_file_is_locked_while_printing(mono, label_file, monkeypatch, 
 
 
 def test_waiting_for_another_print(mono, label_file, monkeypatch, capsys):
-    from tavletta import model
 
     path = label_file(TextElement(text="x"))
-    real = model.fcntl.flock
+    real = storage.fcntl.flock
     calls = []
 
     def busy_once(fd, operation):
@@ -630,7 +630,7 @@ def test_waiting_for_another_print(mono, label_file, monkeypatch, capsys):
             raise BlockingIOError
         real(fd, operation)
 
-    monkeypatch.setattr(model.fcntl, "flock", busy_once)
+    monkeypatch.setattr(storage.fcntl, "flock", busy_once)
     assert run("print", path, "--host", "h") == 0
     assert err(capsys) == "tavletta: Waiting for another print of label.tavletta to finish…\n"
 
@@ -720,7 +720,7 @@ def test_a_broken_pipe_is_no_traceback(mono, label_file, monkeypatch, capsys):
 
 def test_a_full_disk_on_stdout(tmp_path):
     path = tmp_path / "plain.tavletta"
-    Label(tape_mm=25, elements=[TextElement(text="x")]).save(path)
+    save_label(Label(tape_mm=25, elements=[TextElement(text="x")]), path)
     env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path)}
     with open("/dev/full", "w") as full:
         done = subprocess.run(  # nosec B603 - our own interpreter and module
@@ -770,7 +770,7 @@ def test_no_save_counter_for_read_only_labels(mono, label_file, capsys):
         assert run(*argv, "--counter-start", "20") == 0
         err(capsys)
     assert contents(mono) == [["7"], ["8"], ["20"], ["21"]]
-    assert Label.load(path).counter_next == 7
+    assert load_label(path).counter_next == 7
     plain = label_file(TextElement(text="x"))
     assert run("print", plain, "--host", "h", "--no-save-counter") == 0
     assert err(capsys) == ""  # no counter: nothing to warn about
@@ -783,7 +783,7 @@ def test_sighup_while_printing_saves_the_counter(mono, label_file, monkeypatch, 
     path = label_file(TextElement(text="{=counter}"), counter_next=1)
     interrupt_at(mono, monkeypatch, 2, lambda: os.kill(os.getpid(), signal.SIGHUP))
     assert run("print", path, "--host", "h", "--copies", "3") == cli.EXIT_INTERRUPTED
-    assert Label.load(path).counter_next == 3
+    assert load_label(path).counter_next == 3
 
 
 def test_no_stdout_at_all(mono, label_file, monkeypatch, capsys):
@@ -795,14 +795,13 @@ def test_no_stdout_at_all(mono, label_file, monkeypatch, capsys):
 
 
 def test_a_lock_held_too_long(mono, label_file, monkeypatch, capsys):
-    from tavletta import model
 
     path = label_file(TextElement(text="{=counter}"))
 
     def held(*_args, **_kwargs):
-        raise model.LockTimeout(11, "locked")
+        raise storage.LockTimeout(11, "locked")
 
-    monkeypatch.setattr(model, "_lock", held)
+    monkeypatch.setattr(storage, "_lock", held)
     assert run("print", path, "--host", "h") == cli.EXIT_FILE
     assert err(capsys) == (
         "tavletta: label.tavletta is still locked by another print – try again later\n"
@@ -894,7 +893,7 @@ def test_serial_print_continues_the_counter_across_rows(mono, label_file, rows_c
     path = label_file(TextElement(text="{=counter} {Name}"), counter_next=1)
     assert run("print", path, "--host", "h", "--data", rows_csv, "--copies", "2") == 0
     assert contents(mono) == [["1 A"], ["2 A"], ["3 B"], ["4 B"], ["5 C"], ["6 C"]]
-    assert Label.load(path).counter_next == 7
+    assert load_label(path).counter_next == 7
 
 
 def test_serial_print_without_variables_sends_copies_per_row(mono, label_file, rows_csv):
@@ -924,7 +923,7 @@ def test_serial_printer_problem_names_the_row_and_saves_the_numbers(
     assert err(capsys).endswith(
         "Printing stopped at row 3. To continue, print again from row 3.\n"
     )
-    assert Label.load(path).counter_next == 3
+    assert load_label(path).counter_next == 3
 
 
 def test_serial_ctrl_c_saves_the_counter(mono, label_file, rows_csv, monkeypatch, capsys):
@@ -936,7 +935,7 @@ def test_serial_ctrl_c_saves_the_counter(mono, label_file, rows_csv, monkeypatch
 
     interrupt_at(mono, monkeypatch, 2, ctrl_c)
     assert run("print", path, "--host", "h", "--data", rows_csv) == cli.EXIT_INTERRUPTED
-    assert Label.load(path).counter_next == 3  # one printed, the second maybe
+    assert load_label(path).counter_next == 3  # one printed, the second maybe
 
 
 def test_serial_problems_are_refused(mono, label_file, rows_csv, tmp_path, capsys):
@@ -964,7 +963,7 @@ def test_serial_label_with_its_own_data_file(mono, label_file, rows_csv, tmp_pat
     assert capsys.readouterr().out.splitlines()[0] == "1\t1\tScrews"
     (tmp_path / "labels").mkdir()
     elsewhere = tmp_path / "labels" / "x.tavletta"
-    Label.load(path).save(elsewhere)  # the data file is now outside its folder
+    save_label(load_label(path), elsewhere)  # the data file is now outside its folder
     assert run("print", elsewhere, "--dry-run") == cli.EXIT_USAGE
     assert "outside its folder" in err(capsys)
     assert run("print", elsewhere, "--dry-run", "--data", rows_csv, "--rows", "2") == 0
@@ -1018,7 +1017,7 @@ def test_serial_stop_names_the_copies_of_the_row_printed(
         "Printing stopped at row 2. To continue, print again from row 2."
         " Copies of row 2 already printed: 1.\n"
     )
-    assert Label.load(path).counter_next == 4
+    assert load_label(path).counter_next == 4
 
 
 def test_a_csv_file_with_a_saved_sheet_prints(mono, label_file, rows_csv, capsys):
@@ -1232,7 +1231,7 @@ def test_dry_run_output_is_the_windows_export(mono, label_file, tmp_path):
     path = label_file(TextElement(text="x"))
     out = tmp_path / "o.png"
     assert run("print", path, "--dry-run", "--output", out) == 0
-    label = Label.load(path)
+    label = load_label(path)
     dpi = mono.render_dpi(label.tape_mm, PrintOptions())
     with Image.open(out) as png:
         assert round(png.info["dpi"][0]) == round(dpi)
@@ -1248,7 +1247,7 @@ def test_printer_defaults_also_reset_the_sheet_outlines(tmp_path):
     label = Label(printer="system", orientation="across", elements=[TextElement(text="x")])
     label.sheet = SheetChoice("Avery L7160", [1])
     path = tmp_path / "sheet.tavletta"
-    label.save(path)
+    save_label(label, path)
     settings = Settings({"printers": {"system": {"outlines": True, "host": "office"}}})
     args = cli.parser().parse_args(["print", str(path)])
     job = cli._job(args, settings, NOW)[0]
@@ -1268,7 +1267,7 @@ def test_more_labels_on_sheets_than_a_job_takes_are_refused(tmp_path, rows_csv, 
     label = Label(printer="system", orientation="across", elements=[TextElement(text="x")])
     label.sheet = SheetChoice("Avery L7160", [1])
     path = tmp_path / "sheet.tavletta"
-    label.save(path)
+    save_label(label, path)
     settings = Settings({"printers": {"system": {"host": "office"}}})
     args = cli.parser().parse_args(["print", str(path), "--copies", str(MAX_LABELS)])
     assert cli._job(args, settings, NOW)[0].sheet.count == MAX_LABELS
@@ -1300,7 +1299,7 @@ def test_a_dry_run_series_output_renders_each_label_once(mono, tmp_path, monkeyp
     rows = tmp_path / "rows.csv"
     rows.write_text("name\nA\nB\nC\n", encoding="utf-8")
     path = tmp_path / "label.tavletta"
-    Label(printer="fake-mono", tape_mm=12, elements=[TextElement(text="{name}")]).save(path)
+    save_label(Label(printer="fake-mono", tape_mm=12, elements=[TextElement(text="{name}")]), path)
     renders = []
     real = mono.render_label
     monkeypatch.setattr(mono, "render_label", lambda *a, **k: renders.append(1) or real(*a, **k))
@@ -1334,7 +1333,7 @@ def test_dry_run_output_of_a_page_printer_is_capped_as_the_window(tmp_path, monk
     label.set_media_size(100, 50)
     label.elements = [TextElement(text="x")]
     path = tmp_path / "page.tavletta"
-    label.save(path)
+    save_label(label, path)
     out = tmp_path / "o.png"
     assert run("print", path, "--host", "office", "--dry-run", "--output", out) == 0
     with Image.open(out) as png:
@@ -1351,7 +1350,7 @@ def test_a_dry_run_output_stops_at_a_row_whose_code_does_not_fit(mono, tmp_path,
     rows.write_text("data\nA1\nB2\n" + "x" * 600 + "\n", encoding="utf-8")
     path = tmp_path / "label.tavletta"
     code = CodeElement(data="{data}", symbology="qr")
-    Label(printer="fake-mono", tape_mm=12, elements=[code]).save(path)
+    save_label(Label(printer="fake-mono", tape_mm=12, elements=[code]), path)
     out = tmp_path / "o.png"
     assert run("print", path, "--data", rows, "--dry-run", "--output", out) == cli.EXIT_LABEL
     assert err(capsys).startswith("tavletta: A code does not fit")
@@ -1382,7 +1381,7 @@ def cab_cli(monkeypatch, mono, tmp_path):
     label.set_media_size(50, 25)
     label.elements = [TextElement(text="x")]
     path = tmp_path / "cab.tavletta"
-    label.save(path)
+    save_label(label, path)
     return SimpleNamespace(path=path, printed=printed, info=info)
 
 
@@ -1455,7 +1454,7 @@ def test_ql_die_cut_labels_of_another_size_get_a_hint(mono, monkeypatch, tmp_pat
     label.set_media_size(62, 29)
     label.elements = [TextElement(text="x")]
     path = tmp_path / "ql.tavletta"
-    label.save(path)
+    save_label(label, path)
     assert run("print", path, "--host", "ql.example.com") == 0
     assert err(capsys) == (
         "tavletta: The label is 62 × 29 mm, but labels of 29 × 90 mm are loaded. Check "
@@ -1497,7 +1496,7 @@ def zpl_cli(monkeypatch, mono, tmp_path):
     label.set_media_size(50, 25)
     label.elements = [TextElement(text="x")]
     path = tmp_path / "zpl.tavletta"
-    label.save(path)
+    save_label(label, path)
     return SimpleNamespace(path=path, printed=printed, info=info)
 
 

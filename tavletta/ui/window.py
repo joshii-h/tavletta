@@ -53,6 +53,7 @@ from tavletta.shipping.source import (  # noqa: E402
     drop_stale_documents,
     drop_thread_documents,
 )
+from tavletta.storage import saved_counter  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     error_details,
     image_from_path,
@@ -538,7 +539,7 @@ class Window(Adw.ApplicationWindow):
         if stamp is None or stamp == self._saved_stamp:
             return
         self._saved_stamp = stamp
-        saved = Label.saved_counter(self.path)
+        saved = saved_counter(self.path)
         if saved is None or saved == self.saved_counter:
             return
         self.saved_counter = saved

@@ -33,6 +33,7 @@ from gi.repository import Adw, Gio, Gtk, Pango  # noqa: E402
 
 from tavletta import app, i18n, imageformats, texts  # noqa: E402
 from tavletta.model import CodeElement, ImageElement, Label, TextElement  # noqa: E402
+from tavletta.storage import load_label  # noqa: E402
 from tavletta.ui import preview, widgets  # noqa: E402
 from tavletta.ui import window as ui_window  # noqa: E402
 
@@ -71,7 +72,7 @@ def test_dirty_tracking_and_title(window, tmp_path):
     window.files.write(path)
     assert not window.dirty and subtitle(window) == "kabel.tavletta"
     assert toast_titles(window) == ["Saved kabel.tavletta"]
-    assert Label.load(path) == window.label
+    assert load_label(path) == window.label
     window.mark_changed()
     assert subtitle(window) == "• kabel.tavletta"
 

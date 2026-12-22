@@ -63,6 +63,7 @@ from tavletta.backends import (
 from tavletta.backends.base import CassetteInfo, PrinterInfo, Progress
 from tavletta.model import CodeElement, Label, TextElement
 from tavletta.sheets import Sheet
+from tavletta.storage import save_label
 
 # The fake OIDC provider listens on loopback: a proxy of the environment must
 # not carry the requests to it (urllib takes it from http_proxy). Debian's
@@ -555,7 +556,7 @@ def ready(make_window, gui_env):
 @pytest.fixture
 def saved(tmp_path):
     path = tmp_path / "saved.tavletta"
-    Label(tape_mm=19, elements=[CodeElement(data="42")]).save(path)
+    save_label(Label(tape_mm=19, elements=[CodeElement(data="42")]), path)
     return path
 
 
@@ -641,11 +642,14 @@ def server_env(monkeypatch, tmp_path):
     register(printer)
     labels = tmp_path / "labels"
     labels.mkdir()
-    Label(
-        printer="fake-mono",
-        tape_mm=12,
-        elements=[TextElement(text="Box {=counter}", name="title")],
-    ).save(labels / "box.tavletta")
+    save_label(
+        Label(
+            printer="fake-mono",
+            tape_mm=12,
+            elements=[TextElement(text="Box {=counter}", name="title")],
+        ),
+        labels / "box.tavletta",
+    )
     yield SimpleNamespace(printer=printer, labels=labels, tmp=tmp_path)
     unregister(printer.id)
 

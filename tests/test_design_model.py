@@ -22,6 +22,7 @@ from tavletta.model import (
     SymbolElement,
     TextElement,
 )
+from tavletta.storage import load_label, save_label
 
 STYLED_TEXT = {
     "underline": True,
@@ -158,8 +159,8 @@ def test_a_background_image_keeps_no_image_options(tmp_path):
     data = label.to_dict()
     assert data["background_image"] == {"data": "AA==", "name": "bg.png", "kind": "image"}
     path = tmp_path / "bg.tavletta"
-    label.save(path)
-    assert Label.load(path) == label
+    save_label(label, path)
+    assert load_label(path) == label
 
 
 def test_files_of_earlier_versions_load_unchanged(tmp_path):

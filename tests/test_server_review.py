@@ -31,7 +31,7 @@ from server_helpers import (
     write,
 )
 
-from tavletta import cli
+from tavletta import cli, storage
 from tavletta.server import config as cfg
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
@@ -600,12 +600,10 @@ def test_token_from_stdin(tmp_path, capsys, monkeypatch):
 
 
 def test_token_file_locked_elsewhere(tmp_path, monkeypatch, capsys):
-    from tavletta import model
-
     def busy(path, waiting=None, timeout=60.0):
-        raise model.LockTimeout(11, "locked")
+        raise storage.LockTimeout(11, "locked")
 
-    monkeypatch.setattr(model, "locked", busy)
+    monkeypatch.setattr(storage, "locked", busy)
     path = tmp_path / "tokens.toml"
     assert run("token", "new", "a", "--tokens", path) == cli.EXIT_FILE
     assert "in use" in capsys.readouterr().err

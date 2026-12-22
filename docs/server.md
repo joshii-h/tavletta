@@ -549,7 +549,7 @@ restored backup cannot hand out a number twice.
   the command line: per-copy variables render each copy, serial labels are
   a job per row.
 - The counter: the label file is held (a lock per file in the server and
-  the file lock of `model.locked()`, which the command line uses as well)
+  the file lock of `storage.locked()`, which the command line uses as well)
   from reading the counter when the job starts until the next value is
   saved, also after a printer error. The date of `{=date}` is the moment
   the job starts, unless `date` is set. A file whose counter could not be
@@ -655,7 +655,7 @@ packages, Flatpak). `--no-web-ui` turns it off.
 
 `PUT /api/v1/labels/{name}` (role `admin`) takes a `.tavletta` file as it
 is, `Content-Type: application/json`. It is checked as the app opens a
-file (`Label.load()` of exactly these bytes, written to a hidden file in
+file (`storage.load_label()` of exactly these bytes, written to a hidden file in
 the labels folder that is never listed), held to the limits of a label
 sent with a request (200 elements, 50 images and codes; document pages
 only with `--allow-pdf-pages`) and of `--max-body`, then put in place in

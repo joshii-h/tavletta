@@ -18,6 +18,7 @@ from tavletta.model import Label, TextElement
 from tavletta.server import service as service_module
 from tavletta.server.config import load_printers
 from tavletta.server.service import Service
+from tavletta.storage import save_label
 
 CODE = "other_labels_loaded"
 CALIBRATE = (
@@ -56,7 +57,7 @@ def zpl(monkeypatch, server_env):
     label = Label(printer="zpl", auto_length=False, orientation="across")
     label.set_media_size(50, 25)
     label.elements = [TextElement(text="x")]
-    label.save(server_env.labels / "zpl.tavletta")
+    save_label(label, server_env.labels / "zpl.tavletta")
     return state
 
 
@@ -446,7 +447,7 @@ def test_die_cut_printers_that_tell_nothing_of_the_labels_are_not_asked(
     monkeypatch.setattr(get_backend(model), "query", lambda host: asked.append(host))
     label = Label(printer=model, auto_length=False, elements=[TextElement(text="x")])
     label.set_media_size(40, 30)
-    label.save(server_env.labels / "die.tavletta")
+    save_label(label, server_env.labels / "die.tavletta")
     text = '[printers.d]\nbackend = "%s"\nhost = "die.example.com"\n' % model
     printers = load_printers(write(server_env.tmp / "printers.toml", text))
     _server, base = make_server(printers=printers)

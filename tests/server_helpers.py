@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from tavletta.model import Label
 from tavletta.server import config as cfg
+from tavletta.storage import save_label
 
 JSON = {"Content-Type": "application/json"}
 TOKEN = "s3cret-token-for-tests"
@@ -42,7 +43,7 @@ def label_file(labels: Path, name: str, *elements, **fields) -> Path:
     fields.setdefault("tape_mm", 12)
     path = labels / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    Label(elements=list(elements), **fields).save(path)
+    save_label(Label(elements=list(elements), **fields), path)
     return path
 
 

@@ -18,7 +18,7 @@ import pytest
 from server_helpers import ASK, TOKEN, call, label_file, wait_for, write
 
 from tavletta import cli
-from tavletta.model import Label, TextElement, locked
+from tavletta.model import TextElement
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
 from tavletta.server import main as server_main
@@ -34,6 +34,7 @@ from tavletta.server.service import (
     queue_key,
     with_address,
 )
+from tavletta.storage import load_label, locked, save_label
 
 ROOT = Path(__file__).resolve().parent.parent
 BY_ID = "/dev/serial/by-id/usb-NIIMBOT_B1_G123-if00"
@@ -143,9 +144,9 @@ def test_printing_on_a_serial_port_or_ipv6(api, server_env, host):
 def test_the_sheet_saved_with_a_csv_file_is_ignored(api, server_env):
     (server_env.labels / "names.csv").write_text("Name\nAda\nBob\n", encoding="utf-8")
     path = label_file(server_env.labels, "names.tavletta", TextElement(text="{Name}"))
-    label = Label.load(path)
+    label = load_label(path)
     label.data_file, label.data_sheet = str(server_env.labels / "names.csv"), "Sheet1"
-    label.save(path)
+    save_label(label, path)
     status, _r, _b = call(api.base, "POST", "/api/v1/preview", body={"label": "names"})
     assert status == 200
     # asked for with the request it is still refused
