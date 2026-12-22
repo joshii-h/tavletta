@@ -732,17 +732,17 @@ def _dry_run(job: Job, output: str | None, unit) -> int:
     one PNG."""
     try:
         if output == "-":
-            _copy, label = next(job.labels())
+            _number, label = next(job.labels())
             job.image(label)
             _write_png(*job.export(label), "-")
             return EXIT_OK
         targets = _output_paths(output, job.renders) if output else None
-        for copy, label in job.labels():
-            if copy == 1:
+        for number, label in job.labels():
+            if number == 1:
                 job.image(label)
             if targets:
                 _write_png(*job.export(label), next(targets))
-            _out("\t".join([str(copy)] + [_one_line(t) for t in _contents(label)]))
+            _out("\t".join([str(number)] + [_one_line(t) for t in _contents(label)]))
     except PrepareFailed as e:
         raise _prepare_failed(e, unit) from None
     return EXIT_OK
@@ -772,12 +772,12 @@ def _dry_run_series(series: Series, output: str | None, unit) -> int:
         targets = _output_paths(output, renders) if output else None
         for position, index in enumerate(series.indexes):
             row_job = job(position, index)
-            for copy, label in row_job.labels():
-                if copy == 1 and position == 0:
+            for number, label in row_job.labels():
+                if number == 1 and position == 0:
                     row_job.image(label)
                 if targets:
                     _write_png(*row_job.export(label), next(targets))
-                fields = [str(index + 1), str(copy)] + [_one_line(t) for t in _contents(label)]
+                fields = [str(index + 1), str(number)] + [_one_line(t) for t in _contents(label)]
                 _out("\t".join(fields))
     except PrepareFailed as e:
         raise _prepare_failed(e, unit) from None
