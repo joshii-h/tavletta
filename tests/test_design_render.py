@@ -1433,7 +1433,7 @@ def test_a_wrapped_text_keeps_its_lines_when_reduced():
     assert mono_w > 0.85 * colour_w
     from tavletta import typeset
 
-    lines = typeset.wrapped_lines(TextElement(text="aa bb cc"), 40, True, 80)
+    lines = typeset.broken_text(TextElement(text="aa bb cc"), 40, True, 80).split("\u2028")
     assert len(lines) > 1 and " ".join(lines) == "aa bb cc"
 
 

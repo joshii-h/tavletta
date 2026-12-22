@@ -11,7 +11,6 @@ leaves out scripts whose letters join (CURSIVE).
 
 from __future__ import annotations
 
-import re
 import threading
 from dataclasses import dataclass, replace
 
@@ -425,13 +424,6 @@ def spaced_runs(text: str) -> list[tuple[int, int]]:
 
 
 LINE_SEPARATOR = "\u2028"  # a new line within a paragraph
-
-
-def wrapped_lines(
-    element: TextElement, size_px: float, antialias: bool, wrap_px: int | None
-) -> list[str]:
-    """The lines of the text as it is wrapped at this size."""
-    return re.split("[\n%s]" % LINE_SEPARATOR, broken_text(element, size_px, antialias, wrap_px))
 
 
 def broken_text(element: TextElement, size_px: float, antialias: bool, wrap_px: int | None) -> str:

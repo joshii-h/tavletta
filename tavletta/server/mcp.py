@@ -281,7 +281,13 @@ def tools_for(caller: Caller) -> list[dict]:
     return [t for t in TOOLS if caller.may("print") or t["name"] not in PRINTING]
 
 
-_KINDS = {"string": str, "boolean": bool, "number": (int, float), "integer": int, "object": dict}
+_KINDS: dict[str, type | tuple[type, ...]] = {
+    "string": str,
+    "boolean": bool,
+    "number": (int, float),
+    "integer": int,
+    "object": dict,
+}
 
 
 def _arguments(name: str, arguments: dict) -> dict:
