@@ -9,9 +9,10 @@ from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
-from test_server import call
+from test_server import call, label_file
 from test_server_config import write
 
+from tavletta.model import Label, TextElement
 from tavletta.server.config import load_printers
 from tavletta.server.service import (
     host_allowed,
@@ -127,3 +128,20 @@ def test_printing_on_a_serial_port_or_ipv6(api, server_env, host):
     status, _r, job = call(api.base, "POST", "/api/v1/print", body=body)
     assert (status, job["state"]) == (200, "done")
     assert server_env.printer.jobs[-1][1] == host
+
+
+# --- B5: a sheet saved with a label whose data file is a CSV now ----------------------------
+
+
+def test_the_sheet_saved_with_a_csv_file_is_ignored(api, server_env):
+    (server_env.labels / "names.csv").write_text("Name\nAda\nBob\n", encoding="utf-8")
+    path = label_file(server_env.labels, "names.tavletta", TextElement(text="{Name}"))
+    label = Label.load(path)
+    label.data_file, label.data_sheet = str(server_env.labels / "names.csv"), "Sheet1"
+    label.save(path)
+    status, _r, _b = call(api.base, "POST", "/api/v1/preview", body={"label": "names"})
+    assert status == 200
+    # asked for with the request it is still refused
+    body = {"label": "names", "sheet": "Sheet1"}
+    status, _r, answer = call(api.base, "POST", "/api/v1/preview", body=body)
+    assert (status, answer["error"]["code"]) == (422, "data_problem")

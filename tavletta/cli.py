@@ -1047,13 +1047,10 @@ def _read_rows(path: Path, sheet: str, asked: bool) -> list[dict[str, str]]:
         book = read_book(path, sheet)
     except (OSError, MergeError) as e:
         raise CliError(data_error_text(e, _name(path)), EXIT_FILE) from None
-    # never another sheet than the one asked for; a CSV file has no sheets:
-    # a sheet saved with the label (the file was a spreadsheet once) is
-    # ignored, one given with --sheet is refused
-    if sheet and not book.sheets and not asked:
-        sheet = ""
-    if sheet and book.sheet != sheet:
-        raise CliError(data_error_text(MergeError("no_sheet", sheet), _name(path)), EXIT_USAGE)
+    try:
+        book.check_sheet(sheet, asked)
+    except MergeError as e:
+        raise CliError(data_error_text(e, _name(path)), EXIT_USAGE) from None
     return book.table.rows
 
 

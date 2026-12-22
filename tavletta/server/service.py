@@ -1141,7 +1141,8 @@ class Service:
             if data is None:
                 return [], []
             own = bool(label.data_file) and Path(label.data_file).resolve() == data.resolve()
-            table = self._read(data, request.sheet or (label.data_sheet if own else ""))
+            sheet = request.sheet or (label.data_sheet if own else "")
+            table = self._read(data, sheet, bool(request.sheet))
         first, last = span or (1, len(table))
         indexes = list(row_span(first, last, len(table)))
         if not indexes:
@@ -1163,15 +1164,13 @@ class Service:
             )
         return Path(label.data_file)
 
-    def _read(self, path: Path, sheet: str) -> list[dict[str, str]]:
-        name = path.name
+    def _read(self, path: Path, sheet: str, asked: bool) -> list[dict[str, str]]:
+        """The rows of the sheet; `asked`: the sheet was given in the request."""
         try:
             book = read_book(path, sheet)
+            book.check_sheet(sheet, asked)
         except (OSError, MergeError) as e:
-            raise ApiError(422, "data_problem", data_error_text(e, name)) from None
-        if sheet and book.sheet != sheet:
-            error = MergeError("no_sheet", sheet)
-            raise ApiError(422, "data_problem", data_error_text(error, name))
+            raise ApiError(422, "data_problem", data_error_text(e, path.name)) from None
         return book.table.rows
 
     # --- preview --------------------------------------------------------------

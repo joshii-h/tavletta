@@ -119,6 +119,14 @@ class Book:
     # was read, not what it holds (left out of ==, as Table.delimiter)
     kind: str = field(default="csv", compare=False)
 
+    def check_sheet(self, sheet: str, asked: bool) -> None:
+        """MergeError if the rows are of another sheet than the one named.
+        `asked`: named for this reading, not saved with the label. A CSV
+        file has no sheets: a sheet saved with the label (the file was a
+        spreadsheet once) is ignored, one asked for is refused."""
+        if sheet and sheet != self.sheet and (asked or self.sheets):
+            raise MergeError("no_sheet", sheet)
+
 
 def read_book(path: str | Path, sheet: str = "", cancel: threading.Event | None = None) -> Book:
     """The rows of the sheet named `sheet`, or of the first one if it is ""
