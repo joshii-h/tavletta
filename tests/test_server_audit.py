@@ -555,6 +555,19 @@ def test_folders_linked_to_each_other_are_listed_once_more_at_most(tmp_path):
     assert {n for n in names if "to" not in n} == {"d%02d/x.tavletta" % n for n in range(12)}
     through = [n for n in names if "to" in n]
     assert through == ["d00/to%02d/x.tavletta" % n for n in range(1, 12)] + ["d01/to00/x.tavletta"]
+    # a link found before the folder it leads to: that keeps its own name
+    (tmp_path / "two" / "zdir" / "sub").mkdir(parents=True)
+    label_file(tmp_path, "two/zdir/x.tavletta", TextElement(text="x"), printer="vc500w")
+    label_file(tmp_path, "two/zdir/sub/y.tavletta", TextElement(text="y"), printer="vc500w")
+    labels = LabelsDir(tmp_path / "two")
+    own = ["zdir/sub/y.tavletta", "zdir/x.tavletta"]
+    link = tmp_path / "two" / "alias"
+    link.symlink_to(tmp_path / "two" / "zdir")  # next to it
+    listed = [labels.name_of(p) for p in labels.labels()]
+    assert listed == ["alias/sub/y.tavletta", "alias/x.tavletta", *own]
+    link.unlink()
+    (tmp_path / "two" / "0link").symlink_to(tmp_path / "two" / "zdir" / "sub")  # above it
+    assert [labels.name_of(p) for p in labels.labels()] == ["0link/y.tavletta", *own]
 
 
 def test_the_folders_looked_into_are_limited(tmp_path, monkeypatch):

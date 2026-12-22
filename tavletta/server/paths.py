@@ -105,8 +105,8 @@ class LabelsDir:
         """The label files in the folder and its subfolders, sorted by name;
         hidden ones and links that lead out of the folder are left out.
         Folders linked within the folder are looked into, as label() finds
-        their files too, each once: folders full of links to each other
-        would be found by more ways than can be walked."""
+        their files too, each once besides its own name: folders full of
+        links to each other would be found by more ways than can be walked."""
         found: list[Path] = []
         for folder in self._folders():
             with contextlib.suppress(OSError):  # gone, or not for this user
@@ -133,9 +133,10 @@ class LabelsDir:
             with contextlib.suppress(OSError):
                 for path in sorted(p for p in folder.iterdir() if self._enters(p)):
                     real = os.path.realpath(path)
-                    if real in way or real in linked:
+                    through = real != str(path)  # a link, or below one
+                    if real in way or (through and real in linked):
                         continue
-                    if real != str(path):
+                    if through:
                         linked.add(real)
                     waiting.append((path, (*way, real)))
 
