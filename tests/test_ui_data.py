@@ -75,7 +75,9 @@ def data_group(win) -> ui_data.DataGroup:
 
 
 def row_titles(win) -> list[str]:
-    return [row.get_title() for row in find(data_group(win), Adw.PreferencesRow) if row.get_title()]
+    return [
+        row.get_title() for row in find(data_group(win), Adw.PreferencesRow) if row.get_title()
+    ]
 
 
 def filled_in(win) -> Label:
