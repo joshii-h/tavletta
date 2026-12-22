@@ -886,6 +886,13 @@ def open_session(connect, wrap, map_error) -> Iterator:
         connection.close()
 
 
+def ink_mask(image: Image.Image) -> Image.Image:
+    """What a print head makes of the image: mode "1", set where it is
+    darker than mid-grey. No dithering, so codes and text keep their edges
+    (render() dithered photos already, the preview shows them so)."""
+    return image.convert("L").point(lambda v: 255 if v < 128 else 0, mode="1")
+
+
 def report_progress(
     progress: ProgressCallback | None, n: int, copies: int, stage: str = ""
 ) -> None:

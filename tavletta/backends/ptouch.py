@@ -20,7 +20,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from urllib.parse import quote, unquote, urlsplit
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from tavletta.backends import mdns, net, usb
 from tavletta.backends.base import (
@@ -51,6 +51,7 @@ from tavletta.backends.base import (
     UsbNotFound,
     check_codes,
     check_length,
+    ink_mask,
     map_error,
     open_session,
     report_progress,
@@ -68,7 +69,6 @@ REPLY_WAIT = 0.5  # an answer that may or may not come (after switching to raste
 PRINT_TIMEOUT = 30.0
 MIN_SPEED_MM_S = 10.0  # [assumed] slower than any P-touch (Brother: 20 to 60 mm/s)
 GARBAGE_LIMIT = 4096  # bytes without a status in them: not a P-touch
-THRESHOLD = 128  # grey levels below this print; no dithering, codes stay sharp
 MAX_LENGTH_MM = 1000.0  # Brother: TZe tape up to 1000 mm
 MAX_TUBE_MM = 500.0  # Brother: heat-shrink tube up to 500 mm
 MIN_LENGTH_MM = 4.4  # Brother: the shortest print data (4 to 4.4 mm by model and media)
@@ -486,15 +486,10 @@ def status_error(status: Status, extended: bool = False) -> PrinterError | None:
 # --- raster data ---------------------------------------------------------------
 
 
-def threshold(image: Image.Image) -> Image.Image:
-    """Ink where the image is darker than THRESHOLD, as mode "1" with ink = 1."""
-    return image.convert("L").point(lambda v: 255 if v < THRESHOLD else 0, mode="1")
-
-
 def columns(image: Image.Image, model: Model, before: int) -> list[bytes]:
     """One raster line per image column: pin `before + y` (counted from the
     first byte's highest bit) prints image row y."""
-    ink = threshold(image)
+    ink = ink_mask(image)
     head = Image.new("1", (ink.width + model.lead_px, model.pins), 0)
     head.paste(ink, (model.lead_px, before))
     data = head.transpose(Image.Transpose.TRANSPOSE).tobytes()
@@ -1002,7 +997,7 @@ class PTouch(Backend):
 
     def preview(self, image: Image.Image, mode: str = "") -> Image.Image:
         """Black where the printer prints: a threshold, no dithering."""
-        return image.convert("L").point(lambda v: 0 if v < THRESHOLD else 255).convert("RGB")
+        return ImageChops.invert(ink_mask(image)).convert("RGB")
 
     def prepare(
         self, label: Label, options: PrintOptions, safe_mm: float = DEFAULT_SAFE_MM

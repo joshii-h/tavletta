@@ -290,7 +290,7 @@ def _converted(grey: Image.Image, alpha: Image.Image, mode: str, level: int) -> 
     return threshold(grey, level)
 
 
-# the red of black-and-red printers: what brother_ql's red_mask() takes as red
+# the red of black-and-red printers: what red_mask() takes as red
 RED = (255, 0, 0)
 
 

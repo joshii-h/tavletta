@@ -55,6 +55,7 @@ from tavletta.backends.base import (
     Setting,
     error_text,
     for_resolution,
+    ink_mask,
     network_error,
     open_session,
     report_progress,
@@ -468,8 +469,7 @@ def position_on_head(image: Image.Image, head_px: int) -> Image.Image:
 def ink_rows(image: Image.Image) -> list[bytes]:
     """One bytes object per row along the feed: the leftmost pixel in the
     highest bit, 1 = black, padded to whole bytes."""
-    ink = image.convert("L").point(lambda v: 255 if v < 128 else 0)
-    bits = ink.convert("1", dither=Image.Dither.NONE).tobytes()
+    bits = ink_mask(image).tobytes()
     per_row = (image.width + 7) // 8
     return [bits[i : i + per_row] for i in range(0, len(bits), per_row)]
 

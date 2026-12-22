@@ -39,6 +39,7 @@ from tavletta.backends.base import (
     check_length,
     check_width,
     for_resolution,
+    ink_mask,
     map_error,
     open_session,
     report_progress,
@@ -104,19 +105,15 @@ _INVERT = bytes(255 - b for b in range(256))
 
 
 def bitmap(image: Image.Image, black_is_one: bool, width: int | None = None) -> Bitmap:
-    """The image as 1-bit rows: a threshold, no dithering, so barcodes and
-    text keep their edges (photos were dithered by prepare() already, the
-    preview shows them so). `width` crops or pads (white) to that many dots;
-    padding bits are white too. ZPL, ESC/POS and DYMO want 1 = black, EPL2
-    and TSPL 1 = white."""
+    """The image as 1-bit rows (see ink_mask()). `width` crops or pads
+    (white) to that many dots; padding bits are white too. ZPL, ESC/POS and
+    DYMO want 1 = black, EPL2 and TSPL 1 = white."""
     width = image.width if width is None else width
     bpr = (width + 7) // 8
     page = Image.new("L", (bpr * 8, image.height), 255)
     page.paste(image.convert("L").crop((0, 0, min(width, image.width), image.height)))
-    # PIL's mode "1" is 1 = white, rows of whole bytes; the padding and a
-    # crop wider than the image are white already
-    data = page.convert("1", dither=Image.Dither.NONE).tobytes()
-    if black_is_one:
+    data = ink_mask(page).tobytes()  # rows of whole bytes, 1 = black
+    if not black_is_one:
         data = data.translate(_INVERT)
     rows = tuple(data[i : i + bpr] for i in range(0, len(data), bpr))
     return Bitmap(width, rows, black_is_one)

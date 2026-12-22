@@ -21,6 +21,7 @@ from urllib.parse import unquote, urlsplit
 
 from PIL import Image, ImageChops
 
+from tavletta import imagefx
 from tavletta.backends import mdns, net, usb
 from tavletta.backends.base import (
     Backend,
@@ -47,6 +48,7 @@ from tavletta.backends.base import (
     WrongMedia,
     check_length,
     check_width,
+    ink_mask,
     map_error,
     open_session,
     report_progress,
@@ -389,33 +391,13 @@ def status_error(status: Status) -> PrinterError | None:
 # --- raster -----------------------------------------------------------------------
 
 
-def _mask(image: Image.Image, keep) -> Image.Image:
-    """A 1-bit image, set (255) where keep(value) is true."""
-    return image.point(lambda v: 255 if keep(v) else 0, "1")
-
-
-def threshold(image: Image.Image) -> Image.Image:
-    """Black where the image is darker than mid-grey: no dithering, so that
-    codes and text keep sharp edges (brother_ql's default is a threshold too)."""
-    return _mask(image.convert("L"), lambda v: v < 128)
-
-
-def red_mask(image: Image.Image) -> Image.Image:
-    """Red-ish pixels (hue, saturation and value as brother_ql splits them)."""
-    hue, saturation, value = image.convert("RGB").convert("HSV").split()
-    red = ImageChops.logical_and(
-        _mask(hue, lambda v: v < 40 or v > 210), _mask(saturation, lambda v: v > 100)
-    )
-    return ImageChops.logical_and(red, _mask(value, lambda v: v > 80))
-
-
 def ink(image: Image.Image, two_color: bool) -> tuple[Image.Image, Image.Image | None]:
     """The black and (two colours) the red layer, set bits print."""
+    black = ink_mask(image)
     if not two_color:
-        return threshold(image), None
-    red = red_mask(image)
-    black = ImageChops.subtract(threshold(image).convert("L"), red.convert("L"))
-    return _mask(black, lambda v: v > 0), red
+        return black, None
+    red = imagefx.red_mask(image)
+    return ImageChops.subtract(black.convert("L"), red).convert("1"), red.convert("1")
 
 
 def raster_rows(layer: Image.Image, model: Model, offset_r: int) -> list[bytes]:
@@ -876,7 +858,7 @@ class _BrotherQL(Backend):
         return preview_image(image, mode)
 
     def renders_red(self, mode: str = "") -> bool:
-        return mode == RED.id  # red and black: red parts stay red for red_mask()
+        return mode == RED.id  # red and black: red parts stay red for ink()
 
     # --- printing ------------------------------------------------------------
 
