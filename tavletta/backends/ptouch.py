@@ -17,12 +17,13 @@ import re
 import socket
 import struct
 from contextlib import AbstractContextManager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 
 from PIL import Image, ImageChops
 
-from tavletta.backends import mdns, net, usb
+from tavletta.backends import mdns, net, raw, usb
 from tavletta.backends.base import (
     Backend,
     BadCassette,
@@ -241,33 +242,32 @@ class Model:
         return self.documented and self.pins == 560
 
 
-def _documented(name: str, usb_id: int | None, code: int | None, **flags) -> Model:
-    defaults = {
-        "auto_cut": True,
-        "half_cut": True,
-        "heat_shrink": True,
-        "high_res": True,
-        "page_cut": True,
-    }
-    return Model(
-        name,
-        (usb_id,) if usb_id is not None else (),
-        documented=True,
-        status_code=code,
-        **(defaults | flags),
-    )
+# a network printer whose status names no model known here [assumed]
+GENERIC = "P-touch"
+
+# the models of Brother's references, and the PT-P900 series among them
+DOCUMENTED = Model(
+    GENERIC,
+    documented=True,
+    auto_cut=True,
+    half_cut=True,
+    heat_shrink=True,
+    high_res=True,
+    page_cut=True,
+)
+P900 = replace(
+    DOCUMENTED,
+    pins=560,
+    dpi=360,
+    high_res_laminated_only=True,
+    last_page=True,
+    min_feed_mm=1.0,
+    invalidate=200,
+)
 
 
-def _p900(name: str, usb_id: int | None, code: int | None, **flags) -> Model:
-    p900 = {
-        "pins": 560,
-        "dpi": 360,
-        "high_res_laminated_only": True,
-        "last_page": True,
-        "min_feed_mm": 1.0,
-        "invalidate": 200,
-    }
-    return _documented(name, usb_id, code, **(p900 | flags))
+def _model(base: Model, name: str, usb_id: int, code: int, **flags: Any) -> Model:
+    return replace(base, name=name, usb_ids=(usb_id,), status_code=code, **flags)
 
 
 # USB product IDs and model bytes of the documented models as Brother's
@@ -297,15 +297,16 @@ MODELS: tuple[Model, ...] = (
     Model("PT-2730", (0x2041,), lead_px=48),  # [assumed] 48 blank columns first
     Model("PT-H500", (0x205E,), packbits=True, auto_cut=True),
     Model("PT-E500", (0x205F,), packbits=True),
-    _documented("PT-E550W", 0x2060, 0x66, packbits=True, network=True),
+    _model(DOCUMENTED, "PT-E550W", 0x2060, 0x66, packbits=True, network=True),
     Model("PT-P700", (0x2061,), packbits=True, p700_init=True, auto_cut=True),
-    _documented("PT-P750W", 0x2062, 0x68, packbits=True, network=True),
+    _model(DOCUMENTED, "PT-P750W", 0x2062, 0x68, packbits=True, network=True),
     Model("PT-D450", (0x2073,), info_cmd=True),
     Model("PT-D600", (0x2074,), packbits=True),
-    _p900("PT-P900", 0x2083, 0x71),
-    _p900("PT-P900W", 0x2085, 0x69, network=True),
-    _p900("PT-P950NW", 0x2086, 0x70, network=True),
-    _documented(
+    _model(P900, "PT-P900", 0x2083, 0x71),
+    _model(P900, "PT-P900W", 0x2085, 0x69, network=True),
+    _model(P900, "PT-P950NW", 0x2086, 0x70, network=True),
+    _model(
+        DOCUMENTED,
         "PT-P710BT",
         0x20AF,
         0x76,
@@ -315,7 +316,7 @@ MODELS: tuple[Model, ...] = (
         page_cut=False,
         notify=True,
     ),
-    _p900("PT-P910BT", 0x20C7, 0x78, heat_shrink=False, high_res=False, notify=True),
+    _model(P900, "PT-P910BT", 0x20C7, 0x78, heat_shrink=False, high_res=False, notify=True),
     Model("PT-D410", (0x20DF,), info_cmd=True, auto_cut=True, d460=True),
     Model("PT-D460BT", (0x20E0,), p700_init=True, info_cmd=True, auto_cut=True, d460=True),
     Model("PT-D610BT", (0x20E1,), p700_init=True, info_cmd=True, auto_cut=True, d460=True),
@@ -331,10 +332,8 @@ EDITOR_LITE: tuple[Model, ...] = (
     Model("PT-P700", (0x2064,), unsupported="editor_lite"),
     Model("PT-P750W", (0x2065,), unsupported="editor_lite"),
 )
-# a network printer whose status names no model known here [assumed]
-GENERIC = "P-touch"
-GENERIC_128 = _documented(GENERIC, None, None, packbits=True, network=True)
-GENERIC_560 = _p900(GENERIC, None, None, network=True)
+GENERIC_128 = replace(DOCUMENTED, packbits=True, network=True)
+GENERIC_560 = replace(P900, network=True)
 
 
 def _key(name: str) -> str:
@@ -843,7 +842,7 @@ def _network_model(host: str, info: PrinterInfo | None) -> Model | None:
     model = model_by_name(host.split(".")[0])
     if model:
         return model
-    for found in _browse("_pdl-datastream._tcp", _is_network_ptouch, 1.0):
+    for found in _browse(raw.SERVICE, _is_network_ptouch, 1.0):
         if _same_host(host, found.host) or _same_host(host, found.address):
             return model_by_name(found.name.removeprefix("Brother").strip())
     return None
@@ -924,9 +923,7 @@ class PTouch(Backend):
         """P-touch printers on USB (also one in Editor Lite mode, which then
         explains itself), then those on the network."""
         plugged = []
-        for p in usb.printers():
-            if not p.manufacturer.casefold().startswith("brother"):
-                continue
+        for p in usb.printers("brother"):
             model = model_by_name(p.model) or model_by_usb_id(usb.product_id(p, BROTHER))
             if model:
                 plugged.append(
@@ -937,7 +934,7 @@ class PTouch(Backend):
             # no device file to name; asking it explains Editor Lite
             address = usb.SCHEME + "Brother/" + quote(lite.name, safe="")
             plugged.append(FoundPrinter("Brother %s (USB)" % lite.name, address, "USB"))
-        return plugged + _browse("_pdl-datastream._tcp", _is_network_ptouch, timeout)
+        return plugged + _browse(raw.SERVICE, _is_network_ptouch, timeout)
 
     def query(self, host: str) -> PrinterInfo:
         with session(host, self.port) as s:
