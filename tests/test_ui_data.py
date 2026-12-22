@@ -65,7 +65,7 @@ def attach(win, path):
 
 
 def row_titles(win) -> list[str]:
-    group = win._groups[-1]
+    group = win.data_group
     return [row.get_title() for row in find(group, Adw.PreferencesRow) if row.get_title()]
 
 
@@ -94,16 +94,16 @@ def test_choose_data_file(window, file_dialog, rows_csv):
     assert filters.get_item(0).get_name() == "Tables (CSV, ODS, XLSX)"
 
     file_dialog.result = rows_csv
-    button = [b for b in find(window._groups[-1], Gtk.Button) if b.get_label() == "Choose…"][0]
+    button = [b for b in find(window.data_group, Gtk.Button) if b.get_label() == "Choose…"][0]
     button.emit("clicked")
     assert window.data.state == "loading" and window.dirty
-    assert one(window._groups[-1], Adw.ActionRow, title="rows.csv").get_subtitle() == "Reading…"
+    assert one(window.data_group, Adw.ActionRow, title="rows.csv").get_subtitle() == "Reading…"
     assert loaded(window)
     assert window.label.data_file == str(rows_csv)
     assert row_titles(window) == ["rows.csv", "Columns"]
-    file_row = one(window._groups[-1], Adw.ActionRow, title="rows.csv")
+    file_row = one(window.data_group, Adw.ActionRow, title="rows.csv")
     assert file_row.get_subtitle() == "Rows: 3 · Columns: 2"
-    assert one(window._groups[-1], Adw.ActionRow, title="Columns").get_subtitle() == "Name, Code"
+    assert one(window.data_group, Adw.ActionRow, title="Columns").get_subtitle() == "Name, Code"
 
 
 def test_stepping_through_the_rows(window, rows_csv):
@@ -175,7 +175,7 @@ def test_many_columns_are_shortened_in_the_group(window, tmp_path):
     path = tmp_path / "wide.csv"
     path.write_text(",".join("C%d" % i for i in range(15)) + "\n" + ",".join("x" * 15) + "\n")
     attach(window, path)
-    columns = one(window._groups[-1], Adw.ActionRow, title="Columns").get_subtitle()
+    columns = one(window.data_group, Adw.ActionRow, title="Columns").get_subtitle()
     assert columns.startswith("C0, C1,") and columns.endswith("C11, …")
 
 
@@ -193,7 +193,7 @@ def make_book(tmp_path):
 def test_sheets_to_choose_from(window, tmp_path):
     window.label.elements[0].text = "{Name}"
     attach(window, make_book(tmp_path))
-    sheet = one(window._groups[-1], Adw.ComboRow, title="Sheet")
+    sheet = one(window.data_group, Adw.ComboRow, title="Sheet")
     assert sheet.get_selected() == 0
     window.activate_action("win.row-next", None)
     assert preview_text(window) == "Ben"
@@ -201,7 +201,7 @@ def test_sheets_to_choose_from(window, tmp_path):
     assert window.label.data_sheet == "Juni"
     assert loaded(window)
     assert preview_text(window) == "Cleo" and window.data.cursor.number == 1
-    one(window._groups[-1], Adw.ComboRow, title="Sheet").set_selected(1)  # the same: nothing
+    one(window.data_group, Adw.ComboRow, title="Sheet").set_selected(1)  # the same: nothing
     assert window.data.state == "ready"
     window.data.choose_sheet("Juni")
     assert window.data.state == "ready"
@@ -212,7 +212,7 @@ def test_read_again_keeps_the_row(window, rows_csv):
     attach(window, rows_csv)
     window.activate_action("win.row-last", None)
     rows_csv.write_text("Name\nA\nB\nC\nD\n")
-    one(window._groups[-1], Gtk.Button, tooltip="Read again").emit("clicked")
+    one(window.data_group, Gtk.Button, tooltip="Read again").emit("clicked")
     assert loaded(window)
     assert window.data.cursor.number == 3 and preview_text(window) == "C"
     assert window.preview.row_label.get_text() == "Row 3 of 4"
@@ -221,7 +221,7 @@ def test_read_again_keeps_the_row(window, rows_csv):
 def test_remove_the_data_file(window, rows_csv):
     attach(window, rows_csv)
     window.dirty = False
-    one(window._groups[-1], Gtk.Button, tooltip="Remove data file").emit("clicked")
+    one(window.data_group, Gtk.Button, tooltip="Remove data file").emit("clicked")
     assert window.label.data_file == window.label.data_sheet == ""
     assert window.data.state == "none" and window.dirty
     assert row_titles(window) == ["No data file"]
@@ -258,7 +258,7 @@ def test_data_files_that_cannot_be_used(window, tmp_path, content, text, report)
     toast = window.toast_log[-1]
     assert toast.get_title() == text
     assert (toast.get_button_label() == "Report") is report
-    file_row = one(window._groups[-1], Adw.ActionRow, title="bad.csv")
+    file_row = one(window.data_group, Adw.ActionRow, title="bad.csv")
     assert file_row.get_subtitle() == text and file_row.has_css_class("error")
     assert not window.preview.rows.get_visible()
 
@@ -299,7 +299,7 @@ def test_missing_data_file_on_open_is_said_gently(window, rows_csv, tmp_path):
     )
     assert not toast.get_button_label()  # nothing to report
     assert window.label.data_file == str(rows_csv)  # the link stays until removed
-    assert one(window._groups[-1], Gtk.Button, tooltip="Choose another file")
+    assert one(window.data_group, Gtk.Button, tooltip="Choose another file")
 
 
 def test_drop_a_data_file(window, rows_csv):
@@ -493,7 +493,7 @@ def test_column_names_are_shown_as_text(window, tmp_path):
     path = tmp_path / "m.csv"
     path.write_text("first_name,A&B,<b>x</b>\n1,2,3\n")
     attach(window, path)
-    row = one(window._groups[-1], Adw.ActionRow, title="Columns")
+    row = one(window.data_group, Adw.ActionRow, title="Columns")
     assert shown_subtitle(row) == "first_name, A&B, <b>x</b>"
     menu = one(window.sidebar, Gtk.MenuButton, tooltip="Insert column").get_menu_model()
     labels = [menu.get_item_attribute_value(i, "label").unpack() for i in range(3)]
@@ -503,9 +503,9 @@ def test_column_names_are_shown_as_text(window, tmp_path):
 def test_sheet_row_waits_while_reading(window, tmp_path):
     attach(window, make_book(tmp_path))
     window.data.load()
-    assert not one(window._groups[-1], Adw.ComboRow, title="Sheet").get_sensitive()
+    assert not one(window.data_group, Adw.ComboRow, title="Sheet").get_sensitive()
     assert loaded(window)
-    assert one(window._groups[-1], Adw.ComboRow, title="Sheet").get_sensitive()
+    assert one(window.data_group, Adw.ComboRow, title="Sheet").get_sensitive()
 
 
 def test_a_new_read_cancels_the_running_one(window, rows_csv):
@@ -535,7 +535,7 @@ def test_data_file_outside_the_label_folder_is_read_only_when_agreed(ready, tmp_
     dialog = ready.last_dialog
     assert dialog.get_heading() == "Read the data file?"
     assert str(secret) in dialog.get_body()
-    row = one(ready._groups[-1], Adw.ActionRow, title="secret.csv")
+    row = one(ready.data_group, Adw.ActionRow, title="secret.csv")
     assert shown_subtitle(row) == "Not read: outside the label's folder"
     respond(dialog, "cancel")
     assert ready.data.state == "unread"
@@ -715,7 +715,7 @@ def test_a_saved_sheet_that_is_gone_is_not_replaced(ready, tmp_path):
     assert toast_titles(ready)[-1] == "book.ods has no sheet named August"
     ready.print_flow.on_print()
     assert toast_titles(ready)[-1] == "book.ods has no sheet named August"
-    sheet = one(ready._groups[-1], Adw.ComboRow, title="Sheet")
+    sheet = one(ready.data_group, Adw.ComboRow, title="Sheet")
     assert sheet.get_selected() == 2  # "August", after "Mai" and "Juni"
     sheet.set_selected(2)  # the same: nothing to read
     assert ready.data.state == "failed"
@@ -733,7 +733,7 @@ def test_a_csv_file_with_a_saved_sheet_is_read(ready, rows_csv):
     ready.label.data_sheet = "Mai"
     ready.data.load()
     assert loaded(ready) and ready.data.state == "ready" and ready.data.active
-    assert not find(ready._groups[-1], Adw.ComboRow, title="Sheet")
+    assert not find(ready.data_group, Adw.ComboRow, title="Sheet")
     assert preview_text(ready) == "Screws"
 
 

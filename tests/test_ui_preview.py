@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 from gui import (
+    cancel_pending_render,
     gtk_available,
     idle_for,
     one,
@@ -23,7 +24,7 @@ if not gtk_available():
 gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import GLib, Gtk  # noqa: E402
+from gi.repository import Gtk  # noqa: E402
 
 from tavletta.model import CodeElement, Label, TextElement  # noqa: E402
 from tavletta.ui import preview  # noqa: E402
@@ -69,9 +70,9 @@ def test_debounced_render(window):
     window.schedule_render()
     first = window._render_source
     window.schedule_render()
-    assert window._render_source != first
+    assert window.render_pending != first
     assert pump(lambda: window.rendered is not None, timeout=2)
-    assert window._render_source == 0
+    assert not window.render_pending
 
 
 def test_zoom(window):
@@ -224,7 +225,7 @@ def test_a_render_overtaken_by_typing_is_still_shown(window, monkeypatch):
     started, release = _blocking_render(window, monkeypatch)
     window.label.elements[0].text = "first"
     window.render_preview()
-    first = window._render_generation
+    first = window.render_generation
     assert started.wait(5)
     window.label.elements[0].text = "second, longer than the first one"
     window.schedule_render()  # typing goes on: the running render is not dropped
@@ -242,7 +243,7 @@ def test_a_render_overtaken_by_typing_is_still_shown(window, monkeypatch):
     # nothing older than what is shown; a failure an edit has overtaken is
     # not shown either (the newer render shows it if it still fails)
     window._show_render(first, None, RuntimeError("old"))
-    current = window._render_generation
+    current = window.render_generation
     window._render_generation += 2  # a render requested, then an edit
     window._show_render(current + 1, None, RuntimeError("overtaken"))
     assert len(shown) == 2 and window._render_error is None and window.toast_log == []
@@ -287,7 +288,7 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     win.label.elements[0].text = "edited just before closing"
     win.schedule_render()  # its timer would fire 120 ms later
     win.close()
-    assert win._closed and win._render_source == 0
+    assert win._closed and not win.render_pending
     release.set()
     idle_for(0.4)  # past the timer, with the main loop running
     thread.join(5)
@@ -295,14 +296,14 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     assert shown == [] and win.toast_log == []
     assert win.preview_worker.thread is thread and not thread.is_alive()
     assert [t for t in preview_threads() if t not in before] == []
-    win._show_render(win._render_generation, None, RuntimeError("late"))
+    win._show_render(win.render_generation, None, RuntimeError("late"))
     assert win.toast_log == []
-    win.preview_worker.submit(win._render_generation + 1, lambda: None)  # refused
+    win.preview_worker.submit(win.render_generation + 1, lambda: None)  # refused
     assert win.preview_worker.thread is thread
-    generation = win._render_generation
+    generation = win.render_generation
     win.schedule_render()  # an edit after closing: nothing
     assert win.render_preview() is False
-    assert win._render_source == 0 and win._render_generation == generation
+    assert not win.render_pending and win.render_generation == generation
 
 
 def test_the_preview_worker_starts_again_after_stop_or_a_fatal_error():
@@ -361,9 +362,7 @@ def test_the_preview_thread_drops_the_documents_of_the_label_before(window):
     assert pump(lambda: bool(kept), timeout=5)
     assert kept[0]() is not None
     window.set_label(Label(printer=window.label.printer, elements=[]), None)
-    if window._render_source:  # no render: the thread drops them on its own
-        GLib.source_remove(window._render_source)
-        window._render_source = 0
+    cancel_pending_render(window)  # no render: the thread drops them on its own
     assert pump(lambda: gc.collect() is not None and kept[0]() is None, timeout=5)
 
 
@@ -480,9 +479,7 @@ def test_a_document_reopened_by_a_running_render_is_dropped_too(window):
         window.preview_worker.submit(-1, work)  # older than anything: not shown
         assert go.wait(5)
         window.set_label(Label(printer=window.label.printer, elements=[]), None)
-        if window._render_source:  # no render: only the drop
-            GLib.source_remove(window._render_source)
-            window._render_source = 0
+        cancel_pending_render(window)  # no render: only the drop
         carry_on.set()
         assert done.wait(5)
         assert pump(

@@ -284,12 +284,13 @@ class Window(Adw.ApplicationWindow):
         self.label_group = LabelGroup(self)
         self.elements_group = ElementsGroup(self)
         self.counter_group = CounterGroup(self.label, self.mark_changed, self._counter_edited)
+        self.data_group = DataGroup(self)
         self._groups = [
             self.printer.group(),
             self.label_group,
             self.elements_group,
             self.counter_group,
-            DataGroup(self),
+            self.data_group,
         ]
         for group in self._groups:
             self.sidebar.add(group)
@@ -848,6 +849,11 @@ class Window(Adw.ApplicationWindow):
         """The latest render asked for: a render shown with a greater one
         was made after it."""
         return self._render_generation
+
+    @property
+    def render_pending(self) -> bool:
+        """A render is scheduled (debounced) but not started yet."""
+        return bool(self._render_source)
 
     @property
     def preview_current(self) -> bool:

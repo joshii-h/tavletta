@@ -264,4 +264,4 @@ def test_the_preview_follows_a_resolution_the_printer_reports_later(
     win.printer.found(raw_env.info)
     assert pump(lambda: win.rendered_dpi == pytest.approx(12 * 25.4))
     win.printer.found(raw_env.info)  # nothing new: no render
-    assert win._render_source == 0
+    assert not win.render_pending

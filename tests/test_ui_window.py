@@ -66,7 +66,7 @@ def test_dirty_tracking_and_title(window, tmp_path):
     window.change(margin_mm=3.0)
     assert window.label.margin_mm == 3.0
     assert window.dirty and subtitle(window) == "• Unsaved label"
-    assert window._render_source
+    assert window.render_pending
     path = tmp_path / "kabel.tavletta"
     window.files.write(path)
     assert not window.dirty and subtitle(window) == "kabel.tavletta"
@@ -257,17 +257,17 @@ def test_drop_label_on_dirty_window_asks(window, saved):
 
 def test_close_request(window):
     window.print_flow.busy = True
-    assert window._on_close_request(window) is True
+    assert window.emit("close-request") is True
     assert toast_titles(window) == ["Please wait until printing has finished"]
     window.print_flow.busy = False
     window.dirty = True
-    assert window._on_close_request(window) is True
+    assert window.emit("close-request") is True
     dialog = window.get_visible_dialog()
     assert dialog.get_heading() == "Discard changes?"
     respond(dialog, "cancel")
     assert window.dirty
     window.dirty = False
-    assert window._on_close_request(window) is False
+    assert window.emit("close-request") is False
 
 
 def test_close_dirty_window_after_discard(window):

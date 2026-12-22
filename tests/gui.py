@@ -101,12 +101,16 @@ def printed(win, timeout: float = 120.0) -> bool:
             return False  # still busy, and no new thread to wait for
 
 
-def render_now(win) -> None:
-    """Run the debounced preview render immediately."""
-
+def cancel_pending_render(win) -> None:
+    """Drop the debounced render an edit has scheduled, if any."""
     if win._render_source:
         GLib.source_remove(win._render_source)
         win._render_source = 0
+
+
+def render_now(win) -> None:
+    """Run the debounced preview render immediately."""
+    cancel_pending_render(win)
     win.render_preview(wait=True)
 
 
@@ -128,9 +132,7 @@ def stop_window_threads(windows) -> None:
     for win in windows:
         win.dirty = False
         win.print_flow.busy = False
-        if win._render_source:
-            GLib.source_remove(win._render_source)
-            win._render_source = 0
+        cancel_pending_render(win)
         win.destroy()
     pump()
 
