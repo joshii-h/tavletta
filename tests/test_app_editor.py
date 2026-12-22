@@ -200,6 +200,26 @@ def test_the_sidebar_selects(window):
     assert ed.document.indices() == []
 
 
+def test_an_element_added_is_the_one_marked_in_the_sidebar(window):
+    ed = show(window, free(box(5, 5), box(25, 5)))
+
+    def marked() -> list[int]:
+        rows = window.elements_group.rows
+        return [i for i, row in enumerate(rows) if row.has_css_class("selected-element")]
+
+    def opened() -> list[int]:
+        return [i for i, row in enumerate(window.elements_group.rows) if row.get_expanded()]
+
+    ed.select([0])
+    assert marked() == opened() == [0]
+    window.add_element(box(40, 5))
+    assert marked() == opened() == ed.document.indices() == [2]
+    ed.select([0])
+    window.duplicate_element()
+    assert marked() == opened() == ed.document.indices() == [1]
+    assert window.expand_index == 1
+
+
 def test_selection_by_identity_survives_undo_and_removal(window):
     ed = show(window, free(box(5, 5), box(30, 10), box(45, 15)))
     click(window, 46, 16)

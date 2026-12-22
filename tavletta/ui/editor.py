@@ -357,15 +357,14 @@ class PreviewEditor:
 
     # --- selection ---------------------------------------------------------------------
 
-    def select(self, indices: Iterable[int], sync: bool = True) -> None:
+    def select(self, indices: Iterable[int]) -> None:
         """Select these elements (the last one the open element) and show
-        it; sync: in the sidebar too."""
+        it, in the sidebar too."""
         self.document.select(indices)
-        self._selection_changed(sync)
+        self._selection_changed()
 
-    def _selection_changed(self, sync: bool = True) -> None:
-        if sync:
-            self._sync_sidebar()
+    def _selection_changed(self) -> None:
+        self._sync_sidebar()
         self.update_actions()
         self._update()
         self._announce()

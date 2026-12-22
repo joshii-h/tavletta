@@ -324,7 +324,7 @@ class Window(Adw.ApplicationWindow):
             return
         self.expand_index = index + 1
         self.document.duplicate(index)
-        self.editor.select([index + 1], sync=False)  # the open element
+        self.editor.select([index + 1])  # the open element
 
     def remove_current(self, *_args) -> None:
         index = self._current()
@@ -349,7 +349,7 @@ class Window(Adw.ApplicationWindow):
     def add_element(self, element) -> None:
         self.expand_index = len(self.label.elements)
         self.document.add(element)
-        self.editor.select([self.expand_index], sync=False)  # the open element
+        self.editor.select([self.expand_index])  # the open element
 
     def choose_symbol(self) -> None:
         """Pick a symbol from the library and add it."""
