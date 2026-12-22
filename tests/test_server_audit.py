@@ -205,6 +205,21 @@ def test_the_rest_of_a_refused_body_is_read_for_a_while_only(make_server, monkey
         assert time.monotonic() - start < 2
 
 
+def test_a_silent_client_does_not_keep_its_connection(make_server, monkeypatch):
+    """A proxy that got the answer to a request with a body nobody read, and
+    keeps the connection open without sending on."""
+    monkeypatch.setattr(server_http, "LINGER_SILENCE", 0.2)
+    server, base = make_server(token=TOKEN)
+    url = urlsplit(base)
+    with socket.create_connection((url.hostname, url.port), timeout=10) as sock:
+        sock.sendall(
+            b"POST /api/v1/print HTTP/1.1\r\nHost: localhost\r\nContent-Length: 99999\r\n\r\n"
+        )
+        while sock.recv(65536):
+            pass
+        wait_for(lambda: not server._clients, timeout=3)
+
+
 # --- B20: a labels folder behind a link --------------------------------------------------------
 
 

@@ -73,8 +73,11 @@ RESERVED_SECONDS = 1.0
 REQUEST_SECONDS = 30.0  # to send the whole request: line, headers and body
 # a request answered before its body was read (401, 413 …): what the client
 # still sends is read and dropped this long, and this much of it. Closed at
-# once, it would get a reset while it sends and never see the answer
+# once, it would get a reset while it sends and never see the answer. A
+# client that sends nothing for LINGER_SILENCE has the answer (a proxy that
+# keeps the connection): it counts among its MAX_PER_CLIENT meanwhile
 LINGER_SECONDS = 10.0
+LINGER_SILENCE = 2.0
 LINGER_BYTES = 64 * 1024 * 1024
 # without a token a web page could make the server ask printers with an
 # <img src=...>: requests that contact printers need this header then,
@@ -474,7 +477,7 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.shutdown(socket.SHUT_WR)
         left = LINGER_BYTES
         while left > 0 and (seconds := end - time.monotonic()) > 0:
-            self.connection.settimeout(seconds)
+            self.connection.settimeout(min(seconds, LINGER_SILENCE))
             data = self.connection.recv(64 * 1024)
             if not data:
                 return
@@ -488,7 +491,10 @@ class Handler(BaseHTTPRequestHandler):
             self.connection.settimeout(ANSWER_SECONDS)
 
     def _gone(self) -> bool:
-        """Whether the client closed the connection while it is answered."""
+        """Whether the client closed the connection while it is answered.
+        One that only ended its sending (shutdown(SHUT_WR), `printf | nc`)
+        counts too: both arrive as the same FIN, only writing to it would
+        tell them apart (docs/server.md says so)."""
         readable = select.poll()  # recv alone would wait for the socket's timeout
         readable.register(self.connection, select.POLLIN)
         try:

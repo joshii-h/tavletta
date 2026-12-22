@@ -767,7 +767,9 @@ Protocol (`tavletta/server/mcp.py`, no dependency):
   `notifications/cancelled` over stdio and in a session of the handshake
   versions, over HTTP with `2026-07-28` by closing the connection, as
   that version has it (a notification names no session, so it is accepted
-  and does nothing there). No resources, prompts or sampling.
+  and does nothing there). A client that ends only its sending side before
+  the answer (`printf … | nc`) looks the same and gets the job as it is
+  then, `queued` or `printing`: keep the connection open both ways. No resources, prompts or sampling.
 - **stdio** (`tavletta mcp`): one JSON message per line; logs on stderr,
   stdout carries nothing else. Tool calls run in up to four threads.
 - **Streamable HTTP** (`tavletta serve --mcp`, `/mcp`): POST answers with
@@ -956,8 +958,9 @@ With the Flatpak: `"command": "flatpak"`, `"args": ["run",
   closed); a body the client stops sending is 400, two `Content-Length`
   headers are 400; the answer then has 60 s of its own. A request refused
   before its body was read (401, 404, 413, 415) is answered at once; what
-  the client still sends is read and dropped for up to 10 s and 64 MB, so
-  it gets the answer and not a connection reset. Jobs: 100
+  the client still sends is read and dropped for up to 10 s and 64 MB, or
+  until it sends nothing for 2 s, so it gets the answer and not a
+  connection reset. Jobs: 100
   waiting or printing, 20 of them for one named token (of tokens.toml;
   one shared token or none is everyone, only the 100 apply), about 256
   MB of requests held by waiting jobs, 10 000 labels per job; a worker
