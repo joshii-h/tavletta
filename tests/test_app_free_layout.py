@@ -45,7 +45,7 @@ def test_switching_keeps_the_places(window):
     render_now(window)
     flowing = window.rendered.image.copy()
     to_free(window)
-    assert window.label.layout == "free" and window.dirty
+    assert window.label.layout == "free" and window.document.dirty
     assert "own position" in window.elements_group.get_description()
     assert element.size_pt > 0 and (element.x_mm, element.y_mm) != (0, 0)
     render_now(window)

@@ -69,10 +69,10 @@ def test_migrate_settings_keeps_newer_values():
 
 
 def test_open_file(window, saved):
-    window.change(margin_mm=5.0)
+    window.document.change(margin_mm=5.0)
     window.files.open_file(saved)
-    assert window.label.tape_mm == 19 and window.path == saved
-    assert not window.dirty and subtitle(window) == "saved.tavletta"
+    assert window.label.tape_mm == 19 and window.document.path == saved
+    assert not window.document.dirty and subtitle(window) == "saved.tavletta"
     assert window.expand_index == -1
 
 
@@ -89,16 +89,16 @@ def test_open_broken_file(window, tmp_path):
         "This label needs a newer version of Tavletta",
         "Cannot open missing.tavletta",
     ]
-    assert window.path is None
+    assert window.document.path is None
 
 
 def test_on_open(window, file_dialog, saved):
     file_dialog.result = cancelled()
     window.activate_action("win.open", None)
-    assert window.path is None
+    assert window.document.path is None
     file_dialog.result = saved
     window.activate_action("win.open", None)
-    assert window.path == saved
+    assert window.document.path == saved
     assert file_dialog.instances[-1].method == "open"
     filters = file_dialog.instances[-1].kwargs["filters"]
     assert filters.get_item(0).get_name() == "Tavletta labels"
@@ -106,34 +106,34 @@ def test_on_open(window, file_dialog, saved):
 
 def test_on_open_asks_before_discarding(window, file_dialog, saved):
     file_dialog.result = saved
-    window.change(margin_mm=5.0)
+    window.document.change(margin_mm=5.0)
     window.files.open()
     assert [d.method for d in file_dialog.instances] == [None]  # not shown yet
     dialog = window.get_visible_dialog()
     assert dialog.get_heading() == "Discard changes?"
     respond(dialog, "cancel")
-    assert [d.method for d in file_dialog.instances] == [None] and window.dirty
+    assert [d.method for d in file_dialog.instances] == [None] and window.document.dirty
     window.files.open()
     respond(window.get_visible_dialog(), "discard")
-    assert window.path == saved and not window.dirty
+    assert window.document.path == saved and not window.document.dirty
 
 
 def test_save_and_save_as(window, file_dialog, tmp_path):
     file_dialog.result = cancelled()
     window.activate_action("win.save", None)  # no path yet: save as
     assert file_dialog.instances[-1].initial_name == "label.tavletta"
-    assert window.path is None
+    assert window.document.path is None
     file_dialog.result = tmp_path / "Regal 1.2"
     window.files.save()
-    assert window.path == tmp_path / "Regal 1.2.tavletta"  # the ".2" stays in the name
+    assert window.document.path == tmp_path / "Regal 1.2.tavletta"  # the ".2" stays in the name
     file_dialog.result = tmp_path / "neu"
     window.files.save_as()
-    assert window.path == tmp_path / "neu.tavletta" and window.path.exists()
+    assert window.document.path == tmp_path / "neu.tavletta" and window.document.path.exists()
     file_dialog.result = tmp_path / "GROSS.TAVLETTA"
     window.files.save_as()
-    assert window.path == tmp_path / "GROSS.tavletta"  # what the template menu lists
-    window.path = tmp_path / "neu.tavletta"
-    window.change(tape_mm=9)
+    assert window.document.path == tmp_path / "GROSS.tavletta"  # what the template menu lists
+    window.document.path = tmp_path / "neu.tavletta"
+    window.document.change(tape_mm=9)
     window.files.save()  # known path: no dialog
     assert len(file_dialog.instances) == 4
     assert load_label(tmp_path / "neu.tavletta").tape_mm == 9
@@ -145,7 +145,7 @@ def test_save_and_save_as(window, file_dialog, tmp_path):
 def test_files_that_are_not_local_are_refused(window, file_dialog):
     file_dialog.result = "https://example.org/label"
     window.files.save_as()
-    assert window.path is None
+    assert window.document.path is None
     window.files.open()
     assert toast_titles(window) == ["Only local files can be used"] * 2
 
@@ -156,7 +156,7 @@ def test_save_as_does_not_ask_twice_for_the_same_file(window, file_dialog, tmp_p
     (tmp_path / "x.TAVLETTA").hardlink_to(tmp_path / "x.tavletta")
     file_dialog.result = [tmp_path / "x.TAVLETTA"]  # overwriting it was confirmed
     window.files.save_as()
-    assert window.path == tmp_path / "x.tavletta" and len(file_dialog.instances) == 1
+    assert window.document.path == tmp_path / "x.tavletta" and len(file_dialog.instances) == 1
 
 
 def test_save_as_asks_again_before_overwriting_the_completed_name(window, file_dialog, tmp_path):
@@ -166,14 +166,14 @@ def test_save_as_asks_again_before_overwriting_the_completed_name(window, file_d
     window.files.save_as()
     again = file_dialog.instances[-1]
     assert again.initial_name == "taken.tavletta" and again.initial_folder == str(tmp_path)
-    assert window.path is None and (tmp_path / "taken.tavletta").read_text() == "{}"
+    assert window.document.path is None and (tmp_path / "taken.tavletta").read_text() == "{}"
     file_dialog.result = [tmp_path / "taken.tavletta"]  # confirmed in the dialog
     window.files.save_as()
-    assert window.path == tmp_path / "taken.tavletta"
+    assert window.document.path == tmp_path / "taken.tavletta"
 
 
 def test_save_template(window, file_dialog, gui_env):
-    window.change(tape_mm=12)
+    window.document.change(tape_mm=12)
     file_dialog.result = cancelled()
     window.activate_action("win.save-template", None)
     assert config.TEMPLATE_DIR.is_dir()
@@ -183,7 +183,7 @@ def test_save_template(window, file_dialog, gui_env):
     window.files.save_template()
     assert load_label(config.TEMPLATE_DIR / "Kabel.tavletta").tape_mm == 12
     assert toast_titles(window) == ["Saved Kabel.tavletta"]
-    assert window.path is None and window.dirty  # the open label is unchanged
+    assert window.document.path is None and window.document.dirty  # the open label is unchanged
     file_dialog.result = gui_env.tmp / "missing" / "x.tavletta"
     window.files.save_template()
     assert toast_titles(window)[-1] == "Cannot save x.tavletta"
@@ -242,21 +242,21 @@ def test_templates_menu(window, gui_env):
 def test_open_template_starts_unsaved_label(window, gui_env, tmp_path):
     path = tmp_path / "t.tavletta"
     save_label(Label(tape_mm=9, elements=[TextElement(text="Vorlage")]), path)
-    window.path = tmp_path / "current.tavletta"
+    window.document.path = tmp_path / "current.tavletta"
     window.activate_action("win.open-template", GLib.Variant.new_string(str(path)))
-    assert window.label.tape_mm == 9 and window.path is None and not window.dirty
+    assert window.label.tape_mm == 9 and window.document.path is None and not window.document.dirty
     window.activate_action("win.open-template", GLib.Variant.new_string(str(tmp_path / "no")))
     assert toast_titles(window) == ["Cannot open template no"] and window.label.tape_mm == 9
 
 
 def test_new_label(window):
-    window.change(tape_mm=9)
+    window.document.change(tape_mm=9)
     window.activate_action("win.new", None)
     respond(window.get_visible_dialog(), "discard")
     assert window.label == Label(tape_mm=50, elements=[TextElement(text="Label")])
     window.printer.info = PrinterInfo("Wedge", 19, None, None, "IDLE")
     window.files.new()
-    assert window.label.tape_mm == 19 and not window.dirty
+    assert window.label.tape_mm == 19 and not window.document.dirty
 
 
 def test_settings_are_only_for_this_user(window):

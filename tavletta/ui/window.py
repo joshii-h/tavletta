@@ -1,4 +1,5 @@
-"""The main window: owns the document state, delegates to the controllers."""
+"""The main window: builds the widgets and wires the document
+(ui/document.py), the preview and the controllers together."""
 
 from __future__ import annotations
 
@@ -6,7 +7,6 @@ import copy
 import os
 import threading
 from collections.abc import Callable
-from dataclasses import fields
 from datetime import datetime
 from functools import partial
 from pathlib import Path
@@ -23,8 +23,7 @@ from PIL import Image  # noqa: E402
 
 from tavletta import imageformats, report  # noqa: E402
 from tavletta.backends import get_backend  # noqa: E402
-from tavletta.backends.base import Backend, PrintOptions, margins_for  # noqa: E402
-from tavletta.history import History, typing_key  # noqa: E402
+from tavletta.backends.base import Backend, PrintOptions  # noqa: E402
 from tavletta.i18n import _, docs_url  # noqa: E402
 from tavletta.job import (  # noqa: E402
     PREVIEW_MAX_DPI,
@@ -33,27 +32,21 @@ from tavletta.job import (  # noqa: E402
     preview_top,
 )
 from tavletta.model import (  # noqa: E402
-    MAX_COUNTER,
     CodeElement,
     Label,
     ShapeElement,
-    SheetChoice,
     SymbolElement,
     TextElement,
     element_id,
-    new_id,
 )
 from tavletta.render import Rendered  # noqa: E402
 from tavletta.serial import unknown_columns  # noqa: E402
 from tavletta.settings import PrinterSettings, Settings  # noqa: E402
-from tavletta.sheets import Sheet, find  # noqa: E402
-from tavletta.sheets.layout import first_positions, in_margins  # noqa: E402
 from tavletta.shipping.source import (  # noqa: E402
     clear_caches,
     drop_stale_documents,
     drop_thread_documents,
 )
-from tavletta.storage import saved_counter  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     error_details,
     image_from_path,
@@ -63,13 +56,14 @@ from tavletta.texts import (  # noqa: E402
 )
 from tavletta.ui import editor, shortcuts  # noqa: E402
 from tavletta.ui.data import DATA_SUFFIXES, STEPS, DataGroup, DataSource  # noqa: E402
+from tavletta.ui.document import Change, Document  # noqa: E402
 from tavletta.ui.elements import ElementsGroup  # noqa: E402
 from tavletta.ui.files import Files  # noqa: E402
 from tavletta.ui.label_group import LabelGroup  # noqa: E402
 from tavletta.ui.preview import Preview  # noqa: E402
 from tavletta.ui.printer import Printer  # noqa: E402
 from tavletta.ui.printing import PrintFlow  # noqa: E402
-from tavletta.ui.sheets import PositionsDialog, SheetChooser, margins_note  # noqa: E402
+from tavletta.ui.sheets import margins_note  # noqa: E402
 from tavletta.ui.symbols import SymbolChooser  # noqa: E402
 from tavletta.ui.variables import CounterGroup  # noqa: E402
 from tavletta.units import Unit, unit_for  # noqa: E402
@@ -81,17 +75,9 @@ class Window(Adw.ApplicationWindow):
         super().__init__(application=app, title="Tavletta")
         self.set_default_size(1200, 760)
         self.settings = Settings.load()
-        self.label = Label(elements=[TextElement(text=_("Label"))])
-        self.history = History(self.label)
-        # counts the labels opened or started here: undo replaces `label`, but
-        # it stays the same document (whose counter a print moves on)
-        self.document = 0
-        self.path: Path | None = None
-        self.dirty = False
-        # the start label and "New label" take the width of the inserted tape
-        self.adopts_tape = True
-        self._geometries: dict[str, dict] = {}  # label size per printer model
-        self._last_sheet: SheetChoice | None = None  # back to it after a single label
+        self.document = Document(Label(elements=[TextElement(text=_("Label"))]))
+        self.document.on_change.append(self._on_change)  # first: the sidebar's rows
+        self.document.on_state.append(self._show_state)
         self.rendered: Rendered | None = None
         # the elements the preview shows, by identity (model.element_id): the
         # render's boxes are theirs (the preview's editor)
@@ -118,20 +104,10 @@ class Window(Adw.ApplicationWindow):
         self._render_error: str | None = None
         self._groups: list[Gtk.Widget] = []
         self._subpage: tuple[int, str] = (0, "")  # the open page: element id, title
-        # a change undo cannot take back (the counter moved by printing, a
-        # shipping label not saved yet): unsaved even at the saved step
-        self.dirty_outside = False
         # random variables ({=uuid}, {=id}) keep their preview value while editing
         self._preview_random = os.urandom(64)
         # {=copies} in the preview: the number in the print dialog while it is open
         self.planned_copies = 1
-        # counter_next as saved in self.path when it was opened or saved, and
-        # the file's stat() then: a different value there means the command
-        # line printed meanwhile (see sync_counter)
-        self.saved_counter: int | None = None
-        self._saved_stamp: tuple | None = None
-        self.counter_edited = False  # the user changed the next number since
-
         # the controllers come first: the layout and the sidebar use them
         self.printer = Printer(self)
         self.print_flow = PrintFlow(self)
@@ -156,7 +132,7 @@ class Window(Adw.ApplicationWindow):
         self.connect("destroy", self._on_destroy)
 
         self.rebuild_sidebar()
-        self.update_title()
+        self._show_state()
         self.update_rows()
         self.schedule_render()
         if not GLib.getenv("TAVLETTA_SCREENSHOT"):
@@ -231,6 +207,7 @@ class Window(Adw.ApplicationWindow):
 
         self.preview = Preview()
         self.editor = editor.PreviewEditor(self)
+        self.document.on_change.append(lambda _change: self.schedule_render())
         paned.set_start_child(self.preview)
 
         side_scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -267,6 +244,8 @@ class Window(Adw.ApplicationWindow):
             self.files.fill_templates()
 
     def rebuild_sidebar(self) -> None:
+        if self.expand_index >= len(self.label.elements):  # undone
+            self.expand_index = -1
         # an open page of options belongs to the rows rebuilt here: closed,
         # and opened again from the new rows (the user stays on it)
         reopen = None
@@ -288,7 +267,7 @@ class Window(Adw.ApplicationWindow):
             self.sidebar.remove(group)
         self.label_group = LabelGroup(self)
         self.elements_group = ElementsGroup(self)
-        self.counter_group = CounterGroup(self.label, self.mark_changed, self._counter_edited)
+        self.counter_group = CounterGroup(self.document)
         self.data_group = DataGroup(self)
         self._groups = [
             self.printer.group(),
@@ -300,7 +279,12 @@ class Window(Adw.ApplicationWindow):
         for group in self._groups:
             self.sidebar.add(group)
 
-    # --- printer backend and units -------------------------------------------------
+    # --- the label, its printer model and units ---------------------------------------
+
+    @property
+    def label(self) -> Label:
+        """The document's label: undo and opening a file replace it."""
+        return self.document.label
 
     @property
     def backend(self) -> Backend:
@@ -319,13 +303,9 @@ class Window(Adw.ApplicationWindow):
     def set_backend(self, backend_id: str) -> None:
         if backend_id == self.label.printer:
             return
-        # switching back restores the size the label had on that model
-        self._geometries[self.label.printer] = self.label.geometry()
-        geometry = self._geometries.get(backend_id)
-        self.label.switch_printer(backend_id, geometry)
         self.printer.info = None
         self._render_floor = self._render_generation  # not drawn for the other model
-        self._structure_changed()
+        self.document.switch_printer(backend_id)
         self.printer.refresh()
 
     def set_units(self, value: str) -> None:
@@ -341,51 +321,49 @@ class Window(Adw.ApplicationWindow):
             return self.unit.label_size(self.label.tape_mm, length)
         return self.unit.size(*self.label.media_size())
 
-    # --- model changes -----------------------------------------------------------
+    # --- changes of the document ----------------------------------------------------
 
-    def change(self, **kwargs) -> None:
-        for key, value in kwargs.items():
-            setattr(self.label, key, value)
-        self.mark_changed(typing_key("label", kwargs))
-
-    def mark_changed(self, key: str | None = None, record: bool = True) -> None:
-        """The label changed. key: what changed, for undo (History.record);
-        record False: a change undo does not take back."""
-        self.dirty = True
-        if record:
-            self.history.record(self.label, key)
+    def _on_change(self, change: Change) -> None:
         if self._undo_toast is not None:  # its undo would take back this change
             toast, self._undo_toast = self._undo_toast, None
             toast.dismiss()
-        self.editor.label_changed()
-        self.update_history_actions()
-        self.update_title()
+        if change.rows:
+            self.rebuild_sidebar()
+        elif change.elements:
+            self._show_edit(list(change.elements), change.sizes)
         self.counter_group.update()
-        self.schedule_render()
 
-    def set_counter_next(self, value: int) -> None:
-        """After printing: the counter of the next label, a change of the
-        document that undo does not take back (it would print numbers again)."""
-        self.label.counter_next = min(value, MAX_COUNTER)
-        self.history.patch("counter_next", self.label.counter_next)
-        self.dirty_outside = True
-        self.mark_changed(record=False)
-
-    # --- undo and redo -------------------------------------------------------------
-
-    def update_history_actions(self) -> None:
-        for name, enabled in (("undo", self.history.can_undo), ("redo", self.history.can_redo)):
-            action = self.lookup_action(name)
-            if action:
-                action.set_enabled(enabled)
+    def _show_state(self) -> None:
+        """The title, and what undo and redo can do."""
+        document = self.document
+        name = document.path.name if document.path else _("Unsaved label")
+        self.window_title.set_subtitle(("• " if document.dirty else "") + name)
+        history = document.history
+        for action, enabled in (("undo", history.can_undo), ("redo", history.can_redo)):
+            self.lookup_action(action).set_enabled(enabled)
 
     def undo(self, *_args) -> None:
-        focus = self._focus_key()  # before anything changes
-        self._restore(self.history.undo(), focus)
+        self._step(self.document.undo)
 
     def redo(self, *_args) -> None:
-        focus = self._focus_key()
-        self._restore(self.history.redo(), focus)
+        self._step(self.document.redo)
+
+    def _step(self, step: Callable[[], bool]) -> None:
+        """undo() or redo(): what depends on the label follows, the focus stays."""
+        focus = self._focus_key()  # before anything changes
+        old = self.label
+        if not step():
+            return
+        label = self.label
+        if label.data_file != old.data_file:
+            self.data.follow_label()
+        elif label.data_sheet != old.data_sheet and label.data_file:
+            self.data.load()
+        if label.printer != old.printer:
+            self.printer.info = None
+            self.printer.refresh()
+        if focus:
+            self._refocus(focus)
 
     def _focus_key(self):
         """What holds the focus, to find it again in the rebuilt sidebar: a
@@ -453,29 +431,6 @@ class Window(Adw.ApplicationWindow):
         ids = [element_id(e) for e in self.label.elements]
         return self.elements_group.rows[ids.index(element)] if element in ids else None
 
-    def _restore(self, label: Label | None, focus=None) -> None:
-        if label is None:
-            return
-        printer_changed = label.printer != self.label.printer
-        data_changed = label.data_file != self.label.data_file
-        sheet_changed = label.data_sheet != self.label.data_sheet
-        self.label = label
-        if self.expand_index >= len(label.elements):
-            self.expand_index = -1
-        self.rebuild_sidebar()
-        self.mark_changed(record=False)
-        self.dirty = self.dirty_outside or not self.history.at_saved
-        self.update_title()
-        if data_changed:
-            self.data.follow_label()
-        elif sheet_changed and label.data_file:
-            self.data.load()
-        if printer_changed:
-            self.printer.info = None
-            self.printer.refresh()
-        if focus:
-            self._refocus(focus)
-
     # --- the open element ------------------------------------------------------------
 
     def _current(self) -> int | None:
@@ -487,11 +442,8 @@ class Window(Adw.ApplicationWindow):
         index = self._current()
         if index is None:
             return
-        duplicate = copy.deepcopy(self.label.elements[index])
-        new_id(duplicate)  # another element, not the same one twice
-        self.label.elements.insert(index + 1, duplicate)
         self.expand_index = index + 1
-        self._structure_changed()
+        self.document.duplicate(index)
         self.editor.select([index + 1], sync=False)  # the open element
 
     def remove_current(self, *_args) -> None:
@@ -514,47 +466,9 @@ class Window(Adw.ApplicationWindow):
     def show_shortcuts(self, *_args) -> None:
         self.present_dialog(shortcuts.dialog())
 
-    def _counter_edited(self) -> None:
-        self.counter_edited = True
-
-    def remember_saved(self) -> None:
-        """The label in self.path is as it is here: opened or just saved."""
-        self.saved_counter = self.label.counter_next if self.path else None
-        self._saved_stamp = _stamp(self.path) if self.path else None
-        self.counter_edited = False
-        self.dirty_outside = False
-        self.history.mark_saved()
-
-    def sync_counter(self) -> None:
-        """Before printing and saving: if the file changed since it was
-        opened or saved and its counter moved on (`tavletta print` printed
-        from it), go on from there; numbers already printed are not printed
-        again. A next number typed in here since then is kept as it is. The
-        file is only read if its stat() changed: no reading on every print.
-        The window does not lock the file (see cli.py); printing from both
-        at the same moment is not covered."""
-        if self.path is None:
-            return
-        stamp = _stamp(self.path)
-        if stamp is None or stamp == self._saved_stamp:
-            return
-        self._saved_stamp = stamp
-        saved = saved_counter(self.path)
-        if saved is None or saved == self.saved_counter:
-            return
-        self.saved_counter = saved
-        if saved > self.label.counter_next and not self.counter_edited:
-            self.set_counter_next(saved)
-
-    def _structure_changed(self) -> None:
-        """A change the sidebar has to show with other rows."""
-        self.rebuild_sidebar()
-        self.mark_changed()
-
     def add_element(self, element) -> None:
-        self.label.elements.append(element)
-        self.expand_index = len(self.label.elements) - 1
-        self._structure_changed()
+        self.expand_index = len(self.label.elements)
+        self.document.add(element)
         self.editor.select([self.expand_index], sync=False)  # the open element
 
     def choose_symbol(self) -> None:
@@ -565,38 +479,27 @@ class Window(Adw.ApplicationWindow):
         ).present()
 
     def move_element(self, index: int, target: int) -> None:
-        items = self.label.elements
-        items[index], items[target] = items[target], items[index]
         self.expand_index = target
-        self._structure_changed()
+        self.document.swap(index, target)
 
     def remove_element(self, index: int) -> None:
         self.remove_elements([index])
 
     def remove_elements(self, indices) -> None:
         """Remove some elements, one step of undo (the preview's selection)."""
-        for index in sorted(set(indices), reverse=True):
-            del self.label.elements[index]
         self.expand_index = -1
-        self._structure_changed()
+        self.document.remove(indices)
 
-    def edited(self, label: Label, indices: list[int], sizes: bool = False) -> None:
-        """The preview's editor changed some elements (its step of undo
-        recorded): their fields taken over in place, so the sidebar's rows
-        keep their elements and need not be built again (that takes seconds
-        for a label of 50 elements). sizes: their sizes changed, their rows
+    def _show_edit(self, indices: list[int], sizes: bool) -> None:
+        """The preview's editor changed some elements: the sidebar's rows
+        keep them (Document.apply()). sizes: their sizes changed, their rows
         are built again. An open page of one of them opens again; the focus
         stays where it was."""
         focus = self.get_focus()
-        for index in indices:
-            target, source = self.label.elements[index], label.elements[index]
-            for name in (f.name for f in fields(source)):
-                setattr(target, name, getattr(source, name))
         if sizes:
             for row in self.elements_group.refresh(indices):
                 no_field_undo(row)
         self._reopen_page(indices)
-        self.mark_changed(record=False)
         if focus is not None and self.get_focus() is not focus and focus.get_root() is self:
             focus.grab_focus()
 
@@ -612,114 +515,21 @@ class Window(Adw.ApplicationWindow):
         self.elements_group.open_page(indices[ids.index(ident)], title)
         self.sidebar_nav.set_animate_transitions(True)
 
-    def set_background_image(self, image) -> None:
-        self.label.background_image = image
-        self._structure_changed()
-
-    def set_label(self, label: Label, path: Path | None, adopts_tape: bool = False) -> None:
+    def set_label(
+        self, label: Label, path: Path | None, adopts_tape: bool = False, unsaved: bool = False
+    ) -> None:
+        """Another label in the window, see Document.open()."""
         printer_changed = label.printer != self.label.printer
-        self.label = label
-        self.document += 1
-        self._last_sheet = None  # another label (new, opened): not its sheet
         self._render_floor = self._render_generation  # renders of the label before
         clear_caches()  # decoded documents of the label before, also the
         self.preview_worker.drop_documents()  # preview thread's own
-        self.adopts_tape = adopts_tape
         if printer_changed:  # a file or template for the other printer model
             self.printer.info = None
-        self.path = path
-        self.remember_saved()
-        self.dirty = self.dirty_outside = False
-        self.history.reset(label)
-        self.update_history_actions()
-        self._geometries = {}
         self.expand_index = -1
-        self.editor.selection = []  # another label: nothing chosen in it
-        self.editor.label_changed()
-        self.rebuild_sidebar()
-        self.update_title()
+        self.document.open(label, path, adopts_tape, unsaved)
         self.data.follow_label()
-        self.schedule_render()
         if printer_changed:
             self.printer.refresh()
-
-    # --- label sheets ----------------------------------------------------------------
-
-    @property
-    def sheet(self) -> Sheet | None:
-        """The label sheet the label is printed on, if any (and known)."""
-        choice = self.label.sheet
-        if not choice or not self.backend.capabilities.pages:
-            return None
-        return find(choice.id)
-
-    def set_sheet(self, choice: SheetChoice | None) -> None:
-        """Print on this sheet (the label takes its label size), or None:
-        a single label again, in the size it had on the sheet."""
-        if self.label.sheet:
-            self._last_sheet = self.label.sheet
-        self.label.sheet = choice
-        self.label.use_sheet_size()
-        self._structure_changed()
-
-    def choose_sheet(self) -> None:
-        """The sheet chooser; back to the last sheet without asking when
-        "Label sheet" is chosen again."""
-        current = self.label.sheet
-        if current is None and self._last_sheet and find(self._last_sheet.id):
-            self.set_sheet(self._last_sheet)
-            return
-        chosen = []
-
-        def then(sheet: Sheet) -> None:
-            chosen.append(sheet)
-            rotated = bool(current and current.rotated)
-            same = current is not None and current.id == sheet.id
-            positions = current.positions if same and current else list(range(sheet.count))
-            self.set_sheet(SheetChoice(sheet.id, positions, rotated))
-
-        def closed(_dialog) -> None:
-            if not chosen and not self.label.sheet:
-                self.rebuild_sidebar()  # "Print on" back to a single label
-
-        chooser = SheetChooser(self, then, find(current.id) if current else None)
-        chooser.dialog.connect("closed", closed)
-        chooser.present()
-
-    def choose_positions(self) -> None:
-        sheet, choice = self.sheet, self.label.sheet
-        if not sheet or not choice:
-            return
-
-        def then(positions: list[int]) -> None:
-            choice.positions = positions
-            self._structure_changed()
-
-        margins = self.sheet_margins()
-        PositionsDialog(self, sheet, choice.positions, margins.sides() if margins else None, then)
-
-    def set_sheet_rotated(self, rotated: bool) -> None:
-        if self.label.sheet and self.label.sheet.rotated != rotated:
-            self.label.sheet.rotated = rotated
-            self.label.use_sheet_size()
-            self.mark_changed()
-
-    def sheet_margins(self):
-        """The printer's unprintable margins for the sheet's paper, if known."""
-        sheet, info = self.sheet, self.printer.info
-        if not sheet or not info:
-            return None
-        return margins_for(info.margins, sheet.paper)
-
-    def positions_in_margins(self, positions=None) -> list[int]:
-        """Of the positions (by default the chosen ones on the first sheet),
-        those whose content the printer's margins would cut off."""
-        sheet, margins, choice = self.sheet, self.sheet_margins(), self.label.sheet
-        if not sheet or not margins or not choice:
-            return []
-        if positions is None:
-            positions = first_positions(sheet, choice.positions)
-        return in_margins(sheet, positions, margins.sides(), self.printer_settings.safe_mm)
 
     def data_changed(self, rebuild: bool = True) -> None:
         """The data file was read, failed or removed, or another row is shown."""
@@ -743,10 +553,6 @@ class Window(Adw.ApplicationWindow):
                 action.set_enabled(
                     data.active and not (cursor.at_start if back else cursor.at_end)
                 )
-
-    def update_title(self) -> None:
-        name = self.path.name if self.path else _("Unsaved label")
-        self.window_title.set_subtitle(("• " if self.dirty else "") + name)
 
     # --- preview -------------------------------------------------------------------
 
@@ -789,7 +595,7 @@ class Window(Adw.ApplicationWindow):
         options = copy.deepcopy(self.render_options())
         self.rendered_geometry = self.render_geometry()
         safe_mm, choice = self.printer_settings.safe_mm, self.label.sheet
-        sheet = self.sheet if choice else None  # round labels and CDs: their shape
+        sheet = self.document.sheet if choice else None  # round labels and CDs: their shape
         rotated = bool(choice and choice.rotated)
 
         def work() -> PreviewResult:
@@ -934,7 +740,7 @@ class Window(Adw.ApplicationWindow):
         """ " · Avery L7160", and the labels the printer's margins cut off."""
         if not self.label.sheet:
             return ""
-        cut = self.positions_in_margins()
+        cut = self.printer.positions_in_margins()
         return " · " + self.label.sheet.id + (" · " + margins_note(cut) if cut else "")
 
     def _limit_texts(self, rendered: Rendered) -> list[str]:
@@ -1096,7 +902,6 @@ class Window(Adw.ApplicationWindow):
             action.connect("activate", guarded)
             self.add_action(action)
         self.data.update_forget_action()
-        self.update_history_actions()
         self.lookup_action("shortcuts").set_enabled(shortcuts.available())
         editor.install_actions(self, self.editor)
         shortcuts.install(self)
@@ -1180,12 +985,12 @@ class Window(Adw.ApplicationWindow):
         if self.print_flow.busy:
             self.toast(_("Please wait until printing has finished"))
             return True
-        if not self.dirty:
+        if not self.document.dirty:
             self._shut_down()  # it closes
             return False
 
         def close():
-            self.dirty = False
+            self.document.dirty = False
             self.close()
 
         self.files.confirm_discard(close)
@@ -1310,15 +1115,6 @@ def no_field_undo(root) -> None:
             child.set_enable_undo(False)
         no_field_undo(child)
         child = child.get_next_sibling()
-
-
-def _stamp(path: Path) -> tuple | None:
-    """What changes when the file is written: replaced (inode), size, time."""
-    try:
-        st = path.stat()
-    except OSError:
-        return None
-    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
 
 
 class PreviewResult(NamedTuple):

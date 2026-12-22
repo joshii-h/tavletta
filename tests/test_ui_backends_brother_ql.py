@@ -226,7 +226,7 @@ def test_ql_use_loaded_labels_of_the_size_reported(ql_window, ql_env, orientatio
     win.set_backend("brother_ql_diecut")
     assert pump(lambda: win.printer.info is ql_env.info)
     win.label.set_orientation(orientation)
-    win.mark_changed()
+    win.document.changed()
     assert win.label.media_size() == (62, 29)
     use_loaded(win)
     assert win.label.media_size() == (29, 90) and win.label.orientation == orientation

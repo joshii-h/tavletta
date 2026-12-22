@@ -111,9 +111,7 @@ class Files:
         return make_label(window.backend, element, target, window.printer_settings.safe_mm)
 
     def _use_shipping_label(self, element: PageElement, target: Target | None) -> None:
-        self.window.set_label(self._new_shipping_label(element, target), None)
-        self.window.dirty = self.window.dirty_outside = True  # nothing saved yet
-        self.window.update_title()
+        self.window.set_label(self._new_shipping_label(element, target), None, unsaved=True)
 
     def edit_area(self, element: PageElement) -> None:
         """Choose the area of a page already on the label again."""
@@ -126,8 +124,7 @@ class Files:
         def apply(new: PageElement, _target) -> None:
             element.data, element.page, element.crop = new.data, new.page, new.crop
             element.rotation, element.fit = new.rotation, new.fit
-            window.rebuild_sidebar()
-            window.mark_changed()
+            window.document.changed(rows=True)
 
         try:
             dialog = ShippingDialog(window, element, preview, apply, edit=True)
@@ -139,7 +136,7 @@ class Files:
     # --- saving ------------------------------------------------------------------
 
     def _initial_name(self, suffix: str) -> str:
-        path = self.window.path
+        path = self.window.document.path
         return (path.stem if path else _("label")) + suffix
 
     def _pick_save_path(
@@ -171,8 +168,8 @@ class Files:
         pick_local_file(self.window, dialog, chosen, save=True)
 
     def save(self, *_args) -> None:
-        if self.window.path:
-            self.write(self.window.path)
+        if self.window.document.path:
+            self.write(self.window.document.path)
         else:
             self.save_as()
 
@@ -211,14 +208,11 @@ class Files:
         return self._save(lambda p: save_label(label, p), path, _("Saved %s") % path.name)
 
     def write(self, path: Path) -> None:
-        window = self.window
-        if window.path and _same_file(window.path, str(path)):
-            window.sync_counter()  # the command line may have printed meanwhile
+        document = self.window.document
+        if document.path and _same_file(document.path, str(path)):
+            document.sync_counter()  # the command line may have printed meanwhile
         if self._save_label(path):
-            window.path = path
-            window.remember_saved()
-            window.dirty = False
-            window.update_title()
+            document.saved(path)
 
     def export(self, *_args) -> None:
         self._pick_save_path(_("Export PNG"), ".png", self.export_png)
@@ -270,7 +264,7 @@ class Files:
         self.confirm_discard(reset)
 
     def confirm_discard(self, then) -> None:
-        if not self.window.dirty:
+        if not self.window.document.dirty:
             then()
             return
         self.window.confirm(

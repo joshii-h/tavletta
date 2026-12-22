@@ -47,7 +47,7 @@ class DataSource:
     the user agrees), "loading", "ready" or "failed" (error says why)."""
 
     def __init__(self, window: Window):
-        self.window = window
+        self.window, self.document = window, window.document
         self.state = "none"
         self.error: Exception | None = None
         self.book: Book | None = None
@@ -59,7 +59,7 @@ class DataSource:
 
     @property
     def path(self) -> Path | None:
-        name = self.window.label.data_file
+        name = self.document.label.data_file
         return Path(name) if name else None
 
     @property
@@ -83,7 +83,7 @@ class DataSource:
     def current_label(self) -> Label:
         """The label as the preview shows it: the current row and the
         variables of the next print filled in, in one pass."""
-        label, row = self.window.label, self.row
+        label, row = self.document.label, self.row
         return label if row is None else filled(label, row, self.window.preview_values())
 
     # --- changes -------------------------------------------------------------------
@@ -95,11 +95,11 @@ class DataSource:
         pick_local_file(self.window, dialog, self.attach)
 
     def attach(self, path: Path) -> None:
-        label = self.window.label
+        label = self.document.label
         label.data_file = str(path.absolute())
         label.data_sheet = ""
         self.cursor = Cursor()
-        self.window.mark_changed()
+        self.document.changed()
         self.load()
 
     def _drop_read(self) -> None:
@@ -109,20 +109,20 @@ class DataSource:
         self._cancel.set()
 
     def remove(self) -> None:
-        label = self.window.label
+        label = self.document.label
         label.data_file = label.data_sheet = ""
         self._drop_read()
         self.state, self.error, self.book = "none", None, None
         self.cursor = Cursor()
-        self.window.mark_changed()
+        self.document.changed()
         self.window.data_changed()
 
     def choose_sheet(self, name: str) -> None:
-        if self.book is None or name == self.window.label.data_sheet:
+        if self.book is None or name == self.document.label.data_sheet:
             return
-        self.window.label.data_sheet = name
+        self.document.label.data_sheet = name
         self.cursor = Cursor()
-        self.window.mark_changed()
+        self.document.changed()
         self.load()
 
     def follow_label(self) -> None:
@@ -131,7 +131,7 @@ class DataSource:
         the label may come from someone else and name any file."""
         self.cursor = Cursor()
         self.book = None
-        path, label_file = self.path, self.window.path
+        path, label_file = self.path, self.document.path
         if path and (
             data_inside(str(path), label_file)
             or (label_file and self.window.settings.trusts_data(label_file, path))
@@ -160,13 +160,13 @@ class DataSource:
     def _ask_to_read(self, path: Path) -> None:
         target = path.resolve()
         shown = str(path) if target == path else "%s\n→ %s" % (path, target)  # a link
-        label = self.window.label
+        label = self.document.label
 
         def answered(answer: str) -> None:
             # the same label still: not one opened after it
-            if answer == "read" and self.window.label is label and self.state == "unread":
-                if self.window.path:  # not asked again for this label file
-                    self.window.settings.trust_data(self.window.path, path)
+            if answer == "read" and self.document.label is label and self.state == "unread":
+                if self.document.path:  # not asked again for this label file
+                    self.window.settings.trust_data(self.document.path, path)
                     self.update_forget_action()
                 self.load()
 
@@ -181,7 +181,7 @@ class DataSource:
         self.window.alert(_("Read the data file?"), body, answers, answered)
 
     def load(self, *_args) -> None:
-        path, sheet = self.path, self.window.label.data_sheet
+        path, sheet = self.path, self.document.label.data_sheet
         if path is None:
             return
         self._drop_read()
@@ -204,7 +204,7 @@ class DataSource:
         if generation != self._generation:
             return False
         try:
-            book.check_sheet(self.window.label.data_sheet, asked=False)
+            book.check_sheet(self.document.label.data_sheet, asked=False)
         except MergeError as e:
             # renamed or deleted since the label was saved: never print
             # another sheet instead; the sheet row offers those there are
@@ -264,7 +264,7 @@ class DataGroup(Adw.PreferencesGroup):
                 "each label shows the values of its row."
             ),
         )
-        self.window = window
+        self.window, self.document = window, window.document
         data = window.data
         if data.path is None:
             empty = Adw.ActionRow(title=_("No data file"), subtitle=_("CSV, ODS or XLSX"))
@@ -311,7 +311,7 @@ class DataGroup(Adw.PreferencesGroup):
         sheets = list(book.sheets)
         # a saved sheet that is gone stays selected (the file row says it is
         # missing): choosing any of the others, the first one too, reads it
-        current = self.window.label.data_sheet if data.sheet_missing else book.sheet
+        current = self.document.label.data_sheet if data.sheet_missing else book.sheet
         if current not in sheets:
             sheets.append(current)
         row = Adw.ComboRow(title=_("Sheet"), model=Gtk.StringList.new(sheets))

@@ -126,7 +126,7 @@ def test_the_print_checks_codes_at_the_resolution_this_printer_reported(
 
 def test_cab_printer(cab_window, cab_env):
     win = cab_window
-    assert win.label.printer == "cab" and win.dirty
+    assert win.label.printer == "cab" and win.document.dirty
     assert win.label.media_size() == (50, 25)
     assert win.label.orientation == "across" and not win.label.auto_length
     assert Settings.load().data["printers"]["cab"]["host"] == "cab-eos2.local"
@@ -270,7 +270,7 @@ def test_cab_use_loaded_labels_by_the_distance(cab_window, cab_env):
     assert win.label.media_size() == (50, 17) and win.label.gap_mm == 3.0
     assert win.label.pitch_mm() == 20.0
     assert one(win.sidebar, Adw.SpinRow, title="Height").get_value() == 17
-    assert win.dirty and win.preview_current
+    assert win.document.dirty and win.preview_current
     pump()
     assert cab_env.prints == [] and not win.print_flow.busy
     toast = win.toast_log[-1]
@@ -292,8 +292,9 @@ def test_the_undo_toast_of_the_loaded_labels_goes_with_another_change(cab_window
     toast = win.toast_log[-1]
     dismissed = []
     toast.dismiss = lambda: dismissed.append(True)  # the test's toasts are in no overlay
-    win.change(gap_mm=2.0)  # the toast's undo would take back this change
-    assert dismissed and win._undo_toast is None
+    win.document.change(gap_mm=2.0)  # the toast's undo would take back this change
+    win.document.change(gap_mm=2.5)
+    assert dismissed == [True]  # once
 
 
 def test_use_loaded_labels_warns_of_elements_outside(cab_window, cab_env):
@@ -306,7 +307,7 @@ def test_use_loaded_labels_warns_of_elements_outside(cab_window, cab_env):
         ShapeElement(shape="rectangle", fill="solid", x_mm=5, y_mm=18, width_mm=10, height_mm=5)
     ]
     win.rebuild_sidebar()
-    win.mark_changed()
+    win.document.changed()
     render_now(win)
     assert not any(w.key == "outside_label" for w in win.rendered.warnings)
     answers(win, cab_env, pitch_mm=20.0)
@@ -457,7 +458,7 @@ def test_cab_gap_row_allows_what_files_may_have(cab_window):
 def test_cab_new_label_and_back_to_tape(cab_window):
     win = cab_window
     win.label.set_media_size(100, 150)
-    win.dirty = False
+    win.document.dirty = False
     win.files.new()
     assert win.label.printer == "cab" and win.label.media_size() == (50, 25)
     win.set_backend("vc500w")

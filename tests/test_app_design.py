@@ -350,13 +350,13 @@ def test_switches_and_choices_are_steps_of_their_own(window):
 def test_undo_back_to_the_saved_state_is_clean(window, tmp_path):
     path = tmp_path / "saved.tavletta"
     window.files.write(path)
-    assert not window.dirty
-    window.change(margin_mm=5)
-    assert window.dirty
+    assert not window.document.dirty
+    window.document.change(margin_mm=5)
+    assert window.document.dirty
     activate(window, "undo")
-    assert not window.dirty and not window.window_title.get_subtitle().startswith("•")
+    assert not window.document.dirty and not window.window_title.get_subtitle().startswith("•")
     activate(window, "redo")
-    assert window.dirty
+    assert window.document.dirty
 
 
 def test_undo_of_structure_changes(window):
@@ -367,21 +367,21 @@ def test_undo_of_structure_changes(window):
     assert [type(e) for e in window.label.elements] == [TextElement, CodeElement]
     activate(window, "undo")
     assert len(window.label.elements) == 1
-    window.change(margin_mm=5)
+    window.document.change(margin_mm=5)
     assert not enabled(window, "redo")  # a new change drops what was undone
     activate(window, "undo")
     assert window.label.margin_mm == 2
 
 
 def test_undo_does_not_take_back_the_printed_counter(window):
-    window.change(margin_mm=5)
-    window.set_counter_next(17)
+    window.document.change(margin_mm=5)
+    window.document.set_counter_next(17)
     activate(window, "undo")
     assert window.label.margin_mm == 2 and window.label.counter_next == 17
 
 
 def test_a_new_label_has_no_history(window):
-    window.change(margin_mm=5)
+    window.document.change(margin_mm=5)
     window.set_label(Label(), None)
     assert not enabled(window, "undo")
 
@@ -403,10 +403,10 @@ def test_undo_follows_the_printer_and_data_file(window, die_cut, tmp_path):
 def test_undo_of_the_data_sheet_reads_it_again(window, monkeypatch):
     loads = []
     window.label.data_file = "/x/rows.ods"
-    window.history.reset(window.label)
+    window.document.history.reset(window.label)
     monkeypatch.setattr(window.data, "load", lambda: loads.append(window.label.data_sheet))
     window.label.data_sheet = "Second"
-    window.mark_changed()
+    window.document.changed()
     activate(window, "undo")
     assert window.label.data_sheet == "" and loads == [""]
 
@@ -533,7 +533,7 @@ def test_undo_buttons_in_the_header(window):
 def test_undo_with_the_focus_on_other_widgets(window):
     """A spin row, a switch on a page of options, the page itself: undo
     works and leaves the history consistent."""
-    window.change(margin_mm=5)
+    window.document.change(margin_mm=5)
     spin = one(window.sidebar, Adw.SpinRow, title="Size")
     spin.grab_focus()
     activate(window, "undo")
@@ -555,7 +555,7 @@ def test_undo_with_the_focus_on_other_widgets(window):
 def test_undo_keeps_the_cursor_in_its_place(window):
     view = one(window.sidebar, Gtk.TextView)
     view.get_buffer().set_text("Hello world")
-    window.change(margin_mm=4)
+    window.document.change(margin_mm=4)
     view = one(window.sidebar, Gtk.TextView)
     buffer = view.get_buffer()
     buffer.place_cursor(buffer.get_iter_at_offset(5))
@@ -592,18 +592,20 @@ def test_undo_stays_on_the_open_page(window):
 
 def test_a_printed_counter_keeps_the_label_unsaved(window, tmp_path):
     window.files.write(tmp_path / "a.tavletta")
-    window.change(margin_mm=5)
-    window.set_counter_next(9)
+    window.document.change(margin_mm=5)
+    window.document.set_counter_next(9)
     activate(window, "undo")
-    assert window.dirty  # the counter moved on and is not saved
+    assert window.document.dirty  # the counter moved on and is not saved
 
 
 def test_an_unsaved_shipping_label_stays_unsaved(window):
     window.set_label(Label(), None)
-    window.dirty = window.dirty_outside = True  # as _use_shipping_label leaves it
-    window.change(margin_mm=5)
+    window.document.dirty = window.document.dirty_outside = (
+        True  # as _use_shipping_label leaves it
+    )
+    window.document.change(margin_mm=5)
     activate(window, "undo")
-    assert window.dirty
+    assert window.document.dirty
 
 
 def test_rows_without_effect_are_off(window):
@@ -700,7 +702,7 @@ def test_a_duplicate_is_another_element(window):
 
 
 def test_undo_gives_the_focus_back_to_rows(window):
-    window.change(margin_mm=5)
+    window.document.change(margin_mm=5)
     spin = one(window.sidebar, Adw.SpinRow, title="Spacing")
     spin.grab_focus()
     activate(window, "undo")
@@ -742,7 +744,7 @@ def test_focus_returns_to_the_row_of_the_same_element(window):
     window.label.elements = [TextElement(text=t) for t in ("One", "Two", "Three")]
     window.expand_index = 2
     window.rebuild_sidebar()
-    window.history.reset(window.label)
+    window.document.history.reset(window.label)
     window.remove_element(0)
     size = one(element_row(window, "Three"), Adw.SpinRow, title="Size")
     size.grab_focus()
@@ -753,7 +755,7 @@ def test_focus_returns_to_the_row_of_the_same_element(window):
 
 
 def test_focus_on_a_colour_button_stays_on_it(window):
-    window.change(margin_mm=4)
+    window.document.change(margin_mm=4)
     row = one(window.label_group, Adw.SpinRow, title="Border")
     button = one(row, Gtk.ColorDialogButton)
     button.grab_focus()
@@ -769,14 +771,14 @@ def test_counter_and_label_size_spin_into_one_step(window, die_cut):
 
     window.label.elements[0].text = "{=counter}"
     window.rebuild_sidebar()
-    window.history.reset(window.label)
+    window.document.history.reset(window.label)
     group = one(window.sidebar, CounterGroup)
     for value in (2, 3, 4, 5):
         group.next_row.set_value(value)
     activate(window, "undo")
     assert window.label.counter_next == 1 and not enabled(window, "undo")
     window.set_backend("fake-die-cut")
-    window.history.reset(window.label)
+    window.document.history.reset(window.label)
     width = one(window.label_group, Adw.SpinRow, title="Width")
     for value in (51, 52, 53):
         width.set_value(value)

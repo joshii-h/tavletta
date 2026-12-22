@@ -53,7 +53,7 @@ def test_locale_dir(tmp_path, monkeypatch):
 
 def test_new_window(window, gui_env):
     assert subtitle(window) == "Unsaved label"
-    assert not window.dirty
+    assert not window.document.dirty
     assert window.label == Label(elements=[TextElement(text="Label")])
     assert window.rendered is not None
     assert window.preview.picture.get_paintable() is not None
@@ -64,23 +64,23 @@ def test_new_window(window, gui_env):
 
 
 def test_dirty_tracking_and_title(window, tmp_path):
-    window.change(margin_mm=3.0)
+    window.document.change(margin_mm=3.0)
     assert window.label.margin_mm == 3.0
-    assert window.dirty and subtitle(window) == "• Unsaved label"
+    assert window.document.dirty and subtitle(window) == "• Unsaved label"
     assert window.render_pending
     path = tmp_path / "kabel.tavletta"
     window.files.write(path)
-    assert not window.dirty and subtitle(window) == "kabel.tavletta"
+    assert not window.document.dirty and subtitle(window) == "kabel.tavletta"
     assert toast_titles(window) == ["Saved kabel.tavletta"]
     assert load_label(path) == window.label
-    window.mark_changed()
+    window.document.changed()
     assert subtitle(window) == "• kabel.tavletta"
 
 
 def test_write_failure_keeps_dirty(window, tmp_path):
-    window.change(tape_mm=12)
+    window.document.change(tape_mm=12)
     window.files.write(tmp_path / "missing" / "x.tavletta")
-    assert window.dirty and window.path is None
+    assert window.document.dirty and window.document.path is None
     assert toast_titles(window) == ["Cannot save x.tavletta"]  # no path, no errno
     assert window.toast_log[0].get_button_label() == "Report"
 
@@ -90,7 +90,7 @@ def test_element_list_operations(window):
     code = CodeElement(data="abc")
     window.add_element(code)
     assert window.label.elements == [first, code] and window.expand_index == 1
-    assert window.dirty
+    assert window.document.dirty
     window.move_element(1, 0)
     assert window.label.elements == [code, first] and window.expand_index == 0
     window.remove_element(0)
@@ -117,7 +117,7 @@ def test_text_element_widgets(window):
     view = one(window.sidebar, Gtk.TextView)
     view.get_buffer().set_text("Neuer Text\nZeile 2")
     assert element.text == "Neuer Text\nZeile 2"
-    assert window.dirty
+    assert window.document.dirty
     expander = one(window.sidebar, Adw.ExpanderRow, title="Neuer Text")
     toggles = {t.get_icon_name(): t for t in find(window.sidebar, Gtk.ToggleButton)}
     bold = toggles["format-text-bold-symbolic"]
@@ -171,7 +171,7 @@ def test_image_element_widgets(window, file_dialog, tmp_path):
     button.emit("clicked")
     assert element.name == "logo.png" and element.data
     assert one(window.sidebar, Adw.ActionRow, title="Image file").get_subtitle() == "logo.png"
-    assert window.dirty
+    assert window.document.dirty
 
 
 def test_choose_image(window, file_dialog, tmp_path):
@@ -206,9 +206,9 @@ def test_add_actions(window):
 def test_drop_image_and_label(window, tmp_path, saved):
     assert drop(window, Gio.File.new_for_path(str(png_file(tmp_path / "d.png")))) is True
     assert window.label.elements[-1].name == "d.png"
-    window.dirty = False
+    window.document.dirty = False
     assert drop(window, Gio.File.new_for_path(str(saved))) is True
-    assert window.path == saved
+    assert window.document.path == saved
 
 
 def test_drop_rejects(window, tmp_path):
@@ -246,11 +246,11 @@ def test_drop_an_unknown_file(window, tmp_path):
 
 
 def test_drop_label_on_dirty_window_asks(window, saved):
-    window.change(margin_mm=4.0)
+    window.document.change(margin_mm=4.0)
     assert drop(window, Gio.File.new_for_path(str(saved))) is True
-    assert window.path is None
+    assert window.document.path is None
     respond(window.get_visible_dialog(), "discard")
-    assert window.path == saved
+    assert window.document.path == saved
 
 
 # --- closing -------------------------------------------------------------------------
@@ -261,20 +261,20 @@ def test_close_request(window):
     assert window.emit("close-request") is True
     assert toast_titles(window) == ["Please wait until printing has finished"]
     window.print_flow.busy = False
-    window.dirty = True
+    window.document.dirty = True
     assert window.emit("close-request") is True
     dialog = window.get_visible_dialog()
     assert dialog.get_heading() == "Discard changes?"
     respond(dialog, "cancel")
-    assert window.dirty
-    window.dirty = False
+    assert window.document.dirty
+    window.document.dirty = False
     assert window.emit("close-request") is False
 
 
 def test_close_dirty_window_after_discard(window):
     closed = []
-    window.close = lambda: closed.append(window.dirty)  # unmapped windows ignore close()
-    window.change(margin_mm=1.0)
+    window.close = lambda: closed.append(window.document.dirty)  # unmapped windows ignore close()
+    window.document.change(margin_mm=1.0)
     assert window.emit("close-request") is True
     assert window.get_visible_dialog() is not None and not closed
     respond(window.get_visible_dialog(), "discard")
@@ -297,7 +297,7 @@ def application(gui_env):
     assert application.register(None)
     yield application
     for win in list(application.get_windows()):
-        win.dirty = False
+        win.document.dirty = False
         win.destroy()
     pump()
 
@@ -323,9 +323,9 @@ def test_app_activate_reuses_window(application):
 def test_app_open_file(application, saved):
     application.do_open([Gio.File.new_for_path(str(saved))], 1, "")
     win = application.get_active_window()
-    assert win.path == saved and win.label.tape_mm == 19
+    assert win.document.path == saved and win.label.tape_mm == 19
     application.do_open([Gio.File.new_for_uri("https://example.org/a.tavletta")], 1, "")
-    assert application.get_active_window() is win and win.path == saved
+    assert application.get_active_window() is win and win.document.path == saved
     application.do_open([], 0, "")
     assert len(application.get_windows()) == 1
 
@@ -385,7 +385,7 @@ def test_no_action_reaches_the_window_behind_a_dialog(ready, saved, file_dialog,
     assert len(launched) == 1
     respond(dialog, "cancel")
     ready.activate_action("win.open", None)  # and again without one
-    assert ready.path == saved
+    assert ready.document.path == saved
 
 
 def test_help_action_opens_the_documentation(make_window, monkeypatch):

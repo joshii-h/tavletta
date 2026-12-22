@@ -91,14 +91,14 @@ def test_choose_data_file(window, file_dialog, rows_csv):
     file_dialog.result = "https://example.org/rows.csv"
     window.activate_action("win.choose-data", None)
     assert toast_titles(window) == ["Only local files can be used"]
-    assert window.data.path is None and not window.dirty
+    assert window.data.path is None and not window.document.dirty
     filters = file_dialog.instances[-1].kwargs["filters"]
     assert filters.get_item(0).get_name() == "Tables (CSV, ODS, XLSX)"
 
     file_dialog.result = rows_csv
     button = [b for b in find(window.data_group, Gtk.Button) if b.get_label() == "Choose…"][0]
     button.emit("clicked")
-    assert window.data.state == "loading" and window.dirty
+    assert window.data.state == "loading" and window.document.dirty
     assert one(window.data_group, Adw.ActionRow, title="rows.csv").get_subtitle() == "Reading…"
     assert loaded(window)
     assert window.label.data_file == str(rows_csv)
@@ -223,10 +223,10 @@ def test_read_again_keeps_the_row(window, rows_csv):
 
 def test_remove_the_data_file(window, rows_csv):
     attach(window, rows_csv)
-    window.dirty = False
+    window.document.dirty = False
     one(window.data_group, Gtk.Button, tooltip="Remove data file").emit("clicked")
     assert window.label.data_file == window.label.data_sheet == ""
-    assert window.data.state == "none" and window.dirty
+    assert window.data.state == "none" and window.document.dirty
     assert row_titles(window) == ["No data file"]
     assert not window.preview.rows.get_visible()
 
@@ -287,7 +287,7 @@ def test_data_file_is_saved_with_the_label_and_read_on_open(window, rows_csv, tm
     window.files.open_file(tmp_path / "shelf.tavletta")
     assert loaded(window)
     assert window.data.state == "ready" and preview_text(window) == "B-1"
-    assert not window.dirty
+    assert not window.document.dirty
 
 
 def test_missing_data_file_on_open_is_said_gently(window, rows_csv, tmp_path):
@@ -699,8 +699,8 @@ def test_a_series_moves_the_counter_on(series, gui_env):
 def test_undo_while_a_series_prints_keeps_its_numbers_used_up(series):
     series.label.elements[0].text = "{=counter} {Name}"
     series.label.counter_next = 4
-    series.history.reset(series.label)
-    series.change(margin_mm=1.0)
+    series.document.history.reset(series.label)
+    series.document.change(margin_mm=1.0)
     series.print_flow.start_series(PrintOptions(), range(3))
     series.undo()
     assert printed(series)

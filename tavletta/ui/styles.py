@@ -164,9 +164,9 @@ def _position_rows(window: Window, group, element, set_attr: SetAttr) -> None:
 
     def own(active: bool) -> None:
         gap.set_sensitive(active)
-        window.history.end_step()  # a switch: not joined with spinning before or after
+        window.document.history.end_step()  # a switch: not joined with spinning before or after
         set_attr(gap_mm=round(window.unit.from_display(gap.get_value()), 3) if active else None)
-        window.history.end_step()
+        window.document.history.end_step()
 
     group.add(
         switch_row(

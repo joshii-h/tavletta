@@ -193,7 +193,7 @@ def test_a_closed_window_ends_its_preview_thread(make_window):
     stopped = []
     real = win.preview_worker.stop
     win.preview_worker.stop = lambda timeout=5.0: stopped.append(timeout) or real(timeout)
-    win.dirty = False
+    win.document.dirty = False
     assert win.emit("close-request") is False  # it closes
     win._on_destroy(win)  # and when destroyed (twice is fine)
     thread.join(5)

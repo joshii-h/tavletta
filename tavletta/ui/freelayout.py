@@ -80,8 +80,7 @@ def set_layout(window: Window, layout: str) -> None:
                 if hasattr(element, name):
                     setattr(element, name, getattr(placed, name))
     label.layout = "free" if layout == "free" else "flow"
-    window.rebuild_sidebar()
-    window.mark_changed()
+    window.document.changed(rows=True)
 
 
 def fine_row(window: Window, title: str, mm: float, limits, on_change) -> Adw.SpinRow:

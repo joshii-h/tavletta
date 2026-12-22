@@ -20,12 +20,15 @@ from tavletta.backends.base import (  # noqa: E402
     Count,
     Distance,
     FoundPrinter,
+    Margins,
     PrinterInfo,
     Setting,
     Toggle,
+    margins_for,
 )
 from tavletta.i18n import _, isolate, month_year  # noqa: E402
 from tavletta.job import OtherLabels, other_labels, other_tape  # noqa: E402
+from tavletta.sheets.layout import first_positions, in_margins  # noqa: E402
 from tavletta.texts import (  # noqa: E402
     CONNECTION_ERRORS,
     backend_name,
@@ -458,21 +461,17 @@ class Printer:
         # (reported now, or by a raw printer's query) or print area (a
         # P-touch's pins for the loaded tape): the preview and its code
         # warnings as the label is printed
-        if window.sheet or window.render_geometry() != window.rendered_geometry:
+        if window.document.sheet or window.render_geometry() != window.rendered_geometry:
             window.schedule_render()
         widths = window.backend.capabilities.tape_widths_mm
-        # nothing was done with the label yet: not even undone
-        fresh = window.adopts_tape and not (window.path or window.dirty or window.history.can_redo)
+        fresh = window.document.untouched
         tape = self.other_tape()
         if fresh and tape in widths:
             # take over the inserted tape; the row's handler renders, but this
             # is no edit by the user: the label starts with that tape, as a
             # new one does (Files.new), with nothing to undo
             window.label_group.tape_row.set_selected(widths.index(tape))
-            window.dirty = False
-            window.history.reset(window.label)
-            window.update_history_actions()
-            window.update_title()
+            window.document.start_here()
         self._offer_other_media(info)
         return False
 
@@ -504,6 +503,22 @@ class Printer:
         window = self.window
         chosen = window.printer_settings.backend_settings()
         return other_labels(window.backend, window.label, self.info, chosen)
+
+    def sheet_margins(self) -> Margins | None:
+        """The printer's unprintable margins for the sheet's paper, if known."""
+        sheet, info = self.window.document.sheet, self.info
+        return margins_for(info.margins, sheet.paper) if sheet and info else None
+
+    def positions_in_margins(self, positions=None) -> list[int]:
+        """Of the positions (by default the chosen ones on the first sheet),
+        those whose content the printer's margins would cut off."""
+        document, margins = self.window.document, self.sheet_margins()
+        sheet, choice = document.sheet, document.label.sheet
+        if not sheet or not margins or not choice:
+            return []
+        if positions is None:
+            positions = first_positions(sheet, choice.positions)
+        return in_margins(sheet, positions, margins.sides(), self.window.printer_settings.safe_mm)
 
     def failed(self, error: Exception, generation: int | None = None) -> bool:
         if self._outdated(generation):

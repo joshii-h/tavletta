@@ -57,7 +57,7 @@ def test_add_a_symbol_from_the_chooser(window):
     element = win.label.elements[-1]
     assert isinstance(element, SymbolElement)
     assert (element.name, element.path) == ("printer", symbols.find("printer").path)
-    assert win.dirty and win.expand_index == len(win.label.elements) - 1
+    assert win.document.dirty and win.expand_index == len(win.label.elements) - 1
     assert Settings.load().data["recent_symbols"] == ["printer"]
     render_now(win)
     assert win.rendered.warnings == []

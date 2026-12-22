@@ -72,7 +72,7 @@ class PrintFlow:
         self.window = window
         self.busy = False
         self.open_dialog: Adw.AlertDialog | None = None  # the print dialog, while open
-        self._printing = -1  # the document printed (window.document)
+        self._printing = -1  # the document printed (Document.number)
         self._stop = threading.Event()  # serial labels: stop after the current one
         # the thread of the job running or run last (a test waits for it)
         self.thread: threading.Thread | None = None
@@ -121,7 +121,7 @@ class PrintFlow:
         window = self.window
         if not window.label.elements and not window.label.background_image:
             return _("The label is empty")
-        if window.label.sheet and not window.sheet:
+        if window.label.sheet and not window.document.sheet:
             return _("This label sheet is unknown to this version – choose another one")
         if problem := self._data_problem():
             return problem
@@ -201,8 +201,7 @@ class PrintFlow:
         window = self.window
         window.label.set_media_size(*fit.size_mm)
         window.label.gap_mm = fit.gap_mm
-        window.rebuild_sidebar()
-        window.mark_changed()
+        window.document.changed(rows=True)
         window.render_if_stale()
         rendered = window.rendered
         if rendered and any(w.key == "outside_label" for w in rendered.warnings):
@@ -232,7 +231,7 @@ class PrintFlow:
         }
         choices.update(self._printer_choices())
         copies = 1
-        sheet, choice = self.window.sheet, self.window.label.sheet
+        sheet, choice = self.window.document.sheet, self.window.label.sheet
         if sheet and choice:
             if not self.window.data.active:  # serial labels: copies of each row
                 copies = len(first_positions(sheet, choice.positions))
@@ -281,7 +280,7 @@ class PrintFlow:
             self.open_dialog.set_body(self._body(choices))
 
     def sheet_job(self, choices: dict) -> SheetJob | None:
-        sheet, choice = self.window.sheet, self.window.label.sheet
+        sheet, choice = self.window.document.sheet, self.window.label.sheet
         if not sheet or not choice:
             return None
         return SheetJob(
@@ -315,7 +314,7 @@ class PrintFlow:
         """Only what the printer can do: no cut row for printers without a
         cutter, no mode row with a single mode, colour correction if supported;
         on a label sheet the number of labels and the outlines."""
-        if self.window.sheet and not self.window.data.active:
+        if self.window.document.sheet and not self.window.data.active:
             return self._sheet_rows(choices)
         caps = self.window.backend.capabilities
         copies = _("Copies of each label") if self.window.data.active else _("Copies")
@@ -324,7 +323,7 @@ class PrintFlow:
         ]
         if self.window.data.active:
             rows.extend(self._row_range(choices))
-        if self.window.sheet:  # serial labels on sheets: one position per label
+        if self.window.document.sheet:  # serial labels on sheets: one position per label
             return [*rows, self._outlines_row(choices)]
         cut_modes = self._cut_modes()
         if cut_modes:
@@ -529,7 +528,7 @@ class PrintFlow:
             start()
             return
         window.printer_settings.update(outlines=job.outlines)
-        cut = window.positions_in_margins({p for page in job.slots() for p in page})
+        cut = window.printer.positions_in_margins({p for page in job.slots() for p in page})
         if not cut:
             start(job)
             return
@@ -562,9 +561,9 @@ class PrintFlow:
         self.busy = True
         window.print_button.set_sensitive(False)
         window.print_button.set_label(_("Printing…"))
-        self._printing = window.document  # the counter moves on in this label only
+        self._printing = window.document.number  # the counter moves on in this label only
         try:
-            window.sync_counter()  # the command line may have printed from the file
+            window.document.sync_counter()  # the command line may have printed from the file
             thread = threading.Thread(target=prepare(host), name="tavletta-print", daemon=True)
             thread.start()
         except Exception as e:  # noqa: BLE001 - a bug, or no more threads: offer a report
@@ -717,8 +716,8 @@ class PrintFlow:
     def _use_up(self, counter: int) -> None:
         """The counter after a print, in the label printed (undone or edited
         meanwhile or not), not in one opened while printing."""
-        if self.window.document == self._printing:
-            self.window.set_counter_next(counter)
+        if self.window.document.number == self._printing:
+            self.window.document.set_counter_next(counter)
 
     def series_done(self, outcome: SeriesResult, options: PrintOptions) -> bool:
         self._finish()

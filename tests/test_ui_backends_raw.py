@@ -151,7 +151,7 @@ def test_zpl_use_loaded_labels(make_window, raw_env):
     win = _raw_window(make_window, "zpl")
     win.label.set_media_size(57, 32)
     win.label.gap_mm = 3.0
-    win.mark_changed()
+    win.document.changed()
     use_loaded(win)
     assert win.label.media_size() == (57, 49.8) and win.label.gap_mm == 3.0
     assert raw_env.prints == []

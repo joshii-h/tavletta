@@ -112,7 +112,7 @@ def test_print_background_only_is_not_empty(ready, tmp_path):
 
 @pytest.mark.parametrize("answer, prints", [("cancel", False), ("print", True)])
 def test_wrong_cassette_asks(ready, answer, prints):
-    ready.change(tape_mm=12)
+    ready.document.change(tape_mm=12)
     render_now(ready)
     ready.activate_action("win.print", None)
     dialog = ready.get_visible_dialog()
@@ -277,7 +277,7 @@ def test_colour_adjustment(ready, gui_env):
         "blue": 0,
     }
     assert colour.get_subtitle() == "Adjusted" and reset.get_sensitive()
-    assert not ready.dirty  # a printer setting, not part of the label
+    assert not ready.document.dirty  # a printer setting, not part of the label
     ready.last_dialog.emit("response", "print")
     assert printed(ready)
     assert gui_env.prints[0][2].color == ColorAdjust(2, 0, -3, 0)
@@ -351,7 +351,7 @@ def test_bw_mode_shows_a_grey_preview(make_window, gui_env):
     gui_env.configured = "VC.local"
     gui_env.query_result = PrinterInfo("Wedge", 25, 4000, 5000, "IDLE", modes=ALL_MODES)
     win = make_window(settings={"printers": {"vc500w": {"mode": "bw"}}})
-    win.change(background="#ff0000")
+    win.document.change(background="#ff0000")
     render_now(win)
     assert win.print_flow.mode == "bw"
     png = win.preview.picture.get_paintable().save_to_png_bytes().get_data()
@@ -368,10 +368,10 @@ def test_bw_mode_shows_a_grey_preview(make_window, gui_env):
 
 
 def test_too_long_label_is_reported(window):
-    window.change(auto_length=False, length_mm=600)
+    window.document.change(auto_length=False, length_mm=600)
     render_now(window)
     assert "Too long for this printer: at most 431.8 mm" in window.preview.status.get_text()
-    window.change(length_mm=400)
+    window.document.change(length_mm=400)
     render_now(window)
     assert "Too long" not in window.preview.status.get_text()
 
@@ -423,7 +423,7 @@ def test_a_print_that_cannot_begin_does_not_stay_busy(ready, gui_env, monkeypatc
 
     real = threading.Thread.start
     if what == "counter":
-        monkeypatch.setattr(ready, "sync_counter", broken)
+        monkeypatch.setattr(ready.document, "sync_counter", broken)
     else:
         monkeypatch.setattr(
             threading.Thread,
@@ -477,7 +477,7 @@ def test_mono_printer(make_window, mono, gui_env):
     assert names[0] == "Brother VC-500W" and "Fake Mono 200" in names
     model.set_selected(names.index("Fake Mono 200"))
     assert win.label.printer == "fake-mono" and win.backend is mono
-    assert win.label.tape_mm == 24 and win.dirty  # nearest width the printer has
+    assert win.label.tape_mm == 24 and win.document.dirty  # nearest width the printer has
     tape = win.label_group.tape_row.get_model()
     assert [tape.get_string(i) for i in range(tape.get_n_items())] == ["12 mm", "24 mm"]
     # no host for this printer yet: searched, found and remembered for it alone
@@ -492,7 +492,7 @@ def test_mono_printer(make_window, mono, gui_env):
     png = win.preview.picture.get_paintable().save_to_png_bytes().get_data()
     assert _colours(Image.open(io.BytesIO(png))) <= {(0, 0, 0), (255, 255, 255)}
 
-    win.change(tape_mm=12)
+    win.document.change(tape_mm=12)
     render_now(win)
     win.print_flow.on_print()
     box = win.last_dialog.get_extra_child()
@@ -506,7 +506,7 @@ def test_mono_printer(make_window, mono, gui_env):
     assert _colours(image) <= {(0, 0, 0), (255, 255, 255)}
     assert image.height == mm_to_px(12, 203)
 
-    win.dirty = False
+    win.document.dirty = False
     win.files.new()  # a new label stays with this printer
     assert win.label.printer == "fake-mono" and win.label.tape_mm == 12
     win.printer.info = None

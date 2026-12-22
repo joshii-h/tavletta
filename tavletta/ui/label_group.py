@@ -19,10 +19,16 @@ from tavletta.model import (  # noqa: E402
     MIN_SIZE_MM,
     MIN_TAPE_LENGTH_MM,
     Label,
+    SheetChoice,
 )
-from tavletta.sheets import find  # noqa: E402
+from tavletta.sheets import Sheet, find  # noqa: E402
 from tavletta.texts import align_items, border_style_items, orientation_items, print_on_items  # noqa: E402
-from tavletta.ui.sheets import positions_text, sheet_summary  # noqa: E402
+from tavletta.ui.sheets import (  # noqa: E402
+    PositionsDialog,
+    SheetChooser,
+    positions_text,
+    sheet_summary,
+)
 from tavletta.ui.widgets import (  # noqa: E402
     color_button,
     combo_row,
@@ -66,7 +72,7 @@ class LabelGroup(Adw.PreferencesGroup):
 
     def __init__(self, window: Window):
         super().__init__(title=_("Label"))
-        self.window = window
+        self.window, self.document = window, window.document
         self._sizes: dict[str, tuple[float, float]] = {}  # preset key: (width, height)
         self._size_keys: list[str] = []  # the size row's entries
         self._syncing = False
@@ -93,21 +99,21 @@ class LabelGroup(Adw.PreferencesGroup):
         self.tape_row = combo_row(
             _("Tape width"),
             widths,
-            _tape_key(window.label.tape_mm),
-            lambda v: window.change(tape_mm=_tape_width(v)),
+            _tape_key(self.document.label.tape_mm),
+            lambda v: self.document.change(tape_mm=_tape_width(v)),
         )
         self.add(self.tape_row)
         self._add_length_rows()
 
     def _add_spacing_rows(self) -> None:
-        window, lab = self.window, self.window.label
+        lab = self.document.label
         self.add(
             self._length_row(
                 _("Spacing"),
                 lab.margin_mm,
                 *LIMITS[Label]["margin_mm"],
                 0.5,
-                lambda v: window.change(margin_mm=v),
+                lambda v: self.document.change(margin_mm=v),
                 _("%(unit)s at the ends and between elements"),
             )
         )
@@ -117,15 +123,15 @@ class LabelGroup(Adw.PreferencesGroup):
                 lab.edge_mm,
                 *LIMITS[Label]["edge_mm"],
                 0.5,
-                lambda v: window.change(edge_mm=v),
+                lambda v: self.document.change(edge_mm=v),
                 _("extra %(unit)s along the tape edges"),
             )
         )
 
     def _add_background_rows(self) -> None:
-        window, lab = self.window, self.window.label
+        window, lab = self.window, self.document.label
         bg = Adw.ActionRow(title=_("Background colour"))
-        bg.add_suffix(color_button(lab.background, lambda v: window.change(background=v)))
+        bg.add_suffix(color_button(lab.background, lambda v: self.document.change(background=v)))
         self.add(bg)
 
         bg_image = Adw.ActionRow(title=_("Background image"))
@@ -135,22 +141,26 @@ class LabelGroup(Adw.PreferencesGroup):
             flat_button(
                 "document-open-symbolic",
                 _("Choose image"),
-                lambda: window.files.choose_image(window.set_background_image),
+                lambda: window.files.choose_image(self._set_background_image),
             )
         )
         if lab.background_image:
             bg_image.add_suffix(
                 flat_button(
-                    "edit-clear-symbolic", _("Remove"), lambda: window.set_background_image(None)
+                    "edit-clear-symbolic", _("Remove"), lambda: self._set_background_image(None)
                 )
             )
         self.add(bg_image)
 
+    def _set_background_image(self, image) -> None:
+        self.document.label.background_image = image
+        self.document.changed(rows=True)
+
     def _add_border_row(self) -> None:
-        window, lab = self.window, self.window.label
+        lab = self.document.label
 
         def set_width(value: float) -> None:
-            window.change(border_mm=value)
+            self.document.change(border_mm=value)
             self._show_border_style(shape)
 
         border = self._length_row(
@@ -161,7 +171,9 @@ class LabelGroup(Adw.PreferencesGroup):
             set_width,
             _("%(unit)s, 0 = none"),
         )
-        border.add_suffix(color_button(lab.border_color, lambda v: window.change(border_color=v)))
+        border.add_suffix(
+            color_button(lab.border_color, lambda v: self.document.change(border_color=v))
+        )
         self.add(border)
         shape = expander(_("Border style"), _("Corners, line and distance from the edge"))
         shape.add_row(
@@ -170,7 +182,7 @@ class LabelGroup(Adw.PreferencesGroup):
                 lab.border_radius_mm,
                 *LIMITS[Label]["border_radius_mm"],
                 0.5,
-                lambda v: window.change(border_radius_mm=v),
+                lambda v: self.document.change(border_radius_mm=v),
             )
         )
         shape.add_row(
@@ -178,7 +190,7 @@ class LabelGroup(Adw.PreferencesGroup):
                 _("Line style"),
                 border_style_items(),
                 lab.border_style,
-                lambda v: window.change(border_style=v),
+                lambda v: self.document.change(border_style=v),
             )
         )
         shape.add_row(
@@ -187,7 +199,7 @@ class LabelGroup(Adw.PreferencesGroup):
                 lab.border_inset_mm,
                 *LIMITS[Label]["border_inset_mm"],
                 0.5,
-                lambda v: window.change(border_inset_mm=v),
+                lambda v: self.document.change(border_inset_mm=v),
                 _("extra %(unit)s inside the safety margin"),
             )
         )
@@ -196,7 +208,7 @@ class LabelGroup(Adw.PreferencesGroup):
 
     def _show_border_style(self, shape: Adw.ExpanderRow) -> None:
         """The border's shape does nothing without a border: off, and why."""
-        has_border = self.window.label.border_mm > 0
+        has_border = self.document.label.border_mm > 0
         shape.set_sensitive(has_border)
         shape.set_subtitle(
             _("Corners, line and distance from the edge")
@@ -207,7 +219,7 @@ class LabelGroup(Adw.PreferencesGroup):
     def _add_length_rows(self) -> None:
         """Length, automatic length and alignment: only for endless tape."""
         window = self.window
-        lab, caps = window.label, window.backend.capabilities
+        lab, caps = self.document.label, window.backend.capabilities
         auto = Adw.SwitchRow(title=_("Automatic length"), subtitle=_("As long as the content"))
         auto.set_active(lab.auto_length)
         self.add(auto)
@@ -217,19 +229,26 @@ class LabelGroup(Adw.PreferencesGroup):
         # a file made for another printer: show and keep the same value
         lab.length_mm = min(max(lab.length_mm, lower), upper)
         length = self._length_row(
-            _("Length"), lab.length_mm, lower, upper, 1, lambda v: window.change(length_mm=v)
+            _("Length"),
+            lab.length_mm,
+            lower,
+            upper,
+            1,
+            lambda v: self.document.change(length_mm=v),
         )
         align = combo_row(
-            _("Alignment"), align_items(), lab.align, lambda v: window.change(align=v)
+            _("Alignment"), align_items(), lab.align, lambda v: self.document.change(align=v)
         )
         for row in (length, align):
             auto.bind_property("active", row, "sensitive", INVERTED)
             self.add(row)
-        auto.connect("notify::active", lambda r, _p: window.change(auto_length=r.get_active()))
+        auto.connect(
+            "notify::active", lambda r, _p: self.document.change(auto_length=r.get_active())
+        )
 
     def _size_key(self) -> str:
         """The preset matching the label, else CUSTOM_SIZE."""
-        width, height = self.window.label.media_size()
+        width, height = self.document.label.media_size()
         for size in self.window.backend.capabilities.label_sizes:
             if (
                 abs(size.width_mm - width) < SAME_SIZE_MM
@@ -242,7 +261,7 @@ class LabelGroup(Adw.PreferencesGroup):
         """Die-cut labels: size (preset or by hand), gap, orientation, alignment;
         on a page printer a single label or a label sheet."""
         window = self.window
-        lab, caps = window.label, window.backend.capabilities
+        lab, caps = self.document.label, window.backend.capabilities
         if caps.pages:
             current = "sheet" if lab.sheet else "page"
             self.add(combo_row(_("Print on"), print_on_items(), current, self._on_print_on))
@@ -251,7 +270,9 @@ class LabelGroup(Adw.PreferencesGroup):
         else:
             self._add_preset_rows(caps)
         self.add(
-            combo_row(_("Alignment"), align_items(), lab.align, lambda v: window.change(align=v))
+            combo_row(
+                _("Alignment"), align_items(), lab.align, lambda v: self.document.change(align=v)
+            )
         )
 
     def _add_preset_rows(self, caps) -> None:
@@ -272,22 +293,57 @@ class LabelGroup(Adw.PreferencesGroup):
     # --- label sheets ------------------------------------------------------------------
 
     def _on_print_on(self, key: str) -> None:
-        window = self.window
-        if (key == "sheet") == (window.label.sheet is not None):
+        if (key == "sheet") == (self.document.label.sheet is not None):
             return
         if key == "page":
-            window.set_sheet(None)
+            self.document.set_sheet(None)
         else:
             # idle: the combo row's popover closes first; the sidebar is rebuilt
-            GLib.idle_add(self._choose_sheet)
+            GLib.idle_add(self.choose_sheet)
 
-    def _choose_sheet(self) -> bool:
-        self.window.choose_sheet()
+    def choose_sheet(self) -> bool:
+        """The sheet chooser; back to the last sheet without asking when
+        "Label sheet" is chosen again."""
+        document, window = self.document, self.window
+        current, last = document.label.sheet, document.last_sheet
+        if current is None and last and find(last.id):
+            document.set_sheet(last)
+            return False
+        chosen = []
+
+        def then(sheet: Sheet) -> None:
+            chosen.append(sheet)
+            rotated = bool(current and current.rotated)
+            same = current is not None and current.id == sheet.id
+            positions = current.positions if same and current else list(range(sheet.count))
+            document.set_sheet(SheetChoice(sheet.id, positions, rotated))
+
+        def closed(_dialog) -> None:
+            if not chosen and not document.label.sheet:
+                window.rebuild_sidebar()  # "Print on" back to a single label
+
+        chooser = SheetChooser(window, then, find(current.id) if current else None)
+        chooser.dialog.connect("closed", closed)
+        chooser.present()
         return False
+
+    def choose_positions(self) -> None:
+        document = self.document
+        sheet, choice = document.sheet, document.label.sheet
+        if not sheet or not choice:
+            return
+
+        def then(positions: list[int]) -> None:
+            choice.positions = positions
+            document.changed(rows=True)
+
+        margins = self.window.printer.sheet_margins()
+        sides = margins.sides() if margins else None
+        PositionsDialog(self.window, sheet, choice.positions, sides, then)
 
     def _add_sheet_rows(self) -> None:
         window = self.window
-        choice = window.label.sheet
+        choice = self.document.label.sheet
         assert choice
         sheet = find(choice.id)
         row = Adw.ActionRow(title=GLib.markup_escape_text(choice.id), activatable=True)
@@ -297,7 +353,7 @@ class LabelGroup(Adw.PreferencesGroup):
             else _("Not in the list of sheets of this version")
         )
         row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-        row.connect("activated", lambda _r: window.choose_sheet())
+        row.connect("activated", lambda _r: self.choose_sheet())
         self.sheet_row = row
         self.add(row)
         if not sheet:
@@ -308,18 +364,20 @@ class LabelGroup(Adw.PreferencesGroup):
             activatable=True,
         )
         positions.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-        positions.connect("activated", lambda _r: window.choose_positions())
+        positions.connect("activated", lambda _r: self.choose_positions())
         self.positions_row = positions
         self.add(positions)
         turned = Adw.SwitchRow(
             title=_("Turn the content"), subtitle=_("Read the label from its side")
         )
         turned.set_active(choice.rotated)
-        turned.connect("notify::active", lambda r, _p: window.set_sheet_rotated(r.get_active()))
+        turned.connect(
+            "notify::active", lambda r, _p: self.document.set_sheet_rotated(r.get_active())
+        )
         self.add(turned)
 
     def _add_width_height(self, caps) -> None:
-        width, height = self.window.label.media_size()
+        width, height = self.document.label.media_size()
         max_width = caps.max_width_mm or MAX_SIZE_MM
         roll = not caps.pages  # a page has no roll to measure along
         self._width_row = self._length_row(
@@ -344,14 +402,14 @@ class LabelGroup(Adw.PreferencesGroup):
         self.add(self._height_row)
 
     def _add_roll_rows(self) -> None:
-        lab, window = self.window.label, self.window
+        lab = self.document.label
         self.add(
             self._length_row(
                 _("Gap"),
                 lab.gap_mm,
                 *LIMITS[Label]["gap_mm"],
                 0.5,
-                lambda v: window.change(gap_mm=v),
+                lambda v: self.document.change(gap_mm=v),
                 _("%(unit)s between two labels on the roll"),
             )
         )
@@ -364,24 +422,24 @@ class LabelGroup(Adw.PreferencesGroup):
     def _on_size_preset(self, key: str) -> None:
         if key == CUSTOM_SIZE or key == self._size_key():
             return
-        self.window.label.set_media_size(*self._sizes[key])
+        self.document.label.set_media_size(*self._sizes[key])
         self._show_media_size()
-        self.window.mark_changed()
+        self.document.changed()
 
     def _on_media_size(self, width: float | None = None, height: float | None = None) -> None:
         if self._syncing:
             return
-        old_width, old_height = self.window.label.media_size()
+        old_width, old_height = self.document.label.media_size()
         new = (old_width if width is None else width, old_height if height is None else height)
-        self.window.label.set_media_size(*new)
+        self.document.label.set_media_size(*new)
         index = self._size_keys.index(self._size_key())
         if self._size_row.get_selected() != index:
             self._size_row.set_selected(index)
-        self.window.mark_changed("label:media_size")  # spinning on: one step of undo
+        self.document.changed("label:media_size")  # spinning on: one step of undo
 
     def _show_media_size(self) -> None:
         """Width and height rows after the size was chosen from the list."""
-        width, height = self.window.label.media_size()
+        width, height = self.document.label.media_size()
         self._syncing = True  # rounding to the shown digits must not change the model
         try:
             for row, mm in ((self._width_row, width), (self._height_row, height)):
@@ -390,5 +448,5 @@ class LabelGroup(Adw.PreferencesGroup):
             self._syncing = False
 
     def _on_orientation(self, orientation: str) -> None:
-        self.window.label.set_orientation(orientation)
-        self.window.mark_changed()
+        self.document.label.set_orientation(orientation)
+        self.document.changed()

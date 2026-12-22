@@ -130,7 +130,7 @@ def stop_window_threads(windows) -> None:
     for win in windows:  # and the preview's thread, after its render
         win.preview_worker.stop()
     for win in windows:
-        win.dirty = False
+        win.document.dirty = False
         win.print_flow.busy = False
         cancel_pending_render(win)
         win.destroy()
