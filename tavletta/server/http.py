@@ -32,6 +32,7 @@ import ipaddress
 import json
 import logging
 import re
+import select
 import socket
 import threading
 import time
@@ -485,6 +486,15 @@ class Handler(BaseHTTPRequestHandler):
         self.server.reaper.done(self.connection)
         with contextlib.suppress(OSError):
             self.connection.settimeout(ANSWER_SECONDS)
+
+    def _gone(self) -> bool:
+        """Whether the client closed the connection while it is answered."""
+        readable = select.poll()  # recv alone would wait for the socket's timeout
+        readable.register(self.connection, select.POLLIN)
+        try:
+            return bool(readable.poll(0)) and self.connection.recv(1, socket.MSG_PEEK) == b""
+        except OSError:  # a reset
+            return True
 
     def client(self) -> str:
         """The client's address; behind a trusted proxy the last address in
@@ -1005,7 +1015,7 @@ class Handler(BaseHTTPRequestHandler):
             large = len(body) > LARGE_BODY
             slot = self.server.service.render_slot() if large else self._parsing(body)
             with slot:
-                reply = transport.post(headers, body, self.caller)
+                reply = transport.post(headers, body, self.caller, self._gone)
         elif method == "DELETE":
             reply = transport.delete(headers, self.caller)
         else:

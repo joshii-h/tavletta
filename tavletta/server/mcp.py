@@ -71,9 +71,9 @@ SESSION_SECONDS = 3600.0  # an HTTP session unused this long ends
 DEFAULT_WAIT = 10.0  # seconds print_label waits for its job, unless told
 
 
-# set while a tools/call runs: notifications/cancelled for it sets the event,
-# and print_label and job_status stop waiting (the job itself goes on)
-_CANCEL: ContextVar[threading.Event | None] = ContextVar("mcp_cancel", default=None)
+# set while a tools/call runs: whether its client canceled it. print_label and
+# job_status stop waiting then (the job itself goes on)
+_CANCELED: ContextVar[Callable[[], bool]] = ContextVar("mcp_canceled", default=lambda: False)
 
 
 class RpcError(Exception):
@@ -347,10 +347,15 @@ class Mcp:
         }
 
     def handle(
-        self, message: object, session: Session | None = None, caller: Caller = LOCAL
+        self,
+        message: object,
+        session: Session | None = None,
+        caller: Caller = LOCAL,
+        gone: Callable[[], bool] = lambda: False,
     ) -> dict | None:
         """The answer to one JSON-RPC message; None for a notification or
-        a response (the server sends no requests, so they are ignored)."""
+        a response (the server sends no requests, so they are ignored).
+        A request is canceled by notifications/cancelled, or once gone()."""
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
             return _error(None, RpcError(INVALID_REQUEST, "Invalid Request"))
         if "method" not in message:
@@ -365,14 +370,14 @@ class Mcp:
         cancel = threading.Event()
         with self._calls_lock:
             self._calls[(scope, ident)] = cancel
-        token = _CANCEL.set(cancel)
+        token = _CANCELED.set(lambda: cancel.is_set() or gone())
         try:
             result = self.result(message, session, caller)
             return {"jsonrpc": "2.0", "id": ident, "result": result}
         except RpcError as e:
             return _error(ident, e)
         finally:
-            _CANCEL.reset(token)
+            _CANCELED.reset(token)
             with self._calls_lock:
                 self._calls.pop((scope, ident), None)
 
@@ -493,9 +498,9 @@ class Mcp:
 def _wait(job, seconds: float) -> None:
     """Wait for a job to finish, at most `seconds`, or until the client
     cancels the request."""
-    cancel = _CANCEL.get()
+    canceled = _CANCELED.get()
     deadline = time.monotonic() + seconds
-    while not job.done.is_set() and not (cancel and cancel.is_set()):
+    while not job.done.is_set() and not canceled():
         left = deadline - time.monotonic()
         if left <= 0:
             return
@@ -610,7 +615,14 @@ class HttpTransport:
         self._sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
 
-    def post(self, headers: Mapping[str, str], body: bytes, caller: Caller = LOCAL) -> Reply:
+    def post(
+        self,
+        headers: Mapping[str, str],
+        body: bytes,
+        caller: Caller = LOCAL,
+        gone: Callable[[], bool] = lambda: False,
+    ) -> Reply:
+        """gone(): whether the client closed its connection."""
         if not _accepts_json(headers.get("accept")):
             return Reply(406, _error(None, RpcError(INVALID_REQUEST, "Accept application/json")))
         try:
@@ -622,19 +634,28 @@ class HttpTransport:
         params = message.get("params")
         meta = params.get("_meta") if isinstance(params, dict) else None
         if isinstance(meta, dict) and VERSION_KEY in meta:
-            return self._modern(headers, message, meta, caller)
+            return self._modern(headers, message, meta, caller, gone)
         return self._legacy(headers, message, caller)
 
     def _modern(
-        self, headers: Mapping[str, str], message: dict, meta: dict, caller: Caller
+        self,
+        headers: Mapping[str, str],
+        message: dict,
+        meta: dict,
+        caller: Caller,
+        gone: Callable[[], bool],
     ) -> Reply:
+        """Stateless: a client cancels a request by closing its connection.
+        notifications/cancelled is accepted and does nothing, as the
+        specification has it: without a session, the id in it could be
+        that of another client with the same token."""
         if "id" not in message:
             return Reply(202)
         mismatch = _header_mismatch(headers, message, meta)
         if mismatch:
             error = RpcError(HEADER_MISMATCH, "Header mismatch: " + mismatch)
             return Reply(400, _error(message.get("id"), error))
-        answer = self.mcp.handle(message, caller=caller)
+        answer = self.mcp.handle(message, caller=caller, gone=gone)
         return Reply(_status(answer), answer)
 
     def _legacy(self, headers: Mapping[str, str], message: dict, caller: Caller) -> Reply:

@@ -328,9 +328,9 @@ def test_large_mcp_bodies_are_parsed_in_a_render_slot(make_server, monkeypatch):
 
     real = mcp_module.HttpTransport.post
 
-    def post(self, headers, body, caller):
+    def post(self, headers, body, caller, gone):
         held.append(getattr(server.service._held, "count", 0))
-        return real(self, headers, body, caller)
+        return real(self, headers, body, caller, gone)
 
     monkeypatch.setattr(mcp_module.HttpTransport, "post", post)
     call(base, "POST", "/mcp", body=request("initialize", {}), headers=ACCEPT)

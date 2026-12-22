@@ -23,7 +23,7 @@ from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
 from tavletta.server import service as service_module
 from tavletta.server.config import load_printers
-from tavletta.server.mcp import Mcp
+from tavletta.server.mcp import CAPABILITIES_KEY, MODERN, VERSION_KEY, Mcp
 from tavletta.server.paths import LabelsDir
 from tavletta.server.service import (
     Service,
@@ -267,6 +267,44 @@ def test_a_row_without_data_rows_is_refused(api):
     assert status == 200  # the label itself is the first
     status, _r, answer = call(api.base, "POST", "/api/v1/preview", body={"label": "box", "row": 2})
     assert (status, answer["error"]["code"]) == (400, "invalid_field")
+
+
+# --- B23: cancelling a request of the modern protocol over HTTP ----------------------------------
+
+
+def _modern(name, **arguments):
+    meta = {VERSION_KEY: MODERN[0], CAPABILITIES_KEY: {}}
+    params = {"name": name, "arguments": arguments, "_meta": meta}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
+    headers = {
+        "Content-Type": "application/json",
+        "MCP-Protocol-Version": MODERN[0],
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": name,
+    }
+    return json.dumps(body).encode(), headers
+
+
+def test_a_client_that_goes_away_ends_the_wait(api, server_env):
+    held = threading.Event()
+    real = server_env.printer.print_label
+    server_env.printer.print_label = lambda *a, **k: held.wait(20) and None or real(*a, **k)
+    try:
+        url = urlsplit(api.base)
+        connection = http.client.HTTPConnection(url.hostname, url.port, timeout=20)
+        body, headers = _modern("print_label", label="box", wait=20)
+        connection.request("POST", "/mcp", body=body, headers=headers)
+        slots = api.server.requests
+        wait_for(lambda: slots._value < server_http.MAX_CONNECTIONS and api.service.jobs._jobs)
+        time.sleep(0.2)
+        assert slots._value < server_http.MAX_CONNECTIONS  # it waits for the job
+        connection.close()
+        wait_for(lambda: slots._value == server_http.MAX_CONNECTIONS, timeout=3)
+        job = next(iter(api.service.jobs._jobs.values()))
+        assert not job.done.is_set() and not job.stop.is_set()  # the job goes on
+    finally:
+        held.set()
+        del server_env.printer.print_label
 
 
 # --- B24, B25: the workers of the queue ---------------------------------------------------------

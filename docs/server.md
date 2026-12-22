@@ -758,9 +758,12 @@ Protocol (`tavletta/server/mcp.py`, no dependency):
   version if supported, else `2025-11-25`). `2025-03-26` is not offered:
   it needs JSON-RPC batches.
 - `ping`, `tools/list`, `tools/call`; `notifications/initialized` is
-  accepted, `notifications/cancelled` ends the wait of `print_label` or
-  `job_status` (the job goes on; `cancel_job` stops it). No resources,
-  prompts or sampling.
+  accepted. A request canceled ends the wait of `print_label` or
+  `job_status` (the job goes on; `cancel_job` stops it): by
+  `notifications/cancelled` over stdio and in a session of the handshake
+  versions, over HTTP with `2026-07-28` by closing the connection, as
+  that version has it (a notification names no session, so it is accepted
+  and does nothing there). No resources, prompts or sampling.
 - **stdio** (`tavletta mcp`): one JSON message per line; logs on stderr,
   stdout carries nothing else. Tool calls run in up to four threads.
 - **Streamable HTTP** (`tavletta serve --mcp`, `/mcp`): POST answers with
