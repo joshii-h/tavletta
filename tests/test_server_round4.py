@@ -140,7 +140,6 @@ def test_idle_workers_make_room_for_a_new_printer(monkeypatch):
     for key in ("a", "b"):
         job = queue.submit(jobs_module.PrintJob("p", key, "", 1, lambda job: None, key=key))
         assert job.done.wait(5)
-    time.sleep(0.05)
     third = queue.submit(jobs_module.PrintJob("p", "c", "", 1, lambda job: None, key="c"))
     assert third.done.wait(5)
     assert ("p", "a") not in queue._queues  # the one idle longest went

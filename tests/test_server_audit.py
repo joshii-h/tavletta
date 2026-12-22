@@ -8,6 +8,7 @@ import http.client
 import json
 import logging
 import socket
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,6 +20,7 @@ from test_server_config import write
 
 from tavletta.model import Label, TextElement
 from tavletta.server import http as server_http
+from tavletta.server import jobs as jobs_module
 from tavletta.server.config import load_printers
 from tavletta.server.paths import LabelsDir
 from tavletta.server.service import (
@@ -263,6 +265,49 @@ def test_a_row_without_data_rows_is_refused(api):
     assert status == 200  # the label itself is the first
     status, _r, answer = call(api.base, "POST", "/api/v1/preview", body={"label": "box", "row": 2})
     assert (status, answer["error"]["code"]) == (400, "invalid_field")
+
+
+# --- B24, B25: the workers of the queue ---------------------------------------------------------
+
+
+def _job(run, key="k"):
+    return jobs_module.PrintJob("p", key, "", 1, run, key=key)
+
+
+def test_a_failure_that_cannot_be_told_ends_the_job_only(caplog):
+    def broken(_job, _error):
+        raise RuntimeError("no settings")
+
+    def boom(_job):
+        raise ValueError("boom")
+
+    jobs = jobs_module.JobQueue(broken)
+    job = jobs.submit(_job(boom))
+    assert job.done.wait(5)
+    assert job.state == "failed" and job.to_dict()["error"]["code"] == "internal"
+    after = jobs.submit(_job(lambda job: None))
+    assert after.done.wait(5) and after.state == "done"
+    jobs.close(timeout=5)
+
+
+def test_a_done_job_no_longer_counts(monkeypatch):
+    monkeypatch.setattr(jobs_module, "MAX_QUEUES", 1)
+    jobs = jobs_module.JobQueue(lambda job, error: None)
+    seen = []
+
+    class Done(threading.Event):
+        def set(self):  # what a request waiting for the job finds at the earliest
+            seen.append(dict(jobs._load))
+            super().set()
+
+    job = _job(lambda job: None)
+    job.done = Done()
+    jobs.submit(job)
+    assert job.done.wait(5) and seen == [{("p", "k"): 0}]
+    for n in range(100):
+        job = jobs.submit(_job(lambda job: None, key=str(n)))
+        assert job.done.wait(5)  # and at once room for the next printer: no QueueFull
+    jobs.close(timeout=5)
 
 
 # --- B42: the thread that ends slow connections ---------------------------------------------------

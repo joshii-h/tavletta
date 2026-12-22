@@ -698,7 +698,7 @@ SCHEMAS: dict[str, Any] = {
             "error": {
                 "oneOf": [{"type": "null"}, _ref("Warning")],
                 "description": "Why it failed: printer_<code>, counter_not_saved, "
-                "label_locked or prepare_failed.",
+                "label_locked, prepare_failed or internal.",
             },
             "remark": {
                 "type": ["string", "null"],
@@ -1383,6 +1383,7 @@ JOB_ERROR_CODES: tuple[tuple[str, str], ...] = (
     ("counter_not_saved", "Printed, but the next counter value could not be saved."),
     ("label_locked", "Another print held the label file too long."),
     ("prepare_failed", "The label could not be prepared for the printer."),
+    ("internal", "An error of the server; it is logged."),
 )
 
 

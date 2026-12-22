@@ -23,6 +23,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from tavletta.ui.i18n import _
+
 log = logging.getLogger(__name__)
 
 QUEUED, PRINTING, DONE, FAILED, CANCELED = "queued", "printing", "done", "failed", "canceled"
@@ -279,20 +281,29 @@ class JobQueue:
                 if not skip:
                     job.state = PRINTING
                     job.started = _now()
+            state = FAILED
             try:
                 if not skip:
-                    self._run(job)
+                    state = self._run(job)
             finally:
                 with self._lock:
+                    # before the job is done: who waited for it may ask for
+                    # another printer at once, which this one makes room for
                     self._load[key] = self._load.get(key, 1) - 1
                     self._used[key] = time.monotonic()
+                    if not skip:
+                        job.finish(state)
 
-    def _run(self, job: PrintJob) -> None:
+    def _run(self, job: PrintJob) -> str:
+        """Print the job; the state it ends in."""
         try:
             assert job.run is not None
             job.remark = job.run(job)
         except Exception as e:  # noqa: BLE001 - every problem fails the job, not the worker
-            self._fail(job, e)
-            job.finish(FAILED)
-            return
-        job.finish(CANCELED if job.stop.is_set() and job.printed < job.total else DONE)
+            try:
+                self._fail(job, e)
+            except Exception:  # noqa: BLE001 - nor does one while telling what went wrong
+                log.exception("job %s failed, and so did telling why", job.id)
+                job.failure = Failure("internal", lambda: _("Internal error"))
+            return FAILED
+        return CANCELED if job.stop.is_set() and job.printed < job.total else DONE
