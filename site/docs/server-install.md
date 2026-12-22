@@ -54,9 +54,9 @@ through it over the network. What the server does and how programs use it:
 ```sh
 sudo git clone https://git.joshuahirsig.xyz/joshii/tavletta.git /opt/tavletta
 cd /opt/tavletta
-sudo git checkout v1.2.2      # the release to run: git tag lists them
+sudo git checkout v1.3.0      # the release to run: git tag lists them
 cd packaging/docker
-sudo docker compose pull      # ghcr.io/joshii-h/tavletta:1.2, for x86-64 and ARM64
+sudo docker compose pull      # ghcr.io/joshii-h/tavletta:1.3, for x86-64 and ARM64
 ```
 
 The image (about 230 MB), built and tested by the project's CI and
@@ -148,7 +148,7 @@ file keeps only its hash.
 
 ```sh
 sudo docker run --rm --user 1000:1000 -v ./config:/config --entrypoint tavletta \
-    ghcr.io/joshii-h/tavletta:1.2 token new inventory-tool --role print --printer it-cab \
+    ghcr.io/joshii-h/tavletta:1.3 token new inventory-tool --role print --printer it-cab \
     --description "Inventory tool" \
     --tokens /config/tokens.toml --printers /config/printers.toml
 ```
@@ -191,7 +191,7 @@ curl http://127.0.0.1:8790/api/v1/health
 ```
 
 ```text
-{"status": "ok", "version": "1.2.2"}
+{"status": "ok", "version": "1.3.0"}
 ```
 
 - The container restarts by itself after a crash or a reboot.
@@ -250,7 +250,7 @@ and label contents are never logged.
 ```sh
 cd /opt/tavletta
 sudo git fetch --tags
-sudo git checkout v1.2.2         # the new release
+sudo git checkout v1.3.0         # the new release
 cd packaging/docker
 sudo docker compose pull
 sudo docker compose up -d
@@ -272,7 +272,7 @@ image can be pulled again at any time.
 ```sh
 cd /opt/tavletta/packaging/docker
 sudo docker compose down
-sudo docker image rm ghcr.io/joshii-h/tavletta:1.2
+sudo docker image rm ghcr.io/joshii-h/tavletta:1.3
 sudo rm -r /opt/tavletta     # also deletes config, labels and fonts
 ```
 
@@ -306,7 +306,7 @@ system's PyGObject:
 
 ```sh
 sudo python3 -m venv --system-site-packages /opt/tavletta
-sudo /opt/tavletta/bin/pip install "git+https://git.joshuahirsig.xyz/joshii/tavletta.git@v1.2.2"
+sudo /opt/tavletta/bin/pip install "git+https://git.joshuahirsig.xyz/joshii/tavletta.git@v1.3.0"
 /opt/tavletta/bin/tavletta --version
 ```
 
@@ -343,7 +343,7 @@ capabilities, 1 GB memory):
 
 ```sh
 sudo curl -fsSLo /etc/systemd/system/tavletta-server.service \
-    https://git.joshuahirsig.xyz/joshii/tavletta/raw/tag/v1.2.2/packaging/systemd/tavletta-server.service
+    https://git.joshuahirsig.xyz/joshii/tavletta/raw/tag/v1.3.0/packaging/systemd/tavletta-server.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now tavletta-server
 systemctl status tavletta-server
@@ -382,9 +382,9 @@ SupplementaryGroups=lp dialout
 ### Updating { #native-update }
 
 ```sh
-sudo /opt/tavletta/bin/pip install --upgrade "git+https://git.joshuahirsig.xyz/joshii/tavletta.git@v1.2.2"
+sudo /opt/tavletta/bin/pip install --upgrade "git+https://git.joshuahirsig.xyz/joshii/tavletta.git@v1.3.0"
 sudo curl -fsSLo /etc/systemd/system/tavletta-server.service \
-    https://git.joshuahirsig.xyz/joshii/tavletta/raw/tag/v1.2.2/packaging/systemd/tavletta-server.service
+    https://git.joshuahirsig.xyz/joshii/tavletta/raw/tag/v1.3.0/packaging/systemd/tavletta-server.service
 sudo systemctl daemon-reload
 sudo systemctl restart tavletta-server
 ```

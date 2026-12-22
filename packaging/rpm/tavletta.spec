@@ -1,7 +1,7 @@
 %global app_id xyz.joshuahirsig.Tavletta
 
 Name:           tavletta
-Version:        1.2.2
+Version:        1.3.0
 Release:        1%{?dist}
 Summary:        Design and print labels on label printers
 
@@ -166,6 +166,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{app_id}.meta
 
 
 %changelog
+* Tue Dec 22 2026 Joshua Hirsig <tavletta@joshuahirsig.xyz> - 1.3.0-1
+- New upstream release: fixes in the print server, a Zebra printer's chosen
+  resolution applies, sizes and plurals shown correctly, internal
+  restructuring
+
 * Wed Nov 25 2026 Joshua Hirsig <tavletta@joshuahirsig.xyz> - 1.2.2-1
 - New upstream release: help opens the documentation in all 27 of its
   languages; the web page and the description in every language
