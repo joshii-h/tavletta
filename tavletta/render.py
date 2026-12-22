@@ -828,7 +828,10 @@ def _problems(*fits: _Fit) -> tuple[str, ...]:
 
 @dataclass(frozen=True, eq=False)
 class CodePart:
-    """A drawn code: its image, and what placing and checking it needs."""
+    """A drawn code: its image, and what placing and checking it needs.
+    The other elements are plain images; two notes for later steps go with
+    them in image.info: "redraw" (_resize(): the same at another size) and
+    "size_px" (the size a text got, freelayout.adopt())."""
 
     image: Image.Image
     module: int  # pixels a module takes

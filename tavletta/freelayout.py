@@ -75,16 +75,20 @@ def dots(mm: float, dpi: float) -> int:
 
 
 class Part:
-    """An element drawn for the free layout: its image, the point of it
-    that goes to the element's position (anchor), and a code's CodePart."""
+    """An element drawn for the free layout, a code with what checking it
+    needs, and the point of its image that goes to the element's position
+    (anchor)."""
 
-    def __init__(
-        self,
-        image: Image.Image,
-        anchor: tuple[int, int] = (0, 0),
-        code: flow.CodePart | None = None,
-    ):
-        self.image, self.anchor, self.code = image, anchor, code
+    def __init__(self, drawn: Image.Image | flow.CodePart, anchor: tuple[int, int] = (0, 0)):
+        self.drawn, self.anchor = drawn, anchor
+
+    @property
+    def image(self) -> Image.Image:
+        return flow._image(self.drawn)
+
+    @property
+    def code(self) -> flow.CodePart | None:
+        return self.drawn if isinstance(self.drawn, flow.CodePart) else None
 
 
 def text_part(element: TextElement, dpi: float, inks: Inks) -> Part:
@@ -193,7 +197,7 @@ def _turned(code: flow.CodePart, box: Box, rotation: int) -> Part:
     if rotation in TURNS:
         box = turned_box(box, code.size, rotation)
         code = replace(code, image=code.image.transpose(TURNS[rotation]))
-    return Part(code.image, box[:2], code)
+    return Part(code, box[:2])
 
 
 def element_part(
@@ -216,7 +220,7 @@ def element_part(
     else:
         height = max(1, room[1])
     part = flow.render_element(element, height, dpi, max(1, room[0]), inks=inks)
-    return Part(flow._image(part))
+    return Part(part)
 
 
 # --- the label ------------------------------------------------------------------
