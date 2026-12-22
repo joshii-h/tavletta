@@ -117,7 +117,8 @@ def length_row(
         unit.to_display(upper_mm, digits),
         unit.step(step_mm),
         digits,
-        lambda v: on_change_mm(round(unit.from_display(v), 3)),
+        # a limit shown rounded may lie beyond it
+        lambda v: on_change_mm(min(max(round(unit.from_display(v), 3), lower_mm), upper_mm)),
         subtitle=(subtitle % {"unit": unit.symbol}) if subtitle else unit.symbol,
     )
 

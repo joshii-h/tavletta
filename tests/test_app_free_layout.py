@@ -125,6 +125,8 @@ def test_text_size_in_inches(make_window):
     assert size.get_digits() == 3
     size.set_value(0.25)
     assert freelayout.pt_to_mm(window.label.elements[0].size_pt) == pytest.approx(6.35)
+    size.set_value(size.get_adjustment().get_upper())  # shown rounded up: 4.167 in
+    assert 299.9 < window.label.elements[0].size_pt <= 300
 
 
 def test_weight_row(window):

@@ -175,6 +175,7 @@ class Document:
         """Another label, opened from path or new (None); unsaved: made of
         something that would be lost (a shipping label)."""
         self.label = label
+        self._fit_length()  # a file made for another printer
         self.number += 1
         self.adopts_tape = adopts_tape
         self.last_sheet = None  # another label: not its sheet
@@ -248,7 +249,15 @@ class Document:
         had on that one."""
         self._geometries[self.label.printer] = self.label.geometry()
         self.label.switch_printer(backend_id, self._geometries.get(backend_id))
+        self._fit_length()
         self.changed(rows=True)
+
+    def _fit_length(self) -> None:
+        """A length the printer model does not take as the nearest it does:
+        what the sidebar shows is what the label has, and a step of undo."""
+        if get_backend(self.label.printer).capabilities.continuous:
+            lower, upper = self.label.length_range()
+            self.label.length_mm = min(max(self.label.length_mm, lower), upper)
 
     @property
     def sheet(self) -> Sheet | None:

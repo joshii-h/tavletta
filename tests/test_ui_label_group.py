@@ -109,6 +109,9 @@ def test_length_row_converts(make_window, units, mm, step, value, digits, back):
     assert row.get_adjustment().get_step_increment() == win.unit.step(step)
     row.set_value(30.0)
     assert got == [back]
+    row = widgets.length_row(win.unit, "Test", 0, 0, 1.4, 0.1, got.append)
+    row.set_value(row.get_adjustment().get_upper())  # 0.06 in are 1.524 mm
+    assert got[-1] == 1.4
     assert widgets.length_row(win.unit, "Plain", 1, 0, 2, 1, got.append).get_subtitle() == units
 
 

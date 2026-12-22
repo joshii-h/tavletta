@@ -660,7 +660,39 @@ class Label:
         if caps.pages and self.orientation != "across":
             self.set_orientation("across")
 
+    def length_range(self) -> tuple[float, float]:
+        """The fixed lengths on endless tape its printer model takes, in
+        whole millimetres at the upper end."""
+        caps = _capabilities(self.printer)
+        lower = max(MIN_TAPE_LENGTH_MM, caps.min_length_mm)
+        return lower, float(math.floor(min(MAX_SIZE_MM, caps.max_length_mm or MAX_SIZE_MM)))
+
     # --- persistence -------------------------------------------------------
+
+    # reading and writing files is storage.py's; these names stay for scripts
+
+    @classmethod
+    def load(cls, path: str | Path) -> Label:
+        from tavletta.storage import load_label
+
+        return load_label(path)
+
+    def save(self, path: str | Path) -> None:
+        from tavletta.storage import save_label
+
+        save_label(self, path)
+
+    @staticmethod
+    def saved_counter(path: str | Path) -> int | None:
+        from tavletta.storage import saved_counter
+
+        return saved_counter(path)
+
+    @staticmethod
+    def store_counter(path: str | Path, counter_next: int) -> None:
+        from tavletta.storage import store_counter
+
+        store_counter(path, counter_next)
 
     def contents(self) -> list[str]:
         """Texts and code contents, in the order of the elements."""

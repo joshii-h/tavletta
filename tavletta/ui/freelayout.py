@@ -96,7 +96,8 @@ def fine_row(window: Window, title: str, mm: float, limits, on_change) -> Adw.Sp
         unit.to_display(limits[1], digits),
         unit.step(0.1),
         digits,
-        lambda v: on_change(round(unit.from_display(v), 4)),
+        # a limit shown rounded may lie beyond it
+        lambda v: on_change(min(max(round(unit.from_display(v), 4), limits[0]), limits[1])),
         subtitle=unit.symbol,
     )
 

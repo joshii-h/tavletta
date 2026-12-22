@@ -27,6 +27,19 @@ def told(document):
     return changes
 
 
+def test_a_length_the_printer_does_not_take_is_fitted_with_the_change(document):
+    """In the step of undo that switches the model, not after it."""
+    document.open(Label(printer="ptouch", length_mm=900, auto_length=False), None)
+    document.switch_printer("vc500w")
+    assert document.label.length_mm == 431
+    document.undo()
+    assert (document.label.printer, document.label.length_mm) == ("ptouch", 900)
+    document.redo()
+    assert (document.label.printer, document.label.length_mm) == ("vc500w", 431)
+    document.open(Label(length_mm=900, auto_length=False), None)
+    assert document.label.length_mm == 431 and not document.dirty
+
+
 def test_undo_and_redo_go_back_to_the_saved_step(document, told, tmp_path):
     document.change(margin_mm=1.0)
     document.change(margin_mm=2.0)  # spinning on: the same step

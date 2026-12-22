@@ -89,6 +89,15 @@ def test_a_planted_link_at_a_temporary_name_is_not_followed(tmp_path, monkeypatc
     assert load_label(path).tape_mm == 25
 
 
+def test_the_names_scripts_use_on_the_label(tmp_path):
+    path = tmp_path / "a.tavletta"
+    label = Label(counter_next=5, data_file=str(tmp_path / "rows.csv"))
+    label.save(path)
+    assert Label.load(path) == load_label(path) == label
+    Label.store_counter(path, 7)
+    assert Label.saved_counter(path) == saved_counter(path) == 7
+
+
 def test_store_counter_clamps_and_marks_the_version(tmp_path):
     path = tmp_path / "a.tavletta"
     save_label(Label(), path)

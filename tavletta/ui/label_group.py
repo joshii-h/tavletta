@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import gi
@@ -17,7 +16,6 @@ from tavletta.model import (  # noqa: E402
     LIMITS,
     MAX_SIZE_MM,
     MIN_SIZE_MM,
-    MIN_TAPE_LENGTH_MM,
     Label,
     SheetChoice,
 )
@@ -218,21 +216,15 @@ class LabelGroup(Adw.PreferencesGroup):
 
     def _add_length_rows(self) -> None:
         """Length, automatic length and alignment: only for endless tape."""
-        window = self.window
-        lab, caps = self.document.label, window.backend.capabilities
+        lab = self.document.label
         auto = Adw.SwitchRow(title=_("Automatic length"), subtitle=_("As long as the content"))
         auto.set_active(lab.auto_length)
         self.add(auto)
 
-        lower = max(MIN_TAPE_LENGTH_MM, caps.min_length_mm)
-        upper = float(math.floor(min(MAX_SIZE_MM, caps.max_length_mm or MAX_SIZE_MM)))
-        # a file made for another printer: show and keep the same value
-        lab.length_mm = min(max(lab.length_mm, lower), upper)
         length = self._length_row(
             _("Length"),
             lab.length_mm,
-            lower,
-            upper,
+            *lab.length_range(),
             1,
             lambda v: self.document.change(length_mm=v),
         )
