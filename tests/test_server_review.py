@@ -17,9 +17,19 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from test_server import ASK, call, wait_for
-from test_server_config import PRINTERS, TOKENS, token, tokens_text, write
-from test_server_mcp import ACCEPT, request
+from conftest import run
+from server_helpers import (
+    ACCEPT,
+    ASK,
+    PRINTERS,
+    TOKENS,
+    call,
+    request,
+    token,
+    tokens_text,
+    wait_for,
+    write,
+)
 
 from tavletta import cli
 from tavletta.server import config as cfg
@@ -32,16 +42,6 @@ from tavletta.server.config import Caller, ConfigError, TokenStore, load_printer
 from tavletta.server.service import Service, host_allowed, queue_key
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def run(*argv):
-    return cli.main([str(a) for a in argv])
-
-
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return SimpleNamespace(server=server, base=base)
 
 
 # --- 2: worker threads -----------------------------------------------------------------------

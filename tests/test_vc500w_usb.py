@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import io
 import time
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -127,16 +126,12 @@ def test_no_permission_for_the_usb_port(monkeypatch):
         VC500W().query(USB_HOST)
 
 
-def test_vc500w_on_usb_is_found(tmp_path, monkeypatch):
-    root = tmp_path / "usbmisc"
+def test_vc500w_on_usb_is_found(sysfs, monkeypatch):
     for name, ieee in (
         ("lp0", "MFG:Brother;MDL:VC-500W;CMD:XML;SN:E78123;"),
         ("lp1", "MFG:Brother;MDL:QL-800;"),  # another Brother: not this backend
     ):
-        (root / name / "device").mkdir(parents=True)
-        (root / name / "device" / "ieee1284_id").write_text(ieee)
-    monkeypatch.setattr(usb, "SYSFS", root)
-    monkeypatch.setattr(usb, "DEV", Path("/dev/usb"))
+        sysfs(name, ieee)
     monkeypatch.setattr(vc500w.mdns, "browse", lambda service_type, match, timeout: [])
     assert VC500W().discover(timeout=0.01) == [
         FoundPrinter("Brother VC-500W (USB)", USB_HOST, "/dev/usb/lp0")

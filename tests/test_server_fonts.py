@@ -6,9 +6,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
+from server_helpers import call
 
 from tavletta import typeset
-from tests.test_server import call
 
 MISSING = "Tavletta Font That Is Not There"
 
@@ -16,12 +16,6 @@ MISSING = "Tavletta Font That Is Not There"
 def content(font: str) -> dict:
     text = {"kind": "text", "text": "IT-004711", "font": font}
     return {"printer": "fake-mono", "tape_mm": 12, "elements": [text]}
-
-
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return SimpleNamespace(server=server, base=base)
 
 
 def test_font_installed():

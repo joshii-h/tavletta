@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 import yaml
+from server_helpers import call
 
 from tavletta.server import config as cfg
 from tavletta.server import requests
 from tavletta.server.http import ROUTES
 from tavletta.server.openapi import CODES, ERROR_CODES, ROLE, spec
-from tests.test_server import call
 
 ROOT = Path(__file__).resolve().parent.parent
 YAML_FILE = ROOT / "docs" / "openapi.yaml"

@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
-from shipping_samples import a4_pdf
-from test_server import call, label_file, wait_for
+from server_helpers import call, content, label_file, wait_for
+from shipping_samples import a4_pdf, needs_poppler
 
 from tavletta import imagefx, typeset
 from tavletta import render as render_module
@@ -42,17 +42,6 @@ def encoded(image: Image.Image, fmt: str) -> str:
     buffer = io.BytesIO()
     image.save(buffer, format=fmt)
     return b64(buffer.getvalue())
-
-
-def has_poppler() -> bool:
-    try:
-        source._poppler()
-    except SourceError:
-        return False
-    return True
-
-
-needs_poppler = pytest.mark.skipif(not has_poppler(), reason="Poppler (poppler-glib) missing")
 
 
 @pytest.fixture(autouse=True)
@@ -156,18 +145,6 @@ def test_check_text():
             render_module.check_text("x\n" * 100)
 
 
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return server, base
-
-
-def content(*elements, **fields):
-    fields.setdefault("printer", "fake-mono")
-    fields.setdefault("tape_mm", 12)
-    return Label(elements=list(elements), **fields).to_dict()
-
-
 @pytest.mark.parametrize(
     "body",
     [
@@ -181,13 +158,13 @@ def content(*elements, **fields):
     ],
 )
 def test_filled_in_texts_are_refused_over_http(api, body):
-    _server, base = api
+    base = api.base
     status, _r, answer = call(base, "POST", "/api/v1/preview", body=body)
     assert status == 413 and answer["error"]["code"] == "label_too_large", answer
 
 
 def test_every_row_of_a_series_is_within_the_limits(api, server_env):
-    server, base = api
+    server, base = api.server, api.base
     rows = [{"Name": "fine"}, {"Name": "x\n" * 99}]
     body = {
         "label_content": content(TextElement(text="{Name}{Name}")),
@@ -580,7 +557,7 @@ def test_pdfchild_memory():
 
 
 def test_pages_in_label_content_are_refused_by_default(api, server_env):
-    server, base = api
+    server, base = api.server, api.base
     body = {"label_content": content(PageElement(data=png((20, 20))))}
     for path in ("/api/v1/preview", "/api/v1/print"):
         status, _r, answer = call(base, "POST", path, body=body)
@@ -593,7 +570,7 @@ def test_pages_in_label_content_are_refused_by_default(api, server_env):
 
 
 def test_pages_count_as_pictures(api):
-    server, base = api
+    server, base = api.server, api.base
     server.service.allow_pdf_pages = True
     pages = [PageElement(data=png((4, 4))) for _n in range(51)]
     status, _r, answer = call(

@@ -10,8 +10,7 @@ import time
 
 import pytest
 from PIL import Image
-from test_server import call, label_file, wait_for
-from test_server_config import PRINTERS, write
+from server_helpers import PRINTERS, call, label_file, wait_for, write
 
 from tavletta import cli, freelayout
 from tavletta.backends import cab, get_backend, niimbot

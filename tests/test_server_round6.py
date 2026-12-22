@@ -8,7 +8,8 @@ import os
 import sys
 
 import pytest
-from test_server_config import write
+from conftest import run
+from server_helpers import write
 
 from tavletta import cli
 from tavletta.server import config as cfg
@@ -16,11 +17,6 @@ from tavletta.server.config import TokenStore
 from tavletta.server.mcp import Mcp
 from tavletta.server.service import Service, pattern_problem
 from tavletta.ui.settings import Settings
-
-
-def run(*argv):
-    return cli.main([str(a) for a in argv])
-
 
 # --- N2: MCP tools run without the slot of the body ---------------------------------------
 

@@ -180,7 +180,7 @@ def test_many_columns_are_shortened_in_the_group(window, tmp_path):
 
 
 def make_book(tmp_path):
-    from test_merge import make_ods, ods_table, row, text
+    from spreadsheets import make_ods, ods_table, row, text
 
     return make_ods(
         tmp_path,

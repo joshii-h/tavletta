@@ -8,8 +8,8 @@ import threading
 import time
 
 import pytest
-from test_server import ASK, call, wait_for
-from test_server_config import write
+from conftest import Clock
+from server_helpers import ASK, call, wait_for, write
 
 from tavletta.backends import backends, get_backend
 from tavletta.backends.base import PrinterBusy, PrinterInfo
@@ -25,16 +25,6 @@ CALIBRATE = (
     "The printer measured a label every 20.0 mm. Check the label size and the gap, or "
     "calibrate the printer."
 )
-
-
-class Clock:
-    """A monotonic clock the test moves on (Service._monotonic)."""
-
-    def __init__(self):
-        self.now = 1000.0
-
-    def __call__(self) -> float:
-        return self.now
 
 
 @pytest.fixture

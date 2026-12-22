@@ -17,6 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 from backend_contract import BackendContract
+from fake_devices import on_tcp
 from packbits_ref import unpackbits
 from PIL import Image
 
@@ -1329,39 +1330,10 @@ def test_usb_query_and_print_on_a_device_file(pty_printer):
 
 @pytest.fixture
 def tcp_printer(monkeypatch):
-    """The fake printer on a TCP port of 127.0.0.1, one connection at a time."""
-    server = socket.create_server(("127.0.0.1", 0))
     printer = FakePTouch(code=0x69, line_bytes=70)  # a PT-P900W
-    stop = threading.Event()
-
-    def serve():
-        server.settimeout(0.05)
-        while not stop.is_set():
-            try:
-                conn, _addr = server.accept()
-            except TimeoutError:
-                continue
-            with conn:
-                conn.settimeout(0.05)
-                while not stop.is_set():
-                    try:
-                        data = conn.recv(65536)
-                    except TimeoutError:
-                        continue
-                    if not data:
-                        break
-                    printer.feed(data)
-                    if printer.out:
-                        conn.sendall(bytes(printer.out))
-                        printer.out.clear()
-
-    thread = threading.Thread(target=serve, daemon=True)
-    thread.start()
     monkeypatch.setattr(ptouch, "_connect", REAL_CONNECT)
-    yield SimpleNamespace(printer=printer, port=server.getsockname()[1])
-    stop.set()
-    thread.join()
-    server.close()
+    with on_tcp(printer) as port:
+        yield SimpleNamespace(printer=printer, port=port)
 
 
 def test_tcp_query_and_print(tcp_printer):

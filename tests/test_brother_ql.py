@@ -19,6 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 from backend_contract import BackendContract
+from fake_devices import on_tcp
 from packbits_ref import unpackbits
 from PIL import Image
 
@@ -913,17 +914,13 @@ def test_connection_errors(monkeypatch):
 # --- discovery and models --------------------------------------------------------------
 
 
-def test_discover_on_usb_and_the_network(tmp_path, monkeypatch, printer):
-    root = tmp_path / "usbmisc"
+def test_discover_on_usb_and_the_network(sysfs, monkeypatch, printer):
     for name, ieee in (
         ("lp0", "MFG:Brother;CMD:PT-CBP;MDL:QL-820NWB;SERN:000F1Z;"),
         ("lp1", "MFG:Brother;MDL:VC-500W;"),  # another Brother: not this backend
         ("lp2", "MFG:cab;MDL:EOS2/300;"),
     ):
-        (root / name / "device").mkdir(parents=True)
-        (root / name / "device" / "ieee1284_id").write_text(ieee)
-    monkeypatch.setattr(usb, "SYSFS", root)
-    monkeypatch.setattr(usb, "DEV", Path("/dev/usb"))
+        sysfs(name, ieee)
     seen = []
     services = {
         "_pdl-datastream._tcp": [FoundPrinter("Brother QL-720NW", "QL720.local", "192.0.2.5")],
@@ -992,40 +989,10 @@ class TestDieCutContract(BackendContract):
 
 @pytest.fixture
 def tcp_printer(monkeypatch):
-    """FakeQL behind a TCP server on 127.0.0.1 (never the LAN)."""
     device = FakeQL(model=0x37)  # QL-720NW
-    server = socket.create_server(("127.0.0.1", 0))
-    server.settimeout(5)
-    stop = threading.Event()
-
-    def serve():
-        while not stop.is_set():
-            try:
-                conn, _addr = server.accept()
-            except OSError:
-                return
-            with conn:
-                conn.settimeout(0.05)
-                while not stop.is_set():
-                    try:
-                        data = conn.recv(65536)
-                    except TimeoutError:
-                        data = None
-                    if data == b"":
-                        break
-                    if data:
-                        device.feed(data)
-                    if device.out:
-                        out, device.out = device.out, b""
-                        conn.sendall(out)
-
-    thread = threading.Thread(target=serve, daemon=True)
-    thread.start()
     monkeypatch.setattr(ql, "_connect", REAL_CONNECT)
-    yield SimpleNamespace(device=device, port=server.getsockname()[1])
-    stop.set()
-    server.close()
-    thread.join(5)
+    with on_tcp(device) as port:
+        yield SimpleNamespace(device=device, port=port)
 
 
 def test_over_tcp(tcp_printer):

@@ -13,13 +13,14 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, quote, urlsplit
 
 import pytest
+from conftest import Clock
+from server_helpers import JSON, TOKEN, call
 
 jwt = pytest.importorskip("jwt")
 pytest.importorskip("cryptography")
 
 import oidc_provider  # noqa: E402
 from oidc_provider import CLIENT_ID, CLIENT_SECRET, Key  # noqa: E402
-from test_server import TOKEN, call  # noqa: E402
 
 from tavletta.server.config import NamedPrinter  # noqa: E402
 from tavletta.server.oidc import OidcSettings, Provider  # noqa: E402
@@ -31,15 +32,6 @@ ROLES = {
     "admin": frozenset({"tavletta-admin"}),
 }
 PAGE = {"X-Tavletta-Request": "1"}
-JSON = {"Content-Type": "application/json"}
-
-
-class Clock:
-    def __init__(self):
-        self.now = 1000.0
-
-    def __call__(self) -> float:
-        return self.now
 
 
 @pytest.fixture

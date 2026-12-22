@@ -19,7 +19,7 @@ from gi.repository import Gio, GLib
 from tavletta.backends.base import CassetteInfo, PrinterInfo, PrintMode
 
 if TYPE_CHECKING:
-    from gi.repository import Adw
+    from gi.repository import Adw, Gtk
 
 # --- GTK and its main loop --------------------------------------------------------
 
@@ -204,6 +204,13 @@ def shown_subtitle(row: Adw.ActionRow) -> str:
     (label,) = [w for w in walk(row) if isinstance(w, Gtk.Label) and w.has_css_class("subtitle")]
     assert label.get_use_markup()
     return as_shown(label.get_label())
+
+
+def button(root, label: str) -> Gtk.Button:
+    """The first button with that label."""
+    from gi.repository import Gtk
+
+    return next(w for w in walk(root) if isinstance(w, Gtk.Button) and w.get_label() == label)
 
 
 def plain(text: str) -> str:

@@ -15,8 +15,7 @@ from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
-from test_server import ASK, TOKEN, call, label_file, wait_for
-from test_server_config import write
+from server_helpers import ASK, TOKEN, call, label_file, wait_for, write
 
 from tavletta import cli
 from tavletta.model import Label, TextElement, locked
@@ -38,12 +37,6 @@ from tavletta.server.service import (
 
 ROOT = Path(__file__).resolve().parent.parent
 BY_ID = "/dev/serial/by-id/usb-NIIMBOT_B1_G123-if00"
-
-
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return SimpleNamespace(server=server, base=base, service=server.service)
 
 
 def raw_request(base: str, data: bytes) -> bytes:

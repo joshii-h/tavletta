@@ -13,7 +13,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from test_server import TOKEN, call
+from server_helpers import ACCEPT, TOKEN, call, post, request
 
 from tavletta.backends.base import PaperJam
 from tavletta.model import Label, TextElement
@@ -36,14 +36,6 @@ from tavletta.server.service import Service
 from tavletta.ui.settings import Settings
 
 ROOT = Path(__file__).resolve().parent.parent
-ACCEPT = {"Accept": "application/json, text/event-stream"}
-
-
-def request(method, params=None, ident=1):
-    message = {"jsonrpc": "2.0", "id": ident, "method": method}
-    if params is not None:
-        message["params"] = params
-    return message
 
 
 def modern(method, params=None, ident=1, version=MODERN[0]):
@@ -276,12 +268,6 @@ def test_stdio_subprocess(tmp_path):
 # --- Streamable HTTP ---------------------------------------------------------------
 
 
-def post(base, message, headers=None, token=None):
-    return call(
-        base, "POST", "/mcp", body=message, headers=dict(ACCEPT, **(headers or {})), token=token
-    )
-
-
 def test_http_legacy_session(make_server, server_env):
     _server, base = make_server(token=TOKEN)
     status, response, answer = post(
@@ -292,26 +278,26 @@ def test_http_legacy_session(make_server, server_env):
     assert session and all(33 <= ord(c) < 127 for c in session)
     headers = {"Mcp-Session-Id": session, "MCP-Protocol-Version": "2025-06-18"}
     note = {"jsonrpc": "2.0", "method": "notifications/initialized"}
-    status, _r, body = post(base, note, headers, TOKEN)
+    status, _r, body = post(base, note, TOKEN, headers)
     assert status == 202
-    status, _r, answer = post(base, request("tools/list", ident=2), headers, TOKEN)
+    status, _r, answer = post(base, request("tools/list", ident=2), TOKEN, headers)
     assert status == 200 and len(answer["result"]["tools"]) == len(TOOLS)
     call_print = request(
         "tools/call", {"name": "print_label", "arguments": {"label": "box", "copies": 3}}, 3
     )
-    status, _r, answer = post(base, call_print, headers, TOKEN)
+    status, _r, answer = post(base, call_print, TOKEN, headers)
     job = answer["result"]["structuredContent"]
     assert job["state"] == "done" and job["printed"] == 3
     assert len(server_env.printer.jobs) == 3
     # no session, an unknown one, a wrong version
     assert post(base, request("tools/list"), token=TOKEN)[0] == 400
-    assert post(base, request("tools/list"), {"Mcp-Session-Id": "nope"}, TOKEN)[0] == 404
+    assert post(base, request("tools/list"), TOKEN, {"Mcp-Session-Id": "nope"})[0] == 404
     wrong = dict(headers, **{"MCP-Protocol-Version": "1999-01-01"})
-    assert post(base, request("tools/list"), wrong, TOKEN)[0] == 400
+    assert post(base, request("tools/list"), TOKEN, wrong)[0] == 400
     # ending the session
     status, _r, _b = call(base, "DELETE", "/mcp", headers={"Mcp-Session-Id": session}, token=TOKEN)
     assert status == 204
-    assert post(base, request("tools/list"), headers, TOKEN)[0] == 404
+    assert post(base, request("tools/list"), TOKEN, headers)[0] == 404
     assert call(base, "DELETE", "/mcp", headers={"Mcp-Session-Id": session}, token=TOKEN)[0] == 404
     assert call(base, "DELETE", "/mcp", token=TOKEN)[0] == 400
     status, response, _b = call(base, "GET", "/mcp", headers=ACCEPT, token=TOKEN)
@@ -326,28 +312,28 @@ def test_http_modern_requests(make_server):
         "Mcp-Method": "tools/call",
         "Mcp-Name": "describe_label",
     }
-    status, response, answer = post(base, message, good)
+    status, response, answer = post(base, message, headers=good)
     assert status == 200 and answer["result"]["resultType"] == "complete"
     assert answer["result"]["structuredContent"]["name"] == "box.tavletta"
     assert response.getheader("Mcp-Session-Id") is None
     encoded = "=?base64?" + base64.b64encode(b"describe_label").decode() + "?="
-    assert post(base, message, dict(good, **{"Mcp-Name": encoded}))[0] == 200
+    assert post(base, message, headers=dict(good, **{"Mcp-Name": encoded}))[0] == 200
     for wrong in (
         {"Mcp-Name": "list_labels"},
         {"Mcp-Name": "=?base64?***?="},
         {"Mcp-Method": "tools/list"},
         {"MCP-Protocol-Version": "2025-11-25"},
     ):
-        status, _r, answer = post(base, message, dict(good, **wrong))
+        status, _r, answer = post(base, message, headers=dict(good, **wrong))
         assert status == 400 and answer["error"]["code"] == HEADER_MISMATCH, wrong
     old = modern("tools/list", version="1900-01-01")
     status, _r, answer = post(
-        base, old, {"MCP-Protocol-Version": "1900-01-01", "Mcp-Method": "tools/list"}
+        base, old, headers={"MCP-Protocol-Version": "1900-01-01", "Mcp-Method": "tools/list"}
     )
     assert status == 400 and answer["error"]["code"] == UNSUPPORTED_VERSION
     unknown = modern("resources/list")
     status, _r, answer = post(
-        base, unknown, {"MCP-Protocol-Version": MODERN[0], "Mcp-Method": "resources/list"}
+        base, unknown, headers={"MCP-Protocol-Version": MODERN[0], "Mcp-Method": "resources/list"}
     )
     assert status == 404 and answer["error"]["code"] == METHOD_NOT_FOUND
     note = modern("notifications/whatever")
@@ -364,11 +350,11 @@ def test_http_print_with_the_fake_printer_modern(make_server, server_env):
         "Mcp-Method": "tools/call",
         "Mcp-Name": "print_label",
     }
-    status, _r, answer = post(base, message, headers)
+    status, _r, answer = post(base, message, headers=headers)
     assert status == 200 and answer["result"]["structuredContent"]["state"] == "done"
     assert len(server_env.printer.jobs) == 1
     server_env.printer.error = PaperJam("jam")
-    status, _r, answer = post(base, message, headers)
+    status, _r, answer = post(base, message, headers=headers)
     job = answer["result"]["structuredContent"]
     assert job["state"] == "failed" and job["error"]["code"] == "printer_jam"
 
@@ -376,7 +362,7 @@ def test_http_print_with_the_fake_printer_modern(make_server, server_env):
 def test_http_transport_checks(make_server):
     _server, base = make_server(token=TOKEN)
     init = request("initialize", {"protocolVersion": LEGACY[0]})
-    status, _r, body = post(base, init, {"Origin": "https://evil.example"}, TOKEN)
+    status, _r, body = post(base, init, TOKEN, {"Origin": "https://evil.example"})
     assert status == 403 and body["error"]["code"] == "origin_not_allowed"
     assert post(base, init)[0] == 401
     status, _r, answer = call(

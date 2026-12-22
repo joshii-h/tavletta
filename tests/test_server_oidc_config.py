@@ -5,6 +5,7 @@ expiry)."""
 from __future__ import annotations
 
 import pytest
+from conftest import Clock
 
 pytest.importorskip("jwt")
 
@@ -318,14 +319,6 @@ def test_return_addresses_and_cookies():
 
 
 # --- the stores ---------------------------------------------------------------------------
-
-
-class Clock:
-    def __init__(self):
-        self.now = 0.0
-
-    def __call__(self):
-        return self.now
 
 
 def test_sign_ins_under_way_are_kept_by_the_browsers():

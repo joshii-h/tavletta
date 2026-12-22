@@ -7,7 +7,7 @@ import base64
 
 import pytest
 from gui import drop, find, gtk_available, one, pump, render_now, respond, toast_titles
-from shipping_samples import A4, LABEL, a4_pdf, encode, page_image
+from shipping_samples import A4, LABEL, a4_pdf, encode, needs_poppler, page_image
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -24,17 +24,6 @@ from tavletta.shipping.targets import TARGETS, Target  # noqa: E402
 from tavletta.ui import shipping, texts  # noqa: E402
 from tavletta.ui.texts import detection_hint, target_name  # noqa: E402
 from tavletta.units import INCHES, MILLIMETRES  # noqa: E402
-
-
-def has_poppler() -> bool:
-    try:
-        source._poppler()
-    except SourceError:
-        return False
-    return True
-
-
-needs_poppler = pytest.mark.skipif(not has_poppler(), reason="Poppler (poppler-glib) missing")
 
 
 @pytest.fixture

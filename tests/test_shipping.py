@@ -27,7 +27,9 @@ from shipping_samples import (
     drawn_page,
     encode,
     gappy_label,
+    has_poppler,
     instructions,
+    needs_poppler,
     page_image,
     page_pdf,
     raw_pdf,
@@ -65,16 +67,6 @@ def _fresh_caches():
 def pdf():
     return b64(a4_pdf("top-left", pages=2))
 
-
-def has_poppler() -> bool:
-    try:
-        source._poppler()
-    except SourceError:
-        return False
-    return True
-
-
-needs_poppler = pytest.mark.skipif(not has_poppler(), reason="Poppler (poppler-glib) missing")
 
 # where the label is on the sample pages, as fractions of the page
 TOP_LEFT = (30 / A4[0], 30 / A4[1], LABEL[0] / A4[0], LABEL[1] / A4[1])

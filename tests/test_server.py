@@ -8,13 +8,12 @@ import io
 import json
 import os
 import threading
-import time
-from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
 from PIL import Image
+from server_helpers import ASK, TOKEN, call, label_file, wait_for
 
 from tavletta import cli
 from tavletta.backends.base import PaperJam, PrinterInfo, PrinterNotFound, Progress
@@ -25,52 +24,6 @@ from tavletta.server import main as server_main
 from tavletta.server.http import _host_name, _matches, binds_loopback, is_loopback
 from tavletta.server.openapi import spec
 from tavletta.ui import i18n
-
-TOKEN = "s3cret-token-for-tests"
-ASK = {"X-Tavletta-Request": "1"}  # without a token, asking printers needs it
-
-
-def call(base, method, path, body=None, headers=None, token=None, raw=None):
-    """(status, headers, JSON or bytes) of one request."""
-    url = urlsplit(base)
-    connection = http.client.HTTPConnection(url.hostname, url.port, timeout=20)
-    headers = dict(headers or {})
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    data = raw
-    if body is not None:
-        data = json.dumps(body).encode()
-        headers.setdefault("Content-Type", "application/json")
-    connection.request(method, path, body=data, headers=headers)
-    response = connection.getresponse()
-    payload = response.read()
-    connection.close()
-    kind = response.getheader("Content-Type", "")
-    parsed = json.loads(payload) if kind.startswith("application/json") else payload
-    return response.status, response, parsed
-
-
-def label_file(labels: Path, name: str, *elements, **fields) -> Path:
-    fields.setdefault("printer", "fake-mono")
-    fields.setdefault("tape_mm", 12)
-    path = labels / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    Label(elements=list(elements), **fields).save(path)
-    return path
-
-
-def wait_for(condition, timeout=10.0):
-    deadline = time.monotonic() + timeout
-    while not condition():
-        assert time.monotonic() < deadline, "timed out"
-        time.sleep(0.01)
-
-
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return SimpleNamespace(server=server, base=base, service=server.service)
-
 
 # --- health, OpenAPI, routes --------------------------------------------------------
 

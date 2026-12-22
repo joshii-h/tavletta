@@ -2,16 +2,10 @@
 
 from __future__ import annotations
 
+from conftest import Clock
+
 from tavletta.history import COALESCE_SECONDS, LIMIT, History
 from tavletta.model import Label, ShapeElement, TextElement
-
-
-class Clock:
-    def __init__(self):
-        self.now = 0.0
-
-    def __call__(self) -> float:
-        return self.now
 
 
 def test_undo_and_redo_restore_copies():

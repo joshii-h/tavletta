@@ -139,7 +139,7 @@ def test_the_offset_in_settings_json(tmp_path, monkeypatch):
 
 @pytest.fixture
 def cab_server(make_server, server_env, monkeypatch):
-    from test_server_config import write
+    from server_helpers import write
 
     from tavletta.server.config import load_printers
 
@@ -161,7 +161,7 @@ def _png(data: bytes) -> Image.Image:
 
 
 def _post_preview(base, **body):
-    from test_server import call
+    from server_helpers import call
 
     request = {"label": "tag", "data_rows": [{"Number": "100001"}], **body}
     status, _headers, answer = call(base, "POST", "/api/v1/preview", body=request)
@@ -282,7 +282,7 @@ def test_the_windows_preview_agrees_with_the_api(make_window, cab_server, gui_en
 
 
 def test_printers_toml_takes_the_offset_within_its_range(server_env):
-    from test_server_config import write
+    from server_helpers import write
 
     from tavletta.server.config import ConfigError, load_printers
 

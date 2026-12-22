@@ -8,7 +8,11 @@ import io
 import random
 
 import cairo
+import pytest
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+from tavletta.shipping import source
+from tavletta.shipping.source import SourceError
 
 A4 = (595.28, 841.89)  # points
 MM = 72 / 25.4
@@ -274,3 +278,14 @@ def scanned_label(dpi: float, kind: str = "png", logo: float = 0) -> bytes:
     else:
         image.save(buf, format="PNG", dpi=(dpi, dpi))
     return buf.getvalue()
+
+
+def has_poppler() -> bool:
+    try:
+        source._poppler()
+    except SourceError:
+        return False
+    return True
+
+
+needs_poppler = pytest.mark.skipif(not has_poppler(), reason="Poppler (poppler-glib) missing")

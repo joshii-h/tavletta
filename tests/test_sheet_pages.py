@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from conftest import ink_bbox
+from conftest import ink_bbox, make_sheet
 from PIL import Image
-from test_sheets import _sheet
 
 from tavletta.sheets import find
 from tavletta.sheets.layout import (
@@ -29,7 +28,7 @@ DPI = 300
 
 
 def test_slots_start_at_a_position_then_full_sheets():
-    sheet = _sheet()  # 24 per sheet
+    sheet = make_sheet()  # 24 per sheet
     assert page_slots(sheet, 3, range(5, 24)) == [[5, 6, 7]]
     pages = page_slots(sheet, 40, range(20, 24))
     assert pages[0] == [20, 21, 22, 23] and pages[1] == list(range(24))
@@ -47,7 +46,7 @@ def test_slots_start_at_a_position_then_full_sheets():
 def test_more_labels_than_a_job_takes_are_refused_not_cut_short():
     """Cut short, the labels left out were counted as printed (and their
     serial numbers skipped)."""
-    sheet = _sheet()
+    sheet = make_sheet()
     for count in (MAX_LABELS + 1, 10**6):
         with pytest.raises(TooManyLabels) as caught:
             page_slots(sheet, count, [])
@@ -86,7 +85,7 @@ def test_a_page_has_each_label_at_its_exact_place():
 
 def test_every_position_can_get_its_own_label():
     """A mail merge gives each position another label."""
-    sheet = _sheet()
+    sheet = make_sheet()
     colors = ["red", "green", "blue"]
     job = SheetJob(sheet, 27, tuple(range(21, 24)))
     asked = []
@@ -113,7 +112,7 @@ def test_every_position_can_get_its_own_label():
 
 
 def test_a_rotated_label_is_turned_onto_the_sheet():
-    sheet = _sheet()
+    sheet = make_sheet()
     label = _label(37, 70, "white")  # designed lying on its side
     label.paste((0, 0, 0), (0, 0, 20, 20))  # its top left corner
     page = compose_page(sheet, [(0, label)], DPI, rotated=True)
@@ -122,7 +121,7 @@ def test_a_rotated_label_is_turned_onto_the_sheet():
 
 
 def test_another_resolution_is_scaled_to_the_label():
-    sheet = _sheet()
+    sheet = make_sheet()
     page = compose_page(sheet, [(0, Image.new("RGB", (70, 37), "black"))], DPI)
     assert ink_bbox(page, "white") == (0, px(0.5, DPI), px(70, DPI), px(0.5, DPI) + px(37, DPI))
 
@@ -145,7 +144,7 @@ def _renders_again(calls, size_mm=(70, 37), wrong=(70, 37)):
 def test_another_resolution_is_rendered_again_not_blurred():
     """A label with a page area (a shipping label) or a barcode: drawn
     again once, at the size of its place, no smooth resize."""
-    sheet, calls = _sheet(), []
+    sheet, calls = make_sheet(), []
     label = _renders_again(calls)
     page = compose_page(sheet, [(0, label), (1, label)], DPI)
     assert calls == [pytest.approx(DPI, rel=1e-3)]  # once for all positions of the same label
@@ -158,7 +157,7 @@ def test_label_of_another_shape_is_fitted_not_cut():
     centred, white beside it (nothing cut off)."""
     calls = []
     label = _renders_again(calls, size_mm=(35, 37))  # half as wide
-    page = compose_page(_sheet(), [(0, label)], DPI)
+    page = compose_page(make_sheet(), [(0, label)], DPI)
     assert calls == [pytest.approx(DPI, rel=1e-3)]
     top = px(0.5, DPI)
     left = (px(70, DPI) - px(35, DPI)) // 2
@@ -169,7 +168,7 @@ def test_label_of_another_shape_is_fitted_not_cut():
 
 def test_without_render_at_the_shape_is_kept_too():
     tall = Image.new("RGB", (35, 74), "black")  # twice as high for its width
-    page = compose_page(_sheet(), [(0, tall)], DPI)
+    page = compose_page(make_sheet(), [(0, tall)], DPI)
     top, height = px(0.5, DPI), px(37, DPI)
     width = round(35 * height / 74)
     left = (px(70, DPI) - width) // 2
@@ -180,7 +179,7 @@ def test_without_render_at_the_shape_is_kept_too():
 def test_a_job_fits_its_label_once():
     calls = []
     label = _renders_again(calls)
-    job = SheetJob(_sheet(), 30)  # two pages
+    job = SheetJob(make_sheet(), 30)  # two pages
     pages = Pages(job, lambda _n: label, DPI)
     assert len(pages) == 2
     for page in pages:
@@ -190,7 +189,7 @@ def test_a_job_fits_its_label_once():
 
 @pytest.mark.parametrize("shape", ["round", "ellipse"])
 def test_round_labels_are_clipped_to_their_shape(shape):
-    sheet = _sheet(shape=shape, width=40.0, height=40.0, layouts=((1, 1, 10.0, 10.0, 0, 0),))
+    sheet = make_sheet(shape=shape, width=40.0, height=40.0, layouts=((1, 1, 10.0, 10.0, 0, 0),))
     page = compose_page(sheet, [(0, _label(40, 40, "black"))], DPI)
     left, top, size = px(10, DPI), px(10, DPI), px(40, DPI)
     assert page.getpixel((left + 2, top + 2)) == (255, 255, 255)  # a corner: not on the label
@@ -199,7 +198,7 @@ def test_round_labels_are_clipped_to_their_shape(shape):
 
 
 def test_a_cd_without_its_hole_and_cut_off_at_the_sides():
-    sheet = _sheet(
+    sheet = make_sheet(
         shape="cd",
         width=100.0,
         height=117.0,
@@ -214,7 +213,7 @@ def test_a_cd_without_its_hole_and_cut_off_at_the_sides():
     assert mask.getpixel((w // 2, h // 2 + px(30, DPI))) == 255  # on the disc
     assert mask.getpixel((0, h // 2)) == 255  # the disc goes on: cut off by the box
     assert mask.getpixel((0, 0)) == 0
-    assert shape_mask(_sheet(), (10, 10)) is None
+    assert shape_mask(make_sheet(), (10, 10)) is None
 
 
 def test_outlines_for_a_test_print():
@@ -225,12 +224,12 @@ def test_outlines_for_a_test_print():
     assert page.getpixel((left, middle)) == (128, 128, 128)  # grey in every channel, not red
     assert page.getpixel((left + 5, middle)) == (255, 255, 255)  # only a thin line
     for shape in ("round", "cd"):
-        other = _sheet(shape=shape, width=40.0, height=40.0, hole=10.0, diameter=50.0)
+        other = make_sheet(shape=shape, width=40.0, height=40.0, hole=10.0, diameter=50.0)
         assert ink_bbox(compose_page(other, [], DPI, outlines=True), "white")
 
 
 def test_preview_shows_the_shape():
-    sheet = _sheet(shape="round", width=40.0, height=20.0)
+    sheet = make_sheet(shape="round", width=40.0, height=20.0)
     image = _label(40, 20, "black")
     clipped = clip_preview(image, sheet)
     assert clipped.getpixel((0, 0)) == (255, 255, 255)
@@ -238,11 +237,11 @@ def test_preview_shows_the_shape():
     turned = clip_preview(_label(20, 40, "black"), sheet, rotated=True)
     assert turned.size == (px(20, DPI), px(40, DPI)) and turned.getpixel((0, 0))[0] == 255
     plain = _label(70, 37)
-    assert clip_preview(plain, _sheet()) is plain
+    assert clip_preview(plain, make_sheet()) is plain
 
 
 def test_labels_whose_content_reaches_into_the_printers_margins():
-    sheet = _sheet()  # 3 × 8 of 70 × 37 from the very edge
+    sheet = make_sheet()  # 3 × 8 of 70 × 37 from the very edge
     margins = (6.35, 3.4, 6.35, 3.4)  # top, right, bottom, left
     cut = in_margins(sheet, range(sheet.count), margins)
     # first and last column, first and last row

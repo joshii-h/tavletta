@@ -9,8 +9,19 @@ import stat
 import time
 
 import pytest
-from test_server import call, label_file, wait_for
-from test_server_mcp import ACCEPT, request
+from conftest import run
+from server_helpers import (
+    PRINTERS,
+    TOKENS,
+    call,
+    label_file,
+    post,
+    request,
+    token,
+    tokens_text,
+    wait_for,
+    write,
+)
 
 from tavletta import cli
 from tavletta.backends.base import PaperJam, PrinterInfo
@@ -19,56 +30,10 @@ from tavletta.server import config as cfg
 from tavletta.server import main as server_main
 from tavletta.server.config import Caller, ConfigError, TokenStore, load_printers, load_tokens
 
-PRINTERS = """
-[printers.lager]
-backend = "fake-mono"
-host = "lager.local"
-description = "Warehouse"
-location = "Gate 2"
-media = "12 mm tape"
-default = true
-max_copies = 3
-mode = "standard"
-safe_mm = 2.0
-data_format = "jpeg"
-
-[printers.office]
-backend = "fake-mono"
-host = "office.local"
-"""
-
-
-def write(path, text):
-    path.write_text(text, encoding="utf-8")
-    return path
-
 
 @pytest.fixture
 def printers_file(tmp_path, server_env):
     return write(tmp_path / "printers.toml", PRINTERS)
-
-
-def tokens_text(**entries):
-    """entries: name -> (token, role, extra lines)."""
-    parts = []
-    for name, (token, role, extra) in entries.items():
-        parts.append(
-            '[tokens.%s]\nhash = "%s"\nrole = "%s"\n%s\n'
-            % (name, cfg.hash_token(token), role, extra)
-        )
-    return "\n".join(parts)
-
-
-TOKENS = {
-    "viewer": ("tav_viewer-token-0123456789", "preview", ""),
-    "terminal": ("tav_terminal-token-0123456789", "print", 'printers = ["lager"]'),
-    "other": ("tav_other-token-0123456789", "print", ""),
-    "boss": ("tav_boss-token-0123456789", "admin", ""),
-}
-
-
-def token(name):
-    return TOKENS[name][0]
 
 
 # --- printers.toml -----------------------------------------------------------------
@@ -388,17 +353,6 @@ def test_single_token_is_admin(make_server, server_env):
 # --- MCP with tokens ----------------------------------------------------------------
 
 
-def post(base, message, token_value, headers=None):
-    return call(
-        base,
-        "POST",
-        "/mcp",
-        body=message,
-        headers=dict(ACCEPT, **(headers or {})),
-        token=token_value,
-    )
-
-
 def test_mcp_tools_follow_the_role(secured):
     init = request("initialize", {"protocolVersion": "2025-11-25"})
     status, response, _a = post(secured, init, token("viewer"))
@@ -436,10 +390,6 @@ def test_mcp_print_by_name(secured, server_env):
 
 
 # --- the commands ---------------------------------------------------------------------
-
-
-def run(*argv):
-    return cli.main([str(a) for a in argv])
 
 
 def test_token_new(tmp_path, capsys, printers_file):

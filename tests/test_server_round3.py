@@ -11,12 +11,18 @@ import socket
 import sys
 import threading
 import time
-from types import SimpleNamespace
 
-import pytest
-from test_server import ASK, call
-from test_server_config import PRINTERS, TOKENS, tokens_text, write
-from test_server_mcp import ACCEPT, request
+from conftest import run
+from server_helpers import (
+    ACCEPT,
+    ASK,
+    PRINTERS,
+    TOKENS,
+    call,
+    request,
+    tokens_text,
+    write,
+)
 
 from tavletta import cli
 from tavletta.backends.base import PaperJam
@@ -28,16 +34,6 @@ from tavletta.server import service as service_module
 from tavletta.server.config import TokenStore, load_printers
 from tavletta.server.service import host_allowed, with_address
 from tavletta.ui import i18n
-
-
-def run(*argv):
-    return cli.main([str(a) for a in argv])
-
-
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return SimpleNamespace(server=server, base=base, port=int(base.rsplit(":", 1)[1]))
 
 
 def raw(port: int, data: bytes) -> bytes:

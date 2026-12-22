@@ -31,25 +31,6 @@ from tavletta.backends.devfile import device_lock
 REAL_CAB_CONNECT = cab._connect  # before conftest's guard replaces it
 
 
-@pytest.fixture
-def sysfs(tmp_path, monkeypatch):
-    """A fake /sys/class/usbmisc; add(lpN, device id, usb serial)."""
-    root = tmp_path / "usbmisc"
-    root.mkdir()
-    monkeypatch.setattr(usb, "SYSFS", root)
-    monkeypatch.setattr(usb, "DEV", Path("/dev/usb"))
-
-    def add(name, ieee1284_id=None, serial=None):
-        device = root / name / "device"
-        device.mkdir(parents=True)
-        if ieee1284_id is not None:
-            (device / "ieee1284_id").write_text(ieee1284_id)
-        if serial is not None:
-            (root / name / "serial").write_text(serial + "\n")  # device/../serial
-
-    return add
-
-
 def test_device_id_merges_short_and_long_keys():
     fields = usb.device_id("MFG:cab;MDL:EOS2/300;CMD:JSCRIPT,ZPL; SN : A1 ;junk;:x;")
     assert fields == {

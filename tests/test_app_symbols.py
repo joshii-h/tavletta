@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import cairo
 import pytest
-from gui import gtk_available, one, pump, render_now, walk
+from gui import button, gtk_available, one, pump, render_now, walk
 
 pytestmark = pytest.mark.gui
 if not gtk_available():
@@ -43,10 +43,6 @@ def _shown(chooser) -> list[str]:
     return [model.get_string(n) for n in range(model.get_n_items())]
 
 
-def _button(root, label):
-    return next(w for w in walk(root) if isinstance(w, Gtk.Button) and w.get_label() == label)
-
-
 def test_add_a_symbol_from_the_chooser(window):
     win = window
     win.activate_action("win.add-symbol", None)
@@ -57,7 +53,7 @@ def test_add_a_symbol_from_the_chooser(window):
     assert _shown(chooser)[0] == "printer"
     assert chooser.chosen().name == "printer" and chooser.use_button.get_sensitive()
     assert "printer" in chooser.details.get_text()
-    _button(win.last_dialog, "Use symbol").emit("clicked")
+    button(win.last_dialog, "Use symbol").emit("clicked")
     pump()
     element = win.label.elements[-1]
     assert isinstance(element, SymbolElement)
@@ -88,7 +84,7 @@ def test_the_chooser_offers_the_recently_used(make_window):
     assert _shown(chooser) == [] and chooser.stack.get_visible_child_name() == "empty"
     assert not chooser.use_button.get_sensitive() and chooser.details.get_text() == ""
     chooser.use()  # nothing chosen: nothing happens
-    _button(win.last_dialog, "Cancel").emit("clicked")
+    button(win.last_dialog, "Cancel").emit("clicked")
     pump()
     assert not any(isinstance(e, SymbolElement) for e in win.label.elements)
 
@@ -125,7 +121,7 @@ def test_the_symbol_rows(make_window):
     symbol_row = one(row, Adw.ActionRow, title="Symbol")
     assert symbol_row.get_subtitle() == "star"
 
-    _button(symbol_row, "Choose…").emit("clicked")
+    button(symbol_row, "Choose…").emit("clicked")
     chooser = _chooser(win)
     assert chooser.entry.get_text() == "star"  # starts at the current symbol
     assert chooser.chosen().name == "star"

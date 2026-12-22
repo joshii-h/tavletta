@@ -10,7 +10,6 @@ import os
 import socket
 import threading
 import tty
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -277,22 +276,6 @@ def test_a_closed_port(monkeypatch):
     listener.close()  # nobody listens there now
     with pytest.raises(PortClosed):
         Epl(port=port).query("127.0.0.1")
-
-
-@pytest.fixture
-def sysfs(tmp_path, monkeypatch):
-    """A fake /sys/class/usbmisc; add(lpN, device id)."""
-    root = tmp_path / "usbmisc"
-    root.mkdir()
-    monkeypatch.setattr(usb, "SYSFS", root)
-    monkeypatch.setattr(usb, "DEV", Path("/dev/usb"))
-
-    def add(name, ieee1284_id):
-        device = root / name / "device"
-        device.mkdir(parents=True)
-        (device / "ieee1284_id").write_text(ieee1284_id)
-
-    return add
 
 
 @pytest.fixture

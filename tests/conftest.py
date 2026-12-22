@@ -45,6 +45,7 @@ from gui import (
 )
 from PIL import Image, ImageChops
 
+from tavletta import cli
 from tavletta.backends import (
     backends,
     brother_ql,
@@ -61,6 +62,7 @@ from tavletta.backends import (
 )
 from tavletta.backends.base import CassetteInfo, PrinterInfo, Progress
 from tavletta.model import CodeElement, Label, TextElement
+from tavletta.sheets import Sheet
 
 # The fake OIDC provider listens on loopback: a proxy of the environment must
 # not carry the requests to it (urllib takes it from http_proxy). Debian's
@@ -103,6 +105,38 @@ def ink_bbox(image: Image.Image, background) -> tuple[int, int, int, int] | None
     """Bounding box (x0, y0, x1, y1 exclusive) of everything that is not background."""
     blank = Image.new(image.mode, image.size, background)
     return ImageChops.difference(image.convert(blank.mode), blank).getbbox()
+
+
+def run(*argv) -> int:
+    """`tavletta ...` in this process; its exit code."""
+    return cli.main([str(a) for a in argv])
+
+
+class Clock:
+    """A monotonic clock the test moves on."""
+
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def make_sheet(**kwargs) -> Sheet:
+    """A sheet of 24 labels on A4, or with other values."""
+    values = {
+        "brand": "Test",
+        "part": "1",
+        "description": "",
+        "paper": (210.0, 297.0),
+        "shape": "rectangle",
+        "width": 70.0,
+        "height": 37.0,
+        "layouts": ((3, 8, 0.0, 0.5, 70.0, 37.0),),
+        "paper_name": "A4",
+    }
+    values.update(kwargs)
+    return Sheet(**values)
 
 
 def drop_instance_overrides() -> list[str]:
@@ -655,3 +689,30 @@ def make_server(server_env):
         server.server_close()
         server.service.close(timeout=5)
         thread.join(5)
+
+
+@pytest.fixture
+def api(make_server):
+    """A server without a token and with the settings of make_server."""
+    server, base = make_server()
+    port = server.server_address[1]
+    return SimpleNamespace(server=server, base=base, port=port, service=server.service)
+
+
+@pytest.fixture
+def sysfs(tmp_path, monkeypatch):
+    """A fake /sys/class/usbmisc; add(lpN, device id, usb serial)."""
+    root = tmp_path / "usbmisc"
+    root.mkdir()
+    monkeypatch.setattr(usb, "SYSFS", root)
+    monkeypatch.setattr(usb, "DEV", Path("/dev/usb"))
+
+    def add(name, ieee1284_id=None, serial=None):
+        device = root / name / "device"
+        device.mkdir(parents=True)
+        if ieee1284_id is not None:
+            (device / "ieee1284_id").write_text(ieee1284_id)
+        if serial is not None:
+            (root / name / "serial").write_text(serial + "\n")  # device/../serial
+
+    return add

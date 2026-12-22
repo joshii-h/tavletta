@@ -6,9 +6,7 @@ the request."""
 from __future__ import annotations
 
 import pytest
-from test_server import call
-from test_server_config import post, write
-from test_server_mcp import request
+from server_helpers import call, post, request, write
 
 from tavletta.backends import get_backend
 from tavletta.job import Job

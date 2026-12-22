@@ -100,7 +100,9 @@ new strings, say so in the pull request and a maintainer helps. In detail:
   the fake printers in `tests/conftest.py`, `tests/fake_backends.py` and
   `tests/fake_devices.py`.
 - Window tests go into `tests/test_ui_<area>.py` (or `test_app_<dialog>.py`);
-  their helpers are in `tests/gui.py`, shared fixtures in `conftest.py`.
+  their helpers are in `tests/gui.py`, those of the print server's tests in
+  `tests/server_helpers.py`, shared fixtures in `conftest.py`. A test module
+  imports from these, not from another test module.
 - Changes to rendering keep the label geometry intact: the background is
   printed edge to edge, content and border stay inside the safety margin.
 

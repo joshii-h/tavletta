@@ -8,10 +8,10 @@ import ipaddress
 import socket
 import threading
 import time
-from types import SimpleNamespace
 
 import pytest
-from test_server import call
+from conftest import run
+from server_helpers import call
 
 from tavletta import cli
 from tavletta.model import CodeElement, ImageElement, Label
@@ -21,17 +21,6 @@ from tavletta.server import jobs as jobs_module
 from tavletta.server import main as server_main
 from tavletta.server import service as service_module
 from tavletta.server.service import _ip_pattern, _resolved
-
-
-def run(*argv):
-    return cli.main([str(a) for a in argv])
-
-
-@pytest.fixture
-def api(make_server):
-    server, base = make_server()
-    return SimpleNamespace(server=server, base=base, service=server.service)
-
 
 # --- 2, 3: render slots ------------------------------------------------------------------
 

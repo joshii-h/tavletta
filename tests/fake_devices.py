@@ -6,12 +6,54 @@ from __future__ import annotations
 
 import json
 import re
+import socket
 import struct
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 from tavletta.backends import cab, ipp, mdns, pwg, system, urf
 
 MAX_SLEEPS = 5000  # a polling loop that never ends fails instead of hanging
+
+
+@contextmanager
+def on_tcp(device) -> Iterator[int]:
+    """The device (feed(data), its answers in `out`) behind a TCP port of
+    127.0.0.1, never the LAN, one connection at a time; yields the port."""
+    server = socket.create_server(("127.0.0.1", 0))
+    server.settimeout(0.05)
+    stop = threading.Event()
+
+    def serve():
+        while not stop.is_set():
+            try:
+                conn, _addr = server.accept()
+            except TimeoutError:
+                continue
+            with conn:
+                conn.settimeout(0.05)
+                while not stop.is_set():
+                    try:
+                        data = conn.recv(65536)
+                    except TimeoutError:
+                        data = None
+                    if data == b"":
+                        break
+                    if data:
+                        device.feed(data)
+                    if device.out:
+                        out, device.out = device.out, type(device.out)()
+                        conn.sendall(out)
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    yield server.getsockname()[1]
+    stop.set()
+    thread.join(5)
+    server.close()
+
 
 # --- cab (JScript on TCP or USB) ----------------------------------------------------
 

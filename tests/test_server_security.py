@@ -13,11 +13,10 @@ import time
 
 import pytest
 from PIL import Image
-from test_server import ASK, TOKEN, call, label_file, wait_for
-from test_server_mcp import ACCEPT, request
+from server_helpers import ACCEPT, ASK, TOKEN, call, content, label_file, request, wait_for
 
 from tavletta import render as render_module
-from tavletta.model import ImageElement, Label, TextElement
+from tavletta.model import ImageElement, TextElement
 from tavletta.server import http as server_http
 from tavletta.server import jobs as jobs_module
 from tavletta.server import main as server_main
@@ -26,19 +25,6 @@ from tavletta.server.mcp import LEGACY, Mcp
 from tavletta.server.openapi import spec
 from tavletta.server.service import Service, host_name, queue_key, redacted
 from tavletta.ui.settings import Settings
-
-
-def content(*elements, **fields):
-    fields.setdefault("printer", "fake-mono")
-    fields.setdefault("tape_mm", 12)
-    return Label(elements=list(elements), **fields).to_dict()
-
-
-@pytest.fixture
-def api(make_server):
-    _server, base = make_server()
-    return base
-
 
 # --- 1: labels that would render too large ------------------------------------------
 
@@ -59,23 +45,23 @@ def api(make_server):
 def test_labels_too_large_are_refused_before_rendering(api, body):
     started = time.monotonic()
     for path in ("/api/v1/preview", "/api/v1/print"):
-        status, _r, answer = call(api, "POST", path, body=body)
+        status, _r, answer = call(api.base, "POST", path, body=body)
         assert status == 413 and answer["error"]["code"] == "label_too_large", answer
     assert time.monotonic() - started < 5
 
 
 def test_long_cells_of_unused_columns_are_fine(api):
     body = {"label": "box", "data_rows": [{"Other": "x" * 6000}], "format": "json"}
-    assert call(api, "POST", "/api/v1/preview", body=body)[0] == 200
+    assert call(api.base, "POST", "/api/v1/preview", body=body)[0] == 200
 
 
 def test_render_pixel_limit_over_http(api, monkeypatch):
     monkeypatch.setattr(service_module, "MAX_PIXELS", 1000)
-    status, _r, answer = call(api, "POST", "/api/v1/preview", body={"label": "box"})
+    status, _r, answer = call(api.base, "POST", "/api/v1/preview", body={"label": "box"})
     assert status == 413 and answer["error"]["code"] == "label_too_large"
     body = {"label": "box", "view": "printer"}
-    assert call(api, "POST", "/api/v1/preview", body=body)[0] == 413
-    assert call(api, "POST", "/api/v1/print", body={"label": "box"})[0] == 413
+    assert call(api.base, "POST", "/api/v1/preview", body=body)[0] == 413
+    assert call(api.base, "POST", "/api/v1/print", body={"label": "box"})[0] == 413
 
 
 def test_render_limits(make_label):
@@ -128,7 +114,7 @@ def test_image_bomb_over_http(api, monkeypatch):
     monkeypatch.setattr(service_module, "MAX_PIXELS", 50_000)
     image = {"label_content": content(ImageElement(data=png((300, 200))))}
     for path in ("/api/v1/preview", "/api/v1/print"):
-        status, _r, answer = call(api, "POST", path, body=image)
+        status, _r, answer = call(api.base, "POST", path, body=image)
         assert status == 413 and answer["error"]["code"] == "label_too_large"
 
 
@@ -176,12 +162,12 @@ def test_one_queue_per_printer_however_written(api, server_env):
     printer = server_env.printer
     printer.gate = threading.Event()
     body = {"label": "box", "host": "Mono.Local", "no_save_counter": True}
-    _s, _r, first = call(api, "POST", "/api/v1/print", body=body)
+    _s, _r, first = call(api.base, "POST", "/api/v1/print", body=body)
     assert printer.started.wait(10)
-    _s, _r, second = call(api, "POST", "/api/v1/print", body=dict(body, host="mono.local"))
-    assert call(api, "GET", "/api/v1/jobs/" + second["id"])[2]["state"] == "queued"
+    _s, _r, second = call(api.base, "POST", "/api/v1/print", body=dict(body, host="mono.local"))
+    assert call(api.base, "GET", "/api/v1/jobs/" + second["id"])[2]["state"] == "queued"
     printer.gate.set()
-    wait_for(lambda: call(api, "GET", "/api/v1/jobs/" + second["id"])[2]["state"] == "done")
+    wait_for(lambda: call(api.base, "GET", "/api/v1/jobs/" + second["id"])[2]["state"] == "done")
 
 
 def test_printer_requests_need_the_header_without_a_token(make_server):
@@ -199,7 +185,7 @@ def test_printer_requests_need_the_header_without_a_token(make_server):
 
 def test_the_whole_request_has_a_deadline(api, monkeypatch):
     monkeypatch.setattr(server_http, "REQUEST_SECONDS", 0.5)
-    port = int(api.rsplit(":", 1)[1])
+    port = api.port
     with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
         sock.sendall(b"GET /api/v1/health HTTP/1.1\r\n")
         for _n in range(4):  # a header line now and then, never the end
@@ -220,7 +206,7 @@ def test_the_whole_request_has_a_deadline(api, monkeypatch):
 
 def test_slow_body_times_out(api, monkeypatch):
     monkeypatch.setattr(server_http, "REQUEST_SECONDS", 0.5)
-    port = int(api.rsplit(":", 1)[1])
+    port = api.port
     with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
         sock.sendall(
             b"POST /api/v1/preview HTTP/1.1\r\nHost: 127.0.0.1\r\n"
@@ -232,15 +218,15 @@ def test_slow_body_times_out(api, monkeypatch):
 
 def test_connections_per_address(api, monkeypatch):
     monkeypatch.setattr(server_http, "MAX_PER_CLIENT", 1)
-    port = int(api.rsplit(":", 1)[1])
+    port = api.port
     with socket.create_connection(("127.0.0.1", port), timeout=5):
         time.sleep(0.1)  # the first one holds the only slot of this address
         with pytest.raises((ConnectionError, OSError, Exception)):
-            call(api, "GET", "/api/v1/health")
+            call(api.base, "GET", "/api/v1/health")
 
     def answers() -> bool:
         try:
-            return call(api, "GET", "/api/v1/health")[0] == 200
+            return call(api.base, "GET", "/api/v1/health")[0] == 200
         except OSError:  # the slot is given back a moment after the close
             return False
 
@@ -290,14 +276,14 @@ def test_waiting_for_the_label_file(api, server_env, monkeypatch):
         return waiting()
 
     monkeypatch.setattr(svc.Service, "_exclusive", exclusive)
-    _s, _r, job = call(api, "POST", "/api/v1/print", body={"label": "box"})
+    _s, _r, job = call(api.base, "POST", "/api/v1/print", body={"label": "box"})
     path = "/api/v1/jobs/" + job["id"]
-    wait_for(lambda: call(api, "GET", path)[2]["state"] == "waiting")
-    status, _r, _b = call(api, "DELETE", path)
+    wait_for(lambda: call(api.base, "GET", path)[2]["state"] == "waiting")
+    status, _r, _b = call(api.base, "DELETE", path)
     assert status == 202
     held.release()
-    wait_for(lambda: call(api, "GET", path)[2]["state"] == "canceled")
-    assert call(api, "GET", path)[2]["printed"] == 0 and server_env.printer.jobs == []
+    wait_for(lambda: call(api.base, "GET", path)[2]["state"] == "canceled")
+    assert call(api.base, "GET", path)[2]["printed"] == 0 and server_env.printer.jobs == []
 
 
 # --- 8, 10: MCP content type, CORS ----------------------------------------------------------
@@ -431,6 +417,6 @@ def test_jobs_queue_clears_run_when_canceled_while_queued():
 
 def test_label_file_kept_unchanged_by_refusals(api, server_env):
     label_file(server_env.labels, "big.tavletta", *[TextElement(text="x") for _n in range(201)])
-    status, _r, _b = call(api, "GET", "/api/v1/labels/big")
+    status, _r, _b = call(api.base, "GET", "/api/v1/labels/big")
     assert status == 200  # describing is fine, rendering is refused
-    assert call(api, "POST", "/api/v1/preview", body={"label": "big"})[0] == 413
+    assert call(api.base, "POST", "/api/v1/preview", body={"label": "big"})[0] == 413

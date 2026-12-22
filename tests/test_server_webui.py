@@ -8,11 +8,10 @@ import json
 from pathlib import Path
 
 import pytest
-from test_server import TOKEN, call
+from server_helpers import JSON, TOKEN, call
 
 from tavletta.server import webui
 
-JSON = {"Content-Type": "application/json"}
 # the po files of the tree the tests are in: webui.PO_DIR is next to the
 # module, which in a package's tests (autopkgtest) is the installed one
 PO_DIR = Path(__file__).resolve().parent.parent / "po"

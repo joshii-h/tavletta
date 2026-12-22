@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import cairo
 import pytest
 from gui import (
+    button,
     drag,
     find,
     gtk_available,
@@ -84,10 +85,6 @@ def office(make_window, system_env):
     return win
 
 
-def _button(root, label):
-    return next(w for w in walk(root) if isinstance(w, Gtk.Button) and w.get_label() == label)
-
-
 def _chooser(win) -> Adw.Dialog:
     dialog = win.last_dialog
     assert isinstance(dialog, Adw.Dialog) and dialog.get_title() == "Label sheets"
@@ -124,7 +121,7 @@ def _use_sheet(win, sheet_id):
     assert pump(lambda: isinstance(win.last_dialog, Adw.Dialog))
     dialog = _chooser(win)
     _search(dialog, sheet_id)
-    _button(dialog, "Use sheet").emit("clicked")
+    button(dialog, "Use sheet").emit("clicked")
     pump()
 
 
@@ -153,7 +150,7 @@ def test_the_chooser_finds_sheets(office):
     win = office
     win.choose_sheet()
     dialog = _chooser(win)
-    use = _button(dialog, "Use sheet")
+    use = button(dialog, "Use sheet")
     _, rows = _rows(dialog)
     assert len(rows) == ui_sheets.MAX_RESULTS + 1  # and a note to refine the search
     assert rows[-1].get_title().startswith("200 of ")
@@ -183,7 +180,7 @@ def test_cancelling_the_chooser_keeps_a_single_label(office):
     win = office
     one(win.sidebar, Adw.ComboRow, title="Print on").set_selected(1)
     assert pump(lambda: isinstance(win.last_dialog, Adw.Dialog))
-    _button(_chooser(win), "Cancel").emit("clicked")
+    button(_chooser(win), "Cancel").emit("clicked")
     pump()
     assert win.label.sheet is None and not win.dirty
     assert one(win.sidebar, Adw.ComboRow, title="Print on").get_selected() == 0
@@ -214,7 +211,7 @@ def test_a_new_label_does_not_go_back_to_the_last_sheet(office):
     one(win.sidebar, Adw.ComboRow, title="Print on").set_selected(1)
     assert pump(lambda: win.last_dialog is not None)  # the chooser, not the old sheet
     assert win.label.sheet is None
-    _button(_chooser(win), "Cancel").emit("clicked")
+    button(_chooser(win), "Cancel").emit("clicked")
     pump()
 
 
@@ -225,12 +222,12 @@ def test_another_sheet_from_the_sheet_row(office):
     one(win.sidebar, Adw.ActionRow, title="Avery L7160").emit("activated")
     dialog = _chooser(win)
     assert _entry(dialog).get_text() == "Avery L7160"  # the current one
-    _button(dialog, "Use sheet").emit("clicked")
+    button(dialog, "Use sheet").emit("clicked")
     pump()
     assert win.label.sheet.positions == [3, 4]  # the same sheet: positions stay
     win.choose_sheet()
     _search(_chooser(win), "Zweckform 3475")
-    _button(_chooser(win), "Use sheet").emit("clicked")
+    button(_chooser(win), "Use sheet").emit("clicked")
     pump()
     assert win.label.sheet == SheetChoice("Zweckform 3475", list(range(24)))
 
@@ -242,7 +239,7 @@ def test_the_chooser_keeps_the_current_sheet_chosen(office):
     _search(dialog, "Hisago GB861")  # lists "Hisago FSCGB861" first
     listbox, rows = _rows(dialog)
     listbox.select_row(rows[1])
-    _button(dialog, "Use sheet").emit("clicked")
+    button(dialog, "Use sheet").emit("clicked")
     pump()
     assert win.label.sheet.id == "Hisago GB861"
     win.choose_sheet()
@@ -253,7 +250,7 @@ def test_the_chooser_keeps_the_current_sheet_chosen(office):
     _search(dialog, "hisago gb86")  # still in the list: still chosen
     listbox, rows = _rows(dialog)
     assert listbox.get_selected_row().get_title() == "Hisago GB861"
-    _button(dialog, "Use sheet").emit("clicked")
+    button(dialog, "Use sheet").emit("clicked")
     pump()
     assert win.label.sheet.id == "Hisago GB861"
 
@@ -291,9 +288,9 @@ def test_choosing_positions_on_a_used_sheet(office):
     view.toggle = None
     view.on_toggle(20)  # a click on the last label: left out
     assert status.get_text() == "16 of 21 positions"
-    _button(dialog, "Select none").emit("clicked")
+    button(dialog, "Select none").emit("clicked")
     assert not dialog.get_response_enabled("apply")
-    _button(dialog, "Select all").emit("clicked")
+    button(dialog, "Select all").emit("clicked")
     view.on_toggle(0)
     view.on_toggle(1)
     respond(dialog, "apply")

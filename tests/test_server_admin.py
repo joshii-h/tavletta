@@ -13,14 +13,13 @@ import time
 
 import pytest
 from PIL import Image
-from test_server import TOKEN, call, label_file, wait_for
+from server_helpers import JSON, TOKEN, call, label_file, wait_for
 
 from tavletta.model import Label, PageElement, TextElement
 from tavletta.server import config as cfg
 from tavletta.server import service as service_module
 
 ADMIN, PRINTER, VIEWER = "admin-token-" * 2, "print-token-" * 2, "preview-token-" * 2
-JSON = {"Content-Type": "application/json"}
 
 
 @pytest.fixture
@@ -125,7 +124,7 @@ def test_a_pasted_list_without_header(base):
 
 
 def test_xlsx_and_ods_are_read_as_shown(base, tmp_path):
-    from test_merge import (
+    from spreadsheets import (
         date_styles,
         inline,
         make_ods,

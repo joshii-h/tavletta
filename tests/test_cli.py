@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from conftest import read_only
+from conftest import read_only, run
 from fake_backends import FakeMono
 from PIL import Image
 
@@ -73,10 +73,6 @@ def label_file(tmp_path):
         return path
 
     return write
-
-
-def run(*argv) -> int:
-    return cli.main([str(a) for a in argv])
 
 
 def err(capsys) -> str:
@@ -976,7 +972,7 @@ def test_serial_label_with_its_own_data_file(mono, label_file, rows_csv, tmp_pat
 
 
 def test_serial_sheets(mono, label_file, tmp_path, capsys):
-    from test_merge import make_ods, ods_table, row, text
+    from spreadsheets import make_ods, ods_table, row, text
 
     book = make_ods(
         tmp_path,

@@ -8,27 +8,12 @@ import re
 from pathlib import Path
 
 import pytest
+from conftest import make_sheet
 
 from tavletta import sheets
-from tavletta.sheets import Sheet, find, search
+from tavletta.sheets import find, search
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def _sheet(**kwargs) -> Sheet:
-    values = {
-        "brand": "Test",
-        "part": "1",
-        "description": "",
-        "paper": (210.0, 297.0),
-        "shape": "rectangle",
-        "width": 70.0,
-        "height": 37.0,
-        "layouts": ((3, 8, 0.0, 0.5, 70.0, 37.0),),
-        "paper_name": "A4",
-    }
-    values.update(kwargs)
-    return Sheet(**values)
 
 
 # --- the database ----------------------------------------------------------------------
@@ -96,7 +81,7 @@ def test_search_by_size_and_brand_and_paper():
 
 
 def test_positions_row_by_row_over_several_layouts():
-    sheet = _sheet(
+    sheet = make_sheet(
         width=20.0,
         height=10.0,
         layouts=(
@@ -118,15 +103,15 @@ def test_positions_row_by_row_over_several_layouts():
 
 
 def test_a_spot_two_layouts_share_counts_once():
-    sheet = _sheet(layouts=((2, 1, 0.0, 0.0, 70.0, 0.0), (1, 1, 0.0, 0.0, 0.0, 0.0)))
+    sheet = make_sheet(layouts=((2, 1, 0.0, 0.0, 70.0, 0.0), (1, 1, 0.0, 0.0, 0.0, 0.0)))
     assert sheet.count == 2
 
 
 def test_cd_disc():
-    cd = _sheet(shape="cd", width=60.0, height=118.0, hole=41.0)
+    cd = make_sheet(shape="cd", width=60.0, height=118.0, hole=41.0)
     assert cd.disc == 118.0
-    assert _sheet(shape="cd", width=117.0, height=117.0, diameter=118.0).disc == 118.0
-    assert _sheet().disc == 0
+    assert make_sheet(shape="cd", width=117.0, height=117.0, diameter=118.0).disc == 118.0
+    assert make_sheet().disc == 0
 
 
 # --- the converter -------------------------------------------------------------------

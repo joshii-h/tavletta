@@ -6,8 +6,7 @@ printer's "method" and "media" settings choose for each job."""
 from __future__ import annotations
 
 import pytest
-from test_server import ASK, call
-from test_server_config import write
+from server_helpers import ASK, call, write
 
 from tavletta.backends import get_backend
 from tavletta.backends.base import PrinterInfo
