@@ -49,7 +49,6 @@ from tavletta.render import mm_to_px
 REAL_CONNECT = cab._connect  # before the autouse fixture replaces it
 REAL_FETCH_SETUP = cab._fetch_setup
 REAL_FETCH_COUNTERS = cab._fetch_counters
-MAX_SLEEPS = 5000
 
 
 @pytest.fixture

@@ -564,14 +564,8 @@ def _registered(backend):
 
 @pytest.fixture
 def mono(gui_env):
-    from fake_backends import FakeMono
-
-    import tavletta.backends as registry
-
-    backend = FakeMono()
-    registry.register(backend)
-    yield backend
-    registry.unregister(backend.id)
+    """The fake black-and-white tape printer, registered."""
+    yield from _registered(FakeMono())
 
 
 # --- the print server ----------------------------------------------------------
