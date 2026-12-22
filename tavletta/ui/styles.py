@@ -385,7 +385,7 @@ def _crop_row(window: Window, element: ImageElement, set_attr) -> Adw.ActionRow:
         except Exception:  # noqa: BLE001 - a damaged image: say so, keep going
             window.toast(_("The image cannot be read"))
             return
-        window.present_dialog(dialog)
+        dialog.present(window)
 
     choose = Gtk.Button(label=_("Crop…"), valign=Gtk.Align.CENTER)
     choose.set_sensitive(bool(element.data))

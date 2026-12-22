@@ -120,7 +120,8 @@ class LabelsDir:
         own name and, if links lead to it, by the shortest way through one,
         but not again below itself."""
         # each with the real folders on the way to it, itself the last
-        waiting = deque([(self.root, (str(self.root),))])
+        first: tuple[Path, tuple[str, ...]] = (self.root, (str(self.root),))
+        waiting = deque([first])
         linked: set[str] = set()  # real folders found through a link
         for _n in range(MAX_FOLDERS):
             if not waiting:

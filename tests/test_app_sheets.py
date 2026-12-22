@@ -365,7 +365,7 @@ def test_labels_in_the_printers_margin_are_shown(office, system_env):
     win.printer.info = None  # not connected: unknown
     assert win.printer.positions_in_margins() == []
     win.printer.found(system_env.info)  # the answer shows them again
-    assert pump(lambda: not win.renderer.pending) and "Labels" in win.preview.status.get_text()
+    assert pump(lambda: win.renderer.current) and "Labels" in win.preview.status.get_text()
 
 
 # --- printing -------------------------------------------------------------------

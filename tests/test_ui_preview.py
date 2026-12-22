@@ -69,9 +69,8 @@ def test_debounced_render(window):
     window.renderer.on_shown.append(shown.append)
     window.renderer.schedule()
     window.renderer.schedule()
-    assert window.renderer.pending
+    assert not window.renderer.current
     assert pump(lambda: window.renderer.current, timeout=2)
-    assert not window.renderer.pending
     idle_for(0.2)
     assert len(shown) == 1  # one render for both
 
@@ -290,7 +289,6 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     win.label.elements[0].text = "edited just before closing"
     win.renderer.schedule()  # its timer would fire 120 ms later
     win.close()
-    assert not win.renderer.pending
     release.set()
     idle_for(0.4)  # past the timer, with the main loop running
     thread.join(5)
@@ -305,7 +303,8 @@ def test_a_closed_window_shows_no_render_still_running(make_window, monkeypatch)
     generation = win.renderer.generation
     win.renderer.schedule()  # an edit after closing: nothing
     assert win.renderer.render() is False
-    assert not win.renderer.pending and win.renderer.generation == generation
+    idle_for(0.2)
+    assert win.renderer.generation == generation
 
 
 def test_the_preview_worker_starts_again_after_stop_or_a_fatal_error():

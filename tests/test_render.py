@@ -12,6 +12,7 @@ import pytest
 from conftest import ink_bbox
 from PIL import Image, ImageChops
 
+from tavletta import codes
 from tavletta import render as render_module
 from tavletta.model import CodeElement, ImageElement, Label, TextElement
 from tavletta.render import (
@@ -451,7 +452,7 @@ def test_invalid_codes_warn(make_label, symbology, data, key):
     [("ean13", "400638133393"), ("ean13", "4006381333931"), ("code128", " ~Az09!")],
 )
 def test_check_code_accepts(symbology, data):
-    render_module.check_code(CodeElement(data=data, symbology=symbology))  # no exception
+    codes.check(CodeElement(data=data, symbology=symbology))  # no exception
 
 
 def _runs(row):

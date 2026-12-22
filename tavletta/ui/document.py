@@ -75,7 +75,7 @@ class Document:
 
     def _changed(self, change: Change, dirty: bool = True) -> None:
         self.dirty = dirty
-        ids = self._ids()
+        ids = self.ids()
         self.selection = [i for i in self.selection if i in ids]
         for tell in self.on_change:
             tell(change)
@@ -142,21 +142,22 @@ class Document:
 
     # --- selection -------------------------------------------------------------------
 
-    def _ids(self) -> list[int]:
+    def ids(self) -> list[int]:
+        """The elements by identity (model.element_id), in the label's order."""
         return [element_id(e) for e in self.label.elements]
 
     def indices(self) -> list[int]:
         """The selected elements' indices, in the label's order."""
-        return [i for i, ident in enumerate(self._ids()) if ident in self.selection]
+        return [i for i, ident in enumerate(self.ids()) if ident in self.selection]
 
     def primary(self) -> int | None:
         """The element chosen last: the sidebar's open one."""
-        ids = self._ids()
+        ids = self.ids()
         return next((ids.index(i) for i in reversed(self.selection) if i in ids), None)
 
     def select(self, indices: Iterable[int]) -> None:
         """Select these elements alone, the last one the open element."""
-        ids = self._ids()
+        ids = self.ids()
         self.selection = list(dict.fromkeys(ids[i] for i in indices))
 
     def toggle(self, index: int) -> None:

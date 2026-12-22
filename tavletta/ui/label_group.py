@@ -316,7 +316,7 @@ class LabelGroup(Adw.PreferencesGroup):
 
         chooser = SheetChooser(window, then, find(current.id) if current else None)
         chooser.connect("closed", closed)
-        window.present_dialog(chooser)
+        chooser.present(window)
         return False
 
     def choose_positions(self) -> None:

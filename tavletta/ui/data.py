@@ -17,8 +17,7 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from tavletta.i18n import _, list_text  # noqa: E402
 from tavletta.merge import Book, MergeError, read_book  # noqa: E402
-from tavletta.model import Label  # noqa: E402
-from tavletta.serial import Cursor, filled, insertable, placeholder  # noqa: E402
+from tavletta.serial import Cursor, insertable, placeholder  # noqa: E402
 from tavletta.storage import data_inside  # noqa: E402
 from tavletta.texts import data_error_text  # noqa: E402
 from tavletta.ui.widgets import file_filters, flat_button, menu_item, pick_local_file  # noqa: E402
@@ -79,12 +78,6 @@ class DataSource:
     def row(self) -> dict[str, str] | None:
         """The row the preview shows, None without rows."""
         return self.rows[self.cursor.index] if self.active else None
-
-    def current_label(self) -> Label:
-        """The label as the preview shows it: the current row and the
-        variables of the next print filled in, in one pass."""
-        label, row = self.document.label, self.row
-        return label if row is None else filled(label, row, self.window.renderer.values())
 
     # --- changes -------------------------------------------------------------------
 

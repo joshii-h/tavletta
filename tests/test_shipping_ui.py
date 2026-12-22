@@ -53,20 +53,9 @@ def die_cut_window(window, die_cut):
 def open_dialog(window, path) -> shipping.ShippingDialog:
     """The dialog for path; other dialogs the window shows meanwhile (a
     printer chooser after the search in the background) do not count."""
-    shown = []
-    present = window.present_dialog
-
-    def recording(dialog):
-        shown.append(dialog)
-        present(dialog)
-
-    window.present_dialog = recording
-    try:
-        window.files.shipping_from(path)
-        pump()
-    finally:
-        window.present_dialog = present
-    dialogs = [d for d in shown if isinstance(d, shipping.ShippingDialog)]
+    window.files.shipping_from(path)
+    pump()
+    dialogs = [d for d in window.get_dialogs() if isinstance(d, shipping.ShippingDialog)]
     assert len(dialogs) == 1
     window.last_dialog = dialogs[0]
     return dialogs[0]

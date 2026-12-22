@@ -311,7 +311,7 @@ class PreviewEditor:
         """The elements' boxes as the preview shows them, those edited since
         where they landed; None while the preview shows other elements (one
         added, removed or moved up or down, not rendered yet)."""
-        ids = tuple(element_id(e) for e in self.document.label.elements)
+        ids = tuple(self.document.ids())
         of = (self.renderer.rendered, self.document.label, ids, tuple(self._landed.items()))
         cached = self._geometry_of
         if not cached or cached[0] is not of[0] or cached[1] is not of[1] or cached[2:] != of[2:]:
@@ -440,7 +440,7 @@ class PreviewEditor:
         drag = self._drag
         if not isinstance(drag, Band):
             return self.document.indices()
-        ids = [element_id(e) for e in self.document.label.elements]
+        ids = self.document.ids()
         base = [ids.index(i) for i in drag.base if i in ids]
         return sorted(set(base) | set(drag.within))
 
@@ -455,8 +455,7 @@ class PreviewEditor:
     def _ghosts(self, moving: dict[int, MmBox]) -> tuple[tuple[MmBox, MmBox], ...]:
         """Dragged or edited elements not rendered yet: from where the
         preview shows them to where they are going."""
-        rendered, label = self.renderer.rendered, self.document.label
-        ids = [element_id(e) for e in label.elements]
+        rendered, ids = self.renderer.rendered, self.document.ids()
         if rendered is None or not self._shown(tuple(ids)):
             return ()
         targets = {ids.index(i): box for i, box in self._landed.items() if i in ids}
@@ -623,7 +622,7 @@ class PreviewEditor:
         if drag is None:
             self._click(press)
         elif isinstance(drag, Band):
-            ids = [element_id(e) for e in self.document.label.elements]
+            ids = self.document.ids()
             base = [ids.index(i) for i in drag.base if i in ids]
             self.select([*base, *(i for i in drag.within if i not in base)])
         elif isinstance(drag, Move):

@@ -738,12 +738,6 @@ def render_image(
 CODE128_MAX = codes.CODE128_MAX
 
 
-def check_code(element: CodeElement) -> None:
-    """Raise CodeError if the content cannot be encoded (the libraries would
-    silently drop characters or replace a wrong check digit)."""
-    codes.check(element)
-
-
 # A barcode's design, in mm at its designed size; the element's height
 # scales all of it (and so gives its width). Each module is then drawn a
 # whole number of device pixels wide (see _module): a printer gets every bar

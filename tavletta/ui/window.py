@@ -210,7 +210,7 @@ class Window(Adw.ApplicationWindow):
         focus.no_field_undo(self.sidebar)
         if reopen:  # the same element, wherever it is now (moved, undone)
             ident, title = reopen
-            ids = [element_id(e) for e in self.label.elements]
+            ids = self.document.ids()
             if ident and ident in ids:
                 self.elements_group.open_page(ids.index(ident), title)
         self.sidebar_nav.set_animate_transitions(True)
@@ -221,13 +221,12 @@ class Window(Adw.ApplicationWindow):
         self.label_group = LabelGroup(self)
         self.elements_group = ElementsGroup(self)
         self.counter_group = CounterGroup(self.document)
-        self.data_group = DataGroup(self)
         self._groups = [
             self.printer.group(),
             self.label_group,
             self.elements_group,
             self.counter_group,
-            self.data_group,
+            DataGroup(self),
         ]
         for group in self._groups:
             self.sidebar.add(group)
@@ -353,7 +352,7 @@ class Window(Adw.ApplicationWindow):
             dialog.connect("closed", lambda _d: GLib.idle_add(self.after_dialogs, callback))
 
     def show_shortcuts(self, *_args) -> None:
-        self.present_dialog(shortcuts.dialog())
+        shortcuts.dialog().present(self)
 
     def add_element(self, element) -> None:
         self.expand_index = len(self.label.elements)
@@ -366,7 +365,7 @@ class Window(Adw.ApplicationWindow):
         def chosen(symbol: Symbol) -> None:
             self.add_element(SymbolElement(name=symbol.name, path=symbol.path))
 
-        self.present_dialog(SymbolChooser(self, chosen))
+        SymbolChooser(self, chosen).present(self)
 
     def move_element(self, index: int, target: int) -> None:
         self.expand_index = target
@@ -444,9 +443,6 @@ class Window(Adw.ApplicationWindow):
 
     # --- dialogs, toasts, links ----------------------------------------------------
 
-    def present_dialog(self, dialog) -> None:
-        dialog.present(self)
-
     def alert(
         self,
         heading,
@@ -473,7 +469,7 @@ class Window(Adw.ApplicationWindow):
             dialog.set_close_response("cancel")
         if then:
             dialog.connect("response", lambda _dialog, answer: then(answer))
-        self.present_dialog(dialog)
+        dialog.present(self)
         return dialog
 
     def confirm(self, heading: str, body: str, confirm_id: str, label: str, then) -> None:

@@ -81,7 +81,7 @@ def _scope_for(window: Window, page_title: str, element: int):
         return None
     if not element:
         return page
-    ids = [element_id(e) for e in window.label.elements]
+    ids = window.document.ids()
     return window.elements_group.rows[ids.index(element)] if element in ids else None
 
 

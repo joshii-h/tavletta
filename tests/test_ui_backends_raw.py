@@ -263,8 +263,9 @@ def test_the_preview_follows_a_resolution_the_printer_reports_later(
     backend.reported["zebra.local"] = 12 * 25.4  # the query found out
     win.printer.found(raw_env.info)
     assert pump(lambda: win.renderer.rendered_dpi == pytest.approx(12 * 25.4))
+    generation = win.renderer.generation
     win.printer.found(raw_env.info)  # nothing new: no render
-    assert not win.renderer.pending
+    assert win.renderer.generation == generation
 
 
 @pytest.mark.parametrize(

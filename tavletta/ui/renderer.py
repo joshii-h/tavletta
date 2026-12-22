@@ -17,7 +17,6 @@ from PIL import Image
 from tavletta.backends.base import PrintOptions
 from tavletta.i18n import _
 from tavletta.job import PREVIEW_MAX_DPI, PREVIEW_MAX_PIXELS, preview_image, preview_top
-from tavletta.model import element_id
 from tavletta.render import Rendered
 from tavletta.serial import unknown_columns
 from tavletta.shipping.source import clear_caches, drop_stale_documents, drop_thread_documents
@@ -106,7 +105,7 @@ class PreviewRenderer:
         backend = self.window.backend
         # the window's elements, by identity: filling in the variables makes
         # new elements of those it fills (their boxes are the window's)
-        ids = tuple(element_id(e) for e in self.document.label.elements)
+        ids = tuple(self.document.ids())
         label, warnings = expand_label(self.document.label, self.values(), self.window.data.row)
         label = copy.deepcopy(label)  # the window's elements change while it renders
         options = copy.deepcopy(self.options())
@@ -209,11 +208,6 @@ class PreviewRenderer:
         """The latest render asked for: a render shown with a greater one
         was made after it."""
         return self._generation
-
-    @property
-    def pending(self) -> bool:
-        """A render is scheduled (debounced) but not started yet."""
-        return bool(self._source)
 
     @property
     def current(self) -> bool:

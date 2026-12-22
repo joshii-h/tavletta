@@ -456,7 +456,7 @@ def test_editing_shortcuts_do_nothing_behind_a_dialog(window):
     window.expand_index = 0
     dialog = Adw.AlertDialog(heading="x")
     dialog.add_response("ok", "OK")
-    window.present_dialog(dialog)
+    dialog.present(window)
     pump()
     activate(window, "remove-element")
     activate(window, "add-text")

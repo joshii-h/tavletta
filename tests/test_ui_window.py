@@ -69,7 +69,7 @@ def test_dirty_tracking_and_title(window, tmp_path):
     window.document.change(margin_mm=3.0)
     assert window.label.margin_mm == 3.0
     assert window.document.dirty and subtitle(window) == "• Unsaved label"
-    assert window.renderer.pending
+    assert not window.renderer.current
     path = tmp_path / "kabel.tavletta"
     window.files.write(path)
     assert not window.document.dirty and subtitle(window) == "kabel.tavletta"

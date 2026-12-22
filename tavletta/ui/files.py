@@ -101,9 +101,10 @@ class Files:
         except SourceError as e:
             window.error(source_error_text(e, path.name), str(e))
             return
-        window.present_dialog(
-            ShippingDialog(window, element, self._new_shipping_label, self._use_shipping_label)
+        dialog = ShippingDialog(
+            window, element, self._new_shipping_label, self._use_shipping_label
         )
+        dialog.present(window)
 
     def _new_shipping_label(self, element: PageElement, target: Target | None) -> Label:
         window = self.window
@@ -131,7 +132,7 @@ class Files:
         except SourceError as e:
             window.error(source_error_text(e, element.name), str(e))
             return
-        window.present_dialog(dialog)
+        dialog.present(window)
 
     # --- saving ------------------------------------------------------------------
 
